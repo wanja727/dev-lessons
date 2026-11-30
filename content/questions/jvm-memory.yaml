@@ -38,9 +38,9 @@ coreQuestions:
       - "스택의 지역 변수에는 그 객체를 가리키는 참조만 들어 있어요"
   - key: q4
     text: "OutOfMemoryError는 언제 나고 StackOverflowError와 무엇이 다른가요?"
-    answer: "`OutOfMemoryError`는 아직 쓰이고 있는 객체로 힙이 가득 차서 새 객체를 놓을 자리가 없을 때 납니다. 객체를 많이 만들어서가 아니라 놓지 않는 객체가 쌓여서 납니다. `StackOverflowError`는 끝나지 않는 호출로 한 스레드의 스택이 가득 찬 것이고, `OutOfMemoryError`는 모두가 함께 쓰는 힙이 찬 것이라 다른 요청까지 실패합니다. 힙의 최대 크기는 `-Xmx`로, 스택 하나의 크기는 `-Xss`로 정합니다."
+    answer: "`OutOfMemoryError`는 힙이 가득 차서 새 객체를 놓을 자리가 없을 때 납니다. 객체를 많이 만들어서가 아니라 아직 쓰이고 있어 치울 수 없는 객체가 쌓여서 납니다. `StackOverflowError`는 끝나지 않는 호출로 한 스레드의 스택이 가득 찬 것이고, `OutOfMemoryError`는 모두가 함께 쓰는 힙이 찬 것이라 다른 요청까지 실패합니다. 힙의 최대 크기는 `-Xmx`로, 스택 하나의 크기는 `-Xss`로 정합니다."
     points:
-      - "`OutOfMemoryError`는 아직 쓰이고 있는(누가 가리키고 있는) 객체로 힙이 가득 차서 새 객체를 놓을 자리가 없을 때 나요"
+      - "`OutOfMemoryError`는 힙이 가득 차서 새 객체를 놓을 자리가 없을 때 나요 (누가 가리키고 있어 치울 수 없는 객체가 쌓인 거예요)"
       - "`StackOverflowError`는 힙이 아니라 한 스레드의 스택이 호출로 가득 찬 것이에요 (끝나지 않는 재귀)"
 questions:
   # ── 질문 1 ──

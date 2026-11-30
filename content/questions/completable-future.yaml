@@ -21,7 +21,7 @@ concepts:
     name: Future와 CompletableFuture
 coreQuestions:
   - key: q1
-    text: "다른 스레드에 맡긴 일의 결과는 어떻게 받나요?"
+    text: "`Future`로는 다른 스레드에 맡긴 일의 결과를 어떻게 받나요?"
     answer: "`submit`이 바로 돌려주는 `Future`를 들고 있다가, 결과가 필요할 때 `get()`으로 받습니다. `get()`은 결과가 나올 때까지 부른 스레드를 기다리게 합니다. 그래서 작업을 모두 맡긴 뒤에 모으면 가장 긴 작업만큼 걸리지만, 맡기자마자 하나씩 `get()`하면 모든 작업의 합만큼 걸립니다."
     points:
       - "`submit`이 바로 돌려주는 `Future`를 들고 있다가 `get()`으로 결과를 받아요"

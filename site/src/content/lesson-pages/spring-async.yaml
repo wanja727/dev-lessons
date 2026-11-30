@@ -170,7 +170,7 @@ questions:
       - next: '그 스레드 풀은 스레드가 몇 개이고, 작업이 몰리면 어떻게 될까요?'
     recall: '@EnableAsync를 켜면 @Async가 붙은 빈은 프록시로 바뀌고, 프록시가 호출을 가로채 메서드를 스레드 풀(스프링 부트의 applicationTaskExecutor, 스레드 이름 task-N)에 맡기고 바로 돌아와요. AOP 프록시라서 같은 클래스 안의 this 호출과 private 메서드에는 걸리지 않고 부른 스레드에서 그대로 돌아요.'
   - id: q2
-    title: '@Async는 어떤 스레드 풀을 쓰고, 무엇을 조심하나요?'
+    title: '스프링 부트에서 @Async는 어떤 스레드 풀을 쓰고, 무엇을 조심하나요?'
     conclusion:
       lead: '스프링 부트가 자동 설정한 `applicationTaskExecutor`를 써요. 기본 코어 8개에 큐가 무제한이라, 몰리면 작업이 메모리에 끝없이 쌓여요.'
       sub: '`spring.task.execution.pool.*`로 큐 크기와 최대 스레드 수를 정하면, 넘칠 때 부른 쪽에서 `TaskRejectedException`이 나요.'

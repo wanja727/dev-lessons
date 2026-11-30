@@ -46,7 +46,7 @@ coreQuestions:
     points:
       - "쿠키에 `HttpOnly`를 붙여 자바스크립트가 읽지 못하게 해요"
       - "쿠키에 `Secure`를 붙여 HTTPS로만 가게 하거나, `SameSite`를 붙여 다른 사이트에서 시작한 요청에는 실리지 않게 해요 (하나 이상 말하면 돼요)"
-      - "토큰을 localStorage에 두면 XSS 한 번에 읽혀요 (`HttpOnly` 쿠키에 두면 자동으로 실려서 CSRF를 따로 막아야 해요)"
+      - "토큰은 localStorage에 두면 XSS 한 번에 읽혀요. 그래서 자바스크립트가 읽지 못하는 `HttpOnly` 쿠키에 둬요 (하나 이상 말하면 돼요)"
 questions:
   # ── 질문 1 ──
   - key: sec-escape

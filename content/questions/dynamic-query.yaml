@@ -38,10 +38,9 @@ coreQuestions:
       - "필드 이름의 오타를 컴파일할 때 잡아요 (문자열로 쓰는 방식은 실행해야 드러나요)"
   - key: q4
     text: "동적 쿼리는 무엇으로 만들까요?"
-    answer: "조건이 고정이면 메서드 이름 쿼리나 JPQL로 충분하고, 선택 조건의 조합이 많으면 Specification이나 Querydsl을 씁니다. Specification은 스프링 데이터만으로 되지만 필드 이름을 문자열로 쓰고, Querydsl은 오타를 컴파일러가 잡지만 라이브러리와 코드 생성 설정이 더 듭니다. JPQL 문자열 이어 붙이기는 쓰지 않습니다."
+    answer: "선택 조건의 조합이 많으면 Specification이나 Querydsl로 만듭니다. Specification은 스프링 데이터만으로 되지만 필드 이름을 문자열로 쓰고, Querydsl은 오타를 컴파일러가 잡지만 라이브러리와 코드 생성 설정이 더 듭니다. 조건이 고정이면 동적 쿼리가 필요 없어서 메서드 이름 쿼리나 JPQL로 충분하고, JPQL 문자열 이어 붙이기는 쓰지 않습니다."
     points:
-      - "조건이 고정이면 메서드 이름 쿼리나 JPQL(`@Query`)로 충분해요"
-      - "선택 조건의 조합이 많으면 Specification이나 Querydsl을 써요"
+      - "Specification이나 Querydsl로 만들어요 (하나 이상 말하면 돼요)"
 questions:
   # ── 질문 1 ──
   - key: dq-concat-name-only

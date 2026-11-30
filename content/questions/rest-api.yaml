@@ -38,14 +38,14 @@ coreQuestions:
     text: "어떤 상태 코드를 돌려줘야 하나요?"
     answer: "결과에 맞는 상태 코드를 돌려줘야 합니다. 만들었으면 201과 새 자원의 주소(`Location`), 본문이 없는 성공이면 204, 요청이 잘못됐으면 400이나 404, 409 같은 4xx입니다. 실패를 200에 담지 않습니다. 클라이언트, 프록시, 모니터링은 본문보다 상태 코드를 먼저 보고 성공인지 판단하기 때문입니다."
     points:
-      - "결과에 맞는 상태 코드를 돌려줘요 (예: 만들었으면 201, 본문이 없는 성공이면 204, 없는 자원이면 404)"
+      - "결과마다 맞는 코드를 골라요. 만들었으면 201, 본문 없는 성공이면 204, 잘못된 요청이면 400, 없는 자원이면 404 같은 것이에요 (하나 이상 말하면 돼요)"
       - "실패를 200에 담지 않아요 (실패는 4xx나 5xx로 알려요)"
   - key: q4
     text: "에러 응답의 본문은 어떤 모양으로 주나요?"
-    answer: "API 전체에서 같은 모양으로 줍니다. 표준은 RFC 9457의 Problem Details이고, `application/problem+json`에 `type`, `title`, `status`, `detail`을 담습니다. 모양이 같으면 클라이언트가 에러를 한 가지 코드로 처리할 수 있습니다. 스택 트레이스나 SQL 같은 서버 내부는 담지 않고 서버 로그에 남깁니다."
+    answer: "API 전체에서 같은 모양으로 줍니다. 표준은 RFC 9457의 Problem Details이고, `application/problem+json`에 `type`, `title`, `status`, `detail` 같은 정해진 칸을 담습니다. 모양이 같으면 클라이언트가 에러를 한 가지 코드로 처리할 수 있습니다. 스택 트레이스나 SQL 같은 서버 내부는 담지 않고 서버 로그에 남깁니다."
     points:
       - "API 전체에서 같은 모양으로 줘요"
-      - "표준 모양인 Problem Details를 써요 (RFC 9457, `application/problem+json`에 `type`, `title`, `status`, `detail`을 담아요)"
+      - "에러 코드와 설명처럼 정해진 칸을 담거나, 표준인 Problem Details를 따라요 (하나 이상 말하면 돼요)"
 questions:
   # ── 질문 1 ──
   - key: ra-delete-url
