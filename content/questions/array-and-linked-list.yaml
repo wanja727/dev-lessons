@@ -20,10 +20,22 @@ concepts:
 coreQuestions:
   - key: q1
     text: "ArrayList는 크기가 정해진 배열로 어떻게 계속 늘어나나요?"
+    answer: "안쪽 배열이 가득 차면 1.5배 큰 배열을 새로 만들고 있던 원소를 모두 옮깁니다. 옮기는 순간은 O(n)이지만 가끔만 일어나서, 뒤에 넣는 `add`는 분할 상환 O(1)입니다. 넣을 개수를 미리 알면 `new ArrayList<>(n)`으로 용량을 줘서 옮기는 일을 없앱니다."
+    points:
+      - "안쪽 배열이 가득 차면 더 큰 배열을 새로 만들어요 (1.5배 크기)"
+      - "있던 원소를 새 배열로 모두 옮겨요 (복사해요)"
   - key: q2
     text: "중간에 넣으면 ArrayList와 LinkedList는 각각 무엇을 하나요?"
+    answer: "`ArrayList`는 넣는 자리 뒤의 원소를 모두 한 칸씩 밀고, `LinkedList`는 그 자리까지 노드를 하나씩 따라간 뒤 앞뒤 노드의 참조만 바꿉니다. 그래서 둘 다 O(n)입니다. `ArrayList`는 미는 데, `LinkedList`는 찾아가는 데 시간이 듭니다."
+    points:
+      - "`ArrayList`는 넣는 자리 뒤의 원소를 모두 한 칸씩 밀어요"
+      - "`LinkedList`는 그 자리까지 노드를 하나씩 따라가요"
+      - "`LinkedList`는 원소를 밀지 않고 앞뒤 노드의 참조만 바꿔요"
   - key: q3
     text: "그러면 LinkedList는 언제 더 빠른가요?"
+    answer: "맨 앞에서 넣고 빼는 일이 많을 때입니다. `ArrayList`는 맨 앞에 넣을 때마다 원소를 모두 밀지만 `LinkedList`는 참조만 바꿔서 O(1)입니다. 그 밖에는 `ArrayList`가 같거나 더 빠릅니다. `LinkedList`는 `get(i)`가 O(n)이고 노드마다 메모리를 더 쓰며, 맨 앞을 자주 다룰 때도 대개 `ArrayDeque`를 씁니다."
+    points:
+      - "맨 앞에서 넣고 빼는 일이 많을 때예요 (`ArrayList`는 그때마다 원소를 모두 밀어요. 가운데에 넣는 경우는 아니에요)"
 questions:
   # ── 질문 1 ──
   - key: al-capacity-16

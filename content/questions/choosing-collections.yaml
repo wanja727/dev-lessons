@@ -20,12 +20,28 @@ concepts:
 coreQuestions:
   - key: q1
     text: "List, Set, Map 가운데 무엇을 고르나요?"
+    answer: "무엇으로 꺼낼지로 고릅니다. 위치와 순서로 꺼내면 `List`, 들어 있는지를 물으면 `Set`, 키로 값을 찾으면 `Map`입니다. `List`에 담아 두고 들어 있는지를 자주 물으면 `contains`가 매번 전부 비교하는 O(n)이라 느리고, `HashSet`은 평균 O(1)입니다."
+    points:
+      - "위치와 순서로 꺼내면 `List`를 골라요 (순서가 있고 같은 값을 여러 번 담아요)"
+      - "들어 있는지를 묻거나 중복을 막아야 하면 `Set`을 골라요"
+      - "키로 값을 찾으면 `Map`을 골라요"
   - key: q2
     text: "같은 Set과 Map이라도 Hash, LinkedHash, Tree는 무엇이 다른가요?"
+    answer: "꺼낼 때의 순서와 비용이 다릅니다. Hash는 순서가 없고, LinkedHash는 넣은 순서를, Tree는 키의 크기 순서를 지킵니다. Hash와 LinkedHash는 평균 O(1)이고 Tree는 O(log n)입니다. 순서가 필요 없으면 Hash, 넣은 순서가 필요하면 LinkedHash, 키의 순서나 범위가 필요하면 Tree를 고릅니다."
+    points:
+      - "Hash는 순서가 없고, LinkedHash는 넣은 순서를, Tree는 키의 크기 순서(정렬된 순서)를 지켜요"
+      - "찾는 비용은 Hash와 LinkedHash가 평균 O(1), Tree가 O(log n)이에요"
   - key: q3
     text: "키가 enum이거나 큐가 필요할 때는 무엇을 쓰나요?"
+    answer: "키가 enum이면 `EnumMap`, 원소가 enum이면 `EnumSet`을 씁니다. 상수의 수가 정해져 있다는 것을 이용해 배열과 비트로 담아서, 해시를 계산하지 않고 선언 순서로 돕니다. 큐와 스택은 `ArrayDeque`, 우선순위로 꺼내려면 `PriorityQueue`를 씁니다."
+    points:
+      - "키가 enum이면 `EnumMap`을 써요 (원소가 enum이면 `EnumSet`이에요)"
+      - "큐가 필요하면 `ArrayDeque`를 써요 (우선순위로 꺼내려면 `PriorityQueue`예요)"
   - key: q4
     text: "컬렉션을 돌면서 지우면 왜 예외가 나나요?"
+    answer: "반복자가 도는 동안 컬렉션의 구조가 반복자 모르게 바뀐 것을 알아채고 `ConcurrentModificationException`을 던지기 때문입니다. 반복자는 만들 때의 수정 횟수를 기억해 두고 다음 원소로 넘어갈 때마다 비교합니다. 스레드가 하나여도 납니다. 돌면서 지우려면 `removeIf`나 반복자의 `remove`를 씁니다."
+    points:
+      - "반복자가 도는 동안 컬렉션이 반복자를 거치지 않고 직접 바뀐 것을 알아채고 예외를 던져요 (수정 횟수가 달라진 것을 봐요)"
 questions:
   # ── 질문 1 ──
   - key: coll-visitors

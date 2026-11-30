@@ -20,12 +20,26 @@ concepts:
 coreQuestions:
   - key: q1
     text: "제네릭은 어떤 문제를 해결하나요?"
+    answer: "잘못된 타입을 넣는 실수를 실행 중의 `ClassCastException`이 아니라 컴파일 오류로 잡아 줍니다. 제네릭이 없으면 `Object`로 담고 꺼낼 때 형변환해야 해서, 잘못 넣은 곳이 아니라 꺼내는 곳에서 실행 중에 터집니다. `List<String>`처럼 타입을 적어 두면 컴파일러가 넣는 곳을 검사하고 꺼내는 곳의 형변환을 대신 넣어 줍니다."
+    points:
+      - "잘못된 타입을 넣는 실수를 컴파일 오류로 잡아 줘요"
+      - "제네릭이 없으면 그 실수가 실행 중에 꺼낼 때의 `ClassCastException`으로 드러나요 (`Object`로 담고 꺼낼 때 형변환해요)"
   - key: q2
     text: "꺾쇠 안의 타입은 실행 중에 어떻게 되나요?"
+    answer: "실행 중에는 남아 있지 않습니다. 컴파일러가 꺾쇠 안의 타입으로 검사를 마친 뒤 그 타입 인자를 지우고, 꺼내는 자리에 형변환을 넣습니다. 이것을 타입 소거라고 합니다. 그래서 실행 중에 `List<String>`과 `List<Long>`은 같은 클래스이고, `new T()`나 타입 인자만 다른 오버로딩은 할 수 없습니다."
+    points:
+      - "실행 중에는 남아 있지 않아요. 컴파일러가 검사를 마친 뒤 타입 인자를 지워요 (타입 소거. `List<String>`과 `List<Long>`이 실행 중에 구별되지 않아요)"
   - key: q3
     text: "List<Integer>는 왜 List<Number>에 넣을 수 없나요?"
+    answer: "넣을 수 있다면 `List<Number>` 변수로 같은 리스트에 `Double`을 넣을 수 있게 되어, `List<Integer>`에 `Integer`가 아닌 것이 들어가기 때문입니다. 실행 중에는 타입이 지워져 막을 수 없으니 컴파일러가 대입을 막습니다. `Integer`가 `Number`의 자식이어도 `List<Integer>`는 `List<Number>`의 자식이 아닙니다."
+    points:
+      - "넣을 수 있다면 `List<Number>` 변수로 그 리스트에 `Integer`가 아닌 것(예: `Double`)을 넣을 수 있게 되기 때문이에요 (`List<Integer>`가 깨져요)"
   - key: q4
     text: "와일드카드 ? extends와 ? super는 언제 쓰나요?"
+    answer: "컬렉션에서 꺼내기만 하는 매개변수에는 `? extends T`를, 넣기만 하는 매개변수에는 `? super T`를 씁니다. `? extends Number`는 `List<Integer>`도 `List<Double>`도 받아 `Number`로 꺼낼 수 있지만 넣을 수는 없습니다. `? super Integer`는 `Integer`를 넣을 수 있지만 꺼낸 것은 `Object`로만 받습니다. 읽기도 쓰기도 하면 와일드카드 없이 `List<T>`로 씁니다."
+    points:
+      - "컬렉션에서 꺼내기만 하는 매개변수에는 `? extends T`를 써요 (값을 내주는 쪽)"
+      - "컬렉션에 넣기만 하는 매개변수에는 `? super T`를 써요 (값을 받는 쪽)"
 questions:
   # ── 질문 1 ──
   - key: gen-raw-vs-typed

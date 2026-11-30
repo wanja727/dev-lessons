@@ -20,12 +20,25 @@ concepts:
 coreQuestions:
   - key: q1
     text: "sealed는 무엇을 정하나요?"
+    answer: "그 타입을 상속하거나 구현할 수 있는 타입을 `permits`에 적은 것으로 한정합니다. 적지 않은 클래스가 구현하면 컴파일 오류입니다. 그 결과 자식이 무엇무엇인지를 컴파일러가 전부 알게 되고, 이 사실을 switch가 이용합니다."
+    points:
+      - "그 타입을 상속하거나 구현할 수 있는 타입을 한정해요 (`permits`에 적은 것만 허용해요)"
   - key: q2
     text: "switch 패턴 매칭은 instanceof 사슬과 무엇이 다른가요?"
+    answer: "타입으로 가르면서 그 타입의 변수에 바로 담는 것은 같지만, switch는 모든 경우를 다뤘는지를 컴파일러가 검사합니다. sealed 타입을 `default` 없이 switch하면 다루지 않은 자식이 있을 때 컴파일되지 않습니다. instanceof 사슬은 마지막 `else`가 나머지를 모두 받아서, 새 종류를 추가해도 컴파일되고 조용히 `else`로 떨어집니다."
+    points:
+      - "switch는 모든 경우를 다뤘는지를 컴파일러가 검사해요 (sealed 타입을 `default` 없이 switch하면 빠뜨린 자식이 있을 때 컴파일 오류예요)"
+      - "instanceof 사슬은 그런 검사가 없어서 빠뜨린 경우가 있어도 컴파일되고 드러나지 않아요 (마지막 `else`가 나머지를 모두 받아요)"
   - key: q3
     text: "record 패턴으로 무엇을 할 수 있나요?"
+    answer: "타입을 확인하면서 record의 구성 요소를 변수로 바로 꺼낼 수 있습니다. `case Approved(String txId, long amount)`는 `Approved`인지 확인하고 `txId`와 `amount`를 한 번에 꺼냅니다. 꺼낸 변수는 `when` 가드에서 바로 쓸 수 있고, `instanceof`에도 쓰며, 구성 요소가 record면 안쪽까지 중첩해서 꺼냅니다."
+    points:
+      - "타입을 확인하면서 record의 구성 요소를 변수로 바로 꺼낼 수 있어요 (접근자를 따로 부르지 않아도 돼요)"
   - key: q4
     text: "세 가지를 함께 쓰면 무엇이 달라지나요?"
+    answer: "종류를 하나 추가했을 때 그 종류를 다루지 않은 모든 switch가 컴파일 오류로 드러납니다. sealed가 종류의 목록을 컴파일러에게 알려 주고, record가 종류마다의 데이터를 담고, switch가 빠뜨린 것이 없는지 검사하기 때문입니다. 다만 switch에 `default`를 넣으면 새 종류를 조용히 받아서 이 검사가 꺼지므로, sealed 타입의 switch에는 `default`를 쓰지 않습니다."
+    points:
+      - "종류를 하나 추가하면 그 종류를 다루지 않은 모든 switch가 컴파일 오류로 드러나요 (고칠 곳을 컴파일러가 알려 줘요)"
 questions:
   # ── 질문 1 ──
   - key: modern-sealed-permits
