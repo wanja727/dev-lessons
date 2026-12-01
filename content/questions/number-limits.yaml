@@ -39,8 +39,8 @@ coreQuestions:
     text: "BigDecimal 두 개가 같은 금액인지는 어떻게 비교하나요?"
     answer: "`compareTo`의 결과가 0인지로 비교합니다. `equals`는 소수 자릿수까지 같아야 true라서, 2.0과 2.00처럼 같은 금액도 다르다고 나오기 때문입니다."
     points:
-      - "`compareTo`의 결과가 0인지로 비교해요"
-      - "`equals`는 값뿐 아니라 소수 자릿수까지 같아야 true라서 쓰지 않아요 (예: 2.0과 2.00이 달라요)"
+      - "`compareTo`로 비교해요 (결과가 0인지를 봐요)"
+      - "`equals`는 값뿐 아니라 소수 자릿수까지 같아야 true예요 (그래서 쓰지 않아요. 예: 2.0과 2.00이 달라요)"
 questions:
   # ── 질문 1 ──
   - key: num-expire

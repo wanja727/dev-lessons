@@ -40,7 +40,7 @@ coreQuestions:
     answer: "세션을 만들지 않게 `STATELESS`로 두고, 요청마다 헤더의 토큰을 검증해 로그인 정보를 채우는 필터를 체인에 넣습니다. 서버가 로그인 상태를 기억하지 않아서, 클라이언트가 요청마다 토큰을 보냅니다."
     points:
       - "세션을 만들지 않게 설정해요 (`STATELESS`)"
-      - "요청마다 헤더의 토큰을 검증해 로그인 정보를 채우는 필터를 체인에 넣어요 (`Authorization` 헤더, `SecurityContextHolder`)"
+      - "토큰을 검증하는 필터를 체인에 넣어요 (요청마다 헤더의 토큰을 검증해 로그인 정보를 채워요. `Authorization` 헤더, `SecurityContextHolder`)"
 questions:
   # ── 질문 1 ──
   - key: sec-403

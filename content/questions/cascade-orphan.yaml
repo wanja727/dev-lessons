@@ -28,8 +28,8 @@ coreQuestions:
     text: "부모를 지우면 자식은 어떻게 되나요?"
     answer: "cascade REMOVE가 없으면 자식이 남은 부모는 지울 수 없습니다. 자식 행이 부모를 가리키고 있어서 외래 키 제약이 막기 때문입니다. cascade REMOVE를 붙이면 자식을 먼저 지운 뒤 부모를 지웁니다."
     points:
-      - "cascade REMOVE가 없으면 자식이 남은 부모는 외래 키 제약 때문에 지워지지 않아요 (삭제가 실패해요)"
-      - "cascade REMOVE가 있으면 자식을 먼저 지운 뒤 부모를 지워요"
+      - "cascade REMOVE가 없으면 자식이 남은 부모는 지워지지 않아요 (외래 키 제약이 막아서 삭제가 실패해요)"
+      - "cascade REMOVE가 있으면 자식도 함께 지워져요 (자식을 먼저 지운 뒤 부모를 지워요)"
   - key: q3
     text: "컬렉션에서 자식을 빼면 어떻게 되나요?"
     answer: "`orphanRemoval = true`면 뺀 자식이 DELETE되고, 없으면 아무 일도 없습니다. orphanRemoval은 부모와 연결이 끊긴 자식, 곧 고아를 지우라는 설정입니다."

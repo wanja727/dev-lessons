@@ -28,7 +28,7 @@ coreQuestions:
     text: "예외를 원하는 응답으로 바꾸려면 어떻게 하나요?"
     answer: "예외 종류마다 `@ExceptionHandler` 메서드를 두면, 그 메서드가 돌려준 값이 응답이 됩니다. 이 메서드들을 `@RestControllerAdvice` 클래스에 모으면 모든 컨트롤러에 적용됩니다."
     points:
-      - "예외 종류마다 `@ExceptionHandler` 메서드를 두면, 그 메서드가 돌려준 값이 응답이 돼요 (상태 코드와 본문)"
+      - "`@ExceptionHandler` 메서드를 두면, 그 메서드가 돌려준 값이 응답이 돼요 (예외 종류마다 둬요. 돌려준 값은 상태 코드와 본문이에요)"
       - "그 메서드를 `@RestControllerAdvice` 클래스에 두면 모든 컨트롤러에 적용돼요 (`@ControllerAdvice`)"
   - key: q3
     text: "잘못된 입력은 어떻게 막나요?"

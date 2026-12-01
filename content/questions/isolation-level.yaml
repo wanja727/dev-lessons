@@ -32,7 +32,7 @@ coreQuestions:
     points:
       - "READ COMMITTED는 Dirty Read를 막아요 (READ UNCOMMITTED는 셋 다 허용해요)"
       - "REPEATABLE READ는 Non-Repeatable Read까지 막아요"
-      - "SERIALIZABLE은 Phantom Read까지 셋 다 막아요"
+      - "SERIALIZABLE은 Phantom Read까지 막아요 (셋 다 막아요)"
   - key: q3
     text: "기본값인 READ COMMITTED에서는 무엇이 보이나요?"
     answer: "문장을 실행하는 순간까지 커밋된 값이 보입니다. 그래서 커밋 전 값은 보이지 않지만, 같은 트랜잭션 안에서도 문장마다 다른 값을 볼 수 있습니다."
