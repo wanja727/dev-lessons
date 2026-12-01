@@ -42,11 +42,11 @@ coreQuestions:
       - "바인딩으로 막아요. SQL의 모양과 값을 따로 보내서 입력이 늘 값으로만 들어가요 (`PreparedStatement`의 `?`)"
   - key: q4
     text: "로그인 쿠키와 토큰은 어떻게 지키나요?"
-    answer: "쿠키에 `HttpOnly`, `Secure`, `SameSite`를 붙여 자바스크립트가 읽지 못하고, HTTPS로만 가고, 다른 사이트에서 시작한 요청에는 실리지 않게 합니다. 토큰은 localStorage에 두면 XSS 한 번에 읽히므로 `HttpOnly` 쿠키에 둡니다."
+    answer: "쿠키에 `HttpOnly`, `Secure`, `SameSite`를 붙여 자바스크립트가 읽지 못하고, HTTPS로만 가고, 다른 사이트 요청에는 실리지 않게 합니다. 토큰은 localStorage에 두면 XSS 한 번에 읽힙니다. `HttpOnly` 쿠키에 두면 XSS에는 강하지만, 자동으로 실리니 CSRF를 따로 막아야 합니다."
     points:
       - "쿠키에 `HttpOnly`를 붙여 자바스크립트가 읽지 못하게 해요"
       - "쿠키에 `Secure`를 붙여 HTTPS로만 가게 하거나, `SameSite`를 붙여 다른 사이트에서 시작한 요청에는 실리지 않게 해요 (하나 이상 말하면 돼요)"
-      - "토큰은 localStorage에 두면 XSS 한 번에 읽혀요. 그래서 자바스크립트가 읽지 못하는 `HttpOnly` 쿠키에 둬요 (하나 이상 말하면 돼요)"
+      - "토큰을 localStorage에 두면 XSS 한 번에 읽혀요 (그래서 `HttpOnly` 쿠키에 두기도 해요. 그러면 XSS에는 강하지만 자동으로 실려서 CSRF를 따로 막아야 해요)"
 questions:
   # ── 질문 1 ──
   - key: sec-escape
