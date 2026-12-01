@@ -20,27 +20,27 @@ concepts:
 coreQuestions:
   - key: q1
     text: "상속을 테이블로 옮기는 방법은 무엇이 있나요?"
-    answer: "세 가지가 있습니다. 한 테이블에 모두 담는 SINGLE_TABLE, 부모와 자식 테이블을 나눠 같은 id로 잇는 JOINED, 자식마다 테이블을 따로 두는 TABLE_PER_CLASS입니다. `@Inheritance(strategy = ...)`로 고르고 기본값은 SINGLE_TABLE이며, SINGLE_TABLE은 `dtype` 컬럼으로 종류를 나누고 자식만의 컬럼은 NULL을 허용해야 합니다."
+    answer: "한 테이블에 모두 담는 SINGLE_TABLE, 부모와 자식 테이블을 나눠 조인으로 잇는 JOINED, 자식마다 테이블을 따로 두는 TABLE_PER_CLASS 세 가지가 있습니다. 기본값은 SINGLE_TABLE입니다."
     points:
       - "모든 자식을 한 테이블에 담는 SINGLE_TABLE이 있어요 (단일 테이블 전략)"
       - "부모와 자식 테이블을 나눠 조인으로 잇는 JOINED가 있어요 (조인 전략)"
       - "자식마다 테이블을 따로 두는 TABLE_PER_CLASS가 있어요 (구현 클래스마다 테이블 전략)"
   - key: q2
     text: "부모 타입으로 조회하면 SQL은 어떻게 다른가요?"
-    answer: "SINGLE_TABLE은 테이블 하나를 읽고, JOINED는 부모 테이블에 자식 테이블을 조인하고, TABLE_PER_CLASS는 자식 테이블을 UNION으로 모두 읽습니다. 그래서 기본은 SINGLE_TABLE을 쓰고, 자식 컬럼이 많고 NOT NULL 제약이 중요하면 JOINED를 씁니다. TABLE_PER_CLASS는 부모 타입 조회가 무거워서 쓰지 않습니다."
+    answer: "SINGLE_TABLE은 테이블 하나만 읽고, JOINED는 부모 테이블에 자식 테이블을 조인하고, TABLE_PER_CLASS는 자식 테이블을 UNION으로 합쳐 읽습니다. 그래서 조회가 무거운 TABLE_PER_CLASS는 쓰지 않습니다."
     points:
       - "SINGLE_TABLE은 테이블 하나만 읽어요"
       - "JOINED는 부모 테이블에 자식 테이블을 조인해요"
       - "TABLE_PER_CLASS는 자식 테이블을 UNION으로 합쳐 읽어요"
   - key: q3
     text: "값 타입(@Embeddable)은 무엇이고 테이블은 어떻게 되나요?"
-    answer: "주소처럼 여러 필드를 한 덩어리 값으로 묶은 클래스이고, 컬럼은 그것을 쓰는 엔티티의 테이블에 그대로 들어갑니다. `@Embeddable`로 정의하고 엔티티에서 `@Embedded`로 쓰며, 자기 id와 테이블이 없습니다. 같은 값 타입을 한 엔티티에 두 번 쓰면 `@AttributeOverride`로 컬럼 이름을 바꿉니다."
+    answer: "여러 필드를 한 덩어리 값으로 묶은 클래스입니다. 자기 테이블이 없고, 컬럼은 그것을 쓰는 엔티티의 테이블에 그대로 들어갑니다."
     points:
       - "여러 필드를 한 덩어리 값으로 묶은 클래스예요 (예: 주소, 금액)"
       - "자기 테이블이 따로 없고, 컬럼이 그것을 쓰는 엔티티의 테이블에 들어가요"
   - key: q4
     text: "값 타입은 왜 불변으로 만드나요?"
-    answer: "같은 값 객체를 두 엔티티가 함께 가리키면, 한쪽에서 바꿀 때 둘 다 바뀌기 때문입니다. 불변이면 바꾸는 방법이 새 객체를 넣는 것뿐이라, 한 엔티티의 값을 바꿔도 다른 엔티티는 원래 객체를 그대로 가집니다. Hibernate 6.2부터는 record를 `@Embeddable`로 써서 불변 값 타입을 만들 수 있습니다."
+    answer: "같은 값 객체를 두 엔티티가 함께 가리키면, 한쪽에서 바꿀 때 다른 쪽도 함께 바뀌기 때문입니다. 불변이면 바꿀 때 새 객체를 넣어야 해서 이런 일이 생기지 않습니다."
     points:
       - "같은 값 객체를 두 엔티티가 함께 가리키면, 한쪽에서 바꿀 때 다른 쪽도 함께 바뀌기 때문이에요 (공유된 객체를 고치는 부작용을 막아요)"
 questions:
