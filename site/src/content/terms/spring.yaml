@@ -1,0 +1,814 @@
+# 찾아보기 카드: 스프링
+# 형식: docs/lesson-data-format.md "찾아보기 카드"
+#
+# 카드는 레슨 본문에 이미 있는 내용만 짧게 옮긴다. 요약의 근거는 lesson과 at이 가리키는 질문의 본문이다.
+# at은 질문 id(q1~q6) 또는 practice(실무에서는)다. 레슨이나 질문이 없으면 빌드가 멈춘다.
+# 새 카드는 status: draft로 올리고, 레슨 본문에 대조해 검수한 뒤 reviewed로 바꾼다.
+# 2026-12-02에 스프링 레슨 16개로 만들었다(draft).
+course: 스프링
+terms:
+  # ── 서블릿과 톰캣 ──
+  - key: servlet-container
+    name: 서블릿 컨테이너
+    aliases: [servlet container, 톰캣, Tomcat, 내장 톰캣, embedded Tomcat]
+    summary: '연결을 받고 HTTP를 읽어 `HttpServletRequest`와 `HttpServletResponse`를 만든 뒤, 요청을 스레드에 맡겨 경로에 맞는 서블릿을 부르는 프로그램이에요. 톰캣이 대표적이에요. 스프링 부트는 톰캣을 라이브러리로 넣고 `main`에서 띄워서(내장 톰캣) jar 하나로 웹 서버까지 떠요.'
+    lesson: servlet-tomcat
+    at: q1
+    status: draft
+
+  - key: servlet
+    name: 서블릿
+    aliases: [Servlet, HttpServlet, doGet, doPost]
+    summary: '서블릿 컨테이너가 부르는, 요청 하나를 받아 응답을 쓰는 자바 객체예요. `HttpServlet`을 상속해 `doGet`, `doPost`를 오버라이딩하고, 요청이 오면 컨테이너가 `service`를 불러 HTTP 메서드에 맞는 메서드로 넘겨요. 스프링 MVC는 서블릿을 `DispatcherServlet` 하나만 등록해요.'
+    lesson: servlet-tomcat
+    at: q1
+    status: draft
+
+  - key: tomcat-request-thread
+    name: 톰캣 요청 스레드
+    aliases: [http-nio-exec, 요청당 스레드, thread per request]
+    summary: '톰캣 스레드 풀의 스레드 하나가 요청 하나를 받아 응답을 보낼 때까지 맡아요(이름은 `http-nio-8080-exec-1` 꼴). 한 요청의 필터, 컨트롤러, 서비스가 모두 같은 스레드에서 돌아서, 스프링은 트랜잭션과 로그인 정보를 `ThreadLocal`에 둬요. 일을 다른 스레드에 넘기면 그 값은 따라가지 않아요.'
+    lesson: servlet-tomcat
+    at: q2
+    status: draft
+
+  - key: tomcat-threads-max
+    name: server.tomcat.threads.max
+    aliases: [threads.max, max-connections, accept-count, 톰캣 스레드 수]
+    summary: '톰캣이 요청을 처리하는 스레드의 최대 수이고 기본값은 200이에요. 모두 바쁘면 새 요청은 에러 없이 스레드가 풀릴 때까지 기다리고, 연결은 `max-connections`(8192)까지 받아 둔 뒤 넘치면 `accept-count`(100) 대기열에서, 그것도 넘치면 거절돼요. 그래서 느린 외부 호출이 스레드를 모두 잡으면 상관없는 요청까지 느려지고, 타임아웃으로 막아요.'
+    lesson: servlet-tomcat
+    at: q3
+    also:
+      - { lesson: servlet-tomcat, at: practice }
+    status: draft
+
+  - key: servlet-lifecycle
+    name: 서블릿 생명주기
+    aliases: [servlet lifecycle, init(), destroy()]
+    summary: '서블릿은 요청마다 만들지 않고 하나만 만들어요. 처음 쓸 때 만들어 `init`을 한 번, 요청마다 `service`를, 끝날 때 `destroy`를 한 번 불러요. 여러 요청 스레드가 같은 객체를 함께 부르니, 필드에 요청마다 다른 값을 두면 다른 요청과 섞여요.'
+    lesson: servlet-tomcat
+    at: q4
+    status: draft
+
+  # ── 빈과 의존성 주입 ──
+  - key: spring-container
+    name: 스프링 컨테이너
+    aliases: [ApplicationContext, IoC 컨테이너, 스프링 빈, 빈, Bean]
+    summary: '클래스를 찾아 객체를 대신 만들고, 각 객체가 필요로 하는 다른 객체를 넣어 이어 주는 것이에요(`ApplicationContext`). 컨테이너가 만들고 관리하는 객체를 빈이라고 해요. 객체를 만들고 잇는 일을 내 코드가 아니라 컨테이너가 맡는 것을 제어의 역전(IoC)이라고 해요.'
+    lesson: spring-beans
+    at: q1
+    status: draft
+
+  - key: component
+    name: '@Component'
+    aliases: [컴포넌트 스캔, component scan, '@ComponentScan', '@Service', '@Repository', '@Controller', NoSuchBeanDefinitionException]
+    summary: '컨테이너는 `@SpringBootApplication`이 붙은 클래스의 패키지와 그 아래를 스캔해 `@Component`가 붙은 클래스를 빈으로 만들어요. `@Service`, `@Repository`, `@Controller`는 안쪽에 `@Component`가 붙어 있어 함께 찾혀요. 스캔 범위 밖의 패키지에 둔 클래스는 빈이 되지 않아, 주입하려는 곳에서 `NoSuchBeanDefinitionException`이 나요.'
+    lesson: spring-beans
+    at: q1
+    also:
+      - { lesson: spring-beans, at: practice }
+    status: draft
+
+  - key: bean-annotation
+    name: '@Bean'
+    aliases: ['@Configuration', proxyBeanMethods]
+    summary: '`@Configuration` 클래스의 `@Bean` 메서드가 돌려준 객체가 빈이 돼요. `Clock`처럼 `@Component`를 붙일 수 없는 라이브러리 클래스에 써요. `@Configuration` 클래스는 CGLIB로 감싸져서, `@Bean` 메서드를 여러 번 불러도 이미 만든 같은 빈을 돌려줘요.'
+    lesson: spring-beans
+    at: q1
+    also:
+      - { lesson: spring-beans, at: q4 }
+    status: draft
+
+  - key: constructor-injection
+    name: 생성자 주입
+    aliases: ['@Autowired', constructor injection, 필드 주입, 세터 주입]
+    summary: '필요한 빈을 생성자의 매개변수로 받는 방법이에요. 생성자가 하나면 `@Autowired`를 생략해요. 필드를 `final`로 둘 수 있고, 스프링 없이 `new`로 가짜를 넣어 테스트할 수 있고, 받을 빈이 없으면 앱이 뜰 때 바로 알려 줘요. 필드 주입은 컨테이너만 채울 수 있어서 `new`로 만든 객체에서는 그 필드가 null이에요.'
+    lesson: spring-beans
+    at: q2
+    status: draft
+
+  - key: bean-circular-reference
+    name: 빈 순환 참조
+    aliases: [BeanCurrentlyInCreationException]
+    summary: 'A와 B가 서로를 생성자로 받으면 어느 쪽도 먼저 만들 수 없어 앱이 뜨지 않아요(`BeanCurrentlyInCreationException`). 스프링 부트 2.6부터는 필드 주입이어도 순환을 기본으로 막아요. 두 클래스가 한 일을 나눠 가진 신호라서, 공통 부분을 새 클래스로 빼는 편이 나아요.'
+    lesson: spring-beans
+    at: q2
+    status: draft
+
+  - key: qualifier
+    name: '@Qualifier'
+    aliases: ['@Primary', NoUniqueBeanDefinitionException]
+    summary: '같은 타입의 빈이 둘이면 스프링은 아무거나 고르지 않고 `NoUniqueBeanDefinitionException`으로 앱을 띄우지 않아요. 구현 쪽에 `@Primary`를 붙이면 기본으로 그것이, 받는 쪽에 `@Qualifier("빈 이름")`을 적으면 그것이 먼저 들어가요. 모두 받으려면 `List`로 받아요.'
+    lesson: spring-beans
+    at: q3
+    status: draft
+
+  - key: singleton-scope
+    name: 싱글톤 스코프
+    aliases: [singleton scope, 싱글톤 빈]
+    summary: '따로 정하지 않으면 빈은 컨테이너에 하나만 만들어지고, 받는 모든 곳에 같은 객체가 들어가요. 서비스와 리포지토리는 요청마다 바뀌는 값을 갖지 않아서 하나면 돼요. 대신 여러 요청이 같은 객체를 동시에 쓰니 필드에 바뀌는 값을 두면 안 돼요.'
+    lesson: spring-beans
+    at: q4
+    also:
+      - { lesson: bean-lifecycle-scope, at: q3 }
+    status: draft
+
+  # ── 빈의 생명주기와 스코프 ──
+  - key: bean-lifecycle
+    name: 빈 생명주기
+    aliases: [bean lifecycle, '@PreDestroy', 초기화 콜백, 소멸 콜백, destroyMethod, InitializingBean, DisposableBean]
+    summary: '빈은 생성자로 만들고, `@Autowired` 필드와 세터에 주입하고, `@PostConstruct`를 한 번 부른 뒤 쓰여요. 컨테이너가 닫힐 때 `@PreDestroy`를 부르고, 정리는 만든 순서의 반대라서 다른 빈을 쓰는 쪽이 먼저 정리돼요. 프로세스를 강제로 죽이면(`kill -9`) `@PreDestroy`는 불리지 않아요.'
+    lesson: bean-lifecycle-scope
+    at: q1
+    status: draft
+
+  - key: post-construct
+    name: '@PostConstruct'
+    aliases: [PostConstruct]
+    summary: '모든 주입이 끝난 뒤 한 번 불려서, 받은 것을 써서 처음 할 일(캐시 채우기)을 둬요. 생성자 안에서는 필드 주입과 `@Value` 필드가 아직 채워지지 않아 null이나 0이에요. 여기서 예외가 나면 `BeanCreationException`으로 앱이 뜨지 않아요.'
+    lesson: bean-lifecycle-scope
+    at: q2
+    status: draft
+
+  - key: singleton-bean-field
+    name: 싱글톤 빈의 필드
+    aliases: [무상태 빈, stateless 빈, 빈 필드 공유]
+    summary: '싱글톤 빈은 모든 요청 스레드가 같은 객체를 써서, 필드에 바뀌는 값을 두면 `count++` 같은 값이 사라지고 다른 사용자의 값이 섞여요. 요청마다 다른 값은 매개변수와 지역 변수로 넘기고, 함께 세야 하면 `AtomicLong`이나 DB를 써요. 생성자로 받은 빈과 설정을 담은 `final` 필드는 괜찮아요.'
+    lesson: bean-lifecycle-scope
+    at: q3
+    also:
+      - { lesson: bean-lifecycle-scope, at: practice }
+    status: draft
+
+  - key: bean-scope
+    name: 빈 스코프
+    aliases: [bean scope, '@Scope', 프로토타입 스코프, prototype scope, request 스코프, '@RequestScope', session 스코프, ObjectProvider]
+    summary: '빈이 몇 개 만들어지고 얼마나 사는지예요. 기본은 싱글톤이고, prototype은 꺼낼 때마다, request는 HTTP 요청마다, session은 세션마다 새로 만들어요. 프로토타입 빈을 싱글톤의 생성자로 받으면 한 번만 만들어지니, 매번 새로 받으려면 `ObjectProvider`의 `getObject()`로 꺼내요.'
+    lesson: bean-lifecycle-scope
+    at: q4
+    status: draft
+
+  - key: application-runner
+    name: ApplicationRunner
+    aliases: [앱 시작 후 실행]
+    summary: '모든 빈의 `@PostConstruct`가 끝나고 컨텍스트가 다 뜬 뒤에 불려요. 웹 앱이라면 요청을 받기 직전이에요. 받은 빈으로 혼자 준비하는 일은 `@PostConstruct`에, 외부 서버 연결 확인처럼 앱 전체가 뜬 뒤에 할 일은 `ApplicationRunner`에 둬요.'
+    lesson: bean-lifecycle-scope
+    at: practice
+    status: draft
+
+  # ── 스프링 부트의 자동 설정 ──
+  - key: auto-configuration
+    name: 자동 설정
+    aliases: [auto-configuration, 자동 구성, '@EnableAutoConfiguration', AutoConfiguration.imports, spring-boot-autoconfigure]
+    summary: '`@EnableAutoConfiguration`이 `spring-boot-autoconfigure` jar의 `AutoConfiguration.imports`에 적힌 자동 설정 클래스들을 읽고, 조건이 맞는 것의 빈을 만들어요. 그래서 의존성만 넣어도 `jacksonObjectMapper`, `dispatcherServlet` 같은 빈이 생겨요. 컨트롤러 하나만 넣은 앱에도 빈이 190개가 넘었어요.'
+    lesson: spring-boot-auto-config
+    at: q1
+    status: draft
+
+  - key: spring-boot-application
+    name: '@SpringBootApplication'
+    aliases: ['@SpringBootConfiguration']
+    summary: '`@SpringBootConfiguration`, `@ComponentScan`, `@EnableAutoConfiguration` 세 어노테이션을 합친 것이에요. 이 클래스의 패키지와 그 아래를 스캔하고 자동 설정을 켜요. 그래서 메인 클래스는 다른 클래스들보다 위의 패키지(루트 패키지)에 둬요.'
+    lesson: spring-boot-auto-config
+    at: q1
+    also:
+      - { lesson: spring-beans, at: practice }
+    status: draft
+
+  - key: starter
+    name: 스타터
+    aliases: [starter, spring-boot-starter, spring-boot-starter-web]
+    summary: '함께 쓰는 라이브러리를 버전까지 맞춰 한 줄로 가져오는 묶음이에요. `spring-boot-starter-web`을 넣으면 스프링 MVC, 내장 톰캣, 잭슨이 함께 들어와요. 스타터 jar 안에는 클래스가 거의 없고, 빈을 만드는 코드는 자동 설정 클래스에 있어요.'
+    lesson: spring-boot-auto-config
+    at: q1
+    status: draft
+
+  - key: conditional-on-missing-bean
+    name: '@ConditionalOnMissingBean'
+    aliases: ['@ConditionalOnClass', '@ConditionalOnProperty', 조건부 빈]
+    summary: '자동 설정 클래스마다 붙은 조건이에요. `@ConditionalOnClass`는 필요한 클래스가 클래스패스에 있을 때, `@ConditionalOnMissingBean`은 같은 타입의 빈이 아직 없을 때, `@ConditionalOnProperty`는 설정 값이 맞을 때 빈을 만들어요. 그래서 내가 같은 타입의 빈을 만들면 자동 설정은 물러나고 빈이 둘이 되지 않아요.'
+    lesson: spring-boot-auto-config
+    at: q2
+    also:
+      - { lesson: spring-boot-auto-config, at: q3 }
+    status: draft
+
+  - key: condition-report
+    name: 조건 평가 보고서
+    aliases: [condition evaluation report, '--debug', 'debug: true', /actuator/conditions]
+    summary: '자동 설정마다 조건을 따져 켜진 것과 이유, 빠진 것과 이유를 남긴 보고서예요. `debug: true`를 적거나 `--debug`로 띄우면 시작 로그에 나오고, 운영 중인 서버라면 액추에이터의 `/actuator/conditions`로 봐요. "왜 이 빈이 없지?"가 궁금할 때 봐요.'
+    lesson: spring-boot-auto-config
+    at: q2
+    also:
+      - { lesson: spring-boot-auto-config, at: practice }
+    status: draft
+
+  - key: object-mapper-bean
+    name: ObjectMapper 빈
+    aliases: [ObjectMapper, spring.jackson, 내 ObjectMapper]
+    summary: '내가 `ObjectMapper` 빈을 만들면 자동 설정은 `@ConditionalOnMissingBean` 때문에 물러나서 내 빈 하나만 쓰여요. 대신 자동 설정이 해 주던 일도 사라져서 `spring.jackson.*` 값이 적용되지 않고, 날짜 모듈이 없어 `LocalDate`를 쓰면 500이 나요. 날짜 형식 하나를 바꾸려면 빈을 만들지 말고 설정 값이나 커스터마이저를 써요.'
+    lesson: spring-boot-auto-config
+    at: q3
+    also:
+      - { lesson: spring-boot-auto-config, at: practice }
+    status: draft
+
+  - key: auto-config-customize
+    name: 자동 설정 바꾸기
+    aliases: [커스터마이저, customizer, Jackson2ObjectMapperBuilderCustomizer, exclude, 자동 설정 끄기]
+    summary: '먼저 설정 값(`spring.jackson.*` 등)으로 바꾸고, 설정 목록에 없으면 커스터마이저 빈으로 자동 설정 위에 조금 더해요. 이 두 방법은 자동 설정이 해 주던 일이 모두 남아요. 그래도 안 되면 내 빈을 만들고, 자동 설정 하나가 아예 필요 없으면 `exclude`로 꺼요.'
+    lesson: spring-boot-auto-config
+    at: q4
+    status: draft
+
+  # ── 설정과 프로파일 ──
+  - key: environment
+    name: Environment
+    aliases: [PropertySource, 외부 설정, externalized configuration, 설정 값 출처]
+    summary: '스프링 부트는 `application.yml`, 프로파일 파일, 환경 변수, 시스템 속성(`-D`), 실행 인자(`--`)에서 설정 값을 읽어 `Environment` 하나에 출처(`PropertySource`)별로 쌓아요. `@Value`, `@ConfigurationProperties`, 자동 설정은 출처를 모른 채 키 이름으로 꺼내요. 그래서 코드를 고치지 않고 띄우는 방법만 바꿔 값을 바꿀 수 있어요.'
+    lesson: config-profiles
+    at: q1
+    status: draft
+
+  - key: relaxed-binding
+    name: 느슨한 바인딩
+    aliases: [relaxed binding]
+    summary: '환경 변수 이름에는 점을 쓸 수 없어서 `payment.pg.url`은 `PAYMENT_PG_URL`로 적어요. 점은 밑줄로, 하이픈은 지우고, 모두 대문자로 바꾼 이름을 스프링이 거꾸로 맞춰 읽어 줘요. `@Value`도 느슨한 바인딩을 해서, 키는 소문자와 하이픈 모양으로 적으라고 권해요.'
+    lesson: config-profiles
+    at: q1
+    also:
+      - { lesson: config-profiles, at: q4 }
+    status: draft
+
+  - key: property-order
+    name: 설정 우선순위
+    aliases: [설정 값 우선순위, property 우선순위]
+    summary: '같은 키는 실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 `application.yml` 순서로 앞의 것이 이기고, jar 밖의 파일이 jar 안의 파일을 이겨요. 밖에서 넣는 값일수록 이겨요. 규칙은 키마다 따로 적용돼서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어써요.'
+    lesson: config-profiles
+    at: q2
+    status: draft
+
+  - key: profile
+    name: 프로파일
+    aliases: [profile, spring.profiles.active, SPRING_PROFILES_ACTIVE, application-local.yml]
+    summary: '환경마다 다른 설정을 나누는 방법이에요. `application.yml`에 공통 값을, `application-local.yml` 같은 프로파일 파일에 다른 값만 두고 `spring.profiles.active=local`로 켜면 그 파일이 기본 파일 위에 키마다 덮어써져요. 켜는 값도 설정 값이라 운영 서버에서는 보통 환경 변수 `SPRING_PROFILES_ACTIVE=prod`로 켜요.'
+    lesson: config-profiles
+    at: q3
+    status: draft
+
+  - key: profile-annotation
+    name: '@Profile'
+    aliases: ['@Profile("local")']
+    summary: '`@Profile("local")`이 붙은 빈은 그 프로파일이 켜졌을 때만, `@Profile("!local")`은 아닐 때만 만들어져요. 둘 가운데 하나만 빈이 되니 같은 타입이 둘이 되지 않아요. 로컬에서는 실제 결제가 나가지 않는 가짜 클라이언트를 넣는 것처럼, 값이 아니라 구현을 환경마다 바꿀 수 있어요.'
+    lesson: config-profiles
+    at: q3
+    status: draft
+
+  - key: configuration-properties
+    name: '@ConfigurationProperties'
+    aliases: ['@ConfigurationPropertiesScan', '@Validated', 설정 바인딩]
+    summary: '접두사 아래 설정 값을 record 하나에 이름대로 받아요. `2s` 같은 값은 `Duration`으로 바뀌고, 바꿀 수 없는 값이나 `@Validated`와 `@NotBlank` 위반이면 앱이 뜰 때 실패해요. record라서 실행 중에 바뀌지 않고, 이름이 필드에 묶여 있어 키 오타도 줄어요.'
+    lesson: config-profiles
+    at: q4
+    also:
+      - { lesson: config-profiles, at: practice }
+    status: draft
+
+  - key: value-annotation
+    name: '@Value'
+    aliases: [placeholder, 자리 표시자, Could not resolve placeholder]
+    summary: '설정 값을 하나씩 받아요(`@Value("${...}")`). 기본값을 붙이면 키 이름이 틀려도 조용히 기본값이 들어가서 실수를 늦게 알아채요. 기본값이 없으면 시작할 때 "Could not resolve placeholder"로 실패해서 바로 알아요. 묶음으로 받거나 타입과 검증이 필요하면 `@ConfigurationProperties`를 써요.'
+    lesson: config-profiles
+    at: q4
+    also:
+      - { lesson: config-profiles, at: practice }
+    status: draft
+
+  # ── 스프링 MVC 요청 흐름 ──
+  - key: dispatcher-servlet
+    name: DispatcherServlet
+    aliases: [디스패처 서블릿, 스프링 MVC, Spring MVC, 스프링 MVC 요청 흐름]
+    summary: '스프링 MVC가 톰캣에 등록하는 서블릿 하나예요. 모든 경로(`/`)의 요청을 받아, 앱이 뜰 때 만든 경로와 메서드의 표에서 맞는 컨트롤러 메서드를 찾아 불러요. 컨트롤러는 서블릿이 아니라 `DispatcherServlet`이 부르는 보통 객체예요.'
+    lesson: spring-mvc-flow
+    at: q1
+    also:
+      - { lesson: servlet-tomcat, at: q1 }
+    status: draft
+
+  - key: handler-mapping
+    name: 핸들러 매핑
+    aliases: [HandlerMapping, RequestMappingHandlerMapping, 핸들러 어댑터, HandlerAdapter, '@RequestMapping', '@GetMapping', '@PostMapping']
+    summary: '앱이 뜰 때 `RequestMappingHandlerMapping`이 `@GetMapping`, `@PostMapping`을 읽어 경로와 메서드의 표를 만들고, 요청이 오면 맞는 메서드를 찾아요. 찾은 메서드를 실제로 부르는 것은 핸들러 어댑터예요. 경로가 표에 없으면 404, 경로는 있지만 HTTP 메서드가 다르면 405이고, 둘 다 컨트롤러는 불리지 않아요.'
+    lesson: spring-mvc-flow
+    at: q1
+    status: draft
+
+  - key: argument-resolver
+    name: 인자 리졸버
+    aliases: [argument resolver, '@PathVariable', '@RequestParam']
+    summary: '핸들러 어댑터가 메서드를 부르기 전에, 인자마다 맞는 리졸버가 요청에서 값을 꺼내 인자의 타입으로 바꿔 넣어요. `@PathVariable`은 경로, `@RequestParam`은 쿼리 문자열에서 꺼내 `long`이나 enum으로 바꿔요. 바꾸지 못하거나 꼭 있어야 하는 `@RequestParam`이 없으면 컨트롤러를 부르기 전에 400이에요.'
+    lesson: spring-mvc-flow
+    at: q2
+    status: draft
+
+  - key: request-body
+    name: '@RequestBody'
+    aliases: [RequestBody]
+    summary: '메시지 컨버터(잭슨)가 본문 JSON을 객체로 바꿔 넣어요. JSON에 없는 `int` 필드는 0, 모르는 필드는 조용히 무시되고, JSON 문법이 틀리면 400이에요. 엔티티로 받으면 클라이언트가 보낸 `id`와 상태까지 들어가니, 받을 필드만 가진 record로 받아요.'
+    lesson: spring-mvc-flow
+    at: q2
+    also:
+      - { lesson: spring-mvc-flow, at: practice }
+    status: draft
+
+  - key: message-converter
+    name: 메시지 컨버터
+    aliases: [HttpMessageConverter, message converter]
+    summary: '`@RequestBody`의 본문을 객체로 바꾸고, 반환 값을 응답 본문에 쓰는 것이에요. 반환 타입과 요청의 `Accept` 헤더로 컨버터를 골라서, 객체는 잭슨이 `application/json`으로, `String`은 `text/plain`으로 글자 그대로 써요. 원하는 형식을 만들 컨버터가 없으면 406이에요.'
+    lesson: spring-mvc-flow
+    at: q3
+    also:
+      - { lesson: spring-mvc-flow, at: q2 }
+    status: draft
+
+  - key: rest-controller
+    name: '@RestController'
+    aliases: [RestController, '@ResponseBody']
+    summary: '`@Controller`와 `@ResponseBody`를 합친 어노테이션으로, 모든 메서드의 반환 값을 응답 본문으로 써요. `@ResponseBody` 없는 `@Controller`가 문자열을 돌려주면 스프링은 그것을 뷰 이름으로 보고 템플릿을 찾아요. 그래서 JSON API에 `@Controller`를 쓰면 뷰를 찾다 실패해요.'
+    lesson: spring-mvc-flow
+    at: q3
+    status: draft
+
+  - key: response-entity
+    name: ResponseEntity
+    aliases: [ResponseEntity.created]
+    summary: '본문과 함께 상태 코드와 헤더를 정할 수 있는 반환 타입이에요. 아무것도 정하지 않으면 200이에요. 새로 만든 자원은 `ResponseEntity.created`로 `201 Created`와 그 주소를 담은 `Location` 헤더를 돌려줘요.'
+    lesson: spring-mvc-flow
+    at: q3
+    also:
+      - { lesson: spring-mvc-flow, at: practice }
+    status: draft
+
+  # ── 필터와 인터셉터 ──
+  - key: filter
+    name: 필터
+    aliases: [Filter, 서블릿 필터, servlet filter, chain.doFilter, doFilter, FilterRegistrationBean]
+    summary: '서블릿 규약의 기능이라 톰캣이 `DispatcherServlet`을 부르기 전후에 불러요. `chain.doFilter`의 앞과 뒤가 끼어드는 자리이고, 부르지 않고 응답을 쓰면 요청이 거기서 멈춰요. `@Component`를 붙인 `Filter` 빈은 모든 경로에, `FilterRegistrationBean`이면 정한 경로와 순서로 등록돼요.'
+    lesson: filter-interceptor
+    at: q1
+    also:
+      - { lesson: filter-interceptor, at: q2 }
+    status: draft
+
+  - key: interceptor
+    name: 인터셉터
+    aliases: [Interceptor, HandlerInterceptor, preHandle, addInterceptors, WebMvcConfigurer, addPathPatterns, excludePathPatterns]
+    summary: '스프링 MVC의 기능이라 `DispatcherServlet`이 부를 메서드를 찾은 뒤 컨트롤러 전후에 불러요(`preHandle`, `postHandle`, `afterCompletion`). `preHandle`이 `false`를 돌려주면 거기서 멈춰요. `WebMvcConfigurer.addInterceptors`에 등록해야 하고, `@Component`만 붙이면 에러 없이 한 번도 불리지 않아요.'
+    lesson: filter-interceptor
+    at: q1
+    also:
+      - { lesson: filter-interceptor, at: q2 }
+    status: draft
+
+  - key: filter-vs-interceptor
+    name: 필터와 인터셉터의 차이
+    aliases: [필터 vs 인터셉터, 인터셉터 vs 필터]
+    summary: '모든 요청에 똑같이 할 일은 필터에, 부를 메서드를 보고 다르게 할 일은 인터셉터에 둬요. 필터는 `DispatcherServlet` 바깥이라 없는 경로까지 모든 요청에 걸리고 요청 객체를 감쌀 수 있어요. 인터셉터는 핸들러 매핑이 메서드를 찾은 뒤에만 불리지만, 부를 메서드와 그 어노테이션을 알아요.'
+    lesson: filter-interceptor
+    at: q3
+    also:
+      - { lesson: filter-interceptor, at: q1 }
+    status: draft
+
+  - key: after-completion
+    name: afterCompletion
+    aliases: [postHandle]
+    summary: '컨트롤러에서 예외가 나면 `postHandle`은 건너뛰고 `afterCompletion`은 예외를 받아 불려요. `postHandle`은 컨트롤러가 정상으로 끝났을 때만 불려요. 그래서 처리 시간 기록처럼 끝나면 꼭 할 일은 `afterCompletion`이나 필터의 `finally`에 둬요.'
+    lesson: filter-interceptor
+    at: q4
+    status: draft
+
+  - key: once-per-request-filter
+    name: OncePerRequestFilter
+    summary: '요청 하나에 한 번만 불리게 해 주는, 스프링이 주는 필터의 바탕 클래스예요. 처리하지 못한 예외가 나면 톰캣이 요청을 `/error`로 다시 보내서, 에러 디스패치에도 걸린 일반 `Filter`는 두 번 불려요. 처리 시간 기록이 두 줄 남거나 추적 id가 두 번 붙는 일을 막아 줘요.'
+    lesson: filter-interceptor
+    at: practice
+    status: draft
+
+  # ── 예외 처리와 검증 ──
+  - key: basic-error-controller
+    name: 기본 에러 응답
+    aliases: [BasicErrorController, /error, server.error.include-message]
+    summary: '처리하지 않은 내 예외는 모두 500이 되고, 톰캣이 요청을 `/error`로 다시 보내 스프링 부트의 `BasicErrorController`가 `timestamp`, `status`, `error`, `path`를 담은 JSON을 써요. 예외 메시지는 기본으로 넣지 않아요. 타입 변환 실패 같은 스프링 MVC의 예외는 스프링이 뜻을 알아서 400 같은 4xx로 바꿔요.'
+    lesson: exception-validation
+    at: q1
+    status: draft
+
+  - key: response-status
+    name: '@ResponseStatus'
+    aliases: [ResponseStatus]
+    summary: '예외 클래스에 `@ResponseStatus(HttpStatus.NOT_FOUND)`를 붙이면 그 예외는 404가 돼요. 간단하지만 본문 모양을 정할 수 없고, 예외 클래스가 HTTP를 알게 돼요. 그래서 예외는 `@RestControllerAdvice`와 `@ExceptionHandler`로 바꾸는 편을 써요.'
+    lesson: exception-validation
+    at: q1
+    also:
+      - { lesson: exception-validation, at: q2 }
+    status: draft
+
+  - key: controller-advice
+    name: '@ControllerAdvice'
+    aliases: ['@RestControllerAdvice', 컨트롤러 어드바이스, 전역 예외 처리]
+    summary: '모든 컨트롤러에 걸리는 예외 처리 모음이에요. `@RestControllerAdvice` 클래스에 예외마다 `@ExceptionHandler` 메서드를 두면, 컨트롤러는 예외를 던지기만 하고 상태 코드와 본문은 한 곳에서 정해요. `DispatcherServlet` 안에서 동작해서 필터에서 난 예외는 잡지 못해요.'
+    lesson: exception-validation
+    at: q2
+    status: draft
+
+  - key: exception-handler
+    name: '@ExceptionHandler'
+    aliases: [ExceptionHandler, 예외 핸들러]
+    summary: '컨트롤러가 그 예외를 던지면 이 메서드가 대신 응답을 만들어요. 돌려준 값(`ProblemDetail`, `ResponseEntity`)은 메시지 컨버터가 본문에 써요. 핸들러가 여럿이면 던진 예외와 가장 가까운 타입의 것이 골라지고, 컨트롤러 안의 핸들러가 어드바이스보다 먼저예요.'
+    lesson: exception-validation
+    at: q2
+    status: draft
+
+  - key: valid
+    name: '@Valid'
+    aliases: [Valid, Bean Validation, 검증 어노테이션, MethodArgumentNotValidException, spring-boot-starter-validation, 입력 검증]
+    summary: '요청 record의 필드에 `@NotBlank`, `@Email`, `@Min` 같은 검증 어노테이션을 붙이고 인자에 `@Valid`를 붙여요. 걸리면 `MethodArgumentNotValidException`으로 컨트롤러를 부르기 전에 400이에요. `@Valid`를 빠뜨리거나 `spring-boot-starter-validation`이 없으면 어노테이션이 있어도 검사하지 않아요.'
+    lesson: exception-validation
+    at: q3
+    also:
+      - { lesson: exception-validation, at: practice }
+    status: draft
+
+  - key: not-blank
+    name: '@NotBlank'
+    aliases: ['@NotNull', '@NotEmpty']
+    summary: '`@NotNull`은 null만, `@NotEmpty`는 빈 문자열까지, `@NotBlank`는 공백만 있는 문자열까지 막아요. 이름, 이메일 같은 글자 입력에는 보통 `@NotBlank`를 써요. `int` 필드는 null이 될 수 없어서 빠진 것을 막으려면 `Integer`로 받아요.'
+    lesson: exception-validation
+    at: q3
+    status: draft
+
+  - key: problem-detail
+    name: ProblemDetail
+    aliases: [RFC 9457, application/problem+json, 에러 응답 형식, ResponseEntityExceptionHandler, spring.mvc.problemdetails.enabled]
+    summary: '스프링이 지원하는 표준 에러 형식(RFC 9457)으로, `type`, `title`, `status`, `detail`, `instance`를 갖고 `application/problem+json`으로 나가요. 내 예외부터 마지막 `Exception` 그물까지 어드바이스에서 이 형식으로 바꾸고, 예외 메시지와 스택 트레이스는 로그에만 남겨요. 스프링 MVC의 예외는 `ResponseEntityExceptionHandler`를 상속하거나 `spring.mvc.problemdetails.enabled=true`로 이 형식이 돼요.'
+    lesson: exception-validation
+    at: q4
+    also:
+      - { lesson: exception-validation, at: practice }
+    status: draft
+
+  # ── AOP ──
+  - key: aop
+    name: AOP
+    aliases: [관점 지향 프로그래밍, aspect oriented programming, 애스펙트, '@Aspect', 어드바이스, advice, 포인트컷, pointcut, 조인 포인트, join point, spring-boot-starter-aop]
+    summary: '공통 기능을 애스펙트 한 클래스에 모아, 서비스 코드를 고치지 않고 더하는 방법이에요. 끼워 넣을 코드가 어드바이스, 걸 곳을 고르는 식이 포인트컷, 걸린 메서드 호출 하나가 조인 포인트예요. 스프링은 그 빈 대신 프록시를 넣고, 다른 빈이 부르면 프록시가 어드바이스를 실행한 뒤 원래 객체를 불러요.'
+    lesson: aop-audit
+    at: q1
+    status: draft
+
+  - key: around-advice
+    name: '@Around'
+    aliases: [proceed(), ProceedingJoinPoint, '@Before', '@After', '@AfterReturning', '@AfterThrowing', 어드바이스 종류]
+    summary: '메서드의 앞뒤를 모두 감싸는 어드바이스로, 안에서 `proceed()`를 불러야 원래 메서드가 실행돼요. `proceed()`를 부르지 않으면 원래 메서드는 실행되지 않고, 다른 값을 돌려주면 호출한 쪽은 그 값을 받아요. 그 밖에 `@Before`(전), `@AfterReturning`(정상 뒤), `@AfterThrowing`(예외 뒤), `@After`(어느 쪽이든 뒤)가 있어요.'
+    lesson: aop-audit
+    at: q1
+    also:
+      - { lesson: aop-audit, at: q4 }
+    status: draft
+
+  - key: cglib-proxy
+    name: CGLIB 프록시
+    aliases: [CGLIB, SpringCGLIB, spring.aop.proxy-target-class]
+    summary: '스프링 부트가 기본으로 만드는 프록시로, 원래 클래스를 상속해 메서드를 오버라이딩한 하위 클래스예요(`LimitService$$SpringCGLIB$$0`). 그래서 오버라이딩할 수 없는 `final` 메서드와 `private` 메서드에는 에러 없이 어드바이스가 걸리지 않고, `final` 클래스는 프록시를 만들지 못해 앱이 뜨지 않아요. 인터페이스가 있어도 CGLIB을 쓰는 것은 `spring.aop.proxy-target-class=true`가 기본이라서예요.'
+    lesson: aop-audit
+    at: q2
+    status: draft
+
+  - key: self-invocation
+    name: 내부 호출
+    aliases: [self-invocation, 셀프 인보케이션, this 호출, AopContext.currentProxy]
+    summary: '원래 객체 안에서 `this.method()`로 부르면 프록시를 거치지 않아 그 메서드의 어드바이스가 실행되지 않아요. 프록시는 밖에서 들어오는 호출만 가로챌 수 있어요. 기능이 걸려야 할 메서드를 다른 빈으로 옮겨 그 빈을 받아 부르면 고쳐지고, `@Transactional`과 `@Async`도 같은 이유로 빠져요.'
+    lesson: aop-audit
+    at: q3
+    also:
+      - { lesson: transactional-proxy, at: q2 }
+      - { lesson: spring-async, at: q1 }
+    status: draft
+
+  - key: aspect-order
+    name: 애스펙트 순서
+    aliases: ['@Order', 어드바이스 순서]
+    summary: '애스펙트가 여럿이면 `@Order` 값이 작은 것이 바깥에서 먼저 시작하고 마지막에 끝나요. 프록시가 어드바이스를 양파 껍질처럼 겹겹이 감싸기 때문이에요. 순서를 적지 않으면 정해지지 않고, 감사 로그가 `@Transactional` 안쪽이면 롤백될 때 기록도 함께 사라져요.'
+    lesson: aop-audit
+    at: q4
+    status: draft
+
+  # ── @Transactional ──
+  - key: transactional
+    name: '@Transactional'
+    aliases: [Transactional, 트랜잭션 프록시, 선언적 트랜잭션, TransactionInterceptor]
+    summary: '빈 앞의 프록시(`TransactionInterceptor`)가 메서드를 부르기 전에 트랜잭션을 시작하고, 정상으로 끝나면 커밋, 런타임 예외가 나면 롤백해요. 시작할 때 풀에서 커넥션을 빌려 자동 커밋을 끄고 지금 스레드에 묶어 둬요. 메서드 안의 리포지토리들이 그 커넥션을 함께 써서 하나의 트랜잭션이 돼요.'
+    lesson: transactional-proxy
+    at: q1
+    status: draft
+
+  - key: transactional-self-invocation
+    name: '@Transactional 내부 호출'
+    aliases: [트랜잭션 내부 호출]
+    summary: '같은 클래스 안에서 `this.addPoint()`로 부르면 프록시를 거치지 않아 `@Transactional`이 읽히지 않아요. 예외도 경고도 없고, JPA는 커밋할 때 변경을 반영하니 값이 그대로 남아요. 바깥 메서드에 `@Transactional`을 붙이면 둘이 한 트랜잭션이 되고, 다른 빈으로 나누면 프록시를 거쳐 적용되지만 앞의 일은 이미 따로 커밋돼요.'
+    lesson: transactional-proxy
+    at: q2
+    also:
+      - { lesson: aop-audit, at: q3 }
+    status: draft
+
+  - key: transactional-target
+    name: '@Transactional이 걸리는 메서드'
+    aliases: [트랜잭션 적용 범위, '@Transactional private', '@Transactional final']
+    summary: '프록시를 거쳐 밖에서 부르는, 오버라이딩할 수 있는 메서드에 붙여야 걸려요. `final`과 `private` 메서드에는 걸리지 않고, 스프링 6.0부터는 CGLIB 프록시에서 `protected`와 패키지 접근 메서드에도 걸려요. 클래스에 붙이면 모든 메서드에 걸리고, 메서드에 붙인 것이 먼저예요.'
+    lesson: transactional-proxy
+    at: q3
+    status: draft
+
+  - key: transaction-template
+    name: TransactionTemplate
+    aliases: [프로그래밍 방식 트랜잭션, programmatic transaction, executeWithoutResult]
+    summary: '람다를 넘기면 프록시 없이 트랜잭션 매니저를 직접 불러, 그 람다만 트랜잭션 안에서 돌려요. 메서드의 일부만 묶거나(외부 호출은 밖에) 한 메서드에서 여러 번 나눠 열 때 써요. 프록시를 거치지 않아 같은 클래스 안에서도 내부 호출 문제가 없어요.'
+    lesson: transactional-proxy
+    at: q4
+    status: draft
+
+  - key: external-call-in-tx
+    name: 트랜잭션 안의 외부 호출
+    aliases: [외부 API 트랜잭션]
+    summary: '트랜잭션이 열려 있는 동안은 SQL을 보내지 않아도 커넥션 하나를 쥐고 있어요. 외부 결제 API가 5초씩 걸리고 요청이 몰리면 풀이 바닥나요. DB 작업만 짧은 트랜잭션으로 묶고 외부 호출은 밖에 둬요.'
+    lesson: transactional-proxy
+    at: practice
+    also:
+      - { lesson: transactional-proxy, at: q4 }
+    status: draft
+
+  # ── 트랜잭션 전파와 롤백 규칙 ──
+  - key: propagation
+    name: 트랜잭션 전파
+    aliases: [propagation, 전파, REQUIRED, Propagation.REQUIRED, SUPPORTS, MANDATORY, NOT_SUPPORTED, NEVER, NESTED]
+    summary: '이미 트랜잭션이 열려 있을 때 새로 부른 `@Transactional` 메서드가 어떻게 할지 정하는 설정이에요. 기본값 `REQUIRED`는 열려 있으면 합류하고 없으면 새로 열어서, 커넥션도 트랜잭션도 하나이고 커밋은 가장 바깥이 끝날 때 한 번이에요. 그 밖에 `REQUIRES_NEW`, `SUPPORTS`, `MANDATORY`, `NOT_SUPPORTED`, `NEVER`, `NESTED`가 있어요.'
+    lesson: tx-propagation
+    at: q1
+    also:
+      - { lesson: tx-propagation, at: q2 }
+    status: draft
+
+  - key: unexpected-rollback
+    name: UnexpectedRollbackException
+    aliases: [rollback-only, 롤백 전용]
+    summary: '합류한 안쪽 `@Transactional` 메서드의 프록시를 런타임 예외가 지나가면 트랜잭션 전체가 rollback-only로 표시돼요. 바깥이 그 예외를 잡고 정상으로 끝나도 커밋 대신 롤백하고 `UnexpectedRollbackException`을 던져요. Spring Data 리포지토리의 `save`도 `@Transactional`이라, 거기서 난 중복 키 예외를 잡아도 같아요.'
+    lesson: tx-propagation
+    at: q1
+    also:
+      - { lesson: tx-propagation, at: q4 }
+    status: draft
+
+  - key: requires-new
+    name: REQUIRES_NEW
+    aliases: [Propagation.REQUIRES_NEW]
+    summary: '열린 바깥 트랜잭션을 잠시 멈추고 새 커넥션으로 따로 트랜잭션을 열어요. 안쪽이 롤백돼도 바깥은 커밋할 수 있고, 안쪽이 먼저 커밋되면 바깥이 롤백돼도 남아서 실패한 시도의 감사 기록에 써요. 커넥션을 하나 더 쓰니 반복문 안에서 부르면 풀이 바닥날 수 있어요.'
+    lesson: tx-propagation
+    at: q2
+    also:
+      - { lesson: tx-propagation, at: practice }
+    status: draft
+
+  - key: rollback-rules
+    name: 롤백 규칙
+    aliases: [rollbackFor, noRollbackFor, 체크 예외 롤백]
+    summary: '기본으로 `RuntimeException`과 그 하위, `Error`에만 롤백하고, 체크 예외(`IOException`, 내가 만든 `Exception` 하위)는 예외가 나도 커밋해요. 체크 예외에도 롤백하려면 `rollbackFor = Exception.class`를, 롤백하지 않을 런타임 예외는 `noRollbackFor`를 적어요.'
+    lesson: tx-propagation
+    at: q3
+    status: draft
+
+  - key: catch-in-transactional
+    name: 트랜잭션 안에서 예외 잡기
+    aliases: [트랜잭션 예외 삼키기, setRollbackOnly, TransactionAspectSupport]
+    summary: '`@Transactional` 메서드 안에서 예외를 잡고 다시 던지지 않으면 프록시는 실패를 몰라 커밋하고, 실패 전까지의 변경이 남아요. 프록시가 보는 것은 메서드 밖으로 나온 예외뿐이에요. 롤백하려면 다시 던지거나 `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`로 표시해요.'
+    lesson: tx-propagation
+    at: q4
+    status: draft
+
+  # ── 인증과 인가 ──
+  - key: authn-authz
+    name: 인증과 인가
+    aliases: [authentication, authorization, 인증, 인가]
+    summary: '인증은 요청한 사람이 누구인지 확인하는 것, 인가는 그 사람이 이 일을 해도 되는지 정하는 것이에요. 인증 실패는 401(누구인지 모름), 인가 실패는 403(누구인지 알지만 허락되지 않음)이에요. 인증이 먼저고 인가는 그 결과를 써요.'
+    lesson: spring-security
+    at: q1
+    status: draft
+
+  - key: authorize-http-requests
+    name: authorizeHttpRequests
+    aliases: [permitAll, hasRole, anyRequest, ROLE_]
+    summary: '`SecurityFilterChain`에 URL마다 인가 규칙을 적는 곳이에요. `permitAll`은 누구나, `hasRole("ADMIN")`은 권한 `ROLE_ADMIN`이 있는 사람만, `authenticated`는 로그인만 하면 돼요. 위에서부터 처음 맞는 규칙을 써서 넓은 `anyRequest()`는 맨 끝에 둬요.'
+    lesson: spring-security
+    at: q1
+    status: draft
+
+  - key: pre-authorize
+    name: '@PreAuthorize'
+    aliases: ['@EnableMethodSecurity', 메서드 보안]
+    summary: 'URL이 아니라 서비스 메서드에 권한 규칙을 붙여요. `@EnableMethodSecurity`를 켜고 메서드에 `@PreAuthorize("hasRole(''ADMIN'')")`를 붙여요. 이것도 AOP의 프록시로 동작해요.'
+    lesson: spring-security
+    at: q1
+    status: draft
+
+  - key: security-filter-chain
+    name: SecurityFilterChain
+    aliases: [스프링 시큐리티, Spring Security, 시큐리티 필터 체인, FilterChainProxy, springSecurityFilterChain, ExceptionTranslationFilter, AuthorizationFilter, AuthenticationEntryPoint, AccessDeniedHandler]
+    summary: '스프링 시큐리티는 `DispatcherServlet` 앞의 서블릿 필터 하나(`FilterChainProxy`)로 등록되고, 그 안의 시큐리티 필터들을 차례로 불러요. `AuthorizationFilter`가 규칙을 검사해 예외를 던지면 `ExceptionTranslationFilter`가 401이나 403으로 응답해요. 막힌 요청은 컨트롤러와 `@ControllerAdvice`에 닿지 않아서, 그 응답 모양은 `AuthenticationEntryPoint`와 `AccessDeniedHandler`로 바꿔요.'
+    lesson: spring-security
+    at: q2
+    status: draft
+
+  - key: security-context-holder
+    name: SecurityContextHolder
+    aliases: [SecurityContext, '@AuthenticationPrincipal', 로그인 사용자 정보]
+    summary: '인증에 성공하면 필터가 `Authentication`(사용자 이름과 권한 목록)을 여기에 넣어요. 기본 저장 방식이 `ThreadLocal`이라 같은 요청 스레드의 컨트롤러(`@AuthenticationPrincipal`)와 서비스가 꺼내 쓰고, 새 스레드로는 따라가지 않아요. 세션 방식에서는 로그인 성공 때 `SecurityContext`를 세션에 저장하고, 다음 요청의 `JSESSIONID` 쿠키로 다시 꺼내요.'
+    lesson: spring-security
+    at: q3
+    status: draft
+
+  - key: session-stateless
+    name: SessionCreationPolicy.STATELESS
+    aliases: [STATELESS, sessionCreationPolicy, 토큰 인증 설정]
+    summary: '시큐리티가 세션을 만들지도 읽지도 않게 해요. 토큰 방식은 이렇게 두고, 요청마다 `Authorization` 헤더의 토큰을 검증해 `SecurityContextHolder`를 채우는 필터(`OncePerRequestFilter`)를 체인에 넣어요. 응답에 `JSESSIONID`가 없어서 서버를 늘려도 세션을 나눠 가질 필요가 없어요.'
+    lesson: spring-security
+    at: q4
+    status: draft
+
+  - key: security-csrf
+    name: 시큐리티의 CSRF 보호
+    aliases: ['csrf(c -> c.disable())', CSRF 끄기]
+    summary: '스프링 시큐리티는 기본으로 POST 같은 바꾸는 요청에 CSRF 토큰을 요구해서, 세션 방식에서 토큰 없이 POST하면 403이에요. 헤더로 토큰을 보내는 API는 브라우저가 자동으로 붙이지 않으니 끄는 경우가 많아요. 세션 쿠키로 로그인하는 서비스에서 끄면 CSRF 공격이 그대로 통해요.'
+    lesson: spring-security
+    at: q4
+    also:
+      - { lesson: spring-security, at: practice }
+    status: draft
+
+  - key: password-encoder
+    name: PasswordEncoder
+    aliases: [bcrypt, UserDetailsService]
+    summary: '비밀번호를 그대로 저장하지 않고 `encode`로 해시해 저장하고, 로그인할 때 시큐리티가 `matches`로 비교해요. bcrypt는 무작위 값(소금)을 섞어 같은 비밀번호도 매번 결과가 다르고, 일부러 느리게 계산해서 미리 계산한 표로 풀기 어려워요. 평문이나 SHA-256 한 번으로 저장하지 않아요.'
+    lesson: spring-security
+    at: practice
+    status: draft
+
+  # ── 스프링 이벤트 ──
+  - key: event-listener
+    name: '@EventListener'
+    aliases: [EventListener, 스프링 이벤트, spring event, publishEvent, ApplicationEventPublisher]
+    summary: '`publishEvent`로 이벤트를 내면 `@EventListener` 메서드가 그 자리에서, 같은 스레드로 바로 불려요. 큐를 거치지 않는 메서드 호출이라 리스너는 이벤트를 낸 트랜잭션 안에서 돌고, 리스너의 예외는 이벤트를 낸 쪽까지 올라가 그 트랜잭션을 롤백시켜요. 리스너가 여럿이면 차례로 돌고 순서는 `@Order`로 정해요.'
+    lesson: spring-events
+    at: q1
+    also:
+      - { lesson: spring-events, at: q2 }
+    status: draft
+
+  - key: transactional-event-listener
+    name: '@TransactionalEventListener'
+    aliases: [TransactionalEventListener, AFTER_COMMIT, 커밋 후 이벤트, fallbackExecution, BEFORE_COMMIT, AFTER_ROLLBACK, AFTER_COMPLETION]
+    summary: '이벤트를 낸 트랜잭션이 커밋된 뒤에만 리스너를 불러요(기본 단계 `AFTER_COMMIT`). 그래서 가입이 롤백되면 메일이 나가지 않고, 메일이 실패해도 가입은 남아요. 트랜잭션 밖에서 낸 이벤트는 `fallbackExecution = true`가 없으면 듣지 않아요.'
+    lesson: spring-events
+    at: q2
+    also:
+      - { lesson: spring-events, at: practice }
+    status: draft
+
+  - key: after-commit-listener
+    name: 커밋 뒤 리스너
+    aliases: [커밋 후 리스너]
+    summary: '커밋 뒤 리스너가 실패하면 이미 커밋된 일은 되돌릴 수 없고 부른 쪽도 예외를 받지 않아서, 실패를 따로 기록하고 다시 시도할 방법을 둬요. 이벤트를 낸 트랜잭션은 끝난 뒤라 리스너의 쓰기는 거기에 들지 않으니, DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어요. 다른 스레드에서 돌리려면 `@Async`를 함께 붙여요.'
+    lesson: spring-events
+    at: q3
+    status: draft
+
+  # ── @Async ──
+  - key: async
+    name: '@Async'
+    aliases: ['@EnableAsync', 비동기 메서드]
+    summary: '`@EnableAsync`를 켜면 `@Async`가 붙은 빈은 프록시로 바뀌고, 프록시가 호출을 가로채 메서드를 스레드 풀에 맡기고 바로 돌아와요. 메서드는 그 풀의 스레드(스프링 부트에서는 `task-1` 같은 이름)에서 따로 돌아요. AOP 프록시라서 같은 클래스 안의 `this` 호출과 `private` 메서드에는 걸리지 않아요.'
+    lesson: spring-async
+    at: q1
+    status: draft
+
+  - key: application-task-executor
+    name: applicationTaskExecutor
+    aliases: [spring.task.execution.pool, queue-capacity, TaskRejectedException, '@Async 스레드 풀']
+    summary: '`@Async`가 따로 정하지 않으면 쓰는, 스프링 부트가 자동 설정한 실행기예요. 기본은 코어 8개에 최대와 큐가 무제한이라, 몰리면 스레드는 8개뿐이고 나머지 작업은 큐에 끝없이 쌓여 메모리를 써요. `spring.task.execution.pool.queue-capacity`와 `max-size`를 정하면, 그것도 넘칠 때 부른 쪽에서 `TaskRejectedException`이 나요.'
+    lesson: spring-async
+    at: q2
+    also:
+      - { lesson: spring-async, at: practice }
+    status: draft
+
+  - key: async-exception-handler
+    name: AsyncUncaughtExceptionHandler
+    aliases: [AsyncConfigurer, '@Async 예외']
+    summary: '`void`를 돌려주는 `@Async` 메서드의 예외는 부른 쪽으로 가지 않고 이 핸들러로 가요. 기본 핸들러는 로그를 한 줄 남길 뿐이라, `AsyncConfigurer`로 바꿔 실패를 기록해요. `CompletableFuture`를 돌려주면 예외가 결과에 담겨 부른 쪽이 `join()`에서 `CompletionException`으로 받아요.'
+    lesson: spring-async
+    at: q3
+    status: draft
+
+  - key: async-transaction
+    name: '@Async와 트랜잭션'
+    aliases: ['@Async 로그인 정보']
+    summary: '`@Async` 메서드는 다른 스레드에서 돌아서, 부른 스레드에 묶인 트랜잭션과 `SecurityContextHolder`의 로그인 정보가 따라가지 않아요. `@Async` 메서드의 `@Transactional`은 새 트랜잭션이라 부른 쪽이 커밋하기 전의 행은 보이지 않을 수 있어요. 커밋 뒤에 돌리려면 `@TransactionalEventListener`에 `@Async`를 함께 붙이고, 필요한 값은 인자로 넘겨요.'
+    lesson: spring-async
+    at: q4
+    status: draft
+
+  # ── 스프링 배치 ──
+  - key: spring-batch
+    name: 스프링 배치
+    aliases: [Spring Batch, Job, Step]
+    summary: '스프링 배치에서 일 하나는 Job이고, Job은 Step 하나 이상으로 이루어져요. 대량 처리를 하는 Step은 `ItemReader`로 한 건씩 읽고, `ItemProcessor`로 한 건씩 처리하고, `ItemWriter`로 모인 여러 건을 한 번에 써요. 그 모아서 쓰고 커밋하는 단위가 청크예요.'
+    lesson: spring-batch
+    at: q1
+    status: draft
+
+  - key: chunk
+    name: 청크
+    aliases: [chunk, 청크 지향 처리, 청크 크기, ItemReader, ItemProcessor, ItemWriter]
+    summary: '청크 크기만큼 읽고 처리해 모은 뒤 한 번에 쓰고, 그 청크를 한 트랜잭션으로 커밋하는 단위예요. 청크 10에 25건이면 writer는 10, 10, 5건으로 세 번, 커밋도 세 번이에요. 건마다 커밋하는 것보다 빠르고, 전체를 한 트랜잭션으로 하는 것보다 실패 때 잃는 것이 적어요.'
+    lesson: spring-batch
+    at: q1
+    also:
+      - { lesson: spring-batch, at: practice }
+    status: draft
+
+  - key: job-repository
+    name: JobRepository
+    aliases: [배치 메타데이터 테이블, BATCH_JOB_INSTANCE, BATCH_JOB_EXECUTION, BATCH_STEP_EXECUTION, JobInstance, 배치 재시작]
+    summary: '실행마다 진행 상황과 커밋까지 읽은 개수를 메타데이터 테이블(`BATCH_JOB_INSTANCE`, `BATCH_JOB_EXECUTION`, `BATCH_STEP_EXECUTION` 등)에 남겨요. 실패하면 실패한 청크만 롤백되고, 같은 파라미터로 다시 실행하면 같은 `JobInstance`를 이어 가며 마지막 커밋 다음부터 읽어요. 파라미터를 바꿔 다시 돌리면 새 Instance가 되어 처음부터 읽어요.'
+    lesson: spring-batch
+    at: q2
+    also:
+      - { lesson: spring-batch, at: practice }
+    status: draft
+
+  - key: skip-retry
+    name: skip과 retry
+    aliases: [skipLimit, retryLimit, faultTolerant, SkipListener, 배치 skip, 배치 retry]
+    summary: '`faultTolerant().skip(예외).skipLimit(n)`이면 그 예외가 난 항목을 n건까지 건너뛰고 Job은 성공해요. 건너뛴 건수는 메타데이터에 남고, `SkipListener`로 따로 기록할 수 있어요. 네트워크처럼 다시 하면 될 수 있는 오류에는 `.retry(...)`와 `.retryLimit(...)`로 다시 시도해요.'
+    lesson: spring-batch
+    at: q3
+    status: draft
+
+  - key: job-parameters
+    name: Job 파라미터
+    aliases: [JobParameters, JobInstanceAlreadyCompleteException]
+    summary: '같은 Job과 같은 파라미터의 `JobInstance`가 이미 완료됐으면 `JobInstanceAlreadyCompleteException`으로 다시 실행되지 않아요. 어제 정산을 실수로 두 번 돌리는 일을 막아 줘요. 그래서 매일 도는 Job은 날짜를 파라미터로 넣어 날마다 새 Instance를 만들어요.'
+    lesson: spring-batch
+    at: q3
+    also:
+      - { lesson: spring-batch, at: practice }
+    status: draft
+
+  # ── 웹플럭스 ──
+  - key: webflux
+    name: 웹플럭스
+    aliases: [WebFlux, Spring WebFlux, 네티, Netty, WebClient]
+    summary: '요청마다 스레드를 쓰지 않고, 네티 위의 적은 수(CPU 수)의 이벤트 루프 스레드가 여러 요청을 번갈아 처리해요. `WebClient`로 외부를 부르고 응답을 기다리는 동안 스레드를 놓아줘서, 이벤트 루프 2개로 1초 걸리는 요청 100개를 약 1초에 처리했어요. 기다림이 많을 때 빠르고, 계산만 하는 일은 빨라지지 않아요.'
+    lesson: webflux
+    at: q1
+    also:
+      - { lesson: webflux, at: q2 }
+    status: draft
+
+  - key: mono-flux
+    name: Mono와 Flux
+    aliases: [Mono, Flux]
+    summary: '`Mono`는 나중에 올 값 0~1개, `Flux`는 0~N개예요. 컨트롤러는 값이 오면 어떻게 할지 계획만 돌려주고 끝나고, 값이 오면 이벤트 루프가 이어서 처리해요. 만들기만 하면 아무 일도 일어나지 않고, 구독해야 실행돼요.'
+    lesson: webflux
+    at: q1
+    status: draft
+
+  - key: webflux-blocking
+    name: 웹플럭스의 블로킹 호출
+    aliases: [boundedElastic, 'Schedulers.boundedElastic()', subscribeOn, R2DBC, BlockHound]
+    summary: '이벤트 루프 스레드에서 `Thread.sleep`, JDBC, JPA, `RestTemplate`, `RestClient` 같은 블로킹 호출을 하면 그 스레드가 맡은 모든 요청이 함께 멈춰요. 블로킹이 꼭 필요하면 `subscribeOn(Schedulers.boundedElastic())`으로 따로 돌리고, DB는 R2DBC 같은 논블로킹 드라이버를 써요.'
+    lesson: webflux
+    at: q3
+    also:
+      - { lesson: webflux, at: practice }
+    status: draft
+
+  - key: mvc-vs-webflux
+    name: MVC와 웹플럭스 고르기
+    aliases: [MVC vs WebFlux, 웹플럭스 vs MVC]
+    summary: 'JPA와 JDBC 중심의 일반 서비스와 CPU를 많이 쓰는 일은 MVC를 골라요. 라이브러리가 블로킹이라 웹플럭스의 이점이 없어요. 여러 외부 API를 동시에 부르는 게이트웨이와 스트리밍처럼 기다림이 대부분인 일은 웹플럭스가 맞아요. 두 스타터가 함께 있으면 스프링 부트는 MVC로 띄워요.'
+    lesson: webflux
+    at: q4
+    also:
+      - { lesson: webflux, at: practice }
+    status: draft
