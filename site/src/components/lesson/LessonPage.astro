@@ -67,7 +67,7 @@ const pageJson = JSON.stringify(page).replace(/</g, '\\u003c');
 // 면접 답의 순서: 모범 답의 칸 이름을 잇는다. 마지막 "경험"은 "내 경험"으로 읽는다
 const order = interview.model.map((m: { label: string }) => (m.label === '경험' ? '내 경험' : m.label)).join(' → ');
 ---
-<Base theme="soft pastel" title={`${data.title} · Dev Lessons`} description={data.description}>
+<Base theme="soft pastel" title={`${data.title} · Dev Lessons`} description={data.description} canonical={`https://retrievo.kr/lessons/${slug}`}>
 <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
 <CoreQuestionKit />
 <main>
