@@ -4,7 +4,9 @@
 # 카드는 레슨 본문에 이미 있는 내용만 짧게 옮긴다. 요약의 근거는 lesson과 at이 가리키는 질문의 본문이다.
 # at은 질문 id(q1~q6) 또는 practice(실무에서는)다. 레슨이나 질문이 없으면 빌드가 멈춘다.
 # 새 카드는 status: draft로 올리고, 레슨 본문에 대조해 검수한 뒤 reviewed로 바꾼다.
-# 2026-12-02에 DB 레슨 18개로 만들었다(draft).
+# 2026-12-02에 DB 레슨 18개로 만들고, 같은 날 레슨 본문에 대조해 검수했다(reviewed).
+# 검수 때 레슨의 예시 이름일 뿐인 별칭(멤버십)을 빼고, 별칭으로 찾게 되는데 요약에 없던 말(RIGHT/FULL JOIN, Bitmap Heap Scan)을
+# 요약에 더했다. 레슨에 있는데 빠진 말(SELF JOIN, 상관 서브쿼리, 쓰기 치우침, bloat, 식별 관계)을 별칭으로 더하고, "락"으로 찾을 기본 카드를 더했다.
 course: DB
 terms:
   # ── 키와 제약 조건 ──
@@ -14,7 +16,7 @@ terms:
     summary: '테이블에서 행 하나를 가리키는 값이라 NULL일 수 없고 겹칠 수 없어요(NOT NULL과 UNIQUE). 이메일 같은 자연 키는 바뀔 수 있어서, 바뀌면 그 값을 가리키는 외래 키를 모두 고쳐야 해요. 그래서 의미 없는 일련번호(대리 키)를 기본 키로 두고, 이메일에는 UNIQUE를 걸어요.'
     lesson: keys-constraints
     at: q1
-    status: draft
+    status: reviewed
 
   - key: foreign-key
     name: 외래 키
@@ -22,7 +24,7 @@ terms:
     summary: '없는 부모를 가리키는 자식 행을 막아요. 없는 회원의 주문을 넣으면 23503 오류예요. 부모를 지울 때 기본(NO ACTION)은 자식이 있으면 막고, `ON DELETE CASCADE`는 자식도 지우고, `SET NULL`은 자식의 외래 키를 비워요.'
     lesson: keys-constraints
     at: q2
-    status: draft
+    status: reviewed
 
   - key: constraints
     name: 제약 조건
@@ -30,7 +32,7 @@ terms:
     summary: 'NOT NULL은 값이 꼭 있게, UNIQUE는 값이 겹치지 않게, CHECK는 값이 정한 범위에 있게 지켜요. 규칙이 테이블에 있어서 어느 코드가 넣든 DB가 막아요. UNIQUE는 NULL끼리를 같다고 보지 않아 NULL을 여러 개 받고, 여러 열의 조합에도 걸 수 있어요.'
     lesson: keys-constraints
     at: q3
-    status: draft
+    status: reviewed
 
   - key: app-check-vs-constraint
     name: 앱 검사와 DB 제약
@@ -38,7 +40,7 @@ terms:
     summary: '앱의 "세고 없으면 넣기"는 두 문장이라, 동시에 오는 두 요청이 둘 다 "없음"을 보고 둘 다 넣을 수 있어요. UNIQUE 제약은 넣는 순간 DB가 검사해서 하나는 23505로 실패해요. 앱의 확인은 알맞은 메시지를 주려고 두고, 끝까지 막는 일은 DB 제약에 맡겨요. 제약 위반은 다섯 자리 SQLState로 구분하고, 앞의 23은 무결성 위반 묶음이에요.'
     lesson: keys-constraints
     at: q4
-    status: draft
+    status: reviewed
 
   - key: data-integrity-violation
     name: DataIntegrityViolationException
@@ -46,26 +48,26 @@ terms:
     summary: '스프링은 제약 위반을 드라이버의 `SQLException` 대신 `DataIntegrityViolationException`으로 바꿔 던지고, 유니크 위반만 그 하위 클래스 `DuplicateKeyException`이에요. 외래 키나 NOT NULL 위반도 같은 예외라, 모두 "이메일 중복"으로 바꾸면 다른 버그를 숨겨요. 유니크 위반만 잡아 409 응답으로 바꿔요.'
     lesson: keys-constraints
     at: practice
-    status: draft
+    status: reviewed
 
   # ── 조인 ──
   - key: join
     name: 조인
-    aliases: [JOIN, INNER JOIN, 내부 조인]
-    summary: 'INNER JOIN은 ON 조건으로 짝이 맞는 행만, 짝마다 한 행으로 붙여 돌려줘요. 짝이 없는 행은 어느 쪽이든 오류 없이 조용히 빠지고, NULL인 외래 키는 어떤 키와도 같지 않아 짝이 없어요. DB 안에서 한 번에 짝지어 쿼리 한 번으로 끝나서, 앱에서 행마다 다시 조회하는 것보다 빨라요.'
+    aliases: [JOIN, INNER JOIN, 내부 조인, SELF JOIN, 셀프 조인]
+    summary: 'INNER JOIN은 ON 조건으로 짝이 맞는 행만, 짝마다 한 행으로 붙여 돌려줘요. 짝이 없는 행은 어느 쪽이든 오류 없이 조용히 빠지고, NULL인 외래 키는 어떤 키와도 같지 않아 짝이 없어요. 같은 테이블을 별칭을 달리해 두 번 쓰면 SELF JOIN이에요. DB 안에서 한 번에 짝지어 쿼리 한 번으로 끝나서, 앱에서 행마다 다시 조회하는 것보다 빨라요.'
     lesson: sql-join
     at: q1
     also:
       - { lesson: sql-join, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: left-join
     name: LEFT JOIN
-    aliases: [외부 조인, OUTER JOIN, LEFT OUTER JOIN, RIGHT JOIN, FULL OUTER JOIN]
-    summary: '왼쪽 행을 모두 남기고, 짝이 없으면 오른쪽 열을 NULL로 채워요. 주문 없는 회원은 LEFT JOIN 뒤 오른쪽 키가 NULL인 행으로 찾아요. 오른쪽 테이블의 조건을 WHERE에 두면 NULL 행이 걸러져 INNER JOIN처럼 되니 ON에 둬요.'
+    aliases: [외부 조인, OUTER JOIN, LEFT OUTER JOIN, RIGHT JOIN, FULL JOIN, FULL OUTER JOIN]
+    summary: '왼쪽 행을 모두 남기고, 짝이 없으면 오른쪽 열을 NULL로 채워요. 주문 없는 회원은 LEFT JOIN 뒤 오른쪽 키가 NULL인 행으로 찾아요. 오른쪽 테이블의 조건을 WHERE에 두면 NULL 행이 걸러져 INNER JOIN처럼 되니 ON에 둬요. RIGHT JOIN은 오른쪽을, FULL JOIN은 양쪽을 모두 남겨요.'
     lesson: sql-join
     at: q2
-    status: draft
+    status: reviewed
 
   - key: join-fan-out
     name: 조인 뒤 부푼 합계
@@ -73,7 +75,7 @@ terms:
     summary: '1:N 관계를 조인하면 "1" 쪽 행이 짝의 수만큼 반복돼요. 1:N을 두 개 함께 붙이면 곱만큼 늘어서, 그 위의 SUM과 COUNT가 부풀어요. 합계는 먼저 묶어 한 행으로 만든 뒤 붙여요. 조인 조건을 빠뜨리면 모든 행끼리 짝지어지는 CROSS JOIN이 돼요.'
     lesson: sql-join
     at: q3
-    status: draft
+    status: reviewed
 
   # ── 집계와 서브쿼리 ──
   - key: group-by
@@ -82,7 +84,7 @@ terms:
     summary: '지정한 열의 값이 같은 행끼리 묶고, 묶음마다 집계 함수로 줄인 한 행을 돌려줘요. 그래서 SELECT에는 묶은 열과 집계만 쓸 수 있어요. `count(*)`는 행을, `count(열)`은 NULL이 아닌 값만 세고, 맞는 행이 없으면 `sum`은 0이 아니라 NULL이에요.'
     lesson: aggregate-subquery
     at: q1
-    status: draft
+    status: reviewed
 
   - key: having
     name: HAVING
@@ -90,17 +92,17 @@ terms:
     summary: 'WHERE는 묶기 전에 행을 거르고, HAVING은 묶은 뒤에 묶음을 걸러요. SQL은 FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY 순서로 처리된다고 보면 돼요. 그래서 집계 결과로 거르는 조건은 HAVING에, 행 조건은 WHERE에 둬요.'
     lesson: aggregate-subquery
     at: q2
-    status: draft
+    status: reviewed
 
   - key: subquery
     name: 서브쿼리
-    aliases: [subquery, 스칼라 서브쿼리, EXISTS]
-    summary: '쿼리 안에서 값 하나(스칼라), 목록(IN), 있는지(EXISTS)를 구해 바깥 쿼리의 열이나 조건으로 써요. 다른 테이블의 열을 결과에 보여야 하면 조인을, 조건에 맞는 행이 있는지만 보면 EXISTS를 써요. "있는지"를 1:N 조인으로 구해 DISTINCT로 다시 줄이고 있다면 잘못 고른 신호예요.'
+    aliases: [subquery, 스칼라 서브쿼리, 상관 서브쿼리, EXISTS]
+    summary: '쿼리 안에서 값 하나(스칼라), 목록(IN), 있는지(EXISTS)를 구해 바깥 쿼리의 열이나 조건으로 써요. 바깥 행을 안에서 참조해 행마다 다시 계산하면 상관 서브쿼리예요. 다른 테이블의 열을 결과에 보여야 하면 조인을, 조건에 맞는 행이 있는지만 보면 EXISTS를 써요. "있는지"를 1:N 조인으로 구해 DISTINCT로 다시 줄이고 있다면 잘못 고른 신호예요.'
     lesson: aggregate-subquery
     at: q3
     also:
       - { lesson: aggregate-subquery, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: not-in-null
     name: NOT IN과 NULL
@@ -108,7 +110,7 @@ terms:
     summary: 'NOT IN의 목록에 NULL이 하나라도 있으면 NULL과의 비교가 참이 되지 않아 결과가 0행이 돼요. 그래서 "없는지"는 NOT EXISTS로 봐요.'
     lesson: aggregate-subquery
     at: q3
-    status: draft
+    status: reviewed
 
   # ── 정규화 ──
   - key: normalization
@@ -117,7 +119,7 @@ terms:
     summary: '사실 하나를 한 곳에만 두도록 테이블을 나누는 일이에요. 같은 사실을 여러 행에 두면 일부만 고쳐 값이 어긋나는 갱신 이상, 다른 사실 없이는 넣을 수 없는 삽입 이상, 지우면 다른 사실까지 사라지는 삭제 이상이 생겨요. 정규화는 이 셋을 없애요.'
     lesson: normalization
     at: q1
-    status: draft
+    status: reviewed
 
   - key: first-normal-form
     name: 제1정규형
@@ -125,7 +127,7 @@ terms:
     summary: '칸 하나에 값 하나만 두라는 것이에요. 태그를 쉼표로 이어 한 칸에 두면 `like`로 찾을 때 javascript까지 걸리고, 태그 하나에 제약이나 인덱스를 걸 수 없어요. 값마다 행을 따로 둬요.'
     lesson: normalization
     at: q2
-    status: draft
+    status: reviewed
 
   - key: second-third-normal-form
     name: 제2정규형과 제3정규형
@@ -133,7 +135,7 @@ terms:
     summary: '제2정규형은 키의 일부에만 종속된 열을, 제3정규형은 키가 아닌 다른 열을 거쳐 정해지는 열(이행 종속)을 떼어 내요. 둘 다 "이 열은 키 전체에, 키에만 종속되는가"를 묻고, 아니면 그 열이 종속된 키의 테이블로 옮겨요. BCNF는 제3정규형을 조금 더 엄격하게 한 것이에요.'
     lesson: normalization
     at: q3
-    status: draft
+    status: reviewed
 
   - key: denormalization
     name: 반정규화
@@ -141,7 +143,7 @@ terms:
     summary: '읽는 일이 아주 많고 조인이나 집계가 비쌀 때 같은 값을 일부러 한 번 더 두는 것이에요. 대신 원본이 바뀔 때 복사본을 맞추는 일이 코드로 넘어오고, 놓치면 갱신 이상이 돌아와요. 주문 당시 가격처럼 "그때의 사실"은 중복이 아니라서 정규화된 설계에도 둬요.'
     lesson: normalization
     at: q4
-    status: draft
+    status: reviewed
 
   # ── 트랜잭션 기초 ──
   - key: transaction
@@ -150,7 +152,7 @@ terms:
     summary: '여러 SQL을 하나로 묶어, 전부 반영하거나 전부 취소하는 작업 단위예요. 묶지 않으면 문장마다 자동 커밋으로 따로 확정돼요. 그래서 이체에서 둘째 문장이 실패하면 첫 문장만 남아 없던 돈이 생겨요.'
     lesson: tx-basics
     at: q1
-    status: draft
+    status: reviewed
 
   - key: commit-rollback
     name: 커밋과 롤백
@@ -160,7 +162,7 @@ terms:
     at: q2
     also:
       - { lesson: tx-basics, at: q3 }
-    status: draft
+    status: reviewed
 
   - key: autocommit
     name: 자동 커밋
@@ -170,7 +172,7 @@ terms:
     at: q4
     also:
       - { lesson: tx-basics, at: q1 }
-    status: draft
+    status: reviewed
 
   - key: acid
     name: ACID
@@ -178,7 +180,7 @@ terms:
     summary: '트랜잭션이 지켜 주는 네 가지 성질이에요. 원자성은 전부 아니면 전무, 일관성은 전후로 데이터의 규칙이 지켜지는 것, 격리성은 동시에 도는 트랜잭션이 서로의 중간 상태를 보지 않는 것, 지속성은 커밋된 변경이 장애 뒤에도 남는 것이에요.'
     lesson: tx-basics
     at: q5
-    status: draft
+    status: reviewed
 
   - key: after-commit
     name: TransactionSynchronizationManager
@@ -188,16 +190,16 @@ terms:
     at: practice
     also:
       - { lesson: tx-basics, at: q4 }
-    status: draft
+    status: reviewed
 
   # ── DB 커넥션과 커넥션 풀 ──
   - key: db-connection
     name: DB 커넥션
     aliases: [DB 연결, DB connection, 데이터베이스 커넥션]
-    summary: '프로그램과 DB 서버 사이에 열린 통신 통로예요. 하나를 만들려면 네트워크 접속, 인증, DB 서버의 준비(PostgreSQL은 서버 프로세스를 띄움)가 필요해서 SQL 한 번보다 훨씬 오래 걸려요. DB 서버가 동시에 받을 수 있는 연결 수에도 한계가 있어서 매번 새로 만들지 않아요.'
+    summary: '프로그램과 DB 서버 사이에 열린 통신 통로예요. 하나를 만들려면 네트워크 접속, 인증, DB 서버의 준비(PostgreSQL은 서버 프로세스를 띄움)가 필요해서 SQL 한 번보다 훨씬 오래 걸려요. 그래서 매번 새로 만들면 느리고, DB 서버가 동시에 받을 수 있는 연결 수에도 한계가 있어요.'
     lesson: connection-pool
     at: q1
-    status: draft
+    status: reviewed
 
   - key: connection-pool
     name: 커넥션 풀
@@ -207,7 +209,7 @@ terms:
     at: q2
     also:
       - { lesson: connection-pool, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: hikaricp
     name: HikariCP
@@ -218,7 +220,7 @@ terms:
     also:
       - { lesson: connection-pool, at: q2 }
       - { lesson: connection-pool, at: practice }
-    status: draft
+    status: reviewed
 
   - key: connection-leak
     name: 커넥션 누수
@@ -226,7 +228,7 @@ terms:
     summary: '빌린 연결을 `close()`하지 않으면 풀로 돌아가지 않아요. 연결이 다 빠지면 DB가 한가해도 다음 요청이 시간 초과로 실패하고, 메시지에 `active=2, idle=0`처럼 나와요. `leak-detection-threshold`를 켜면 정한 시간 안에 돌려주지 않은 연결을 빌린 곳의 스택을 로그에 남겨요.'
     lesson: connection-pool
     at: practice
-    status: draft
+    status: reviewed
 
   # ── 인덱스와 실행계획 ──
   - key: index
@@ -235,15 +237,15 @@ terms:
     summary: '열의 값을 정렬해 둔 B-트리라서, 테이블 전체를 읽지 않고 O(log n)에 조건에 맞는 행을 찾아요. 값마다 그 값이 있는 행의 위치를 들고 있어요. 인덱스가 없으면 DB는 모든 행을 읽어요(Seq Scan).'
     lesson: index-explain
     at: q1
-    status: draft
+    status: reviewed
 
   - key: explain
     name: EXPLAIN
     aliases: [실행계획, EXPLAIN ANALYZE, Seq Scan, Index Scan, Bitmap Heap Scan]
-    summary: 'DB가 고른 실행계획을 보여 줘요. `analyze`를 붙이면 실제로 실행해서 읽은 행 수와 걸린 시간까지 보여 주고, 들여쓴 아래 줄이 먼저 실행돼요. Seq Scan은 테이블 전체를 차례로 읽는 것이고, Index Scan은 인덱스로 찾은 행마다 테이블에서 읽는 것이에요.'
+    summary: 'DB가 고른 실행계획을 보여 줘요. `analyze`를 붙이면 실제로 실행해서 읽은 행 수와 걸린 시간까지 보여 주고, 들여쓴 아래 줄이 먼저 실행돼요. Seq Scan은 테이블 전체를 차례로 읽고, Index Scan은 인덱스로 찾은 행마다 테이블에서 읽고, Bitmap Heap Scan은 인덱스로 행의 위치를 먼저 모은 뒤 테이블을 한꺼번에 읽어요.'
     lesson: index-explain
     at: q1
-    status: draft
+    status: reviewed
 
   - key: index-not-used
     name: 인덱스를 못 쓰는 조건
@@ -251,7 +253,7 @@ terms:
     summary: '조건이 인덱스에 정렬된 값과 같은 모양이 아니거나, 맞는 행이 너무 많으면 인덱스를 쓰지 않아요. 열에 함수나 연산을 씌우면 정렬된 값으로 찾을 수 없어서 같은 식의 함수 인덱스나 범위 조건으로 고치고, 앞에 %를 붙인 LIKE도 찾을 구간이 없어요. 맞는 행이 대부분이면 플래너가 통계로 보고 Seq Scan을 골라요.'
     lesson: index-explain
     at: q2
-    status: draft
+    status: reviewed
 
   - key: composite-index
     name: 복합 인덱스
@@ -259,7 +261,7 @@ terms:
     summary: '첫 열로 정렬하고 첫 열이 같은 것끼리 다음 열로 정렬해서, 첫 열 조건 없이 뒤 열만으로는 범위를 좁히지 못해요. 그래서 같음(`=`) 조건 열을 앞에, 범위 조건 열을 뒤에 둬요. 인덱스의 정렬이 ORDER BY와 맞으면 따로 정렬하지 않고 LIMIT만큼만 읽어요.'
     lesson: index-explain
     at: q3
-    status: draft
+    status: reviewed
 
   - key: index-only-scan
     name: Index Only Scan
@@ -269,7 +271,7 @@ terms:
     at: q3
     also:
       - { lesson: many-to-many-table, at: q3 }
-    status: draft
+    status: reviewed
 
   - key: index-columns
     name: 인덱스를 둘 열
@@ -277,7 +279,7 @@ terms:
     summary: '인덱스가 많으면 쓸 때마다 모든 인덱스도 함께 고쳐야 해서 INSERT, UPDATE, DELETE가 느려지고 공간을 더 써요. 그래서 WHERE, JOIN, ORDER BY에 자주 쓰고 걸렀을 때 남는 행이 적은 열, 그리고 외래 키 열에 만들어요. `pg_stat_user_indexes`의 `idx_scan`이 0인 인덱스는 지워요.'
     lesson: index-explain
     at: q4
-    status: draft
+    status: reviewed
 
   # ── 페이지네이션 ──
   - key: offset-pagination
@@ -289,7 +291,7 @@ terms:
     also:
       - { lesson: pagination, at: q2 }
       - { lesson: pagination, at: q3 }
-    status: draft
+    status: reviewed
 
   - key: cursor-pagination
     name: 커서 페이지네이션
@@ -297,7 +299,7 @@ terms:
     summary: '"몇 개를 건너뛸까" 대신 "마지막으로 본 행보다 뒤"를 WHERE 조건 `(created_at, id) < (?, ?)`로 찾아서, 인덱스로 그 자리부터 바로 20행만 읽어요. 그래서 어느 페이지든 빠르고, 앞에 행이 끼어들거나 지워져도 겹치거나 빠지지 않아요. 대신 페이지 번호로 바로 갈 수는 없어요.'
     lesson: pagination
     at: q4
-    status: draft
+    status: reviewed
 
   - key: pageable
     name: Pageable
@@ -305,7 +307,7 @@ terms:
     summary: '스프링 데이터의 `Pageable`은 OFFSET 방식이에요. `Page`를 돌려주면 전체 개수를 알려고 `count` 쿼리를 한 번 더 보내고, `Slice`는 크기보다 한 개 더 읽어 다음이 있는지만 알아내서 `count`를 보내지 않아요. 스프링 데이터 3.1부터는 `Window`와 `ScrollPosition.keyset()`으로 커서 방식도 지원해요.'
     lesson: pagination
     at: practice
-    status: draft
+    status: reviewed
 
   # ── 격리 수준과 이상 현상 ──
   - key: dirty-read
@@ -316,7 +318,7 @@ terms:
     at: q1
     also:
       - { lesson: isolation-level, at: q2 }
-    status: draft
+    status: reviewed
 
   - key: non-repeatable-read
     name: Non-Repeatable Read
@@ -326,7 +328,7 @@ terms:
     at: q1
     also:
       - { lesson: isolation-level, at: q3 }
-    status: draft
+    status: reviewed
 
   - key: phantom-read
     name: Phantom Read
@@ -336,7 +338,7 @@ terms:
     at: q1
     also:
       - { lesson: isolation-level, at: q2 }
-    status: draft
+    status: reviewed
 
   - key: isolation-level
     name: 격리 수준
@@ -344,7 +346,7 @@ terms:
     summary: 'SQL 표준은 READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE 순으로 Dirty Read, Non-Repeatable Read, Phantom Read를 하나씩 더 막아요. 표준은 최소한이라 실제 DB는 더 막기도 해요. PostgreSQL은 Dirty Read를 어느 수준에서도 허용하지 않고, REPEATABLE READ에서 Phantom Read까지 막아요.'
     lesson: isolation-level
     at: q2
-    status: draft
+    status: reviewed
 
   - key: read-committed
     name: READ COMMITTED
@@ -352,19 +354,29 @@ terms:
     summary: '문장을 실행하는 순간까지 커밋된 값을 봐요. 그래서 같은 트랜잭션 안에서도 문장마다 다른 값을 볼 수 있어요. PostgreSQL과 오라클의 기본값이고, 커밋 전 값은 안 보이지만 Non-Repeatable Read와 Phantom Read는 생겨요. MySQL InnoDB의 기본은 REPEATABLE READ예요.'
     lesson: isolation-level
     at: q3
-    status: draft
+    status: reviewed
 
   - key: repeatable-read
     name: REPEATABLE READ
-    aliases: [리피터블 리드, '40001', 직렬화 오류, CannotAcquireLockException]
-    summary: '트랜잭션의 첫 문장 때 찍은 스냅샷을 끝까지 봐서, 다른 트랜잭션이 그 뒤에 커밋한 변경이 보이지 않아요. 대신 남이 먼저 고치고 커밋한 행을 내가 고치려 하면 PostgreSQL은 40001 직렬화 오류로 실패시켜요. 스프링은 이것을 `CannotAcquireLockException`으로 던지니, 트랜잭션 바깥에서 잡아 처음부터 다시 실행해요.'
+    aliases: [리피터블 리드, '40001', 직렬화 오류, CannotAcquireLockException, 쓰기 치우침, write skew]
+    summary: '트랜잭션의 첫 문장 때 찍은 스냅샷을 끝까지 봐서, 다른 트랜잭션이 그 뒤에 커밋한 변경이 보이지 않아요. 대신 남이 먼저 고치고 커밋한 행을 내가 고치려 하면 PostgreSQL은 40001 직렬화 오류로 실패시켜요. 스프링은 이것을 `CannotAcquireLockException`으로 던지니, 트랜잭션 바깥에서 잡아 처음부터 다시 실행해요. 둘이 같은 값을 보고 각자 다른 행을 고치는 쓰기 치우침은 REPEATABLE READ로도 막지 못하고 SERIALIZABLE이 막아요.'
     lesson: isolation-level
     at: q4
     also:
       - { lesson: isolation-level, at: practice }
-    status: draft
+    status: reviewed
 
   # ── 낙관적 락과 비관적 락 ──
+  - key: db-lock
+    name: 락
+    aliases: [lock, 잠금, DB 락, 행 락, row lock]
+    summary: 'UPDATE는 고친 행을 커밋까지 잠가서(행 락), 같은 행을 고치려는 다른 트랜잭션을 기다리게 해요. 그래서 `quantity = quantity - 10`처럼 계산을 UPDATE 안에 두면 두 번째 UPDATE가 첫 번째의 커밋을 기다렸다가 최신 값에서 빼요. 앱이 읽은 값으로 계산해 써야 할 때는 쓸 때 확인하는 낙관적 락이나 읽을 때 잠그는 비관적 락을 써요.'
+    lesson: locking
+    at: q1
+    also:
+      - { lesson: locking, at: q3 }
+    status: reviewed
+
   - key: lost-update
     name: 갱신 손실
     aliases: [Lost Update, 원자적 UPDATE]
@@ -373,7 +385,7 @@ terms:
     at: q1
     also:
       - { lesson: isolation-level, at: q5 }
-    status: draft
+    status: reviewed
 
   - key: optimistic-lock
     name: 낙관적 락
@@ -384,7 +396,7 @@ terms:
     also:
       - { lesson: locking, at: q4 }
       - { lesson: locking, at: practice }
-    status: draft
+    status: reviewed
 
   - key: pessimistic-lock
     name: 비관적 락
@@ -395,7 +407,7 @@ terms:
     also:
       - { lesson: locking, at: q4 }
       - { lesson: locking, at: practice }
-    status: draft
+    status: reviewed
 
   - key: select-for-update
     name: SELECT ... FOR UPDATE
@@ -403,7 +415,7 @@ terms:
     summary: '읽는 순간 그 행에 쓰기 락을 걸어 커밋이나 롤백까지 잠가요. 같은 행을 `for update`로 읽거나 고치려는 쪽은 기다리고, 일반 SELECT는 기다리지 않아요. 기다리기 싫으면 `nowait`(바로 55P03 오류)를 쓰고, `skip locked`는 잠긴 행을 건너뛰어 작업 큐에 써요.'
     lesson: locking
     at: q3
-    status: draft
+    status: reviewed
 
   - key: lock-timeout
     name: lock_timeout
@@ -414,7 +426,7 @@ terms:
     also:
       - { lesson: schema-migration, at: q2 }
       - { lesson: bulk-dml, at: practice }
-    status: draft
+    status: reviewed
 
   # ── DB 데드락 ──
   - key: db-deadlock
@@ -425,7 +437,7 @@ terms:
     at: q1
     also:
       - { lesson: db-deadlock, at: q2 }
-    status: draft
+    status: reviewed
 
   - key: lock-ordering
     name: 잠그는 순서 맞추기
@@ -433,7 +445,7 @@ terms:
     summary: '여러 행을 잠글 때 모든 코드가 같은 순서(예: id가 작은 것부터)로 잠그면 서로 기다리는 고리가 생기지 않아요. 이체라면 보내는 쪽, 받는 쪽이 아니라 id 순으로 잠그고, `ORDER BY id FOR UPDATE`로 한꺼번에 잠가도 돼요. 트랜잭션을 짧게 해서 락을 쥔 시간도 줄여요.'
     lesson: db-deadlock
     at: q3
-    status: draft
+    status: reviewed
 
   - key: deadlock-retry
     name: DB 데드락 다시 시도
@@ -443,7 +455,7 @@ terms:
     at: q4
     also:
       - { lesson: db-deadlock, at: practice }
-    status: draft
+    status: reviewed
 
   # ── 관계형 DB와 NoSQL ──
   - key: relational-database
@@ -452,7 +464,7 @@ terms:
     summary: '데이터를 정해진 열의 테이블에 나눠 담고, 스키마와 제약 조건, 조인, 여러 행에 걸친 트랜잭션을 약속해요. 잘못된 데이터는 쓸 때 DB가 막고, 나눠 담은 것은 조인으로 다시 붙이고, 여러 테이블을 고치는 일은 한 트랜잭션으로 묶어요. 어떻게 읽을지 미리 몰라도 쿼리로 조합해요.'
     lesson: rdb-vs-nosql
     at: q1
-    status: draft
+    status: reviewed
 
   - key: nosql
     name: NoSQL
@@ -462,7 +474,7 @@ terms:
     at: q2
     also:
       - { lesson: rdb-vs-nosql, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: document-model
     name: 문서 모델
@@ -470,7 +482,7 @@ terms:
     summary: '주문을 회원 이름과 항목까지 한 문서에 담으면 조인 없이 한 번에 읽지만, 여러 문서에 복사한 값을 바꿀 때는 그 문서를 모두 고쳐야 하고 빠뜨리면 값이 어긋나요. 스키마가 없어 잘못된 값의 검사도 앱이 해요. 그래서 함께 읽고 함께 바뀌는 것만 한 문서에 넣어요.'
     lesson: rdb-vs-nosql
     at: q3
-    status: draft
+    status: reviewed
 
   - key: jsonb
     name: jsonb
@@ -478,7 +490,7 @@ terms:
     summary: '관계형 테이블 안에서 상품마다 다른 속성만 `jsonb` 열 하나에 두는 방법이에요. 하이버네이트 6은 `@JdbcTypeCode(SqlTypes.JSON)`으로 `Map`이나 record를 담아요. 금액이나 상태처럼 찾고 검사할 값까지 넣으면 검사가 없어지고 복사본이 어긋나니, 그런 값은 열로 둬요.'
     lesson: rdb-vs-nosql
     at: practice
-    status: draft
+    status: reviewed
 
   # ── MVCC ──
   - key: mvcc
@@ -489,7 +501,7 @@ terms:
     at: q1
     also:
       - { lesson: mvcc, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: mvcc-snapshot
     name: MVCC 스냅샷
@@ -497,15 +509,15 @@ terms:
     summary: '행의 버전마다 만든 트랜잭션(xmin)과 지운 트랜잭션(xmax)이 적혀 있고, 트랜잭션은 자기 스냅샷과 비교해 "만든 쪽은 커밋됐고 지운 쪽은 아직 아닌" 버전을 봐요. UPDATE는 ctid가 다른 새 버전을 만들어요. READ COMMITTED는 문장마다, REPEATABLE READ는 첫 문장 때 스냅샷을 찍어요.'
     lesson: mvcc
     at: q2
-    status: draft
+    status: reviewed
 
   - key: vacuum
     name: VACUUM
-    aliases: [autovacuum, 죽은 행, dead tuple, 긴 트랜잭션]
-    summary: '어떤 트랜잭션도 더는 볼 수 없게 된 옛 버전(죽은 행)을 치워요. 평소에는 autovacuum이 알아서 돌아요. 오래 열린 트랜잭션이 하나라도 있으면 그 스냅샷이 볼 수도 있는 옛 버전을 치우지 못해서, 업데이트가 많은 테이블이 계속 불어나요.'
+    aliases: [autovacuum, 죽은 행, dead tuple, 긴 트랜잭션, bloat]
+    summary: '어떤 트랜잭션도 더는 볼 수 없게 된 옛 버전(죽은 행)을 치워요. 평소에는 autovacuum이 알아서 돌아요. 오래 열린 트랜잭션이 하나라도 있으면 그 스냅샷이 볼 수도 있는 옛 버전을 치우지 못해서, 업데이트가 많은 테이블이 계속 불어나요(bloat).'
     lesson: mvcc
     at: q3
-    status: draft
+    status: reviewed
 
   - key: idle-in-transaction
     name: idle_in_transaction_session_timeout
@@ -513,7 +525,7 @@ terms:
     summary: '트랜잭션을 연 채 정한 시간 동안 아무것도 하지 않은 세션을 DB가 끊는 설정이에요. 트랜잭션 안에서 느린 외부 API를 부르면 그동안 락을 쥐고 VACUUM을 막는데, 이 설정이 DB 쪽 안전장치가 돼요. 지금 트랜잭션을 연 채 놀고 있는 세션은 `pg_stat_activity`에서 찾아요.'
     lesson: mvcc
     at: practice
-    status: draft
+    status: reviewed
 
   # ── 느린 쿼리 고치기 ──
   - key: slow-query
@@ -524,7 +536,7 @@ terms:
     at: q1
     also:
       - { lesson: slow-query, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: analyze-statistics
     name: ANALYZE
@@ -532,7 +544,7 @@ terms:
     summary: '플래너는 통계(값의 분포, 행 수)로 비용을 어림해요. 실행계획에서 어림한 rows와 실제 rows가 크게 다르면 통계가 낡았다는 신호라, 대량으로 넣거나 지운 뒤에는 `analyze`를 해요. 그 밖에 많이 읽고 버린 곳은 인덱스를, 디스크를 쓴 정렬은 `work_mem`이나 쿼리를, 많이 반복한 곳은 조인을 봐요.'
     lesson: slow-query
     at: q2
-    status: draft
+    status: reviewed
 
   - key: explain-buffers
     name: EXPLAIN (ANALYZE, BUFFERS)
@@ -540,18 +552,18 @@ terms:
     summary: '`shared hit`은 메모리에서, `shared read`는 디스크에서 읽은 페이지 수예요. 처음 읽기는 디스크라 느리고 그 뒤는 메모리라 빨라서, 섞어 비교하면 고친 것처럼 보이기만 해요. 그래서 고치기 전과 같은 값, 같은 데이터, 같은 캐시 상태로 여러 번 재서 가운데 값을 비교하고, 한 번에 하나만 바꿔요.'
     lesson: slow-query
     at: q3
-    status: draft
+    status: reviewed
 
   # ── 대량 DML 안전하게 하기 ──
   - key: bulk-dml
     name: 대량 DML
-    aliases: [bulk DML, 대량 UPDATE, 대량 수정, 묶음 커밋]
-    summary: '많은 행을 한 트랜잭션으로 몰아서 고치면 그동안 대상 행을 모두 잠가 같은 행을 고치려는 요청을 막고, 끝에서 실패하면 진행한 것까지 전부 롤백돼요. 그래서 id 범위로 묶어 묶음마다 커밋해요. 대상 조건을 WHERE에 둬서 처음부터 다시 돌려도 이미 바꾼 행은 건드리지 않게 해요.'
+    aliases: [bulk DML, 대량 UPDATE, 대량 수정, 대량 작업, 묶음 커밋, 재실행 가능]
+    summary: '많은 행을 한 트랜잭션으로 몰아서 고치면 그동안 대상 행을 모두 잠가 같은 행을 고치려는 요청을 막고, 끝에서 실패하면 진행한 것까지 전부 롤백돼요. 그래서 id 범위로 묶어 묶음마다 커밋해요. 대상 조건을 WHERE에 둬서 처음부터 다시 돌려도 이미 바꾼 행은 건드리지 않게 해요(재실행 가능).'
     lesson: bulk-dml
     at: q1
     also:
       - { lesson: bulk-dml, at: q2 }
-    status: draft
+    status: reviewed
 
   - key: backup-restore-script
     name: 백업 테이블과 원복 스크립트
@@ -561,7 +573,7 @@ terms:
     at: q4
     also:
       - { lesson: bulk-dml, at: q3 }
-    status: draft
+    status: reviewed
 
   # ── 스키마 변경과 마이그레이션 ──
   - key: schema-migration
@@ -570,7 +582,7 @@ terms:
     summary: '번호 붙은 변경 SQL을 순서대로 한 번씩 적용하고, 어디까지 적용했는지 DB의 기록 테이블에 남겨서 모든 환경의 스키마를 같은 순서로 맞춰요. 이미 적용한 파일을 고치면 체크섬이 기록과 달라 실패하니, 바꿀 것이 있으면 새 번호의 파일을 더해요.'
     lesson: schema-migration
     at: q1
-    status: draft
+    status: reviewed
 
   - key: flyway
     name: Flyway
@@ -580,7 +592,7 @@ terms:
     at: practice
     also:
       - { lesson: schema-migration, at: q1 }
-    status: draft
+    status: reviewed
 
   - key: alter-table-lock
     name: ALTER TABLE 락
@@ -588,7 +600,7 @@ terms:
     summary: 'ALTER TABLE은 대개 그 테이블의 가장 강한 락(AccessExclusiveLock)을 잡아야 해서, 앞의 트랜잭션이 끝날 때까지 기다려요. 락은 들어온 순서로 줄을 서서, 그동안 뒤에 오는 평범한 SELECT까지 모두 ALTER 뒤에 줄을 서요. 그래서 DDL에는 `lock_timeout`을 걸어 짧게 기다리다 물러나고 다시 시도해요.'
     lesson: schema-migration
     at: q2
-    status: draft
+    status: reviewed
 
   - key: create-index-concurrently
     name: CREATE INDEX CONCURRENTLY
@@ -596,7 +608,7 @@ terms:
     summary: '큰 테이블에는 확인과 생성을 나눠요. 제약은 `NOT VALID`로 먼저 걸어 새 행부터 검사하고, `VALIDATE CONSTRAINT`로 기존 행을 쓰기를 막지 않고 나중에 확인해요. 인덱스는 `CREATE INDEX CONCURRENTLY`로 쓰기를 막지 않고 만들고(트랜잭션 밖에서), 새 열을 채우는 것도 나눠서 해요.'
     lesson: schema-migration
     at: q3
-    status: draft
+    status: reviewed
 
   - key: expand-contract
     name: 열 이름 바꾸기
@@ -604,24 +616,24 @@ terms:
     summary: '배포하는 동안 옛 앱과 새 앱이 함께 돌아서, 한 번에 이름을 바꾸면 옛 앱이 없는 열을 읽어 깨져요. 그래서 새 열 더하기, 두 열에 함께 쓰기, 옛 데이터 옮기기, 새 열만 읽기, 옛 열 지우기 순서로 여러 번의 배포에 나눠요. 마이그레이션은 앞으로만 가요.'
     lesson: schema-migration
     at: q4
-    status: draft
+    status: reviewed
 
   # ── 테이블 관계 설계 ──
   - key: cardinality
     name: 카디널리티
-    aliases: [관계의 종류, 테이블 관계]
+    aliases: [cardinality, 관계의 종류, 테이블 관계]
     summary: '관계마다 "A 하나에 B는 최대 몇 개?"와 "B 하나에 A는 최대 몇 개?"를 둘 다 물어 정하는 관계의 종류예요. 둘 다 하나면 1:1, 한쪽만 여럿이면 1:N, 둘 다 여럿이면 N:M이에요. 한쪽만 물으면 틀리고, 없어도 되는지(최소 개수)도 함께 물어요.'
     lesson: table-relationships
     at: q1
-    status: draft
+    status: reviewed
 
   - key: erd
     name: ERD
-    aliases: [까마귀 발, crow's foot, ER 다이어그램]
-    summary: '선 끝의 기호는 그 기호가 붙은 쪽 엔티티가 상대 하나에 몇 개인지를 뜻해요. 바깥쪽 글자가 최대(막대는 하나, 까마귀 발은 여럿), 안쪽 글자가 최소(동그라미는 0, 막대는 1)예요. `MEMBER ||--o{ POST`는 회원 하나에 글이 0개 이상, 글 하나에 회원은 정확히 하나라는 뜻이에요.'
+    aliases: [까마귀 발, crow's foot, ER 다이어그램, 엔티티 관계 다이어그램, 식별 관계, 비식별 관계]
+    summary: '선 끝의 기호는 그 기호가 붙은 쪽 엔티티가 상대 하나에 몇 개인지를 뜻해요. 바깥쪽 글자가 최대(막대는 하나, 까마귀 발은 여럿), 안쪽 글자가 최소(동그라미는 0, 막대는 1)예요. `MEMBER ||--o{ POST`는 회원 하나에 글이 0개 이상, 글 하나에 회원은 정확히 하나라는 뜻이에요. 부모의 키가 자식 기본 키의 일부가 되면 식별 관계(실선), 자식이 자기 id를 기본 키로 가지면 비식별 관계(점선)예요.'
     lesson: table-relationships
     at: q2
-    status: draft
+    status: reviewed
 
   - key: one-to-n-relation
     name: 1:N 관계
@@ -629,7 +641,7 @@ terms:
     summary: 'N 쪽(자식) 테이블에 1 쪽을 가리키는 외래 키를 둬요. 글 하나에 작성자는 하나라 칸 하나로 충분하고, 외래 키 하나로 회원의 글과 글의 작성자를 둘 다 찾아요. 1 쪽에 두면 칸 하나에 글 여럿을 담을 수 없어 회원 행이 글 수만큼 반복돼요. 꼭 있어야 하는 관계는 외래 키에 NOT NULL을 걸어요.'
     lesson: table-relationships
     at: q3
-    status: draft
+    status: reviewed
 
   - key: one-to-one-relation
     name: 1:1 관계
@@ -639,7 +651,7 @@ terms:
     at: q4
     also:
       - { lesson: table-relationships, at: practice }
-    status: draft
+    status: reviewed
 
   - key: n-to-m-relation
     name: N:M 관계
@@ -647,7 +659,7 @@ terms:
     summary: '어느 쪽에 외래 키를 두어도 칸 하나에 상대 하나만 담겨서, 외래 키 하나로는 담을 수 없어요. 그래서 두 외래 키를 가진 매핑 테이블을 따로 두고, 그 행 하나가 짝 하나를 뜻하게 해요. 매핑 테이블은 양쪽에서 각각 1:N이라 N:M이 1:N 둘로 풀려요.'
     lesson: table-relationships
     at: q5
-    status: draft
+    status: reviewed
 
   # ── 다대다와 매핑 테이블 ──
   - key: mapping-table
@@ -658,7 +670,7 @@ terms:
     at: q1
     also:
       - { lesson: table-relationships, at: q5 }
-    status: draft
+    status: reviewed
 
   - key: composite-primary-key
     name: 복합 기본 키
@@ -666,7 +678,7 @@ terms:
     summary: '(member_id, study_id)처럼 여러 열을 합친 기본 키예요. 인덱스 하나로 중복 막기와 조회를 하고, 다른 테이블이 가리키지 않는 순수한 연결에 간단해요. 따로 id를 두면 id는 행마다 새 번호라 같은 쌍을 막지 못해서 (member_id, study_id)에 UNIQUE를 꼭 함께 걸어야 해요.'
     lesson: many-to-many-table
     at: q2
-    status: draft
+    status: reviewed
 
   - key: mapping-table-index
     name: 매핑 테이블의 인덱스
@@ -674,17 +686,17 @@ terms:
     summary: '복합 인덱스는 첫 열로 정렬돼 있어서 (member_id, study_id) 인덱스는 member_id로 찾을 때만 범위를 좁혀요. study_id로 찾으면 Seq Scan이라 (study_id, member_id) 인덱스를 하나 더 둬요. 이 인덱스는 study_id 외래 키의 인덱스도 겸해요.'
     lesson: many-to-many-table
     at: q3
-    status: draft
+    status: reviewed
 
   - key: partial-unique-index
     name: 부분 유니크 인덱스
-    aliases: [부분 인덱스, partial index, 멤버십]
+    aliases: [부분 인덱스, partial index]
     summary: '조건에 맞는 행만 담는 유니크 인덱스예요. 탈퇴와 재가입 기록을 남기는 멤버십 테이블은 같은 짝이 다시 생기므로, id를 기본 키로 두고 `where left_at is null` 부분 유니크 인덱스로 활동 중인 짝만 하나로 막아요. 가입일이나 역할처럼 짝에 딸린 값은 매핑 테이블의 열로 둬요.'
     lesson: many-to-many-table
     at: q4
     also:
       - { lesson: index-explain, at: q4 }
-    status: draft
+    status: reviewed
 
   - key: on-conflict
     name: ON CONFLICT DO NOTHING
@@ -692,4 +704,4 @@ terms:
     summary: '넣다가 지정한 열의 제약에 걸리면 오류 없이 넣지 않고 넘어가요. 바뀐 행 수가 0이에요. 가입 버튼을 두 번 눌러도 이미 가입한 사람에게 오류를 보이지 않게 할 때 써요.'
     lesson: many-to-many-table
     at: practice
-    status: draft
+    status: reviewed
