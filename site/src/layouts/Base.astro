@@ -6,8 +6,15 @@ interface Props {
   description: string;
   /** html에 줄 테마 클래스 (styles/retrievo-theme.css). 예: "soft pastel" */
   theme?: string;
+  /**
+   * 이 페이지의 대표 주소. 레슨 본문은 Retrievo 앱(https://retrievo.kr/lessons/<슬러그>)이 같은 자료로 그린다.
+   * 검색엔진이 그쪽을 대표로 보게 canonical을 주고, 사람은 그쪽으로 옮긴다.
+   * 앱의 iframe(?embed=1, 복습 중 레슨 엿보기)과 개발 서버(레슨 작성 중 미리 보기)에서는 옮기지 않는다
+   */
+  canonical?: string;
 }
-const { title, description, theme } = Astro.props;
+const { title, description, theme, canonical } = Astro.props;
+const moveTo = canonical && import.meta.env.PROD ? canonical : null;
 ---
 <!doctype html>
 <html lang="ko" class={theme}>
@@ -16,6 +23,12 @@ const { title, description, theme } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {moveTo && (
+      <script is:inline define:vars={{ moveTo }}>
+        if (!/[?&]embed=1(&|$)/.test(location.search) && window.parent === window) location.replace(moveTo + location.hash);
+      </script>
+    )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" />
