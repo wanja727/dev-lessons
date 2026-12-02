@@ -1,0 +1,491 @@
+# 찾아보기 카드: 운영체제와 동시성
+# 형식: docs/lesson-data-format.md "찾아보기 카드"
+#
+# 카드는 레슨 본문에 이미 있는 내용만 짧게 옮긴다. 요약의 근거는 lesson과 at이 가리키는 질문의 본문이다.
+# at은 질문 id(q1~q6) 또는 practice(실무에서는)다. 레슨이나 질문이 없으면 빌드가 멈춘다.
+# 새 카드는 status: draft로 올리고, 레슨 본문에 대조해 검수한 뒤 reviewed로 바꾼다.
+# 2026-12-02에 운영체제와 동시성 레슨 12개로 만들었다(draft).
+course: 운영체제와 동시성
+terms:
+  # ── 프로세스와 스레드 ──
+  - key: process-and-thread
+    name: 프로세스와 스레드
+    aliases: [프로세스, 스레드, process, thread, 쓰레드, IPC, 프로세스 간 통신, PID]
+    summary: '프로세스는 운영체제가 메모리와 PID를 따로 주는 실행 중인 프로그램이고, 스레드는 한 프로세스 안에서 그 메모리를 함께 쓰며 코드를 실행하는 흐름이에요. 프로세스끼리는 변수를 나누지 않아 파일, 소켓, 파이프 같은 통로(IPC)로 주고받고, 스레드끼리는 같은 객체를 바로 봐요. 프로세스는 무겁지만 서로 격리되고, 스레드는 가볍지만 프로세스가 죽으면 함께 끝나요.'
+    lesson: process-and-thread
+    at: q1
+    status: draft
+
+  - key: thread-shared-memory
+    name: 스레드가 함께 쓰는 것과 따로 가지는 것
+    aliases: [스레드의 공유 메모리, 스레드와 지역 변수, 스레드와 static 필드]
+    summary: '같은 프로세스의 스레드는 힙의 객체와 static 필드, 클래스 정보를 함께 쓰고, 스택에 놓이는 지역 변수와 매개변수, 실행 위치는 스레드마다 따로 가져요. 지역 변수는 다른 스레드가 볼 수 없지만, 두 스레드의 지역 변수가 같은 객체를 가리키면 그 객체는 함께 쓰는 거예요.'
+    lesson: process-and-thread
+    at: q2
+    status: draft
+
+  - key: thread-start
+    name: start()와 run()
+    aliases: ['Thread.start()', 'Thread.run()', 'Thread.join()', new Thread, 스레드 만들기, IllegalThreadStateException]
+    summary: '할 일을 `Runnable`로 넘겨 `Thread`를 만들고 `start()`를 불러야 새 스레드에서 실행돼요. `run()`을 직접 부르면 새 스레드 없이 부른 스레드에서 그냥 메서드로 실행돼요. 끝나길 기다리려면 `join()`을 부르고, 스레드끼리의 실행 순서는 운영체제의 스케줄러가 정해서 정해져 있지 않아요. 같은 `Thread`에 `start()`를 두 번 부르면 `IllegalThreadStateException`이에요.'
+    lesson: process-and-thread
+    at: q3
+    status: draft
+
+  - key: daemon-thread
+    name: 데몬 스레드
+    aliases: [daemon thread, setDaemon]
+    summary: 'JVM은 데몬이 아닌 스레드가 모두 끝나야 끝나요. `main`이 끝나도 다른 스레드가 일하는 동안 프로그램이 끝나지 않는 이유예요. `setDaemon(true)`로 만든 스레드는 기다리지 않아서, 남은 스레드가 데몬뿐이면 JVM이 끝나요. 스레드 풀의 스레드는 기본으로 데몬이 아니라서, 풀을 끝내지 않으면 JVM이 끝나지 않아요.'
+    lesson: process-and-thread
+    at: q3
+    also:
+      - { lesson: thread-pool, at: q4 }
+    status: draft
+
+  # ── 컨텍스트 스위칭 ──
+  - key: concurrency-parallelism
+    name: 동시성과 병렬성
+    aliases: [동시성, 병렬성, concurrency, parallelism, 타임 슬라이스, time slice, 스케줄러]
+    summary: '동시성은 여러 일이 번갈아 진행되는 것이고, 병렬성은 여러 코어에서 같은 순간에 실행되는 것이에요. 코어 하나는 한 순간에 스레드 하나만 실행해서, 스레드가 코어보다 많으면 운영체제의 스케줄러가 몇 밀리초 단위의 타임 슬라이스씩 번갈아 코어에 올려요. 그래서 코어가 하나여도 동시성은 있어요.'
+    lesson: context-switching
+    at: q1
+    status: draft
+
+  - key: thread-state
+    name: 스레드 상태
+    aliases: ['Thread.State', BLOCKED, WAITING, TIMED_WAITING]
+    summary: '스레드는 코어에서 실행 중, 실행할 준비가 되어 차례를 기다림, 입출력이나 락이나 `sleep` 같은 무언가를 기다림의 세 상태로 볼 수 있어요. 자바의 `Thread.State`에서는 앞의 둘이 `RUNNABLE`, 셋째가 `WAITING`, `TIMED_WAITING`, `BLOCKED`로 보여요. 무언가를 기다리는 스레드는 차례를 받지 않아 CPU를 쓰지 않아요.'
+    lesson: context-switching
+    at: q1
+    status: draft
+
+  - key: context-switching
+    name: 컨텍스트 스위칭
+    aliases: [context switching, context switch, 컨텍스트 스위치, 문맥 교환]
+    summary: '코어에서 실행하던 스레드의 레지스터와 실행 위치를 저장하고, 다음 스레드의 것을 불러와 이어서 실행하는 일이에요. 타임 슬라이스가 끝날 때, 스레드가 `sleep`이나 입출력, 락을 기다리며 코어를 내려놓을 때, 급한 스레드가 깨어날 때 일어나요. 바꾸는 동안에는 아무도 일을 하지 않고 바꾼 뒤에는 새 스레드의 데이터가 CPU 캐시에 없어 한동안 느려서, 짧은 일을 스레드끼리 자주 넘기면 일보다 전환에 시간을 더 써요.'
+    lesson: context-switching
+    at: q2
+    also:
+      - { lesson: context-switching, at: q3 }
+    status: draft
+
+  - key: thread-count
+    name: 스레드 수 정하기
+    aliases: [적정 스레드 수, 스레드 개수, 'availableProcessors()', '-XX:ActiveProcessorCount']
+    summary: '계산만 하는 일은 코어 수를 넘으면 더 빨라지지 않고, 기다리는 일이 많을 때만 스레드를 늘린 만큼 빨라져요. 기다리는 스레드는 코어를 쓰지 않아 그동안 다른 스레드가 일할 수 있기 때문이에요. 계산 중심이면 코어 수(`availableProcessors()`)로 시작하고, 기다리는 일이 섞이면 기다리는 비율만큼 늘리되 정확한 값은 재 보고 정해요.'
+    lesson: context-switching
+    at: q4
+    also:
+      - { lesson: context-switching, at: practice }
+    status: draft
+
+  # ── 경쟁 상태와 동기화 ──
+  - key: race-condition
+    name: 경쟁 상태
+    aliases: [race condition, 레이스 컨디션, 임계 영역, critical section, 읽고-고치고-쓰기, 확인하고-행동하기]
+    summary: '결과가 스레드의 실행 순서에 따라 달라지는 상황이에요. 함께 쓰는 값을 읽고 그 값으로 판단하거나 고쳐 쓰는 코드(임계 영역)에서 생기고, 대표적인 모양은 읽고-고치고-쓰기(`count++`)와 확인하고-행동하기(`if (없으면) 넣기`)예요. `count++`는 읽기, 더하기, 쓰기 세 단계라서 두 스레드가 같은 값을 읽고 각자 더해 쓰면 하나만 남아요.'
+    lesson: synchronization
+    at: q1
+    also:
+      - { lesson: process-and-thread, at: q4 }
+    status: draft
+
+  - key: volatile
+    name: volatile
+    aliases: [가시성, visibility, 메모리 가시성, 원자성과 가시성, happens-before]
+    summary: '`volatile`을 붙인 변수는 한 스레드가 쓰면 다른 스레드가 다음에 읽을 때 그 값을 봐요. 가시성(쓴 값을 다른 스레드가 보는 것)만 보장하고 원자성(끼어들 수 없는 한 덩어리)은 주지 않아서, volatile 카운터의 `count++`도 값이 사라져요. 멈춤 플래그나 새로 바꾼 설정 객체의 참조처럼 한 스레드가 쓰고 다른 스레드들은 읽기만 하는 값에 맞아요.'
+    lesson: synchronization
+    at: q2
+    status: draft
+
+  - key: synchronized
+    name: synchronized
+    aliases: [동기화, synchronized 블록, synchronized 메서드, 모니터, monitor, 모니터 락]
+    summary: '같은 락을 잡은 스레드 하나만 그 블록에 들어가게 해서, 블록 안의 여러 단계를 한 덩어리로 만들어요. 락을 풀기 전에 쓴 값은 같은 락을 다음에 잡는 스레드가 보니 가시성도 줘요. 자바의 모든 객체는 락(모니터)을 하나씩 가지고, 인스턴스 메서드는 `this`, static 메서드는 클래스가 락이라 락이 다르면 아무것도 막지 못해요.'
+    lesson: synchronization
+    at: q3
+    status: draft
+
+  - key: string-buffer
+    name: StringBuffer
+    aliases: [StringBuffer와 StringBuilder]
+    summary: '`StringBuffer`는 메서드마다 `synchronized`가 붙어 있고 `StringBuilder`는 없어요. 여러 스레드가 함께 `StringBuilder`에 붙이면 글자가 사라지거나 배열 범위 예외가 날 수 있어요. 그래도 문자열은 보통 메서드 안에서 한 스레드가 만들어서, 동기화 비용이 없는 `StringBuilder`가 맞아요.'
+    lesson: synchronization
+    at: q3
+    status: draft
+
+  - key: atomic-integer
+    name: AtomicInteger
+    aliases: [CAS, compare-and-set, 'compareAndSet()', compare-and-swap, AtomicLong, AtomicReference, 'incrementAndGet()', LongAdder]
+    summary: '락 없이 값 하나를 정확하게 더하거나 바꾸는 클래스예요. "지금 값이 내가 읽은 값일 때만 바꾼다"를 CPU 명령 하나로 하는 CAS(`compareAndSet`)로 바꾸고, 실패하면 다시 읽어 다시 해서 기다리며 잠드는 스레드가 없어요. 값 하나를 고치는 데는 Atomic이 가볍고, 두 값을 함께 바꾸거나 확인과 행동을 묶어야 하면 `synchronized`를 써요. 많이 쓰고 가끔 읽는 통계에는 스레드마다 다른 칸에 더해 두는 `LongAdder`가 맞아요.'
+    lesson: synchronization
+    at: q4
+    status: draft
+
+  # ── 뮤텍스와 세마포어 ──
+  - key: mutex
+    name: 뮤텍스
+    aliases: [mutex, mutual exclusion, 상호 배제, 서로 배제]
+    summary: '임계 영역에 한 번에 한 스레드만 들어가게 하는 락이에요. 락을 잡은 스레드가 주인이고, 주인만 풀 수 있어요. 자바에서는 `synchronized`와 `ReentrantLock`이 뮤텍스예요.'
+    lesson: mutex-semaphore
+    at: q1
+    status: draft
+
+  - key: reentrant-lock
+    name: ReentrantLock
+    aliases: ['tryLock()', 'lockInterruptibly()', 'unlock()', 공정 모드, 재진입 락]
+    summary: '`synchronized`와 같은 뮤텍스를 객체로 쓰는 락이에요. `lock()`과 `unlock()`을 직접 부르니 `unlock()`을 꼭 `finally`에 둬야 하고, 빠지면 예외가 난 순간 락이 잠긴 채 남아요. `tryLock()`으로 기다리지 않고 포기하거나 `tryLock(시간)`으로 정한 시간만 기다리고, `lockInterruptibly()`로 기다리다 인터럽트로 깨고, 공정 모드로 오래 기다린 스레드에게 먼저 줄 수 있어요. 이런 기능이 필요 없으면 더 짧은 `synchronized`를 써요.'
+    lesson: mutex-semaphore
+    at: q2
+    also:
+      - { lesson: mutex-semaphore, at: q1 }
+    status: draft
+
+  - key: semaphore
+    name: 세마포어
+    aliases: [semaphore, 'acquire()', 'release()', 'tryAcquire()', 허가, permit]
+    summary: '허가(permit) N개를 나눠 주어 한 번에 N개까지만 들어가게 하는 도구예요. 들어갈 때 `acquire()`로 하나 받고(0이면 누가 돌려줄 때까지 기다려요), 나올 때 `release()`로 돌려줘요. 뮤텍스와 달리 주인이 없어서 받은 스레드가 아니어도 돌려줄 수 있고, 받지 않고 돌려주면 허가가 늘어나요.'
+    lesson: mutex-semaphore
+    at: q3
+    status: draft
+
+  - key: mutex-vs-semaphore
+    name: 뮤텍스와 세마포어의 차이
+    aliases: [뮤텍스 vs 세마포어, 세마포어 vs 뮤텍스]
+    summary: '함께 쓰는 값을 고치는 구간은 뮤텍스로 한 번에 하나만, 외부 API의 동시 호출 수처럼 개수가 정해진 자원은 세마포어로 N개까지만 들여보내요. 세마포어로 감싼 안쪽은 임계 영역이 아니라서, 안에서 함께 쓰는 값을 고친다면 따로 뮤텍스나 Atomic으로 지켜요. 허가 1개인 세마포어도 주인 검사가 없어 뮤텍스와 같지 않아요.'
+    lesson: mutex-semaphore
+    at: q4
+    also:
+      - { lesson: mutex-semaphore, at: q3 }
+    status: draft
+
+  # ── 데드락 ──
+  - key: deadlock
+    name: 데드락
+    aliases: [교착 상태, deadlock]
+    summary: '둘 이상의 스레드가 서로가 가진 락을 기다리며 아무도 나아가지 못하는 상태예요. 같은 락 둘을 서로 반대 순서로 잡는 코드에서 생기고, 저절로 풀리지 않아요. 타이밍이 맞을 때만 생겨 운영에서 드물게 드러나고, 멈춘 스레드는 CPU도 쓰지 않고 에러도 내지 않아 조용히 멈춘 것처럼 보여요.'
+    lesson: deadlock
+    at: q1
+    status: draft
+
+  - key: deadlock-conditions
+    name: 데드락의 네 가지 조건
+    aliases: [데드락 조건, 교착 상태 조건, 순환 대기, 잡고 기다리기, 빼앗을 수 없음, circular wait, hold and wait]
+    summary: '상호 배제(한 번에 한 스레드만), 잡고 기다리기(하나를 가진 채 다른 것을 기다림), 빼앗을 수 없음(스스로 풀기 전에는 가져갈 수 없음), 순환 대기(서로의 것을 기다리는 고리)의 네 가지가 모두 있어야 생겨요. 하나라도 없으면 생기지 않아서, 막는 방법은 네 조건 가운데 하나를 깨는 것이에요.'
+    lesson: deadlock
+    at: q2
+    status: draft
+
+  - key: deadlock-prevention
+    name: 데드락 예방
+    aliases: [데드락 막기, 교착 상태 예방, 락 잡는 순서]
+    summary: '모든 코드가 락을 같은 순서(예: id가 작은 쪽 먼저)로 잡게 정하는 것이 가장 흔한 방법이에요. 순환 대기가 생길 수 없어요. 순서를 정하기 어려우면 `tryLock`에 시간을 주고, 못 잡으면 가진 락도 내려놓고 무작위로 쉰 뒤 다시 해요. 락을 하나로 합치거나, 락을 잡은 채 밖의 코드를 부르지 않는 것도 방법이에요.'
+    lesson: deadlock
+    at: q3
+    status: draft
+
+  - key: livelock-starvation
+    name: 라이브락과 기아
+    aliases: [라이브락, livelock, 기아, 기아 상태, starvation]
+    summary: '라이브락은 멈추지는 않지만 서로 양보하다가 둘 다 계속 다시 하는 상태예요. `tryLock` 방식에서 두 스레드가 똑같은 시간만큼 쉬고 다시 하면 생길 수 있어서, 쉬는 시간을 무작위로 줘요. 기아는 한 스레드만 계속 락을 못 받는 상태이고, 공정 모드 락이 줄여 줘요.'
+    lesson: deadlock
+    at: q3
+    also:
+      - { lesson: mutex-semaphore, at: q2 }
+    status: draft
+
+  - key: deadlock-detection
+    name: 데드락 찾기
+    aliases: [데드락 탐지, ThreadMXBean, 'findDeadlockedThreads()', Found one Java-level deadlock]
+    summary: 'CPU는 낮은데 특정 요청만 응답이 없고, 스레드 수가 늘고, 에러 로그가 없으면 의심해요. 스레드 덤프(`jstack <pid>`)를 떠서 "Found one Java-level deadlock"과 서로를 기다리는 스레드 목록을 보고, 프로그램 안에서는 `ThreadMXBean.findDeadlockedThreads()`로 찾아요. JVM은 찾아서 알려 줄 뿐 풀지 않아서, 락 순서를 고쳐 배포해야 해요.'
+    lesson: deadlock
+    at: q4
+    status: draft
+
+  # ── 스레드에 안전한 객체 ──
+  - key: thread-safety
+    name: 스레드에 안전한 객체
+    aliases: [스레드 안전, thread-safe, thread safety, 스레드 세이프]
+    summary: '여러 스레드가 동시에 써도, 부르는 쪽이 따로 락을 걸지 않아도 맞게 동작하는 객체예요. 락 없이 그렇게 만드는 방법은 바꾸지 않기, 함께 쓰지 않기, 안전한 도구에 맡기기의 셋이에요. 불변 객체는 값이 바뀌어야 할 때 새 객체를 만들어 참조 하나만 바꾸니, 읽는 쪽은 옛 것이나 새 것을 통째로 봐요.'
+    lesson: thread-safe-objects
+    at: q1
+    status: draft
+
+  - key: thread-confinement
+    name: 스레드에 가두기
+    aliases: [스레드 한정, thread confinement]
+    summary: '객체를 한 스레드만 보게 해서 함께 쓰지 않는 방법이에요. 메서드 안에서 만들어 밖으로 내보내지 않은 객체는 한 스레드만 봐서, 바뀌는 객체여도 동기화 없이 써도 돼요. 그 객체를 static 필드나 싱글톤 빈의 필드에 넣거나 다른 스레드에 넘기는 순간부터는 함께 쓰는 것이에요.'
+    lesson: thread-safe-objects
+    at: q2
+    status: draft
+
+  - key: thread-local
+    name: ThreadLocal
+    aliases: [스레드 로컬]
+    summary: '스레드마다 따로 값을 가진 변수예요. 같은 변수인데 스레드 A와 B가 각자 다른 값을 봐요. 요청 하나를 스레드 하나가 처리하니, 로그인 사용자나 요청 id처럼 요청마다 다른 정보를 매개변수로 넘기지 않고 꺼내 쓰는 데 써요.'
+    lesson: thread-safe-objects
+    at: q2
+    status: draft
+
+  - key: thread-local-pool
+    name: 스레드 풀과 ThreadLocal
+    aliases: ['ThreadLocal.remove()', ThreadLocal 지우기]
+    summary: '스레드 풀은 스레드를 버리지 않고 다음 작업에 다시 쓰므로, 지우지 않은 `ThreadLocal` 값이 다음 작업에 그대로 보여요. 다른 사용자의 정보가 섞이고, 남은 값은 스레드가 살아 있는 동안 메모리를 붙잡아요. 그래서 넣은 곳의 `finally`에서 꼭 `remove()`하고, 값이 `CompletableFuture`나 `@Async`가 실행하는 다른 스레드로 따라가지 않는다는 것도 기억해요.'
+    lesson: thread-safe-objects
+    at: q3
+    status: draft
+
+  - key: concurrent-hash-map
+    name: ConcurrentHashMap
+    aliases: ['Collections.synchronizedMap()', 'computeIfAbsent()', 'putIfAbsent()']
+    summary: '여러 스레드가 함께 쓰는 맵이에요. `HashMap`은 동시에 넣으면 넣은 것이 사라질 수 있고, `Collections.synchronizedMap`은 맵 전체를 락 하나로 잠가 모두가 한 줄로 서지만, `ConcurrentHashMap`은 칸마다 따로 잠가요. 안전한 맵도 `get` 하고 `put` 하면 두 호출 사이에 끼어들어서, 읽고 고치는 일은 `merge`, `computeIfAbsent`처럼 한 번의 호출로 해요.'
+    lesson: thread-safe-objects
+    at: q4
+    status: draft
+
+  # ── 스레드 풀 ──
+  - key: thread-pool
+    name: 스레드 풀
+    aliases: [thread pool, 쓰레드 풀, ExecutorService, Executor, Executors, Callable, 'execute()', 'submit()']
+    summary: '스레드를 정한 수만큼 두고 작업을 큐에 받아, 쉬는 스레드가 꺼내 실행하고 끝나면 다음 것을 꺼내게 하는 것이에요. 작업마다 `new Thread`로 만드는 비용을 아끼고, 작업이 몰려도 스레드 수가 끝없이 늘지 않아요. 결과가 없는 일은 `Runnable`을 `execute`하고 결과가 필요하면 `Callable`을 `submit`해서 `Future`를 받는데, `ExecutorService`는 `Executor`의 `execute`에 submit과 종료를 더한 인터페이스예요.'
+    lesson: thread-pool
+    at: q1
+    status: draft
+
+  - key: thread-pool-executor
+    name: ThreadPoolExecutor
+    aliases: [core와 max, 거절 정책, RejectedExecutionException, AbortPolicy, CallerRunsPolicy]
+    summary: '작업을 받으면 스레드가 core보다 적을 때 새 스레드를 만들고, 아니면 큐에 넣고, 큐가 가득 차야 max까지 스레드를 늘리고, 그것도 안 되면 거절해요. 큐가 먼저라서 큐가 크면 스레드는 core보다 늘지 않아요. 거절되면 기본(`AbortPolicy`)은 `RejectedExecutionException`을 던지고, `CallerRunsPolicy`면 작업을 넣은 스레드가 직접 실행해요.'
+    lesson: thread-pool
+    at: q2
+    status: draft
+
+  - key: executors-pitfall
+    name: newFixedThreadPool()
+    aliases: ['newCachedThreadPool()', Executors의 함정]
+    summary: '`newFixedThreadPool`은 크기 제한이 없는 큐를 써서 작업이 밀리면 큐에 계속 쌓이고, `newCachedThreadPool`은 큐 없이 스레드를 끝없이 늘려요. 어느 쪽도 거절하지 않아서 넘치는 순간을 알 수 없고, 결국 메모리를 채워요. 몰릴 수 있는 곳에서는 크기를 정한 큐와 거절 정책으로 `ThreadPoolExecutor`를 직접 만들어요.'
+    lesson: thread-pool
+    at: q3
+    status: draft
+
+  - key: blocking-queue
+    name: BlockingQueue
+    aliases: [블로킹 큐, ArrayBlockingQueue, LinkedBlockingQueue, SynchronousQueue, PriorityBlockingQueue]
+    summary: '비어 있을 때 꺼내는 쪽이, 가득 찼을 때 넣는 쪽이 기다리게 하는 큐예요. 스레드 풀의 스레드는 `take()`로 기다리다가 작업이 들어오면 깨어나요. `ArrayBlockingQueue(n)`는 크기를 정한 큐, `LinkedBlockingQueue()`는 크기를 주지 않으면 제한이 없는 큐, `SynchronousQueue`는 담지 않고 받는 쪽에게 바로 넘기는 큐예요.'
+    lesson: thread-pool
+    at: q3
+    status: draft
+
+  - key: thread-pool-shutdown
+    name: shutdown()
+    aliases: ['shutdownNow()', awaitTermination, 스레드 풀 종료]
+    summary: '`shutdown()`은 새 작업을 거절하고 받은 작업은 끝까지 하고, `shutdownNow()`는 실행 중인 스레드를 인터럽트하고 큐에서 기다리던 작업 목록을 돌려줘요. 풀의 스레드는 기본으로 데몬이 아니라서, 끝내지 않은 풀은 JVM이 끝나지 못하게 해요. 흔히 `awaitTermination`으로 정한 시간만큼 기다리고, 그래도 안 끝나면 `shutdownNow()`를 불러요.'
+    lesson: thread-pool
+    at: q4
+    status: draft
+
+  - key: fork-join-common-pool
+    name: ForkJoinPool.commonPool()
+    aliases: [공용 풀, ForkJoinPool, commonPool]
+    summary: '`parallelStream()`과 executor를 넘기지 않은 `CompletableFuture`가 도는, JVM 전체가 함께 쓰는 풀이에요. 크기는 코어 수보다 하나 적어서, 느린 입출력을 여기서 하면 몇 안 되는 스레드가 막혀 같은 JVM의 다른 병렬 스트림과 `CompletableFuture`까지 느려져요. 입출력은 따로 만든 풀에 맡겨요.'
+    lesson: thread-pool
+    at: practice
+    also:
+      - { lesson: completable-future, at: practice }
+    status: draft
+
+  # ── Future와 CompletableFuture ──
+  - key: future
+    name: Future
+    aliases: ['Future.get()', 'isDone()']
+    summary: '다른 스레드에 맡긴 일의 결과를 나중에 받을 표예요. `submit`이 바로 돌려주고, 결과가 필요할 때 `get()`을 부르면 나와 있으면 바로, 아니면 나올 때까지 부른 스레드를 막아요. 그래서 모두 맡긴 뒤에 모으면 가장 긴 작업만큼, 맡기자마자 하나씩 `get()`하면 합만큼 걸려요. `get(시간)`은 기다림만 끝내고 작업은 계속 돌아요.'
+    lesson: completable-future
+    at: q1
+    status: draft
+
+  - key: execution-exception
+    name: ExecutionException
+    aliases: [CompletionException, 'getCause()', 다른 스레드의 예외]
+    summary: '맡긴 작업에서 난 예외는 `Future`가 잡아 두었다가, `get()`을 부를 때 `ExecutionException`으로 감싸 던지고, 원래 예외는 `getCause()`로 꺼내요. `submit`을 `try-catch`로 감싸도 잡히지 않고, `get()`을 부르지 않으면 예외는 어디에도 찍히지 않아요. `CompletableFuture`의 `join()`은 같은 예외를 언체크 예외인 `CompletionException`으로 감싸요.'
+    lesson: completable-future
+    at: q2
+    also:
+      - { lesson: thread-pool, at: q4 }
+    status: draft
+
+  - key: completable-future
+    name: CompletableFuture
+    aliases: ['supplyAsync()', 'thenCombine()', 'allOf()']
+    summary: '결과를 기다려 꺼내는 대신, 결과가 나오면 실행할 일을 미리 붙여 두는 도구예요. `supplyAsync(공급자, 풀)`로 맡기고, `thenApply`로 값을 바꾸고, `thenCompose`로 다음 비동기 호출을 잇고, `thenCombine`과 `allOf`로 여럿을 합쳐요. `Future`로 같은 일을 하려면 중간마다 `get()`으로 스레드를 묶어 둬야 해요.'
+    lesson: completable-future
+    at: q3
+    status: draft
+
+  - key: then-apply-compose
+    name: thenApply와 thenCompose
+    aliases: ['thenApply()', 'thenCompose()', 'thenApplyAsync()']
+    summary: '`thenApply(f)`는 결과 값을 `f`로 바꾸고, `thenCompose(f)`는 결과로 또 다른 비동기 호출을 이어요. 다음 일이 또 `CompletableFuture`를 돌려줄 때 `thenApply`로 이으면 `CompletableFuture<CompletableFuture<Coupon>>`처럼 겹치고, `thenCompose`는 펼쳐서 이어요. 스트림의 `map`과 `flatMap`의 관계와 같아요.'
+    lesson: completable-future
+    at: q3
+    status: draft
+
+  - key: cf-failure-timeout
+    name: CompletableFuture의 실패와 시간 초과
+    aliases: ['exceptionally()', 'handle()', 'orTimeout()', 'completeOnTimeout()']
+    summary: '앞 단계가 실패하면 뒤의 `thenApply`는 건너뛰고 실패가 끝까지 전해져요. `exceptionally`는 실패했을 때만 불려 기본값으로 바꾸고, `handle`은 성공과 실패 모두에 불려요. `orTimeout`은 시간 안에 끝나지 않으면 `TimeoutException`으로 실패시키고 `completeOnTimeout`은 기본값으로 끝내는데, 둘 다 기다림만 끝내니 외부 호출 자체에도 타임아웃을 줘요.'
+    lesson: completable-future
+    at: q4
+    status: draft
+
+  # ── 동기와 비동기, 블로킹과 논블로킹 ──
+  - key: sync-async
+    name: 동기와 비동기
+    aliases: [동기, 비동기, synchronous, asynchronous]
+    summary: '동기는 부른 쪽이 일이 끝나는 때를 직접 챙겨 결과를 받고 다음으로 가는 방식이고, 비동기는 일을 맡기고 다음으로 가면 끝났을 때 콜백이 오거나 나중에 결과를 받는 방식이에요. 핵심은 "결과와 끝나는 때를 누가 챙기나"예요. 비동기가 스레드를 여럿 쓴다는 뜻은 아니에요.'
+    lesson: sync-async-blocking
+    at: q1
+    status: draft
+
+  - key: blocking-nonblocking
+    name: 블로킹과 논블로킹
+    aliases: [블로킹, 논블로킹, blocking, non-blocking, 넌블로킹, 폴링]
+    summary: '블로킹은 부른 함수가 준비될 때까지 돌아오지 않아 부른 스레드가 멈추는 것이고, 논블로킹은 준비가 안 됐어도 바로 돌아오는 것이에요. 빈 큐의 `take()`는 멈추고 `poll()`은 바로 null을 돌려줘요. 블로킹된 스레드는 CPU를 쓰지 않지만 스레드와 스택 메모리를 붙잡은 채 다른 일을 하지 못해요. 논블로킹은 "지금은 없다"를 알려 줄 뿐이라, 계속 물어보면(폴링) CPU를 써요.'
+    lesson: sync-async-blocking
+    at: q2
+    status: draft
+
+  - key: sync-blocking-combinations
+    name: 동기·비동기와 블로킹·논블로킹의 조합
+    aliases: [비동기 논블로킹, 동기 블로킹, 동기 논블로킹, 비동기 블로킹]
+    summary: '동기 블로킹은 평범한 호출, 동기 논블로킹은 끝났는지 계속 확인하며 다른 일, 비동기 논블로킹은 맡기고 콜백, 비동기 블로킹은 맡기고 바로 기다리기예요. 스레드를 아끼는 것은 비동기 논블로킹이에요. 비동기로 맡겨도 바로 `join()`하면 동기 블로킹과 시간이 같아요.'
+    lesson: sync-async-blocking
+    at: q3
+    status: draft
+
+  - key: event-loop
+    name: 이벤트 루프
+    aliases: [event loop, 스레드 퍼 리퀘스트, epoll, Selector, NIO]
+    summary: '적은 스레드가 논블로킹 입출력으로 여러 연결을 돌보다 준비된 것만 처리하는 방식이에요(네티, 스프링 웹플럭스). 요청마다 스레드 하나가 블로킹으로 기다리는 스레드 퍼 리퀘스트(톰캣, 스프링 MVC)는 코드가 쉽지만 동시에 기다리는 요청 수만큼 스레드가 필요해요. 이벤트 루프는 스레드가 적어도 되지만, 그 스레드를 막는 코드가 하나라도 있으면 모두가 멈춰요.'
+    lesson: sync-async-blocking
+    at: q4
+    status: draft
+
+  # ── 가상 메모리 ──
+  - key: virtual-memory
+    name: 가상 메모리
+    aliases: [virtual memory, 가상 주소, 물리 주소, 주소 공간, 페이지 테이블, page table, MMU]
+    summary: '프로그램이 다루는 주소는 가상 주소이고, CPU 안의 MMU가 그 프로세스의 페이지 테이블을 보고 물리 주소로 바꿔요. 프로세스마다 페이지 테이블이 따로라서 같은 가상 주소도 다른 물리 메모리를 가리키고, 남의 메모리에 닿을 수 없어 격리돼요. 같은 프로세스의 스레드는 같은 페이지 테이블을 써서 힙을 함께 봐요.'
+    lesson: virtual-memory
+    at: q1
+    status: draft
+
+  - key: page-fault
+    name: 페이지 폴트
+    aliases: [page fault, 요구 페이징, demand paging, 가상 메모리 페이징]
+    summary: '페이징은 주소 공간을 같은 크기의 페이지(리눅스 기본 4KB)로 나눠 페이지마다 물리 메모리에 연결하는 방식이에요. 큰 메모리를 달라고 하면 운영체제는 주소 공간만 예약하고, 그 페이지를 처음 읽거나 쓰는 순간 CPU가 페이지 폴트를 내면 커널이 그때 물리 메모리를 붙여요(요구 페이징). 스왑으로 내보낸 페이지를 다시 만질 때도 페이지 폴트가 나고 디스크에서 읽어 와요.'
+    lesson: virtual-memory
+    at: q2
+    also:
+      - { lesson: virtual-memory, at: q3 }
+    status: draft
+
+  - key: vmsize-rss
+    name: VmSize와 RSS
+    aliases: [VmRSS, RSS, VIRT, RES, '-XX:+AlwaysPreTouch']
+    summary: '`VmSize`(top의 VIRT)는 예약한 주소 공간 전체이고, `VmRSS`(top의 RES)는 지금 물리 메모리에 올라와 있는 페이지의 합이에요. 힙을 512MB로 줘도 쓰기 전에는 RSS가 그보다 훨씬 작고, `-XX:+AlwaysPreTouch`를 켜면 시작할 때 힙을 다 만져 둬요. 메모리 사용을 볼 때는 RES를 보고, 컨테이너의 메모리 한도도 실제로 쓰는 메모리에 걸려요.'
+    lesson: virtual-memory
+    at: q2
+    also:
+      - { lesson: virtual-memory, at: practice }
+    status: draft
+
+  - key: swap-thrashing
+    name: 스왑과 스래싱
+    aliases: [스왑, swap, 스래싱, thrashing]
+    summary: '물리 메모리가 모자라면 커널은 한동안 만지지 않은 페이지를 디스크의 스왑 영역에 쓰고, 다시 필요할 때 읽어 들여요. 필요한 페이지가 계속 밀려나고 다시 들어오면 CPU는 놀고 디스크만 바쁜 스래싱이 돼요. 자바 힙은 GC가 넓게 훑어서 스왑과 특히 맞지 않아, 자바 서버는 힙이 물리 메모리 안에 들어오게 잡아요.'
+    lesson: virtual-memory
+    at: q3
+    status: draft
+
+  - key: oom-killer
+    name: OOM 킬러
+    aliases: [OOM killer]
+    summary: '스왑이 없을 때 메모리가 모자라면 커널의 OOM 킬러가 메모리를 많이 쓰는 프로세스를 끝내요. 자바의 `OutOfMemoryError`와 달리 JVM은 아무 로그도 남기지 못하고, 힙이 남아 있어도 프로세스 전체가 컨테이너 한도를 넘으면 끝나요. 로그 없이 프로세스가 사라지면 OOM 킬러를 의심해요.'
+    lesson: virtual-memory
+    at: q3
+    status: draft
+
+  # ── 사용자 모드와 커널 모드 ──
+  - key: user-kernel-mode
+    name: 사용자 모드와 커널 모드
+    aliases: [사용자 모드, 유저 모드, 커널 모드, user mode, kernel mode, 커널, kernel]
+    summary: '프로그램이 장치와 다른 프로세스의 메모리를 직접 건드리지 못하게, 위험한 일은 커널 모드에서만 할 수 있게 나눈 것이에요. 자바 코드와 JVM은 사용자 모드에서 계산과 자기 주소 공간의 메모리만 다루고, 장치를 다루는 특권 명령은 쓸 수 없어요. 그래서 파일을 읽고, 소켓으로 보내고, 스레드를 만드는 일은 모두 커널에게 부탁해요.'
+    lesson: user-kernel-mode
+    at: q1
+    status: draft
+
+  - key: system-call
+    name: 시스템 콜
+    aliases: [system call, syscall, 시스템 호출]
+    summary: '사용자 프로그램이 커널에게 일을 부탁하는 정해진 입구예요(read, write, open, socket, clone 같은 것). 부르면 CPU가 커널 모드로 바뀌어 커널이 검사하고 일을 하고, 끝나면 사용자 모드로 돌아와요. `FileInputStream.read()`는 부를 때마다 read 시스템 콜이고, 같은 스레드가 커널에 들어갔다 나오는 것이라 컨텍스트 스위칭과는 달라요.'
+    lesson: user-kernel-mode
+    at: q2
+    status: draft
+
+  - key: buffered-io
+    name: 버퍼 입출력
+    aliases: [BufferedInputStream, BufferedWriter, 입출력 비용, 버퍼링]
+    summary: '시스템 콜마다 모드를 바꾸고 커널과 사용자 메모리 사이에 복사하는 고정 비용이 들어서, 조금씩 자주 부르면 그 비용이 쌓여요. `BufferedInputStream`은 8KB씩 한 번에 받아 두고 메모리에서 나눠 줘서, 1MB에 100만 번이던 시스템 콜을 130번쯤으로 줄여요. 쓸 때는 버퍼가 다 차거나 `flush()`, `close()`를 불러야 실제로 나가서, 닫지 않고 끝나면 마지막 몇 줄이 사라져요.'
+    lesson: user-kernel-mode
+    at: q3
+    status: draft
+
+  - key: zero-copy
+    name: 제로 카피
+    aliases: [zero copy, 'transferTo()', 메모리 맵 파일, 'FileChannel.map()']
+    summary: '파일을 소켓으로 보낼 때 `FileChannel.transferTo`는 데이터를 사용자 메모리로 복사하지 않고 커널 안에서 바로 보내요. 메모리 맵 파일(`FileChannel.map`)은 파일을 주소 공간에 붙여 시스템 콜 없이 읽고, 가상 메모리의 페이징이 그 바탕이에요.'
+    lesson: user-kernel-mode
+    at: q3
+    status: draft
+
+  # ── 가상 스레드 ──
+  - key: virtual-thread
+    name: 가상 스레드
+    aliases: [virtual thread, 플랫폼 스레드, platform thread, 캐리어 스레드, carrier thread, 'Thread.ofVirtual()', 'isVirtual()']
+    summary: '플랫폼 스레드는 운영체제의 스레드에 하나씩 붙지만, 가상 스레드는 JVM 안의 객체로 실행할 때만 캐리어라는 플랫폼 스레드에 올라타요. 운영체제의 스레드를 따로 갖지 않고 스택도 필요한 만큼 힙에 둬서 만들기 싸고, 수십만 개를 만들어도 돼요. 코드는 평범한 `Thread`와 같아서 새로 배울 API가 거의 없어요.'
+    lesson: virtual-thread
+    at: q1
+    status: draft
+
+  - key: virtual-thread-blocking
+    name: 가상 스레드와 블로킹 호출
+    summary: '가상 스레드가 `sleep`, 소켓 읽기, 락 기다리기 같은 블로킹 호출을 만나면, JVM이 스택을 힙에 두고 캐리어에서 내려요. 그동안 캐리어는 다른 가상 스레드를 실행하고, 답이 오면 가상 스레드는 빈 캐리어에 다시 올라타 이어서 실행해요. 그래서 블로킹 코드를 그대로 둬도 기다림이 실제 스레드를 붙잡지 않아, 기다리는 작업 수천 개가 기다림 한 번 시간에 가깝게 끝나요.'
+    lesson: virtual-thread
+    at: q2
+    status: draft
+
+  - key: pinning
+    name: pinning
+    aliases: [피닝, 가상 스레드 고정, 캐리어 고정, jdk.tracePinnedThreads]
+    summary: '자바 21에서 가상 스레드가 `synchronized` 블록 안에서 블로킹하면 캐리어에서 내려오지 못하고 고정(pinning)돼요. 고정되는 곳이 많으면 가상 스레드의 이점이 사라져서, 오래 기다리는 코드는 `ReentrantLock`으로 바꾸거나 자바 24 이상으로 올려요(자바 24부터는 `synchronized`도 내려와요). 고정된 곳은 `-Djdk.tracePinnedThreads=full`을 켜면 스택 트레이스로 찍혀요.'
+    lesson: virtual-thread
+    at: q3
+    also:
+      - { lesson: virtual-thread, at: practice }
+    status: draft
+
+  - key: virtual-thread-per-task
+    name: newVirtualThreadPerTaskExecutor()
+    aliases: [가상 스레드 풀]
+    summary: '가상 스레드는 싸서 풀에 모으지 않고 `newVirtualThreadPerTaskExecutor`로 작업마다 하나씩 만들어요. 고정 크기 풀에 넣으면 동시 수가 풀 크기로 묶여 이점이 사라지고, 외부 API의 동시 호출 수 같은 제한은 세마포어로 해요. 기다리는 시간이 긴 입출력 중심의 일에 맞고, 계산만 하는 일은 빨라지지 않아요.'
+    lesson: virtual-thread
+    at: q3
+    status: draft
+
+  - key: spring-virtual-threads
+    name: spring.threads.virtual.enabled
+    aliases: [스프링 부트 가상 스레드]
+    summary: '스프링 부트 3.2부터 이 설정을 켜면 톰캣의 요청 처리, `@Async`의 기본 실행기, 스케줄러가 가상 스레드를 쓰고, 컨트롤러와 서비스 코드는 그대로예요. 요청마다 스레드가 묶이던 한계(톰캣 200개)는 사라지지만 DB 커넥션 풀(HikariCP 기본 10개)은 그대로라, 동시 요청이 커넥션을 기다리게 돼요. 커넥션을 기다리는 시간을 보고 풀 크기와 DB가 감당할 수를 함께 정해요.'
+    lesson: virtual-thread
+    at: practice
+    status: draft
