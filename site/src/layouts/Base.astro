@@ -7,9 +7,9 @@ interface Props {
   /** html에 줄 테마 클래스 (styles/retrievo-theme.css). 예: "soft pastel" */
   theme?: string;
   /**
-   * 이 페이지의 대표 주소. 레슨 본문은 Retrievo 앱(https://retrievo.kr/lessons/<슬러그>)이 같은 자료로 그린다.
-   * 검색엔진이 그쪽을 대표로 보게 canonical을 주고, 사람은 그쪽으로 옮긴다.
-   * 개발 서버(레슨 작성 중 미리 보기)에서는 옮기지 않는다
+   * 이 페이지의 대표 주소. 레슨 본문(https://retrievo.kr/lessons/<슬러그>)과 찾아보기(https://retrievo.kr/terms)는
+   * Retrievo 앱이 같은 자료로 그린다. 검색엔진이 그쪽을 대표로 보게 canonical을 주고, 사람은 그쪽으로 옮긴다.
+   * 주소의 ?검색어(찾아보기의 ?q=)와 #구역은 그대로 넘긴다. 개발 서버(레슨 작성 중 미리 보기)에서는 옮기지 않는다
    */
   canonical?: string;
 }
@@ -26,7 +26,7 @@ const moveTo = canonical && import.meta.env.PROD ? canonical : null;
     {canonical && <link rel="canonical" href={canonical} />}
     {moveTo && (
       <script is:inline define:vars={{ moveTo }}>
-        location.replace(moveTo + location.hash);
+        location.replace(moveTo + location.search + location.hash);
       </script>
     )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />

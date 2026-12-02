@@ -5,6 +5,8 @@
  * 찾기는 브라우저에서 한다. 카드가 수백 개를 넘으면 그때 색인을 따로 만든다.
  * 주소의 ?q=로 검색어를 넘길 수 있다 (예: /terms/?q=persist).
  * Retrievo 앱의 찾아보기(/terms)는 같은 카드를 빌드 때 가져와 직접 그린다 (retrievo frontend/scripts/lessons.mjs).
+ * 사람이 쓰는 찾아보기는 그쪽이다. 배포본은 retrievo.kr/terms로 옮기고(검색어 유지), 검색 규칙도 그쪽
+ * (frontend/src/lib/termsSearch.ts)에서 고친다. 이 페이지는 빌드 때 카드를 검사하고 개발 서버에서 카드를 미리 보는 데 쓴다.
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -47,7 +49,7 @@ const cards = files.flatMap((f) => f.data.terms).map((t) => {
 const count = cards.length;
 const units = files.map((f) => f.data.course).join(', ');
 ---
-<Base title="찾아보기 | Dev Lessons" description="개발 용어를 찾아 짧은 요약을 보고, 그 내용이 있는 레슨으로 가서 자세히 배워요.">
+<Base canonical="https://retrievo.kr/terms" title="찾아보기 | Dev Lessons" description="개발 용어를 찾아 짧은 요약을 보고, 그 내용이 있는 레슨으로 가서 자세히 배워요.">
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
   <main class="page">
     <a class="back" href={`${base}/`}>← 레슨 목록</a>
