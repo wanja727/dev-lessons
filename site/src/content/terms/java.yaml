@@ -525,7 +525,7 @@ terms:
     at: q1
     status: reviewed
 
-  - key: stack
+  - key: jvm-stack
     name: JVM 스택
     aliases: [스택 프레임, stack frame, 콜 스택, call stack]
     summary: '메서드를 부를 때마다 매개변수와 지역 변수를 담은 프레임이 그 스레드의 스택 위에 쌓이고, 메서드가 끝나면 프레임이 사라져요. 스택은 스레드마다 따로 있어요. 크기에 한도가 있어서 끝나지 않는 재귀처럼 계속 쌓으면 `StackOverflowError`가 나요.'
@@ -535,7 +535,7 @@ terms:
       - { lesson: jvm-memory, at: q1 }
     status: reviewed
 
-  - key: heap
+  - key: heap-area
     name: 힙 영역
     aliases: [힙 메모리, JVM 힙]
     summary: '`new`로 만든 객체와 배열이 놓이는 곳이에요. JVM에 하나라서 모든 스레드가 함께 쓰고, 스택의 지역 변수에는 그 객체를 가리키는 참조만 들어 있어요. 메서드가 끝나도 객체는 힙에 남고, 아무도 가리키지 않게 된 객체를 가비지 컬렉터가 치워요.'
