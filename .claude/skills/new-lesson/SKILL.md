@@ -54,5 +54,5 @@ description: Dev Lessons 저장소에 새 대화형 레슨을 만들거나 기�
 
 - main에 바로 커밋하고 push한다 (`CLAUDE.md`의 "올리는 방식"). 커밋 메시지에 표준 5장의 숫자(자료 파일의 크기, 문제 수)를 적는다
 - push한 뒤 CI(`Deploy site`, `Check questions`, 검증 코드를 바꿨으면 `Verify lessons`)가 통과하는지 확인한다. 실패하면 바로 고쳐 다시 올린다
-- 배포된 페이지를 375px 너비에서 열어 가로 스크롤과 콘솔 오류를 확인한다. `?embed=1`을 붙여 앱 안 화면도 본다
+- 배포된 페이지를 375px 너비에서 열어 가로 스크롤과 콘솔 오류를 확인한다. 이 사이트의 레슨 페이지는 Retrievo 앱(`retrievo.kr/lessons/<슬러그>`)으로 옮겨지므로 그쪽에서 본다. 배포 뒤 앱이 다시 빌드되기까지 몇 분 걸린다
 - 로드맵 이슈를 닫고 `docs/roadmap.md` 상태를 갱신한다

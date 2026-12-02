@@ -3,7 +3,8 @@
  * 찾아보기: 용어 카드를 찾아 짧은 요약을 보고, 그 내용이 있는 레슨의 질문으로 간다.
  * 카드는 src/content/terms/*.yaml에 있다. 요약은 레슨 본문을 옮긴 것이고 자세한 설명은 레슨에 둔다.
  * 찾기는 브라우저에서 한다. 카드가 수백 개를 넘으면 그때 색인을 따로 만든다.
- * 주소의 ?q=로 검색어를 넘길 수 있다 (예: /terms/?q=persist). Retrievo 앱은 ?embed=1을 붙여 iframe으로 연다.
+ * 주소의 ?q=로 검색어를 넘길 수 있다 (예: /terms/?q=persist).
+ * Retrievo 앱의 찾아보기(/terms)는 같은 카드를 빌드 때 가져와 직접 그린다 (retrievo frontend/scripts/lessons.mjs).
  */
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -74,7 +75,7 @@ const units = files.map((f) => f.data.course).join(', ');
           </div>
           {c.aliases.length > 0 && <p class="aliases">{c.aliases.join(', ')}</p>}
           <p class="summary" set:html={inline(c.summary)} />
-          <a class="go" href={c.main.href} data-lesson={c.main.slug} data-at={c.main.at}>
+          <a class="go" href={c.main.href}>
             <span class="text">
               <span class="where">{c.main.lesson} {c.main.where}</span>
               {c.main.title && <span class="qtitle">{c.main.title}</span>}
@@ -84,7 +85,7 @@ const units = files.map((f) => f.data.course).join(', ');
           {c.also.length > 0 && (
             <p class="also">
               <span>함께 보기</span>
-              {c.also.map((a) => <a href={a.href} data-lesson={a.slug} data-at={a.at}>{a.lesson} {a.where}</a>)}
+              {c.also.map((a) => <a href={a.href}>{a.lesson} {a.where}</a>)}
             </p>
           )}
         </li>
@@ -144,7 +145,7 @@ const units = files.map((f) => f.data.course).join(', ');
     status.textContent = q && shown > 0 ? `${shown}개 찾았어요` : '';
   }
 
-  // 검색어를 주소에 남겨 두면 그 결과를 링크로 나눌 수 있다. embed 같은 다른 값은 그대로 둔다
+  // 검색어를 주소에 남겨 두면 그 결과를 링크로 나눌 수 있다. 다른 값은 그대로 둔다
   function remember(raw: string) {
     const url = new URL(location.href);
     if (raw.trim()) url.searchParams.set('q', raw.trim());
@@ -159,34 +160,7 @@ const units = files.map((f) => f.data.course).join(', ');
     run(input.value);
     remember(input.value);
   });
-  if (!document.documentElement.classList.contains('embed') && !location.hash) input.focus();
-
-  // Retrievo 앱 안(iframe)에서는 앱에 있는 레슨의 링크를 앱의 레슨 화면으로 보낸다.
-  // 앱이 먼저 자기 레슨 키 목록(lessons)을 보내 준다. 목록에 있는 레슨이면 링크를 막고 레슨 키와 구역을 알린다(open-lesson).
-  // 목록에 없거나 목록이 아직 없으면 막지 않는다. 그러면 링크가 새 탭으로 열린다 (Base가 target을 _blank로 둔다)
-  if (document.documentElement.classList.contains('embed') && window.parent !== window) {
-    let appLessons: Set<string> | null = null;
-    window.addEventListener('message', (e) => {
-      if (e.source !== window.parent) return;
-      const data = e.data as { source?: unknown; type?: unknown; keys?: unknown } | null;
-      if (!data || data.source !== 'retrievo' || data.type !== 'lessons' || !Array.isArray(data.keys)) return;
-      appLessons = new Set(data.keys.filter((k): k is string => typeof k === 'string'));
-    });
-    list.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-lesson]');
-      if (!a || !appLessons || !appLessons.has(a.dataset.lesson || '') || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      window.parent.postMessage({ source: 'dev-lessons', type: 'open-lesson', lesson: a.dataset.lesson, at: a.dataset.at }, '*');
-    });
-    // 준비됐다고 알리면 앱이 레슨 키 목록을 답으로 보낸다. 앱이 아직 듣기 전이면 놓치므로 목록이 올 때까지 몇 번 다시 알린다
-    let tries = 0;
-    const ready = () => {
-      if (appLessons || tries++ >= 20) return;
-      window.parent.postMessage({ source: 'dev-lessons', type: 'terms-ready' }, '*');
-      setTimeout(ready, 500);
-    };
-    ready();
-  }
+  if (!location.hash) input.focus();
 </script>
 
 <style>
@@ -218,7 +192,4 @@ const units = files.map((f) => f.data.course).join(', ');
   .also a { color: var(--accent-ink); text-decoration: none; }
   .also a:hover { text-decoration: underline; }
   .empty { margin: 8px 0 0; padding: 0 8px; font-size: 15px; color: var(--sub); }
-  /* 앱 안에서는 앱이 제목(찾아보기)을 보여 주므로 페이지의 제목을 숨긴다 */
-  :global(html.embed) .page-head :is(.eyebrow, h1) { display: none; }
-  :global(html.embed) .search { margin-top: 12px; }
 </style>
