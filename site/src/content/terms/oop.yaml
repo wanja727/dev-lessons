@@ -1,0 +1,573 @@
+# 찾아보기 카드: 객체지향 설계와 패턴
+# 형식: docs/lesson-data-format.md "찾아보기 카드"
+#
+# 카드는 레슨 본문에 이미 있는 내용만 짧게 옮긴다. 요약의 근거는 lesson과 at이 가리키는 질문의 본문이다.
+# at은 질문 id(q1~q6) 또는 practice(실무에서는)다. 레슨이나 질문이 없으면 빌드가 멈춘다.
+# 새 카드는 status: draft로 올리고, 레슨 본문에 대조해 검수한 뒤 reviewed로 바꾼다.
+# 2026-12-02에 객체지향 설계와 패턴 레슨 14개로 만들었다(draft).
+course: 객체지향 설계와 패턴
+terms:
+  # ── 객체지향의 네 가지 특징 ──
+  - key: oop-pillars
+    name: 객체지향의 네 가지 특징
+    aliases: [OOP, 객체지향, 객체지향 프로그래밍, 객체지향 4대 특징]
+    summary: '추상화, 상속, 다형성, 캡슐화예요. 추상화로 쓰는 쪽에 보일 모양을 정하고, 상속으로 여러 클래스를 같은 타입으로 묶고, 다형성으로 같은 호출이 객체마다 다르게 동작하게 하고, 캡슐화로 세부를 감춰요.'
+    lesson: oop-four-pillars
+    at: q4
+    status: draft
+
+  - key: encapsulation
+    name: 캡슐화
+    aliases: [encapsulation]
+    summary: '데이터와 그 데이터를 바꾸는 규칙을 한 객체 안에 두고, 밖에서는 메서드로만 바꾸게 하는 것이에요. 필드가 열려 있으면 잔액을 바꾸는 모든 곳이 규칙을 지켜야 해요. 필드를 `private`으로 닫고 `use()`에서만 바꾸면 규칙이 한 곳에 모이고, 밖에서 필드를 바꾸는 코드는 컴파일되지 않아요.'
+    lesson: oop-four-pillars
+    at: q1
+    status: draft
+
+  - key: getter-setter
+    name: getter와 setter
+    aliases: [getter, setter, 게터, 세터, '@Setter', 묻지 말고 시켜라, 'Tell Don''t Ask']
+    summary: '필드를 `private`으로 두어도 setter로 아무 값이나 넣을 수 있으면 규칙은 여전히 밖에 있어요. 값을 꺼내 밖에서 계산하지 말고 `wallet.use(3000)`처럼 데이터를 가진 객체에게 시키고, 컬렉션은 `unmodifiableList`나 `List.copyOf`로 바꿀 수 없게 돌려줘요. 엔티티에도 롬복 `@Setter` 대신 `usePoint()` 같은 뜻이 있는 메서드를 둬요.'
+    lesson: oop-four-pillars
+    at: q2
+    also:
+      - { lesson: oop-four-pillars, at: practice }
+    status: draft
+
+  - key: abstraction
+    name: 추상화
+    aliases: [abstraction]
+    summary: '쓰는 쪽이 알아야 할 것만 남기고 세부를 감춘 타입을 만드는 것이에요. 결제 코드는 `Payment.pay(amount)`만 알고, 카드사 API를 부르는지 지갑에서 빼는지는 구현 클래스 안에 감춰져요. 캡슐화가 객체 안의 데이터와 규칙을 감춘다면, 추상화는 쓰는 쪽에게 어떤 모양으로 보일지를 정해요.'
+    lesson: oop-four-pillars
+    at: q3
+    status: draft
+
+  - key: oop-inheritance
+    name: 상속
+    aliases: [인터페이스 구현]
+    summary: '여러 클래스를 같은 타입으로 묶는 것이에요(인터페이스 구현 포함). `CardPayment`와 `PointPayment`가 둘 다 `Payment`를 구현하면 결제 코드는 `Payment` 하나로 둘을 받아요. 구현까지 물려받는 클래스 상속은 자식이 부모의 내부 구현에 기대게 돼서, 자식이 정말 부모의 한 종류일 때가 아니면 조합이 기본이에요.'
+    lesson: oop-four-pillars
+    at: q4
+    also:
+      - { lesson: composition-over-inheritance, at: q1 }
+      - { lesson: composition-over-inheritance, at: q4 }
+    status: draft
+
+  - key: polymorphism
+    name: 다형성
+    aliases: [polymorphism]
+    summary: '같은 호출이 넘어온 실제 객체에 따라 다르게 동작하는 것이에요. 결제 코드가 `payment.pay(amount)`만 부르면 어느 `pay`가 실행될지는 변수의 타입이 아니라 실제 객체가 정해요. 그래서 카카오페이를 더할 때 `KakaoPayment` 파일 하나만 생기고 결제 코드는 고치지 않아요.'
+    lesson: oop-four-pillars
+    at: q4
+    status: draft
+
+  # ── 결합도와 응집도 ──
+  - key: coupling
+    name: 결합도
+    aliases: [coupling]
+    summary: '한 모듈을 고칠 때 다른 모듈도 함께 고쳐야 하는 정도예요. 클래스 하나를 바꾸고 깨지는 다른 파일을 세면 알 수 있어요. 다른 객체의 필드를 직접 쓰거나 돌려받은 객체에서 또 꺼내는 코드처럼, 다른 객체의 내부 구조를 아는 코드가 결합도를 높여요.'
+    lesson: coupling-cohesion
+    at: q1
+    also:
+      - { lesson: coupling-cohesion, at: q2 }
+    status: draft
+
+  - key: law-of-demeter
+    name: 디미터 법칙
+    aliases: [Law of Demeter, 데메테르 법칙, 줄줄이 호출]
+    summary: '메서드는 자기 자신, 받은 인자, 자기 필드, 자기가 만든 객체에게만 말한다는 규칙이에요. `order.getMember().getAddress().getZipCode()`처럼 돌려받은 객체에서 또 꺼내는 줄을 `order.isRemote()`로 바꿔, 판단을 정보를 가진 객체에게 시켜요. 스트림이나 빌더처럼 같은 객체에게 이어 말하는 것은 점이 여러 개여도 어긴 것이 아니에요.'
+    lesson: coupling-cohesion
+    at: q2
+    status: draft
+
+  - key: cohesion
+    name: 응집도
+    aliases: [cohesion]
+    summary: '한 모듈 안의 것들이 같은 목적으로 모여 있는 정도예요. 응집도가 낮으면 규칙 하나를 바꿀 때 여러 파일을 고치고, 배송비 계산이 세 클래스에 흩어지면 하나를 빠뜨려 결제와 영수증의 금액이 어긋나요. 같은 이유로 함께 바뀌는 것을 모아 그 데이터를 가진 클래스 곁에 둬요.'
+    lesson: coupling-cohesion
+    at: q3
+    status: draft
+
+  - key: low-coupling-high-cohesion
+    name: 낮은 결합도, 높은 응집도
+    aliases: [결합도는 낮게 응집도는 높게, 고응집 저결합, high cohesion low coupling]
+    summary: '응집도를 높이면 결합도가 함께 낮아지기 때문에 두 말이 함께 나와요. 배송비 규칙을 `Order`에 모으면 화면, 결제, 영수증은 `order.shippingFee()`만 알면 돼요. 결합도를 없앨 수는 없고, 줄일 것은 바뀌기 쉬운 내부 구조에 기대는 결합이에요.'
+    lesson: coupling-cohesion
+    at: q4
+    status: draft
+
+  # ── 단일 책임과 개방 폐쇄 원칙 ──
+  - key: solid
+    name: SOLID
+    aliases: [SOLID 원칙, 솔리드]
+    summary: '단일 책임(SRP), 개방 폐쇄(OCP), 리스코프 치환(LSP), 인터페이스 분리(ISP), 의존 역전(DIP) 원칙이에요. 클래스가 바뀌는 이유는 하나로, 기능은 있던 코드를 고치지 않고 더하게, 자식은 부모 자리에서 맞게 동작하게, 인터페이스는 쓰는 쪽에 맞춰 작게, 상위 정책과 하위 구현은 둘 다 인터페이스에 기대게 해요.'
+    lesson: srp-ocp
+    at: q1
+    also:
+      - { lesson: srp-ocp, at: q3 }
+      - { lesson: lsp-isp, at: q1 }
+      - { lesson: lsp-isp, at: q3 }
+      - { lesson: dip-di, at: q2 }
+    status: draft
+
+  - key: srp
+    name: 단일 책임 원칙
+    aliases: [SRP, Single Responsibility Principle]
+    summary: '클래스가 바뀌는 이유는 하나여야 한다는 원칙이에요. 바뀌는 이유는 그 변경을 요구하는 쪽으로 세요. 할인율은 마케팅팀이, 영수증 문구는 고객지원팀이 바꾸라고 하는 `OrderService`는 메서드가 하나여도 이 원칙을 어겨서, `DiscountCalculator`와 `ReceiptWriter`로 나눠요.'
+    lesson: srp-ocp
+    at: q1
+    also:
+      - { lesson: srp-ocp, at: q2 }
+    status: draft
+
+  - key: ocp
+    name: 개방 폐쇄 원칙
+    aliases: [OCP, Open-Closed Principle]
+    summary: '기능을 더할 때 있던 코드를 고치지 않고 새 코드를 더해서 할 수 있어야 한다는 원칙이에요. 바뀌는 부분을 인터페이스로 빼고 새 기능은 새 구현 클래스로 더해서, 등급을 `if`로 나누던 계산 코드를 고치지 않아요. 인터페이스로 빼 둔 방향의 변경에만 닫혀 있어서, 실제로 자주 바뀌는 곳에 적용해요.'
+    lesson: srp-ocp
+    at: q3
+    also:
+      - { lesson: srp-ocp, at: q4 }
+      - { lesson: srp-ocp, at: q5 }
+    status: draft
+
+  - key: assembly-code
+    name: 조립 코드
+    aliases: [조립하는 곳]
+    summary: '객체를 만들어 서로 이어 주는 코드예요. 프로그램이 시작할 때 한 번 실행되고, 작은 프로그램이라면 `main`, 스프링에서는 컨테이너가 이 일을 해요. 새 구현을 더할 때 고칠 곳이 없어지는 것이 아니라 계산 코드 밖의 조립 코드로 옮겨 가요.'
+    lesson: srp-ocp
+    at: q4
+    also:
+      - { lesson: dip-di, at: q3 }
+    status: draft
+
+  # ── 리스코프 치환과 인터페이스 분리 원칙 ──
+  - key: lsp
+    name: 리스코프 치환 원칙
+    aliases: [LSP, Liskov Substitution Principle, 리스코프 치환]
+    summary: '부모 타입을 쓰는 코드에 자식 객체를 넣어도 그 코드가 맞게 동작해야 한다는 원칙이에요. 컴파일러는 메서드가 있는지만 봐서, `partialRefund`에서 예외만 던지는 상품권 결제도 컴파일돼요. 부르는 쪽에 `instanceof`로 자식을 가려내는 코드가 생기면 원칙이 깨졌다는 신호예요.'
+    lesson: lsp-isp
+    at: q1
+    also:
+      - { lesson: lsp-isp, at: q2 }
+    status: draft
+
+  - key: design-by-contract
+    name: 계약에 의한 설계
+    aliases: [Design by Contract, 선행 조건, 후행 조건, 불변식]
+    summary: '메서드의 약속을 받는 조건(선행 조건), 돌려주는 보장(후행 조건), 늘 지켜지는 성질(불변식)로 나눠 말하는 방법이에요. 자식은 선행 조건을 강하게 할 수 없고, 후행 조건을 약하게 할 수 없어요. 5만 원 미만이면 예외를 던지는 `BigOrderCoupon`은 선행 조건을 강하게 해서 리스코프 치환 원칙을 깨요.'
+    lesson: lsp-isp
+    at: q2
+    status: draft
+
+  - key: square-rectangle
+    name: 정사각형과 직사각형
+    aliases: [직사각형 정사각형 문제, Square Rectangle]
+    summary: '수학에서는 정사각형이 직사각형이지만, `setWidth`와 `setHeight`가 있는 코드에서는 자식이 될 수 없어요. `setWidth(5); setHeight(4);` 뒤에 넓이를 20이라고 믿는 코드가 정사각형을 받으면 16이 나와요. 상태를 바꾸는 메서드가 있으면 "~는 ~이다"가 코드에서는 맞지 않을 수 있어요.'
+    lesson: lsp-isp
+    at: q2
+    status: draft
+
+  - key: isp
+    name: 인터페이스 분리 원칙
+    aliases: [ISP, Interface Segregation Principle, 인터페이스 분리]
+    summary: '쓰지 않는 메서드에 기대지 않게, 인터페이스를 쓰는 쪽에 맞춰 작게 나누라는 원칙이에요. 부분 환불을 `PartialRefundable`로 빼면 상품권은 `Payment`만 구현해서 예외를 던질 메서드가 없어요. 상품 취소가 `PartialRefundable`을 받으면 상품권을 넘기는 코드는 실행 전에 컴파일 오류로 잡혀요.'
+    lesson: lsp-isp
+    at: q3
+    also:
+      - { lesson: lsp-isp, at: q4 }
+    status: draft
+
+  # ── 의존 역전 원칙과 의존성 주입 ──
+  - key: dip
+    name: 의존 역전 원칙
+    aliases: [DIP, Dependency Inversion Principle, 의존성 역전 원칙, 의존 역전]
+    summary: '상위 정책이 하위 구현에 기대지 않고, 둘 다 추상(인터페이스)에 기대게 하라는 원칙이에요. `Notifier`를 쓰는 쪽인 member 패키지에 두면 infra의 `SmtpNotifier`가 member를 `import`하게 되어 소스 코드의 의존 방향이 뒤집혀요. 그래서 알림 방식이 바뀌어도 가입 정책 쪽 코드는 그대로예요.'
+    lesson: dip-di
+    at: q2
+    also:
+      - { lesson: dip-di, at: q1 }
+    status: draft
+
+  - key: di
+    name: 의존성 주입
+    aliases: [DI, Dependency Injection, 의존관계 주입, 의존 주입]
+    summary: '객체가 필요한 것을 스스로 만들지 않고 밖에서 받는 것이에요. 보통 생성자로 받고, 만들고 잇는 일은 조립하는 곳 한 곳에 모여요. 테스트에서는 가짜 `Notifier`를 넣어 메일 없이 확인하고, 운영에서는 진짜를 넣어요.'
+    lesson: dip-di
+    at: q3
+    status: draft
+
+  - key: dip-vs-di
+    name: DIP와 DI의 차이
+    summary: 'DIP는 무엇에 기댈지(인터페이스)에 대한 원칙이고, DI는 기댈 객체를 어떻게 얻을지(밖에서 받기)에 대한 방법이에요. `SmtpMailSender`를 생성자로 받으면 DI지만 DIP는 아니라서, 알림톡으로 바꿀 때 쓰는 쪽을 고쳐요. 인터페이스 타입으로 주입받아야 구현을 바꿀 때 쓰는 쪽이 그대로예요.'
+    lesson: dip-di
+    at: q4
+    status: draft
+
+  - key: service-locator
+    name: 서비스 로케이터
+    aliases: [Service Locator]
+    summary: '필요한 객체를 밖에서 받지 않고 `Registry` 같은 곳에서 스스로 찾아오는 방식이에요. 인터페이스에 기대니 DIP지만 DI는 아니에요. 쓰는 쪽이 찾아오는 곳을 알아야 하고, 생성자만 봐서는 무엇에 기대는지 보이지 않아요.'
+    lesson: dip-di
+    at: q4
+    status: draft
+
+  - key: inversion-of-control
+    name: 제어의 역전(IoC)
+    aliases: [Inversion of Control]
+    summary: '내 코드가 흐름을 쥐고 라이브러리를 부르는 대신, 프레임워크가 흐름을 쥐고 내 코드를 부르는 것이에요. 스프링이 내 객체를 만들고 메서드를 불러 주는 것이 그 예예요. DI는 IoC의 한 모양이에요.'
+    lesson: dip-di
+    at: q4
+    status: draft
+
+  # ── 상속보다 조합 ──
+  - key: fragile-base-class
+    name: 취약한 부모 클래스 문제
+    aliases: [fragile base class, 깨지기 쉬운 기반 클래스]
+    summary: '자식이 부모의 내부 구현에 기대서, 부모를 고치면 자식 코드는 그대로인데 동작이 깨지는 문제예요. 부모 `Cart.addAll`이 안에서 `add`를 부르면, 두 메서드를 오버라이딩해 센 자식은 세 개를 넣고 6을 세요. 세는 줄을 지워 맞춰 놓아도 부모가 `items.addAll`로 바뀌면 0이 나와요.'
+    lesson: composition-over-inheritance
+    at: q1
+    status: draft
+
+  - key: composition
+    name: 상속보다 조합
+    aliases: [composition over inheritance, 조합, composition, 합성, 컴포지션, 위임, delegation]
+    summary: '부모를 상속하지 않고 필드로 갖고, 필요한 메서드만 그 필드에게 넘기는(위임) 방식이에요. 그러면 부모의 공개 약속에만 기대서, `Cart`가 안에서 어떻게 일하든 조합한 `PointCart`의 `count`는 3이에요. 연 메서드만 밖에 보이고, 필드를 인터페이스로 두면 실행 중에 다른 구현을 넣을 수도 있어요.'
+    lesson: composition-over-inheritance
+    at: q3
+    also:
+      - { lesson: composition-over-inheritance, at: q1 }
+    status: draft
+
+  - key: stack-extends-vector
+    name: Stack extends Vector
+    aliases: [java.util.Stack]
+    summary: 'JDK의 `Stack`은 `Vector`를 상속해서, 물려받은 `add(0, x)`로 맨 아래에 끼워 넣을 수 있어요. 스택의 "마지막에 넣은 것이 먼저 나온다"는 규칙이 깨지는 상속의 예예요. 스택이 필요하면 중간에 끼워 넣는 메서드가 없는 `Deque` 타입의 `ArrayDeque`를 써요.'
+    lesson: composition-over-inheritance
+    at: q2
+    also:
+      - { lesson: composition-over-inheritance, at: practice }
+    status: draft
+
+  - key: is-a-relation
+    name: is-a 관계
+    aliases: [is-a, has-a]
+    summary: '자식이 정말 부모의 한 종류라서 모든 자리에서 부모를 대신할 수 있을 때(is-a) 상속을 써요. 부모도 상속받을 것을 알고 만들어져, 오버라이드할 메서드와 그 메서드가 불리는 때를 문서로 정해 두었어야 해요. 그 밖에는 "가진다"(조합)가 기본이고, 상속을 위한 클래스가 아니면 `final`로 막아요.'
+    lesson: composition-over-inheritance
+    at: q4
+    also:
+      - { lesson: composition-over-inheritance, at: q3 }
+    status: draft
+
+  # ── 전략 패턴 ──
+  - key: strategy-pattern
+    name: 전략 패턴
+    aliases: [Strategy Pattern, Strategy, 스트래티지 패턴, 전략]
+    summary: '같은 일을 하는 여러 방법을 인터페이스로 빼고, 쓰는 객체(컨텍스트)는 그 인터페이스만 들고 있다가 일을 맡기는 패턴이에요. `Checkout`은 `ShippingFeePolicy`만 알아서, 정책을 바꿔 끼우면 코드를 고치지 않고 배송비가 바뀌어요. 새 방법은 새 클래스로 더하고, 어느 전략을 쓸지 고르는 코드는 조립하는 곳 한 곳에 모아요.'
+    lesson: strategy-pattern
+    at: q1
+    also:
+      - { lesson: strategy-pattern, at: q2 }
+    status: draft
+
+  - key: comparator-strategy
+    name: Comparator와 전략 패턴
+    aliases: [람다로 만든 전략]
+    summary: '메서드가 하나인 전략은 클래스 대신 람다나 메서드 참조로 넘겨도 돼요. `list.sort(comparator)`에서 정렬하는 방법은 리스트가 알고 무엇을 앞에 둘지만 `Comparator`가 정해서, `Comparator`가 자바의 대표 전략이에요. 상태가 있거나, 메서드가 둘 이상이거나, 빈으로 만들 때는 클래스가 나아요.'
+    lesson: strategy-pattern
+    at: q3
+    status: draft
+
+  - key: enum-strategy
+    name: enum과 전략 패턴
+    summary: '상수마다 다른 동작을 가진 enum도 전략의 한 모양이에요. 방법의 목록이 닫혀 있고 함께 바뀌면 enum, 다른 모듈이 방법을 더하거나 구현마다 다른 객체를 주입받아야 하면 전략 인터페이스를 써요. 새 방법을 더할 때 enum은 enum 파일을 고치고, 전략은 새 파일을 만들어요.'
+    lesson: strategy-pattern
+    at: q4
+    status: draft
+
+  - key: strategy-bean-map
+    name: 전략 빈을 Map으로 받기
+    summary: '스프링에서 각 전략을 이름을 붙인 빈으로 만들고 `Map<String, ShippingFeePolicy>`를 생성자로 받으면, 스프링이 빈 이름을 키로 모아 넣어 줘요. 새 정책은 `@Component("region")`을 붙인 클래스만 더하면 되고 고르는 코드는 그대로예요. 빈으로 만들고도 `if`로 고르면 정책이 늘 때마다 그 메서드를 고쳐야 해요.'
+    lesson: strategy-pattern
+    at: practice
+    status: draft
+
+  # ── 템플릿 메서드 패턴 ──
+  - key: template-method
+    name: 템플릿 메서드 패턴
+    aliases: [Template Method Pattern, Template Method, 템플릿 메서드, 템플릿 메소드 패턴]
+    summary: '부모 클래스의 메서드 하나가 단계의 순서를 정하고, 단계마다 달라지는 부분은 자식 클래스가 채우는 패턴이에요. `export`가 머리말, 주문마다 한 줄, 꼬리말 순서를 정하고 CSV와 HTML은 각 단계의 모양만 채워요. 순서가 부모 한 곳에 있어서 순서에 대한 요구는 부모 하나만 고쳐요.'
+    lesson: template-method
+    at: q1
+    status: draft
+
+  - key: hook-method
+    name: 훅 메서드
+    aliases: [hook method, 훅 메소드]
+    summary: '템플릿 메서드 패턴에서 기본 동작이 있어서 필요한 자식만 오버라이드하는 단계예요. 자식이 꼭 채울 단계는 `protected abstract`로, 훅은 일반 메서드로 두고, 순서를 정하는 템플릿 메서드는 `final`로 막아요. 인터페이스의 default 메서드에는 `final`을 붙일 수 없어서 뼈대는 추상 클래스에 둬요.'
+    lesson: template-method
+    at: q2
+    status: draft
+
+  - key: hollywood-principle
+    name: 할리우드 원칙
+    aliases: [Hollywood Principle]
+    summary: '자식이 부모를 부르지 않고, 부모가 자식의 단계를 부른다는 원칙이에요("전화하지 마세요, 우리가 할게요"). 템플릿 메서드 패턴에서는 순서를 정한 부모의 `export`가 자식이 채운 단계를 불러요.'
+    lesson: template-method
+    at: q1
+    status: draft
+
+  - key: template-vs-strategy
+    name: 템플릿 메서드와 전략 패턴의 차이
+    summary: '템플릿 메서드는 상속으로 단계를 바꾸고, 전략은 조합으로 방법을 바꿔요. 템플릿 메서드는 객체를 만들 때 자식이 정해지고 부모의 내부에 묶이며, 형식과 압축처럼 바뀌는 축이 둘이면 자식이 곱만큼(9개), 전략은 합만큼(6개) 늘어요. 단계가 여럿이고 바뀔 일이 적으며 프레임워크가 뼈대를 정해 둘 때는 템플릿 메서드가 맞아요.'
+    lesson: template-method
+    at: q3
+    status: draft
+
+  - key: template-callback
+    name: 템플릿 콜백 패턴
+    aliases: [템플릿과 콜백, Template Callback]
+    summary: '순서는 템플릿이 갖고, 바뀌는 단계만 상속 대신 람다로 넘겨받는 모양이에요. 스프링의 `JdbcTemplate`은 연결 얻기, 실행, 결과 돌기, 닫기 순서를 갖고, 한 줄을 객체로 바꾸는 단계만 `RowMapper` 람다로 받아요. 이름은 템플릿이지만 단계를 넘기는 방식은 전략과 같아요.'
+    lesson: template-method
+    at: q3
+    status: draft
+
+  # ── 팩토리 ──
+  - key: static-factory-method
+    name: 정적 팩토리 메서드
+    aliases: [static factory method, 정적 팩터리 메서드, 정적 팩토리]
+    summary: '생성자 대신 객체를 돌려주는 `static` 메서드예요. 이름을 가질 수 있고, `Integer.valueOf(100)`처럼 매번 새 객체를 만들지 않아도 되고, `List.of`처럼 선언한 타입의 감춘 다른 클래스를 돌려줄 수 있어요. 생성자를 `private`으로 막고 생성 규칙을 그 안에 모으지만, 그러면 상속할 수 없어요.'
+    lesson: factory
+    at: q1
+    also:
+      - { lesson: factory, at: q2 }
+    status: draft
+
+  - key: static-factory-naming
+    name: 정적 팩토리 메서드의 이름
+    aliases: [of, from, valueOf, newInstance]
+    summary: '관례에 맞는 이름을 붙여요. `of`는 여러 값으로, `from`은 다른 타입 하나에서 바꿔, `valueOf`는 값으로 만들고 캐시하기도 해요. `getInstance`는 같은 객체일 수 있고, `newInstance`나 `create`는 항상 새 객체예요.'
+    lesson: factory
+    at: q2
+    status: draft
+
+  - key: factory-method-pattern
+    name: 팩토리 메서드 패턴
+    aliases: [Factory Method Pattern, Factory Method, 팩터리 메서드 패턴]
+    summary: '무엇을 만들지를 자식 클래스가 메서드를 오버라이드해 정하는 패턴이에요. `AlertService`는 알림을 보내는 순서를 갖고, 어떤 `Notifier`를 만들지는 `createNotifier()`로 자식에게 맡겨요. 단순 팩토리가 한 클래스의 조건문으로 고른다면, 팩토리 메서드 패턴은 상속으로 골라요.'
+    lesson: factory
+    at: q3
+    status: draft
+
+  - key: simple-factory
+    name: 단순 팩토리
+    aliases: [Simple Factory, 심플 팩토리]
+    summary: '한 클래스가 조건에 따라 구현을 골라 만드는 모양이에요. 쓰는 쪽은 `NotifierFactory.of(ch)`만 불러요. GoF 패턴 목록에는 없지만 가장 흔하고, 새 채널을 더할 때는 `switch`에 한 줄을 더해요.'
+    lesson: factory
+    at: q3
+    status: draft
+
+  - key: abstract-factory
+    name: 추상 팩토리 패턴
+    aliases: [Abstract Factory, 추상 팩토리, 추상 팩터리 패턴]
+    summary: '서로 어울리는 객체 묶음을 함께 만드는 인터페이스예요. 결제사마다 승인 클라이언트와 취소 클라이언트를 짝으로 만들어야 할 때, `PaymentFactory`에 두 메서드를 두고 결제사마다 구현해요. 짝이 섞이는 실수를 막아요.'
+    lesson: factory
+    at: q3
+    status: draft
+
+  - key: factory
+    name: 팩토리 패턴
+    aliases: [Factory Pattern, Factory, 팩토리, 팩터리]
+    summary: '만드는 코드를 따로 빼면 쓰는 쪽이 구체 클래스의 이름을 몰라도 돼서, 구현을 바꿀 때 만드는 곳 한 곳만 고쳐요. 서비스 일곱 곳이 각자 `new AligoSmsNotifier()`를 하면 업체를 바꿀 때 일곱 파일을, 팩토리에 모으면 팩토리 한 파일과 새 구현만 고쳐요. 만드는 곳이 하나이고 바뀔 일이 없으면 `new`가 더 읽기 쉬워요.'
+    lesson: factory
+    at: q4
+    status: draft
+
+  # ── 빌더 패턴 ──
+  - key: builder-pattern
+    name: 빌더 패턴
+    aliases: [Builder Pattern, Builder, 빌더]
+    summary: '값을 이름 붙은 메서드로 하나씩 받아 두었다가, `build()`에서 한 번에 검사하고 불변 객체를 만드는 패턴이에요. 순서 실수가 없고, 다 만들어지기 전의 객체가 밖에 나오지 않아요. 빠진 필수값은 컴파일할 때가 아니라 `build()`가 실행될 때 잡혀서, 컴파일 때 잡으려면 필수값을 빌더를 만들 때 인자로 받아요.'
+    lesson: builder
+    at: q3
+    also:
+      - { lesson: builder, at: q4 }
+    status: draft
+
+  - key: telescoping-constructor
+    name: 점층적 생성자 패턴
+    aliases: [telescoping constructor, 점층적 생성자]
+    summary: '선택 인자마다 생성자를 하나씩 더하는 방식이에요. 선택 인자가 다섯이면 생성자가 여섯 개가 되고, 원하는 조합이 없으면 쓰지 않을 값까지 넣어야 해요. 같은 타입 인자의 순서를 바꿔 넣어도 컴파일돼서 가격 100원, 재고 25000개인 상품이 만들어지기도 해요.'
+    lesson: builder
+    at: q1
+    status: draft
+
+  - key: javabeans-pattern
+    name: 자바빈즈 패턴
+    aliases: [JavaBeans 패턴, 자바빈 패턴, 자바빈즈 방식]
+    summary: '기본 생성자로 빈 객체를 만들고 setter로 채우는 방식이에요. 순서 실수는 없지만, 다 채우기 전의 불완전한 객체가 밖에 보이고 필드를 `final`로 둘 수 없어 불변으로 만들 수 없어요. 다 채운 때를 알 수 없어서 필수값을 검사할 곳도 없어요.'
+    lesson: builder
+    at: q2
+    status: draft
+
+  - key: lombok-builder
+    name: '@Builder'
+    aliases: [롬복 빌더, Lombok Builder, '@Builder.Default']
+    summary: '롬복이 빌더 클래스를 컴파일할 때 만들어 줘요. `@Builder`는 필드의 초기값을 쓰지 않아서, `visible = true`라고 적어도 빌더로 만들면 `false`예요. 기본값을 쓰려면 필드에 `@Builder.Default`를 붙여요.'
+    lesson: builder
+    at: practice
+    status: draft
+
+  # ── 싱글톤 패턴 ──
+  - key: singleton
+    name: 싱글톤 패턴
+    aliases: [싱글톤, 싱글턴, 싱글턴 패턴, Singleton, Singleton Pattern, getInstance()]
+    summary: '클래스가 객체를 하나만 만들게 막고, 그 하나를 꺼내는 곳을 주는 패턴이에요. 생성자를 `private`으로 막고 만든 하나를 `static`으로 들고 있다가 `getInstance()`로 꺼내 줘요. 미리 만들기, 처음 쓸 때 만들기, 홀더 클래스, enum 네 가지 방법이 있어요.'
+    lesson: singleton
+    at: q1
+    status: draft
+
+  - key: singleton-holder
+    name: 홀더 클래스 싱글톤
+    aliases: [LazyHolder, 홀더 방식, Initialization-on-demand holder]
+    summary: '`getInstance()`가 중첩 `Holder` 클래스의 `INSTANCE`를 처음 읽을 때 객체를 만드는 싱글톤이에요. 중첩 클래스는 처음 쓰일 때 초기화되고 JVM이 클래스 초기화를 한 스레드만 하게 지켜서, 처음 쓸 때 만들면서도 하나만 만들어져요. `synchronized`나 이중 검사 잠금 같은 고민이 없어요.'
+    lesson: singleton
+    at: q1
+    also:
+      - { lesson: singleton, at: q2 }
+    status: draft
+
+  - key: enum-singleton
+    name: enum 싱글톤
+    aliases: [enum singleton]
+    summary: '상수가 하나인 enum으로 만든 싱글톤이에요. enum의 상수는 enum이 초기화될 때 한 번 만들어져서 여러 스레드에서도 하나예요. private 생성자는 리플렉션의 `setAccessible(true)`로 불러 하나 더 만들 수 있지만, enum은 그것도 막혀 있어요.'
+    lesson: singleton
+    at: q1
+    also:
+      - { lesson: singleton, at: q2 }
+    status: draft
+
+  - key: singleton-thread-safety
+    name: 싱글톤의 스레드 안전성
+    aliases: [이중 검사 잠금, Double-Checked Locking, DCL]
+    summary: '`if (instance == null)`로 처음 쓸 때 만드는 싱글톤은 두 스레드가 동시에 처음 부르면 둘 다 null을 보고 각자 만들어서 둘 이상 생길 수 있어요. 미리 만들기, 홀더 클래스, enum은 JVM이 클래스 초기화를 한 스레드만 하게 지켜서 하나만 만들어져요. `getInstance()`에 `synchronized`를 붙이면 부를 때마다 락을 잡고, 이중 검사 잠금은 필드를 `volatile`로 둬야 안전해요.'
+    lesson: singleton
+    at: q2
+    status: draft
+
+  - key: singleton-drawbacks
+    name: 싱글톤의 단점
+    aliases: [싱글톤 테스트]
+    summary: '쓰는 쪽이 `getInstance()`를 직접 불러서 테스트에서 가짜로 바꿀 수 없고, 생성자만 봐서는 그 의존이 보이지 않아요. 하나뿐인 객체의 상태가 테스트 사이에 남아서, 테스트 순서에 따라 결과가 달라지기도 해요. 싱글톤을 생성자로 주입받게 바꾸면 테스트에서는 가짜를, 운영에서는 그 하나를 넣어요.'
+    lesson: singleton
+    at: q3
+    status: draft
+
+  - key: spring-singleton
+    name: 스프링 싱글톤과 싱글톤 패턴
+    summary: '스프링 싱글톤은 클래스가 막는 것이 아니라 컨테이너가 빈을 하나만 만들어 나눠 주는 것이에요. 싱글톤 패턴은 "클래스 로더에 하나", 스프링 싱글톤은 "컨테이너에 하나"라서, 클래스를 평범하게 두고 생성자로 주입받을 수 있어요. 빈 하나를 모든 요청이 함께 쓰므로 필드에 요청마다 바뀌는 값을 두면 요청끼리 값이 섞여요.'
+    lesson: singleton
+    at: q4
+    also:
+      - { lesson: singleton, at: practice }
+    status: draft
+
+  # ── 프록시와 데코레이터 패턴 ──
+  - key: proxy-pattern
+    name: 프록시 패턴
+    aliases: [Proxy Pattern]
+    summary: '진짜와 같은 인터페이스를 구현한 객체가 진짜를 필드로 갖고, 진짜로 가는 접근을 다루는 패턴이에요. 캐시, 지연 로딩, 권한 확인이 그 예이고, 캐시처럼 답을 알면 진짜를 부르지 않기도 해요. 쓰는 쪽은 인터페이스만 알아서 감싼 것을 받아도 몰라서, 쓰는 쪽과 진짜를 고치지 않고 기능을 붙여요.'
+    lesson: proxy-decorator
+    at: q2
+    also:
+      - { lesson: proxy-decorator, at: q1 }
+    status: draft
+
+  - key: decorator-pattern
+    name: 데코레이터 패턴
+    aliases: [Decorator Pattern, Decorator, 데코레이터]
+    summary: '진짜와 같은 인터페이스로 진짜를 감싸고, 진짜는 늘 부르면서 그 앞뒤에 시간 재기나 로그 같은 일을 더하는 패턴이에요. 감싼 것도 같은 타입이라 여러 겹으로 쌓을 수 있고, 바깥 것이 먼저 호출을 받아서 감싸는 순서에 따라 결과가 달라져요. 자바 I/O의 `BufferedReader`도 `Reader`를 겹쳐 쌓는 데코레이터예요.'
+    lesson: proxy-decorator
+    at: q2
+    also:
+      - { lesson: proxy-decorator, at: q3 }
+    status: draft
+
+  - key: proxy-vs-decorator
+    name: 프록시와 데코레이터의 차이
+    summary: '구조는 같고 의도가 달라요. 둘 다 같은 인터페이스를 구현하고 진짜를 필드로 가져 호출을 넘기지만, 프록시는 진짜로 가는 접근을 다루고 데코레이터는 진짜에 기능을 덧붙여요. 진짜를 부르지 않는 경우가 있으면 프록시, 진짜는 늘 부르고 무언가를 더하면 데코레이터예요.'
+    lesson: proxy-decorator
+    at: q2
+    status: draft
+
+  - key: jdk-dynamic-proxy
+    name: JDK 동적 프록시
+    aliases: [동적 프록시, Dynamic Proxy, Proxy.newProxyInstance, InvocationHandler]
+    summary: '감싸는 클래스를 직접 쓰지 않고, 실행 중에 인터페이스의 구현 클래스를 만들어 모든 메서드 호출을 `InvocationHandler` 하나로 보내요(`Proxy.newProxyInstance`). 인터페이스만 감쌀 수 있어요. 진짜 객체가 안에서 `this.method()`로 자기 메서드를 부르면 프록시를 지나지 않아서, 스프링의 `@Transactional`도 같은 클래스 안의 호출에는 동작하지 않아요.'
+    lesson: proxy-decorator
+    at: q4
+    also:
+      - { lesson: proxy-decorator, at: practice }
+    status: draft
+
+  # ── 옵저버 패턴과 이벤트 ──
+  - key: observer-pattern
+    name: 옵저버 패턴
+    aliases: [Observer Pattern, Observer, 옵저버, 관찰자 패턴]
+    summary: '알리는 쪽이 듣는 쪽의 목록을 인터페이스로 들고 있다가, 일이 생기면 목록을 돌며 이벤트를 넘기는 패턴이에요. 가입 서비스는 `SignupListener` 목록만 알아서, 추천인 포인트 같은 일을 더해도 새 리스너와 조립하는 곳만 바뀌어요. 이벤트는 지나간 사실이라 record로 만들어 바꿀 수 없게 해요.'
+    lesson: observer
+    at: q1
+    status: draft
+
+  - key: event-push-pull
+    name: 이벤트의 push와 pull
+    aliases: [push 방식, pull 방식]
+    summary: '필요한 값을 이벤트에 다 담아 보내는 것이 push 방식, 이벤트에는 id만 담고 듣는 쪽이 필요한 값을 꺼내 가는 것이 pull 방식이에요. push는 듣는 쪽이 따로 조회하지 않아도 되고, pull은 이벤트가 작고 듣는 쪽이 최신 값을 읽어요.'
+    lesson: observer
+    at: q1
+    status: draft
+
+  - key: observer-tradeoff
+    name: 옵저버 패턴의 장단점
+    summary: '일을 더하고 빼기 쉬워지는 대신, 알리는 쪽 코드만 봐서는 뒤에 무엇이 실행되는지 보이지 않아요. 고르는 기준은 "그 일이 실패하면 가입도 실패해야 하는가"예요. 중복 확인과 회원 저장 같은 가입의 일부는 직접 부르고, 메일, 쿠폰, 통계처럼 뒤에 따라오는 일만 이벤트로 떼요.'
+    lesson: observer
+    at: q2
+    status: draft
+
+  - key: observer-exception
+    name: 옵저버의 예외와 느림
+    aliases: [리스너 예외]
+    summary: '기본 옵저버에서 듣는 쪽은 알리는 쪽의 스레드에서 차례로 불리는 평범한 메서드 호출이에요. 그래서 한 리스너의 예외는 알리는 쪽까지 올라가 뒤의 리스너가 실행되지 않고, 느린 리스너 하나가 가입 전체를 늦춰요. 떼어 놓은 것은 코드의 의존이지 실행이 아니고, 스프링의 `@EventListener`도 기본 동작은 같아요.'
+    lesson: observer
+    at: q3
+    also:
+      - { lesson: observer, at: practice }
+    status: draft
+
+  # ── 어댑터와 퍼사드 패턴 ──
+  - key: adapter-pattern
+    name: 어댑터 패턴
+    aliases: [Adapter Pattern, Adapter, 어댑터, 아답터]
+    summary: '맞지 않는 인터페이스를 가진 객체를 감싸서, 쓰는 쪽이 원하는 인터페이스로 바꿔 주는 패턴이에요. `TossAdapter`는 우리 `PaymentGateway`를 구현하고 결제 대행사 SDK를 필드로 가져 메서드 이름, 인자, 결과의 모양을 바꿔요. 같은 인터페이스를 유지하는 데코레이터나 프록시와 달리 인터페이스를 바꾸고, 업체를 바꿀 때는 어댑터만 바꿔요.'
+    lesson: adapter-facade
+    at: q1
+    also:
+      - { lesson: adapter-facade, at: q2 }
+    status: draft
+
+  - key: facade-pattern
+    name: 퍼사드 패턴
+    aliases: [퍼사드, 파사드, 파사드 패턴, Facade, Facade Pattern]
+    summary: '여러 하위 시스템을 정해진 순서로 부르는 일을 단순한 창구 하나 뒤에 두는 패턴이에요. `OrderFacade.placeOrder(cart)`가 재고, 결제, 배송, 알림 순서로 불러서 컨트롤러가 아는 클래스가 넷에서 하나로 줄어요. 퍼사드는 하위 시스템을 감추지만 막지는 않고, 순서를 잇는 일만 하며 업무 규칙은 각 시스템에 둬요.'
+    lesson: adapter-facade
+    at: q3
+    status: draft
+
+  - key: adapter-vs-facade
+    name: 어댑터와 퍼사드의 차이
+    summary: '어댑터는 하나를 감싸 그 모양을 우리 인터페이스로 바꾸고, 퍼사드는 여럿을 감싸 여러 호출을 단순한 창구로 묶어요. `Arrays.asList`는 배열을 `List`로 보여 주는 어댑터이고, SLF4J(Simple Logging Facade for Java)는 로깅 구현을 감추는 퍼사드예요.'
+    lesson: adapter-facade
+    at: q3
+    also:
+      - { lesson: adapter-facade, at: practice }
+    status: draft
