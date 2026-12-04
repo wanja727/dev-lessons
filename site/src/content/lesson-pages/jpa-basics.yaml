@@ -12,6 +12,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16. SQL의 `CREATE TABLE`, `INSERT`, `SELECT ... WHERE`를 읽을 수 있다. 인터페이스와 구현 클래스(상속과 다형성 레슨), 제네릭 타입 매개변수(제네릭 레슨), 스프링이 빈을 만들어 생성자로 넣어 준다는 것(스프링 빈 레슨).'
 example: '카페 메뉴 `CafeMenu`(이름, 가격)를 저장하고 이름과 가격으로 찾는다. 자바 코드 한 줄마다 실제로 나간 SQL을 나란히 본다.'
 intro:
+  - '자바 객체를 DB 테이블에 저장하고 꺼내는 일을 대신해 주는 기술, JPA를 처음 만나는 레슨이에요. 스프링 프로젝트에서는 이런 모습으로 만나요.'
   - '스프링 부트 프로젝트에서 `memberRepository.save(member)` 한 줄을 쓰면 `INSERT`가 나가고, 메서드 이름을 `findByEmail`로 지으면 `WHERE email = ?`가 나가요. SQL을 한 줄도 쓰지 않았는데요. 편하지만, 무엇이 SQL을 만드는지 모르면 느린 쿼리가 나가도 어디를 고칠지 몰라요.'
   - '자바 스프링 백엔드는 대부분 JPA로 DB를 다뤄요. 개발자가 정하는 것은 엔티티 클래스의 모양, 리포지토리 메서드, JPQL이고, 그것이 어떤 SQL이 될지는 Hibernate가 정해요. 면접에서는 "JPA, Hibernate, Spring Data JPA가 각각 무엇인가요"를 거의 늘 물어요.'
   - '이 레슨에서는 엔티티 하나와 리포지토리 인터페이스 하나로 테이블이 만들어지고, 저장과 조회가 SQL로 바뀌는 것을 실제로 나간 SQL로 확인해요.'
@@ -109,6 +110,9 @@ codes:
         this.price = price;
       }
     }
+  entityName: |-
+    @Column(name = "menu_name")
+    private String [[name]];
   tableRun: |-
     -- 테이블 cafe_menu의 컬럼을 읽는다
     select column_name, data_type
@@ -344,6 +348,12 @@ questions:
           source: JpaBasicsTest.derivedQueries
           code: derivedRun
       - p: '이렇게 메서드 이름의 규칙으로 쿼리를 만드는 것을 **메서드 이름 쿼리**라고 해요. 이름에 쓰는 것은 컬럼 이름이 아니라 **필드 이름**이에요. `findByMenuName`이라고 쓰면 그런 필드가 없어서 실패해요. 실무 구역에서 그 메시지를 봐요.'
+      - code: entityName
+        again: true
+        notes:
+          - mark: name
+            as: code
+            text: '메서드 이름에는 이 필드 이름을 써요. 컬럼 이름은 `menu_name`이에요.'
       - quiz:
           q: '`interface OrderRepository extends JpaRepository<Order, Long>`에 `List<Order> findByStatus(String status)`만 더하고 구현 클래스는 쓰지 않았어요. 서비스에서 주입받아 부르면 어떻게 될까요?'
           options:
@@ -370,6 +380,7 @@ questions:
     body:
       - p: '처음 예측한 메서드예요. 메서드 이름으로 "5000원 이상을 가격순으로"를 쓰면 이름이 길어져서, `@Query`에 쿼리를 직접 적었어요.'
       - code: predict
+        again: true
       - p: '이 쿼리는 SQL처럼 보이지만 **JPQL**이에요. 테이블 `cafe_menu`가 아니라 엔티티 이름 `CafeMenu`를, 컬럼이 아니라 필드 `m.price`를 써요. `:min`은 메서드의 인자를 넣는 자리예요. Hibernate가 이 JPQL을 SQL로 바꿔 보냈어요.'
       - ci:
           key: jpql

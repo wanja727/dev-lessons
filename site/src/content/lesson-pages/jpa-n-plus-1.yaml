@@ -12,6 +12,7 @@ roadmap: P5
 type: 동작 확인
 example: '팀이 멤버 목록(`@OneToMany`, LAZY)을 가진다. 팀 10개를 조회한 뒤 팀마다 멤버 수를 센다.'
 intro:
+  - '목록을 한 번 조회했을 뿐인데 뒤에서 쿼리가 줄줄이 더 나가는 문제, N+1을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '개발할 때는 빠르던 목록 화면이, 운영에서 데이터가 쌓이자 몇 초씩 걸려요. SQL 로그를 켜 보면 같은 모양의 `select ... where team_id = ?`가 화면 한 번에 수백 줄 찍혀 있어요. 코드에는 반복문 하나와 getter 하나뿐인데요.'
   - 'JPA를 쓰는 스프링 개발자라면 거의 반드시 만나는 문제예요. 엔티티의 연관을 따라가는 코드는 SQL이 눈에 보이지 않아서, 쿼리 수를 세어 보기 전에는 알아채기 어려워요. 면접에서도 "N+1 문제와 해결 방법"을 자주 물어요.'
   - '이 레슨에서는 팀 10개를 실제 PostgreSQL에서 조회하며 나간 SQL을 세어 봐요. LAZY와 EAGER, fetch join, 배치 페치, 페이징을 차례로 바꿔 쿼리 수가 어떻게 달라지는지 확인해요.'
@@ -194,6 +195,7 @@ questions:
             text: 팀이 가진 멤버 목록이에요. 이 필드가 팀과 멤버의 연관관계예요.
       - p: '`members`는 **지연 로딩**이에요. 팀을 가져올 때 멤버는 가져오지 않고, 코드가 멤버를 처음 쓰는 순간에 그 팀의 멤버만 조회해요. 처음 코드에서는 반복문 안의 `team.getMembers()`가 그 순간이에요.'
       - code: loop
+        again: true
         notes:
           - mark: team.getMembers()
             text: 멤버를 처음 쓰는 곳이에요. 여기서 그 팀의 멤버를 가져오는 쿼리가 나가요.
@@ -224,6 +226,8 @@ questions:
           - mark: fetch = FetchType.EAGER
             text: 로딩 방식을 즉시 로딩으로 바꾸는 설정이에요.
       - p: 처음 코드를 그대로 실행한다고 해 볼게요. 아래에서 LAZY와 EAGER를 바꿔 보세요. 쿼리가 언제 나가는지, 모두 몇 번인지 비교해요.
+      - code: predict
+        again: true
       - widget:
           kind: toggle
           layout:
@@ -250,6 +254,7 @@ questions:
               verdict: 'EAGER: 11 + 0 = 11번. 멤버 쿼리 10번이 findAll() 쪽으로 옮겨 갔을 뿐, 합계는 같아요.'
       - p: 이유는 처음 코드의 첫 줄, `teamRepository.findAll()`이 실행되는 순서에 있어요. `findAll()`은 Spring Data JPA가 만들어 주는 "전부 조회" 메서드예요.
       - code: findAll
+        again: true
         notes:
           - mark: teamRepository.findAll()
             text: 아래 세 단계가 모두 이 한 줄 안에서 일어나요.

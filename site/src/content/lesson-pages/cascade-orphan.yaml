@@ -11,6 +11,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16. 엔티티의 상태와 flush(영속성 컨텍스트 레슨), `@ManyToOne`과 `mappedBy`, 연관관계의 주인과 편의 메서드(연관관계 매핑 레슨), 외래 키가 있는 부모 행은 자식이 남아 있으면 지울 수 없다는 것(키와 제약 조건 레슨).'
 example: '주문 `Order`와 주문 상품 `OrderItem`. 주문을 저장하고, 상품 하나를 빼고, 주문을 지우면서 자식 행에 나가는 SQL을 센다.'
 intro:
+  - '주문과 주문 상품처럼 부모와 자식인 엔티티를 함께 저장하고 함께 지우는 설정, `cascade`와 `orphanRemoval`을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문을 저장했는데 주문 상품은 하나도 저장되지 않았어요. 반대로 회원 하나를 지웠더니 같은 팀의 다른 회원들까지 팀을 잃을 뻔했어요. 둘 다 엔티티 하나에 붙인 `cascade` 설정 때문이에요.'
   - 'JPA에서 부모와 자식을 함께 다룰 때, 개발자는 부모에 한 일을 자식에게도 할지 정해요. `cascade`와 `orphanRemoval`이 그 설정이에요. 편하지만, 어디에 붙이느냐에 따라 저장이 빠지거나 지우면 안 되는 행이 지워져요.'
   - '이 레슨에서는 같은 주문 코드를 설정만 바꿔 돌리고, 자식 테이블에 나간 INSERT와 DELETE를 세요.'
@@ -285,6 +286,12 @@ practice:
   title: 엔티티에서는 이렇게 해요
   body:
     - p: '실무 모양은 질문 3의 `Order`예요. `@OneToMany`에 `cascade = ALL`과 `orphanRemoval = true`를 두고, `addItem`과 `removeItem`으로만 상품을 바꿔요.'
+    - code: order
+      again: true
+      notes:
+        - mark: orphanRemoval = true
+          as: code
+          text: '`cascade = ALL`과 함께 두면 저장, 삭제, 고아 삭제를 주문이 모두 맡아요.'
     - h3: '흔한 실수: 다 쪽에 cascade를 걸기'
     - code: memberBad
       notes:

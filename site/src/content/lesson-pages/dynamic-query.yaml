@@ -11,6 +11,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16. JPQL과 메서드 이름 쿼리(ORM과 JPA 레슨), 람다(람다 레슨). SQL 인젝션이 무엇인지(웹 보안 기초 레슨).'
 example: '상품 검색 화면. 이름, 최소 가격, 카테고리 조건이 모두 선택이다. 들어온 조건만 WHERE에 넣는 조회를 세 방법으로 만들어 나간 SQL을 견준다.'
 intro:
+  - '검색 화면처럼 들어온 조건에 따라 WHERE가 달라지는 조회를 JPA에서 어떻게 만드는지 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '상품 검색 화면에 조건이 셋 있어요. 이름만 넣을 때, 가격만 넣을 때, 셋 다 넣을 때마다 메서드를 만들면 여덟 개가 필요해요. 그래서 JPQL 문자열을 if문으로 이어 붙였더니, 빈칸 하나를 빠뜨려 `whereprice` 같은 쿼리가 나갔어요.'
   - '조건에 따라 모양이 바뀌는 쿼리를 동적 쿼리라고 해요. 스프링 개발자는 JPQL 문자열, Criteria API와 스프링 데이터의 Specification, Querydsl 가운데 하나로 만들어요. 면접에서는 "동적 쿼리는 어떻게 만드나요"와 "Querydsl을 왜 쓰나요"를 물어요.'
   - '이 레슨에서는 같은 검색을 세 방법으로 만들고, 조건 조합마다 나간 SQL과 컴파일러가 잡아 주는 실수를 견줘요.'
@@ -97,6 +98,25 @@ codes:
     if (minPrice != null) {
       jpql += " and p.price >= :min";
     }
+  predictIfs: |-
+    String jpql = "select p from Product p";
+    if ([[name != null]]) {
+      jpql += " where p.name = :name";
+    }
+    if ([[minPrice != null]]) {
+      jpql += " and p.price >= :min";
+    }
+  injectionName: |-
+    String jpql = "select p from Product p"
+        + " where p.name = '" [[+ name +]] "'";
+  specsName: |-
+    Specification<Product> spec =
+        Specification.allOf(
+            [[nameIs(name)]],
+            priceAtLeast(minPrice),
+            categoryIs(category));
+    List<Product> result =
+        repository.findAll(spec);
   spec: |-
     static Specification<Product> nameIs(
         String name) {
@@ -147,6 +167,15 @@ questions:
           label: 실제 결과 보기
           source: DynamicQueryTest.injection
       - p: '이름 자리에 따옴표가 든 입력을 넣었더니 조건이 풀려 **모든 상품**이 나왔어요. 입력이 쿼리의 일부가 됐거든요. JPQL도 SQL처럼 인젝션이 돼요. 같은 입력을 파라미터(`:name`)로 넘기면 값으로만 쓰여서 0개예요. 값은 늘 파라미터로 넘겨요. 원리는 웹 보안 기초 레슨(N10)에서 다뤄요.'
+      - code: predictIfs
+        again: true
+        notes:
+          - mark: 'name != null'
+            as: code
+            text: '이름이 있을 때만 `where` 줄이 붙어요.'
+          - mark: 'minPrice != null'
+            as: code
+            text: '최소 가격이 있을 때만 `and` 줄이 붙어요.'
       - quiz:
           q: '처음 코드에 이름만 넣고 최소 가격은 비웠어요. 만들어지는 JPQL은?'
           options:
@@ -320,6 +349,18 @@ practice:
     - p: 'Querydsl 5의 원래 저장소는 새 릴리스가 드물어요. 새 프로젝트에서는 커뮤니티가 이어 관리하는 갈래(OpenFeign의 querydsl)를 쓰기도 해요. 이 단락은 테스트가 아니라 [Querydsl 문서](link:querydsl)와 저장소의 릴리스 기록이 근거예요.'
     - h3: '흔한 실수: 검색어를 쿼리에 이어 붙이기'
     - p: '"빨리 만들자"며 질문 1처럼 검색어를 JPQL 문자열에 값째 이어 붙여요. 조합에 따라 쿼리가 깨지고, 따옴표가 든 검색어로 조건이 풀려요. 고친 코드는 질문 2의 Specification이나 질문 3의 Querydsl이에요. 둘 다 값을 파라미터로 넘겨요(나간 SQL의 `?`).'
+    - code: injectionName
+      again: true
+      notes:
+        - mark: '+ name +'
+          as: code
+          text: '흔한 실수예요. 검색어를 문자열에 그대로 이어서 입력이 쿼리의 일부가 돼요.'
+    - code: specsName
+      again: true
+      notes:
+        - mark: nameIs(name)
+          as: code
+          text: '고친 코드예요. 검색어를 문자열에 잇지 않고 조건의 값으로 넘겨요.'
     - p: 'Specification을 만들 때 스프링 데이터 3.5에서는 `Specification.where(...)`가 없어질 예정이라 경고가 나요. `allOf`나 `and`로 이어요.'
     - muted: '근거: Specification은 [Spring Data JPA 문서](link:specs), Querydsl은 [Querydsl 문서](link:querydsl). 깨진 쿼리, 인젝션, 조합마다의 WHERE 절은 테스트로 확인했어요.'
   says:

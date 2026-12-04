@@ -11,6 +11,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16. 상속과 다형성(상속과 다형성 레슨), 불변 객체(불변 객체 레슨), 조인(조인 레슨), 변경 감지(영속성 컨텍스트 레슨).'
 example: '결제 수단 `Payment`를 카드 `CardPayment`와 계좌 이체 `BankPayment`가 상속한다. 회원의 주소는 `Address` 값 타입이다. 같은 클래스를 세 가지 상속 전략으로 매핑해 만들어진 테이블과 조회 SQL을 견준다.'
 intro:
+  - '자바의 상속과, 주소처럼 여러 필드를 묶은 값을 테이블에 어떻게 옮기는지 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '결제 수단이 카드와 계좌 이체 둘이라 자바에서는 `Payment`를 상속해 만들었어요. 그런데 테이블은 상속이 없어요. 하나로 둘지 셋으로 나눌지에 따라 조회 SQL과 NULL 컬럼이 달라져요.'
   - '회원의 주소처럼 여러 필드가 한 덩어리인 값은 엔티티가 아니라 값 타입으로 묶어요. 묶는 방법을 모르면 필드가 흩어지거나, 같은 주소 객체를 두 회원이 함께 써서 한쪽을 바꿨는데 둘 다 바뀌어요.'
   - '이 레슨에서는 세 가지 상속 전략으로 테이블을 만들어 보고, 부모 타입으로 조회할 때의 SQL을 견주고, 값 타입을 함께 쓸 때 생기는 일을 확인해요.'
@@ -114,6 +115,30 @@ codes:
       @Id @GeneratedValue Long id;
       @Embedded Address home;
     }
+  predictStrategy: |-
+    @Entity
+    @Inheritance(strategy =
+        InheritanceType.[[SINGLE_TABLE]])
+    abstract class Payment {
+      @Id @GeneratedValue Long id;
+      long amount;
+    }
+
+    @Entity
+    class CardPayment extends Payment {
+      String cardNumber;
+    }
+
+    @Entity
+    class BankPayment extends Payment {
+      String bankCode;
+    }
+  addressRecord: |-
+    @Embeddable
+    public [[record]] Address(
+        String city,
+        String street,
+        String zipcode) {}
 predict:
   title: 테이블은 몇 개 만들어질까요?
   text: '결제 수단 `Payment`를 카드와 계좌 이체가 상속하고, `@Inheritance(strategy = SINGLE_TABLE)`로 매핑했어요. 엔티티 클래스는 셋이에요. 만들어지는 테이블은 몇 개일까요? 답은 질문 1에 나와요.'
@@ -145,6 +170,12 @@ questions:
       - '옮긴 상황: 상품(`Item`)을 책, 음반, 영화가 상속하고 SINGLE_TABLE이다. 책 행의 `artist` 컬럼에는 무엇이 들어가나 (NULL)'
     body:
       - p: '자바에서는 카드 결제와 계좌 이체가 결제 수단을 상속해요. 그런데 테이블에는 상속이 없어요. JPA는 상속을 테이블로 옮기는 방법 셋을 줘요. 같은 세 클래스를 전략만 바꿔 매핑하고, 만들어진 테이블을 DB에서 읽었어요.'
+      - code: predictStrategy
+        again: true
+        notes:
+          - mark: SINGLE_TABLE
+            as: code
+            text: '전략을 고르는 곳이에요. 이 자리만 `JOINED`, `TABLE_PER_CLASS`로 바꿔 매핑했어요.'
       - ci:
           key: tables
           label: 실제 테이블과 컬럼 보기
@@ -270,6 +301,12 @@ questions:
       - p: '값 타입을 **불변**으로 만들면 이런 일이 생기지 않아요. 바꾸는 방법이 새 객체를 넣는 것뿐이라, 한 회원의 주소를 바꿔도 다른 회원은 원래 객체를 그대로 가져요([불변 객체](lesson:immutable-object)).'
       - code: move
       - p: 'Hibernate 6.2부터 **record**를 `@Embeddable`로 쓸 수 있어요. record는 필드가 final이고 setter가 없어서 그대로 불변 값 타입이 돼요. 질문 3의 `Address`가 record이고, 저장한 뒤 다시 읽어도 같은 값이었어요.'
+      - code: addressRecord
+        again: true
+        notes:
+          - mark: record
+            as: code
+            text: '`class`가 아니라 `record`로 선언했어요. 필드가 final이고 setter가 없어요.'
       - more:
           summary: '더 알아보기: 값 타입의 목록'
           body:
@@ -292,6 +329,12 @@ practice:
     - p: '생성 시각과 수정 시각을 모든 엔티티에 넣을 때 이 클래스를 상속해요. 테이블은 만들지 않고 필드만 물려줘요. `@CreationTimestamp`와 `@UpdateTimestamp`는 Hibernate가 저장과 수정 때 시각을 채우는 어노테이션이에요.'
     - h3: 값은 record 값 타입으로
     - p: '주소, 금액, 기간처럼 여러 필드가 한 덩어리인 값은 record로 만든 `@Embeddable`로 둬요. 검증이나 계산을 그 record에 모을 수 있고, 질문 4의 공유 문제가 생기지 않아요.'
+    - code: addressRecord
+      again: true
+      notes:
+        - mark: record
+          as: code
+          text: '값 타입을 `record`로 선언해요. 바꾸려면 새 객체를 넣어야 해요.'
     - h3: '흔한 실수: 받은 값 객체를 그대로 다른 엔티티에 넣기'
     - p: '회원 가입 요청에서 받은 주소 객체를 회원과 기본 배송지 엔티티 둘에 그대로 넣었다가, 나중에 회원의 주소만 setter로 바꿔요. 배송지까지 함께 바뀌어요(질문 4의 테스트와 같은 상황). 고친 코드는 값 타입을 record로 바꾸는 거예요. 바꿀 때는 `moveHome(new Address(...))`처럼 새 값을 넣어요.'
     - p: 'SINGLE_TABLE을 쓸 때 자식만의 컬럼에는 DB의 NOT NULL을 걸 수 없어요. 카드 결제에 카드 번호가 꼭 있어야 한다는 규칙은 엔티티의 생성자나 입력 검증에서 지켜요.'

@@ -11,6 +11,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16. 영속성 컨텍스트가 트랜잭션 하나 동안 열려 있다는 것과 준영속 상태(영속성 컨텍스트 레슨), `@ManyToOne`과 외래 키(연관관계 매핑 레슨), 자식 클래스가 부모 메서드를 오버라이드한다는 것(상속과 다형성 레슨).'
 example: '선수 `Player`가 팀 `Team`을 `@ManyToOne(fetch = LAZY)`로 가리킨다. 선수를 조회한 뒤 팀의 id와 이름을 읽는 순간 SQL이 나가는지, 트랜잭션이 끝난 뒤에는 어떻게 되는지 본다.'
 intro:
+  - '연관된 엔티티를 필요한 순간에야 가져오는 지연 로딩과, 그것을 가능하게 하는 가짜 객체인 프록시를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '선수 목록 API가 잘 돌다가, 응답에 팀 이름을 더했더니 `LazyInitializationException: Could not initialize proxy [Team#18] - no session`이 나요. 같은 코드를 테스트에서 돌리면 멀쩡하기도 해요. 예외 메시지의 "proxy"와 "Session"이 무엇인지 알아야 고칠 수 있어요.'
   - 'JPA로 연관관계를 다루는 스프링 개발자는 지연 로딩을 기본으로 써요. 그러면 연관 필드에는 진짜 엔티티 대신 프록시가 들어가고, 개발자는 어디서 그 프록시를 초기화할지 정해야 해요. 면접에서는 "지연 로딩은 어떻게 동작하나요"와 "LazyInitializationException은 왜 나나요"를 함께 물어요.'
   - '이 레슨에서는 선수 하나를 조회하고 팀 필드를 한 줄씩 건드리며, 프록시의 실제 클래스와 SELECT가 나가는 순간, 트랜잭션이 끝난 뒤의 예외를 확인해요.'
@@ -111,6 +112,10 @@ codes:
       @JoinColumn(name = "team_id")
       private Team team;
     }
+  playerTeam: |-
+    @ManyToOne([[fetch = FetchType.LAZY]])
+    @JoinColumn(name = "team_id")
+    private Team team;
   fetchJoin: |-
     @Query("""
         select p from Player p
@@ -290,6 +295,7 @@ questions:
     body:
       - p: '처음 예측한 코드예요. 선수는 트랜잭션 안에서 조회했고, 팀은 트랜잭션이 끝난 뒤에 읽어요.'
       - code: predict
+        again: true
       - ci:
           key: lazy-init
           label: 실제 출력 보기
@@ -356,6 +362,12 @@ practice:
         label: 나간 SQL 보기
         source: ProxyLazyLoadingTest.manyToOneDefaultIsEager
     - p: '선수 하나를 찾았을 뿐인데 팀 테이블까지 조인했어요. 그래서 실무 엔티티는 `@ManyToOne(fetch = FetchType.LAZY)`처럼 직접 적어요. 질문 1의 엔티티가 그 모양이에요.'
+    - code: playerTeam
+      again: true
+      notes:
+        - mark: fetch = FetchType.LAZY
+          as: code
+          text: '기본값 EAGER 대신 LAZY를 직접 적었어요.'
     - h3: 외래 키만 필요하면 프록시로
     - code: refSave
       notes:

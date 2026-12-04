@@ -12,6 +12,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16. 외래 키와 조인(키와 제약 조건, 조인 레슨), 영속 상태와 flush, 변경 감지(영속성 컨텍스트 레슨).'
 example: '팀 `Team`과 멤버 `Member`. 멤버 테이블의 `team_id`가 팀을 가리킨다. 멤버를 팀에 넣고 빼면서 DB의 `team_id`에 무엇이 저장되는지 직접 읽는다.'
 intro:
+  - '팀과 멤버처럼 서로 이어진 엔티티를 JPA에서 어떻게 잇고, 그 연결이 DB에 어떻게 저장되는지 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '팀 화면에서 멤버를 추가하는 코드를 `team.getMembers().add(member)`로 썼어요. 에러도 없고 화면에도 잘 나왔는데, 다음 날 DB를 보니 그 멤버의 `team_id`가 비어 있어요. 객체에서는 분명히 연결했는데 테이블에는 저장되지 않았어요.'
   - '자바 스프링 개발자는 엔티티끼리의 관계를 `@ManyToOne`, `@OneToMany`로 적어요. 어느 쪽 필드가 외래 키를 바꾸는지 모르면 저장이 빠지고, 양쪽을 다 이어 두면 JSON으로 바꿀 때 끝없이 돌아요. 면접에서는 "연관관계의 주인과 mappedBy"를 꼭 물어요.'
   - '이 레슨에서는 같은 저장 코드를 어느 쪽 필드를 바꾸느냐만 달리해 돌리고, DB의 `team_id`를 직접 읽어 무엇이 반영되는지 확인해요.'
@@ -119,6 +120,16 @@ codes:
       private List<Member> members =
           new ArrayList<>();
     }
+  entities: |-
+    // Member
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_id")
+    private Team team;
+
+    // Team
+    @OneToMany(mappedBy = "team")
+    private List<Member> members =
+        new ArrayList<>();
   convenience: |-
     // Member
     public void changeTeam(Team team) {
@@ -223,6 +234,7 @@ questions:
     body:
       - p: '처음 예측한 코드예요. 새 멤버를 팀의 목록에 넣고 저장했어요.'
       - code: predict
+        again: true
       - ci:
           key: non-owner
           label: DB에서 읽은 실제 값 보기
@@ -230,6 +242,12 @@ questions:
       - p: '답은 **null**이에요. {{predict-result}} 멤버는 저장됐지만 팀과 이어지지 않았어요.'
       - p: '양방향이면 하나의 관계가 `Member.team`과 `Team.members` 두 필드에 있어요. 둘이 다르면 JPA는 한쪽만 믿어요. 외래 키를 바꾸는 필드를 **연관관계의 주인**이라고 하고, **외래 키를 가진 테이블 쪽 필드**, 곧 `Member.team`이 주인이에요.'
       - p: '`mappedBy = "team"`은 "이 목록은 `Member.team` 필드가 관리하는 관계를 비추는 거울"이라는 뜻이에요. 거울에 넣거나 빼도 JPA는 외래 키를 바꾸지 않아요.'
+      - code: team
+        again: true
+        notes:
+          - mark: 'mappedBy = "team"'
+            as: code
+            text: '`members` 목록이 주인이 아니라 거울이라는 표시예요.'
       - p: '어느 필드를 바꾸느냐에 따라 메모리와 DB가 어떻게 되는지 골라 보세요.'
       - widget:
           kind: toggle
@@ -362,7 +380,10 @@ questions:
 practice:
   title: 엔티티와 API에서는 이렇게 써요
   body:
-    - p: '실무 엔티티는 질문 1의 코드 모양 그대로예요. 멤버에 `@ManyToOne(fetch = LAZY)`와 `@JoinColumn`, 팀에 `@OneToMany(mappedBy)`, 멤버에 편의 메서드 하나. 운영에서 자주 만나는 실수는 양방향 엔티티를 API 응답으로 그대로 내보내는 거예요.'
+    - p: '실무 엔티티는 질문 1의 코드 모양 그대로예요. 멤버에 `@ManyToOne(fetch = LAZY)`와 `@JoinColumn`, 팀에 `@OneToMany(mappedBy)`, 멤버에 편의 메서드 하나.'
+    - code: entities
+      again: true
+    - p: '운영에서 자주 만나는 실수는 양방향 엔티티를 API 응답으로 그대로 내보내는 거예요.'
     - h3: '흔한 실수: 엔티티를 그대로 JSON으로'
     - code: json
     - p: '스프링 MVC는 돌려준 객체를 잭슨으로 JSON으로 바꿔요. 잭슨은 팀의 `members`를 쓰고, 각 멤버의 `team`을 쓰고, 그 팀의 `members`를 또 써요. 서로를 부르며 끝나지 않아요. 팀 하나와 멤버 하나를 잭슨에 넣어 봤어요.'

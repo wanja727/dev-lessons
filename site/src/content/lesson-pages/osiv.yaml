@@ -13,6 +13,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Hibernate 6.6, PostgreSQL 16, HikariCP. 영속성 컨텍스트가 닫히면 LAZY 프록시를 초기화할 수 없다는 것(프록시와 지연 로딩 레슨), `@Transactional`은 서비스 메서드를 감싼다는 것(@Transactional 동작 원리 레슨), 커넥션은 풀에서 빌려 쓰고 돌려준다는 것(커넥션 풀 레슨).'
 example: '선수 `OsivPlayer`가 팀을 LAZY로 가리킨다. 컨트롤러는 서비스에서 선수를 받아 팀 이름을 돌려준다. `spring.jpa.open-in-view`를 켜고 끄며 같은 요청을 보낸다.'
 intro:
+  - '스프링 부트에 기본으로 켜져 있는 설정 OSIV(Open Session In View)가 무엇을 해 주고 무엇을 잃게 하는지 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '스프링 부트로 만든 API를 처음 띄우면 로그에 `spring.jpa.open-in-view is enabled by default`라는 경고가 나와요. 그대로 두면 컨트롤러에서 지연 로딩이 잘 되는데, 트래픽이 몰리는 날 커넥션 풀이 바닥나 요청이 줄줄이 실패해요. 둘은 같은 설정 하나 때문이에요.'
   - 'OSIV는 스프링 부트에서 기본으로 켜져 있어요. 개발자는 켜 둘지 끌지 정하고, 끄면 지연 로딩을 어디서 끝낼지 코드 구조로 정해야 해요. 면접에서는 "OSIV가 무엇이고 왜 끄라고 하나요"를 물어요.'
   - '이 레슨에서는 같은 컨트롤러를 OSIV를 켠 앱과 끈 앱에서 불러, 지연 로딩이 되는지, 서비스가 끝난 뒤에도 커넥션을 쥐고 있는지, 컨트롤러에서 바꾼 값이 저장되는지 확인해요.'
@@ -110,6 +111,14 @@ codes:
       return new PlayerView(p.getName(),
           p.getTeam().getName());
     }
+  dtoRead: |-
+    @Transactional(readOnly = true)
+    public PlayerView findView(Long id) {
+      Player p = players
+          .findById(id).orElseThrow();
+      return new PlayerView(p.getName(),
+          [[p.getTeam().getName()]]);
+    }
 predict:
   title: 이 컨트롤러는 팀 이름을 돌려줄까요?
   text: '컨트롤러가 서비스에서 선수 엔티티를 받아 팀 이름을 돌려줘요. 서비스의 메서드에만 `@Transactional`이 있고, 선수의 팀은 지연 로딩(LAZY)이에요. 설정을 하나도 바꾸지 않은 스프링 부트 앱에서 이 요청은 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
@@ -202,6 +211,7 @@ questions:
     body:
       - p: '처음 예측한 컨트롤러와, 그것이 부르는 서비스예요.'
       - code: predict
+        again: true
       - code: service
       - p: '같은 요청을 OSIV를 켠 앱과 끈 앱에 보냈어요.'
       - ci:
@@ -353,6 +363,12 @@ practice:
     - p: '`application.yml`에 `open-in-view: false`를 적어요. 적으면 시작할 때의 경고도 사라져요. 기본값이 true라는 것과 경고는 [스프링 부트 설정 문서](link:props)가 근거예요.'
     - h3: '흔한 실수: 끄고 나서 EAGER로 막기'
     - p: 'OSIV를 끈 뒤 여기저기서 `LazyInitializationException`이 나면, 엔티티의 연관을 EAGER로 바꿔 막고 싶어져요. 그러면 그 엔티티를 조회하는 모든 곳에서 연관을 함께 가져오고, 목록 조회에서는 쿼리가 늘어나요([JPA N+1 문제](lesson:jpa-n-plus-1)). 고친 코드는 질문 5의 DTO와 fetch join이에요. 예외가 난 화면의 조회만 고쳐요.'
+    - code: dtoRead
+      again: true
+      notes:
+        - mark: p.getTeam().getName()
+          as: code
+          text: '팀 이름을 서비스의 트랜잭션 안에서 읽어 DTO에 담아요.'
     - h3: 켜 둘 수 있을 때
     - p: '관리자 화면처럼 사용자가 적고, 서버가 뷰 템플릿으로 엔티티를 그리는 앱은 켜 두기도 해요. 그때도 컨트롤러에서 엔티티를 바꾸지 않아요.'
     - h3: 켜져 있는지 확인하는 법
