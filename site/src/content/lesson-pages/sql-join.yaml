@@ -11,6 +11,7 @@ prerequisites:
 assume: 'PostgreSQL 16. 기본 키와 외래 키(키와 제약 조건 레슨). SELECT, WHERE, ORDER BY를 쓸 줄 아는 것.'
 example: '회원 4명(kim, lee, park, choi)과 주문 5건, 주문 항목 8건. choi는 주문이 없고, 주문 하나는 회원이 지워져 `member_id`가 NULL이에요. 이 작은 데이터로 조인마다 나오는 행을 손으로 셀 수 있게 해요.'
 intro:
+  - '여러 테이블에 나눠 둔 데이터를 한 결과로 붙여 읽는 조인을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문 목록 화면에 회원 이름을 같이 보여 달라는 요청이 왔어요. 주문을 다 읽고, 주문마다 회원을 한 번씩 더 읽으면 주문 1000건에 쿼리 1001번이에요. 조인을 쓰면 한 번에 끝나요. 그런데 조인을 넣었더니 매출 합계가 두 배로 나오는 일도 생겨요.'
   - '조인은 흩어 둔 테이블을 다시 붙여 읽는 방법이에요. 스프링 개발자는 JPA의 fetch join, 리포지토리의 `@Query`, 통계 쿼리에서 매일 조인을 써요. 어떤 조인이 어떤 행을 돌려주는지 모르면 데이터가 빠지거나 부풀어도 알아채지 못해요.'
   - '이 레슨에서는 행 수를 손으로 셀 수 있는 작은 데이터에 INNER JOIN과 LEFT JOIN을 돌려, 빠지는 행과 늘어나는 행을 실제 결과로 확인해요.'
@@ -126,6 +127,14 @@ codes:
               from payment
              group by order_id) pay
         on pay.order_id = o.id;
+  fixedSumGroup: |-
+    select o.id, pay.total
+      from orders o
+      join (select order_id,
+                   sum(amount) total
+              from payment
+             [[group by order_id]]) pay
+        on pay.order_id = o.id;
   group: |-
     Map<String, List<Long>> byMember =
         new LinkedHashMap<>();
@@ -171,6 +180,7 @@ questions:
       - code: data
       - p: '조인은 왼쪽 행 하나마다 오른쪽에서 **ON 조건이 참인 행**을 찾아 옆에 붙여요. 외래 키 `orders.member_id`와 기본 키 `member.id`를 짝짓는 것이 가장 흔해요.'
       - code: inner
+        again: true
         notes:
           - mark: join
             as: code
@@ -388,6 +398,12 @@ practice:
         source: SqlJoinTest.rowMapperAndGrouping
     - h3: '흔한 실수 1: 통계 쿼리에 1:N을 하나 더 붙이기'
     - p: '매출 통계에 "항목 수"를 같이 보여 달라는 요청에 `order_item`을 조인에 더하는 순간 결제 합계가 부풀어요(질문 3의 3배). 숫자가 조금 커 보일 뿐 오류가 없어서 오래 안 들켜요. 고친 쿼리는 코드 fixedSum처럼 합계를 먼저 묶은 뒤 붙여요. 고치기 전과 후의 합계를 테스트로 비교했어요.'
+    - code: fixedSumGroup
+      again: true
+      notes:
+        - mark: group by order_id
+          as: code
+          text: '결제를 주문별로 먼저 묶어 한 행으로 만든 뒤 붙여요. 항목을 함께 조인해도 결제 금액이 반복되지 않아요.'
     - h3: '흔한 실수 2: 관리자 화면을 INNER JOIN으로'
     - p: '"전체 회원과 최근 주문" 화면을 INNER JOIN으로 만들면 주문 없는 회원이 빠져요. 신고가 들어오기 전에는 알기 어려워요. 왼쪽을 모두 남겨야 하는 화면은 LEFT JOIN으로, 오른쪽 조건은 ON에 둬요(질문 2).'
 interview:

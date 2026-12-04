@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21. `try`와 `catch`를 써 본 것. 부모 타입의 변수가 자식 객체를 가리킬 수 있다는 것(상속과 다형성 레슨).'
 example: '결제를 요청하는 `PaymentClient`와 닫아야 하는 자원 `Res`(닫힐 때 이름을 기록하는 `AutoCloseable`). 결제가 실패했을 때 실행이 어디로 가고, 자원이 언제 닫히고, 호출한 쪽이 실패를 아는지 봐요. 실무 구역에서는 서비스의 예외 클래스와 로그로 옮겨요.'
 intro:
+  - '실행 중에 일이 잘못됐을 때 자바가 그것을 알리는 방법인 예외를, 어떻게 던지고 잡는지 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '결제가 실패했는데 주문은 "결제 완료"로 저장됐어요. 로그에는 "결제 실패"라는 한 줄만 있고, 어디서 왜 실패했는지 알려 줄 스택 트레이스는 없어요. 코드를 열어 보니 `catch` 블록이 로그 한 줄을 찍고 끝나 있었어요.'
   - '서버 코드는 실패할 수 있는 일로 가득해요. DB, 외부 API, 잘못된 입력이 그래요. 스프링 개발자는 어떤 예외를 만들어 던질지, 어디서 잡을지, 잡았다면 무엇을 남기고 다시 던질지를 정해요. 스프링의 트랜잭션 롤백과 에러 응답이 모두 "예외가 메서드 밖으로 나갔는가"를 보고 움직여요.'
   - '이 레슨에서는 예외가 던져졌을 때 실행되는 줄의 순서를 코드를 돌려 확인하고, 예외를 삼켰을 때 호출한 쪽에 무엇이 보이는지를 봐요.'
@@ -67,6 +68,16 @@ codes:
          Res b = new Res("B")) {
       print("본문");
       throw new IllegalStateException("실패");
+    } catch (IllegalStateException e) {
+      print("catch");
+    } finally {
+      print("finally");
+    }
+  predictThrow: |-
+    try (Res a = new Res("A");
+         Res b = new Res("B")) {
+      print("본문");
+      [[throw new IllegalStateException("실패");]]
     } catch (IllegalStateException e) {
       print("catch");
     } finally {
@@ -329,6 +340,8 @@ questions:
       - p: '`AutoCloseable`(메서드는 `close()` 하나)을 구현한 객체를 `try (...)` 괄호 안에 선언하면, 블록을 **어떻게 빠져나가든** 자바가 `close()`를 불러 줘요. 정상으로 끝나도, 예외가 나도, `return`해도요. 이것을 **try-with-resources**라고 해요.'
       - code: res
       - p: '처음 예측한 코드를 세 시나리오로 한 단계씩 실행해 보세요.'
+      - code: predict
+        again: true
       - widget:
           kind: steps
           layout: [selector, duo, log, buttons, verdict]
@@ -429,6 +442,12 @@ questions:
           source: ExceptionTest.suppressed
           code: suppressedRun
       - p: '**본문의 예외가 나가요.** 실패의 진짜 원인은 본문이니까요. `close()`의 예외는 버려지지 않고 본문 예외의 `getSuppressed()`에 붙어서 스택 트레이스에 함께 찍혀요. `finally`에서 손으로 닫으면 `close()`의 예외가 본문의 예외를 **덮어서** 원래 원인이 사라져요. try-with-resources가 이것까지 해 줘요.'
+      - code: predictThrow
+        again: true
+        notes:
+          - mark: 'throw new IllegalStateException("실패");'
+            as: code
+            text: '문제에서 지우는 줄이에요.'
       - quiz:
           q: '코드 predict에서 `throw` 줄을 지워 예외가 나지 않게 하면 출력의 순서는?'
           options:

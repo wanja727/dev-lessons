@@ -15,6 +15,7 @@ prerequisites:
 assume: 'PostgreSQL 16. 기본 키, 외래 키, UNIQUE가 무엇인지([키와 제약 조건](lesson:keys-constraints)), 두 테이블을 조인하는 SQL([조인](lesson:sql-join)). 실무 구역은 JPA의 `@ManyToOne`을 한 번 본 정도면 돼요.'
 example: '스터디 서비스. 회원(`member`)은 프로필(`profile`)을 하나 가질 수 있고, 글(`post`)을 여러 개 쓰고, 여러 스터디(`study`)에 들어가요. 요구사항 문장에서 이 네 테이블과 세 관계를 찾아 테이블로 옮겨요.'
 intro:
+  - '요구사항 문장에서 테이블과 그 사이의 관계를 찾고, 그 관계를 외래 키로 테이블에 옮기는 법을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '새 서비스의 DB를 처음 설계하는 날이에요. 요구사항 문서에는 "회원은 여러 스터디에 들어가고, 스터디에는 여러 회원이 있다" 같은 문장이 수십 줄 있어요. 일단 `study` 테이블에 `member_id`를 하나 넣었더니, 스터디 하나에 회원을 둘 넣을 방법이 없었어요.'
   - '테이블 사이의 관계는 한 번 정하면 바꾸기 어려워요. 데이터가 쌓인 뒤 외래 키의 자리를 옮기려면 마이그레이션과 코드 수정이 함께 따라와요. 스프링 개발자는 엔티티의 `@ManyToOne`, `@OneToOne`을 쓰기 전에, 테이블에서 외래 키가 어느 쪽에 어떤 제약과 함께 있어야 하는지부터 정해요.'
   - '이 레슨에서는 요구사항 문장에서 관계를 찾고, ERD로 읽고, 1:N, 1:1, N:M을 PostgreSQL 테이블로 옮겨요. 외래 키를 잘못된 쪽에 두거나 제약을 빠뜨렸을 때 실제로 어떤 데이터가 들어가는지도 돌려 봐요.'
@@ -87,6 +88,12 @@ codes:
       MEMBER ||--o{ POST : writes
       MEMBER ||--o{ STUDY_MEMBER : joins
       STUDY ||--o{ STUDY_MEMBER : has
+  erdMapping: |-
+    erDiagram
+      MEMBER ||--o| PROFILE : has
+      MEMBER ||--o{ POST : writes
+      [[MEMBER ||--o{ STUDY_MEMBER]] : joins
+      [[STUDY ||--o{ STUDY_MEMBER]] : has
   erdLine: |-
     MEMBER [[||]]--[[o{]] POST : writes
   erdBox: |-
@@ -458,6 +465,15 @@ questions:
       - p: '답은 **짝 자체를 행으로** 두는 거예요. 두 외래 키를 가진 테이블을 하나 더 만들고, 행 하나가 "이 회원이 이 스터디에 있다"는 짝 하나를 뜻하게 해요. 이것을 **매핑 테이블**(연결 테이블)이라고 해요.'
       - code: studyMember
       - p: 'kim과 lee의 자바 스터디, kim의 SQL 스터디는 행 셋이에요. 회원 하나에 매핑 행 여럿, 매핑 행 하나에 회원 하나라 **회원 쪽에서 1:N**이에요. 스터디 쪽에서도 1:N이에요. 질문 2의 ERD에서 `STUDY_MEMBER`로 두 선이 모이는 것이 이 모양이에요. N:M을 1:N 둘로 푼 거예요.'
+      - code: erdMapping
+        again: true
+        notes:
+          - mark: 'MEMBER ||--o{ STUDY_MEMBER'
+            as: code
+            text: '회원 하나에 매핑 행이 0개 이상이에요. 회원 쪽의 1:N이에요.'
+          - mark: 'STUDY ||--o{ STUDY_MEMBER'
+            as: code
+            text: '스터디 하나에 매핑 행이 0개 이상이에요. 스터디 쪽의 1:N이에요.'
       - p: '양쪽 방향은 조인 하나씩으로 찾아요. 위 실제 결과의 아래쪽 두 줄이 이 쿼리의 결과예요.'
       - code: bothWays
       - callout: '매핑 테이블은 여기서 끝이 아니에요. 기본 키를 (member_id, study_id)로 둘지 따로 id를 둘지, 같은 짝이 두 번 들어가지 않게 하는 법, 양쪽 방향 조회에 필요한 인덱스, 가입일이나 역할 같은 열, 회원을 지울 때의 규칙은 [다대다와 매핑 테이블](lesson:many-to-many-table)에서 다뤄요.'
@@ -501,6 +517,12 @@ practice:
         source: TableRelationshipsTest.oneToOneWithoutUniqueInMigration
     - p: 'UNIQUE가 없으니 **둘째 프로필이 그대로 저장됐어요.** JPA는 `@OneToOne`이라고 해서 저장 전에 개수를 세지 않아요. 문제는 나중에 터져요. 회원을 읽을 때 하이버네이트가 프로필을 함께 찾는데, 하나여야 할 행이 둘이라 예외를 던져요. 저장은 성공하고 조회가 실패하니 원인을 찾기 어려워요.'
     - p: '고치는 곳은 마이그레이션이에요. 위의 첫 마이그레이션처럼 `member_id`에 `unique`를 적으면 둘째 저장이 23505로 바로 실패해요. 엔티티의 애너테이션이 아니라 **테이블의 제약이 1:1을 지켜요.**'
+    - code: migration
+      again: true
+      notes:
+        - mark: unique
+          as: code
+          text: '이 한 단어가 있으면 같은 회원의 둘째 프로필이 23505로 실패해요.'
     - muted: '근거: 선 끝 기호는 [Mermaid ER 다이어그램 문서](link:mermaid), 제약은 [PostgreSQL 16 문서](link:constraints), `@OneToOne` 매핑은 [하이버네이트 6.6 사용자 가이드](link:hibernate). 제약 생성과 조회 예외는 하이버네이트 6.6에서 테스트로 확인했어요.'
 interview:
   question: 테이블 사이의 1:1, 1:N, N:M 관계를 각각 어떻게 설계하나요?

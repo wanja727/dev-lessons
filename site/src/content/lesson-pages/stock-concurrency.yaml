@@ -12,6 +12,7 @@ prerequisites:
 assume: '스프링 부트 3.5, 스프링 데이터 JPA, PostgreSQL 16, Redis 7. 갱신 손실과 `SELECT ... FOR UPDATE`, `@Version`(낙관적 락과 비관적 락 레슨). Redis가 명령을 하나씩 실행하고 Lua 스크립트로 여러 명령을 한 번에 실행한다는 것(Redis 레슨).'
 example: '한정판 운동화 재고 50켤레에 주문 100건이 동시에 들어온다. 주문마다 재고를 1 줄이고, 재고가 없으면 품절로 거절한다. 같은 주문을 다섯 가지 방법으로 처리하고 팔린 수와 남은 재고를 센다.'
 intro:
+  - '주문이 한꺼번에 몰려도 재고보다 많이 팔리지 않게 막는 방법을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '한정판 운동화 50켤레를 열었는데 주문이 57건 들어왔어요. 7명에게는 사과 문자와 환불을 보내야 해요. 코드에는 분명히 "재고가 0이면 품절"이라고 적혀 있었어요.'
   - '재고, 좌석, 쿠폰 수량처럼 줄어드는 숫자를 다루는 스프링 개발자는 "동시에 오면 어떻게 되나"를 꼭 따져야 해요. 방법은 여럿이고 저마다 지키는 것과 치르는 값이 달라요. 면접에서는 "재고 차감 동시성을 어떻게 처리하나요"로 묻고, 방법 하나가 아니라 고르는 기준까지 기대해요.'
   - '이 레슨에서는 실제 PostgreSQL과 Redis에서 주문 100건을 동시에 넣어요. 읽고 계산하고 쓰는 코드가 몇 켤레를 팔아 버리는지, 조건부 UPDATE와 락과 Redis가 각각 50켤레에서 멈추는지, 얼마나 걸리는지 비교해요.'
@@ -67,6 +68,17 @@ codes:
       [[item.setQuantity(]]
           [[item.getQuantity() - 1);]]
     }
+  predictFind: |-
+    @Transactional
+    void order(long itemId) {
+      Item item = [[items.findById(itemId)]]
+          .orElseThrow();
+      if (item.getQuantity() < 1) {
+        throw new SoldOutException();
+      }
+      item.setQuantity(
+          item.getQuantity() - 1);
+    }
   conditional: |-
     @Modifying
     @Query("""
@@ -75,6 +87,14 @@ codes:
         where i.id = :id
           and [[i.quantity >= 1]]""")
     int decrease(long id);
+  conditionalInt: |-
+    [[@Modifying]]
+    @Query("""
+        update Item i
+        set i.quantity = i.quantity - 1
+        where i.id = :id
+          and i.quantity >= 1""")
+    [[int]] decrease(long id);
   conditionalUse: |-
     @Transactional
     void order(long itemId) {
@@ -180,6 +200,7 @@ questions:
           source: InventoryConcurrencyTest
       - p: '처음 예측의 답은 **50건보다 많다**예요. {{predict-result}} 1번 줄이 예측의 코드예요. 재고는 50인데 그보다 많이 팔렸어요. 분명히 "재고가 1보다 작으면 품절"이라고 확인했는데요.'
       - code: predictMark
+        again: true
         notes:
           - mark: items.findById(itemId)
             as: code
@@ -254,6 +275,12 @@ questions:
       - p: '읽을 때부터 행을 잠그는 방법이에요. `SELECT ... FOR UPDATE`로 읽으면 그 행에 쓰기 락이 걸려, 다른 주문의 같은 SELECT는 앞 트랜잭션이 끝날 때까지 기다려요.'
       - code: pessimistic
       - p: '"충돌할 거라고 비관하고 먼저 잠근다"고 해서 비관적 락이에요. 처음의 읽고-계산하고-쓰기 코드에서 `findById`만 `findForUpdate`로 바꾸면 돼요. 3번 줄이 이 방법이고, 역시 정확히 50건이었어요. 다만 주문이 줄을 서서 하나씩 지나가요.'
+      - code: predictFind
+        again: true
+        notes:
+          - mark: items.findById(itemId)
+            as: code
+            text: '이 조회를 `findForUpdate`로 바꾸면 읽을 때부터 행이 잠겨요.'
       - h3: 낙관적 락
       - p: '엔티티에 `@Version` 칸을 두고, 커밋할 때 "내가 읽은 뒤 누가 바꿨나"를 버전으로 확인해요. 바뀌었으면 실패시켜요. 잠그지 않고 "충돌은 드물 것"이라고 낙관해요.'
       - p: '4번 줄을 보면 초과 판매는 없어요. 그런데 **재고가 남았는데도** 충돌로 실패한 주문이 많아요. 100건이 같은 행을 동시에 바꾸니 대부분이 "누가 먼저 바꿨다"며 실패한 거예요. 재시도를 붙이면 팔 수 있지만, 경쟁이 심할수록 재시도가 꼬리를 물어요. 낙관적 락은 **충돌이 드문 데이터**에 맞고, 모두가 한 행에 몰리는 재고에는 맞지 않아요.'
@@ -408,6 +435,15 @@ practice:
   body:
     - h3: '@Modifying과 바뀐 행 수'
     - p: '조건부 UPDATE는 질문 2의 코드처럼 `@Modifying @Query`로 쓰고, 반환 타입을 `int`로 두면 바뀐 행 수를 받아요([스프링 데이터 JPA 문서](link:dataJpa)). 0이면 품절 예외를 던져요.'
+    - code: conditionalInt
+      again: true
+      notes:
+        - mark: '@Modifying'
+          as: anno
+          text: 'SELECT가 아니라 바꾸는 쿼리라고 알려요.'
+        - mark: int
+          as: code
+          text: '바뀐 행 수를 받아요. 0이면 품절이에요.'
     - h3: 흔한 실수 하나
     - p: '`@Modifying` 쿼리는 영속성 컨텍스트를 거치지 않고 DB에 바로 UPDATE를 보내요. 같은 트랜잭션에서 그 전에 읽어 둔 엔티티는 바뀐 줄 몰라요.'
     - ci:

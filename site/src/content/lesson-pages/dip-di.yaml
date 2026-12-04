@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21. 인터페이스와 구현 클래스, 다형성(상속과 다형성 레슨), 바뀌는 부분을 인터페이스로 빼는 것(단일 책임과 개방 폐쇄 원칙 레슨). 패키지와 `import`가 무엇인지 알고 있다고 봐요.'
 example: '회원 가입을 마치면 환영 메일을 보내는 `SignupService`. 처음에는 서비스 안에서 `new SmtpMailSender()`로 메일 발송 객체를 직접 만들어요. 이것을 인터페이스 `Notifier`에 기대게 바꾸고, 밖에서 넣어 주게 바꿔요. 실무 구역에서는 같은 코드를 스프링 생성자 주입으로 옮겨요.'
 intro:
+  - '객체가 쓸 다른 객체를 안에서 `new`로 만들지 않고 밖에서 받는 의존성 주입(DI, Dependency Injection)과, 그 바탕이 되는 의존 역전 원칙(DIP, Dependency Inversion Principle)을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '회원 가입 서비스의 테스트를 돌릴 때마다 진짜 메일이 나가요. 메일 서버가 없는 CI에서는 테스트가 실패하고요. 알림을 메일에서 카카오 알림톡으로 바꾸자는 요구가 오자, 가입 서비스 코드를 열어 `new SmtpMailSender()`를 찾아 고쳐야 했어요.'
   - '스프링을 쓰면 `@Autowired`나 생성자로 객체를 받는 코드를 매일 써요. 그런데 왜 직접 `new`하지 않고 받는지, 왜 구현 클래스가 아니라 인터페이스로 받는지를 설명하지 못하면 면접에서 "DI가 무엇인가요"에 "스프링이 넣어 주는 것"이라고만 답하게 돼요. 이 레슨이 그 이유예요.'
   - '이 레슨에서는 같은 가입 서비스를 세 모양으로 바꿔 가며, 테스트에서 가짜 알림 객체로 바꿀 수 있는지, 알림 방식을 바꿀 때 고치는 파일이 무엇인지, 패키지의 `import` 방향이 어떻게 바뀌는지를 확인해요.'
@@ -175,6 +176,29 @@ codes:
 
     // 테스트
     new SignupService().signup("a@b.c");
+  directImport: |-
+    class SignupService {
+      private final [[SmtpMailSender]] mail =
+          new SmtpMailSender();
+
+      void signup(String email) {
+        // 회원 저장
+        mail.send(email, "가입을 환영해요");
+      }
+    }
+  invertedCtor: |-
+    class SignupService {
+      private final Notifier notifier;
+
+      [[SignupService(Notifier notifier)]] {
+        this.notifier = notifier;
+      }
+
+      void signup(String email) {
+        notifier.notify(email,
+            "가입을 환영해요");
+      }
+    }
 predict:
   title: 테스트에서 메일이 안 나가게 할 수 있을까요?
   text: '회원 가입 서비스가 안에서 `new SmtpMailSender()`로 메일 발송 객체를 직접 만들어요. 테스트하면서 메일이 실제로 나가지 않게 하고 싶어요. 가입 서비스 코드를 고치지 않고 테스트 코드만으로 할 수 있을까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
@@ -257,6 +281,12 @@ questions:
             text: '인터페이스를 **쓰는 쪽(member 패키지)**에 둬요. 이름과 메서드도 쓰는 쪽의 말로 지어요.'
       - h3: 무엇이 뒤집히나요?
       - p: '코드 direct에서는 `member` 패키지가 `infra`의 메일 클래스를 `import`했어요. 지금은 `infra`의 `SmtpNotifier`가 `member.Notifier`를 `import`해요. **소스 코드의 의존 방향이 뒤집혔어요.** 실행할 때는 여전히 가입 서비스가 메일 구현을 부르지만, 코드가 기대는 방향은 반대예요.'
+      - code: directImport
+        again: true
+        notes:
+          - mark: SmtpMailSender
+            as: code
+            text: '코드 direct예요. `member` 패키지의 가입 서비스가 `infra` 패키지의 이 클래스를 `import`해서 써요.'
       - ci:
           key: packages
           label: 패키지를 따로 컴파일한 결과 보기
@@ -325,6 +355,12 @@ questions:
       - '옮긴 상황: 알림을 쓰는 서비스가 가입, 주문, 배송 셋이고 모두 `Notifier`를 생성자로 받는다. SMTP를 알림톡으로 바꿀 때 세 서비스 가운데 고치는 파일 수는 (0개. 새 구현과 조립 코드만 바뀐다)'
     body:
       - p: '**의존성 주입(DI)**은 객체가 필요한 것을 스스로 만들지 않고 밖에서 받는 것이에요. 생성자로 받는 것이 가장 흔하고, setter나 필드로 받기도 해요. 코드 inverted의 가입 서비스는 생성자로 `Notifier`를 받아요.'
+      - code: invertedCtor
+        again: true
+        notes:
+          - mark: SignupService(Notifier notifier)
+            as: code
+            text: '가입 서비스는 `Notifier`를 만들지 않고 생성자로 받아요.'
       - p: '그럼 누가 만들까요? **조립하는 곳**이에요. 객체를 만들고 이어 주는 코드가 한 곳에 모여요. 작은 프로그램이라면 `main`, 스프링에서는 컨테이너가 이 일을 해요.'
       - code: assemble
       - p: '이제 질문 1에서 못 했던 일을 할 수 있어요. 테스트는 가짜 알림을 넣어요.'
@@ -374,6 +410,12 @@ questions:
       - code: locator
       - p: '인터페이스에 기대지만 스스로 찾아와요. 이런 것을 **서비스 로케이터**라고 해요. 가입 서비스가 `Registry`를 알아야 하고, 생성자만 봐서는 무엇에 기대는지 보이지 않아요.'
       - p: '둘을 함께 쓴 코드 inverted만 "구현을 바꿀 때 쓰는 쪽을 고치지 않는다"와 "테스트에서 바꿔 넣는다"를 둘 다 해요.'
+      - code: invertedCtor
+        again: true
+        notes:
+          - mark: SignupService(Notifier notifier)
+            as: code
+            text: '인터페이스 타입에 기대고(DIP), 그것을 생성자로 받아요(DI).'
       - more:
           summary: 제어의 역전(IoC)은 또 무엇인가요?
           body:

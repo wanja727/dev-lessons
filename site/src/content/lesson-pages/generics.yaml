@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21. `List<String>`처럼 꺾쇠 안에 타입을 써서 컬렉션을 써 본 것. 부모 타입의 변수에 자식 객체를 담을 수 있고 잘못 내려받으면 `ClassCastException`이 난다는 것(상속과 다형성 레슨).'
 example: '주문 번호의 목록 `List<Long>`과 회원 이름의 목록 `List<String>`. 꺾쇠 안의 타입이 컴파일할 때와 실행할 때 각각 어떻게 다뤄지는지 봐요. 실무 구역에서는 응답을 감싸는 `ApiResponse<T>`와 JSON을 `List<OrderDto>`로 읽는 코드로 옮겨요.'
 intro:
+  - '`List<Order>`처럼 꺾쇠 안에 타입을 적어 쓰는 문법, 제네릭을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '외부 API의 응답 JSON을 `List<OrderDto>`로 읽었어요. 컴파일도 됐고 읽는 줄도 문제없이 지나갔어요. 그런데 목록에서 첫 주문을 꺼내는 줄에서 `ClassCastException`이 나요. 메시지는 `LinkedHashMap`을 `OrderDto`로 바꿀 수 없다고 해요.'
   - '스프링 개발자가 쓰는 타입은 거의 다 제네릭이에요. `List<Order>`, `Optional<Member>`, `JpaRepository<Order, Long>`, `ResponseEntity<OrderResponse>`가 그래요. 쓰기만 할 때는 쉽지만, 공통 응답 클래스나 유틸 메서드를 직접 만들거나 위와 같은 오류를 만났을 때는 제네릭이 실행 중에 어떻게 되는지를 알아야 해요.'
   - '이 레슨에서는 꺾쇠 안의 타입이 실행 중에는 남아 있지 않다는 것을 코드를 돌려 확인하고, 그 사실로 제네릭의 제약과 와일드카드를 설명해요.'
@@ -159,6 +160,12 @@ codes:
     interface OrderRepository
         extends JpaRepository<[[Order, Long]]> {
     }
+  pollutionGet: |-
+    List<String> names = new ArrayList<>();
+    List raw = names;
+    raw.add(10L);
+
+    String first = [[names.get(0)]];
   jsonBad: |-
     List<OrderDto> orders =
         objectMapper.readValue(json,
@@ -293,6 +300,12 @@ questions:
           code: predict
       - p: '둘 다 그냥 `ArrayList`예요. 실행 중인 리스트는 자기가 `String`용인지 `Long`용인지 **몰라요.** 컴파일러가 꺾쇠 안의 타입으로 검사를 마친 뒤 그 정보를 **지우기** 때문이에요. 이것을 **타입 소거**라고 해요.'
       - p: '지우는 대신 컴파일러는 꺼내는 자리에 형변환을 넣어요. 질문 1의 코드 raw에서 손으로 쓰던 그 형변환이에요.'
+      - code: raw
+        again: true
+        notes:
+          - mark: (String)
+            as: code
+            text: '제네릭이 없던 시절에 손으로 쓰던 형변환이에요.'
       - code: erased
         notes:
           - mark: (String)
@@ -512,7 +525,14 @@ practice:
         label: 고치기 전과 뒤의 실제 결과 보기
         source: GenericsTest.jacksonRawList
         code: jsonRun
-    - p: '대입은 경고만 내고 지나가요. 질문 2의 코드 pollution과 같아서, 원소를 `OrderDto`로 꺼내는 줄의 숨은 형변환에서 터져요. 고칠 때는 원소 타입까지 담긴 타입 정보를 넘겨요.'
+    - p: '대입은 경고만 내고 지나가요. 질문 2의 코드 pollution과 같아서, 원소를 `OrderDto`로 꺼내는 줄의 숨은 형변환에서 터져요.'
+    - code: pollutionGet
+      again: true
+      notes:
+        - mark: names.get(0)
+          as: code
+          text: '질문 2에서도 형변환이 보이지 않는 이 줄에서 터졌어요.'
+    - p: '고칠 때는 원소 타입까지 담긴 타입 정보를 넘겨요.'
     - code: jsonFixed
       notes:
         - mark: TypeReference
@@ -522,6 +542,12 @@ practice:
     - code: restClient
     - muted: '근거: [ParameterizedTypeReference API 문서](link:ptr). 이 부분은 테스트로 확인하지 않았어요.'
     - p: '마지막으로, 컴파일러가 `unchecked` 경고를 내면 `@SuppressWarnings`로 끄기 전에 왜 났는지 먼저 봐요. 위의 `List.class` 대입이 바로 그 경고를 냈던 줄이에요.'
+    - code: jsonBad
+      again: true
+      notes:
+        - mark: List.class
+          as: code
+          text: '원소 타입이 없는 `List`를 `List<OrderDto>`에 대입해서 `unchecked` 경고가 났어요.'
 interview:
   question: 제네릭의 타입 소거를 설명해 주세요
   model:

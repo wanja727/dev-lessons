@@ -13,6 +13,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5, PostgreSQL 16. 트랜잭션이 커넥션 하나에서 자동 커밋을 끄고 커밋이나 롤백으로 끝난다는 것(트랜잭션 기초 레슨). 스프링이 빈을 CGLIB 프록시로 바꿔 메서드 앞뒤에 코드를 끼워 넣고, 같은 클래스 안의 호출과 `final` 메서드에는 걸지 못한다는 것(AOP 레슨). 커넥션 풀(DB 커넥션과 커넥션 풀 레슨)은 알면 좋아요.'
 example: '주문을 저장하고 포인트 100을 적립하는 `OrderService.placeOrder`. 적립 메서드 `addPoint`에만 `@Transactional`을 붙였다가, 같은 클래스 안에서 부를 때와 다른 빈으로 나눌 때를 비교한다.'
 intro:
+  - '메서드에 `@Transactional`을 붙이면 누가 언제 트랜잭션을 열고 닫는지, 그 일을 하는 프록시의 동작을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문이 저장됐는데 포인트가 쌓이지 않았다는 문의가 와요. 로그에는 예외가 없어요. `addPoint` 메서드에 `@Transactional`이 분명히 붙어 있는데, 같은 클래스의 `placeOrder`에서 부른 탓에 트랜잭션이 열리지 않았어요.'
   - '`@Transactional`은 스프링 개발자가 가장 많이 쓰는 어노테이션이에요. 붙이기만 하면 메서드가 트랜잭션 안에서 돌고 런타임 예외가 나면 롤백돼요. 그 일을 하는 것은 메서드가 아니라 빈 앞에 선 프록시예요. 프록시가 언제 커넥션을 잡고 언제 커밋하는지 알아야, 어노테이션이 붙어 있는데도 트랜잭션이 없는 경우를 알아볼 수 있어요.'
   - '이 레슨에서는 메서드 안에서 트랜잭션이 열려 있는지 직접 물어보고, 내부 호출, `private` 메서드, 다른 빈으로 나눈 경우를 DB에 남은 행으로 확인해요.'
@@ -70,6 +71,33 @@ codes:
           int amount) {
         Point p = points.findByUserId(userId);
         p.add(amount);
+      }
+    }
+  predictSelf: |-
+    @Service
+    public class OrderService {
+
+      public void placeOrder(Order o) {
+        orders.save(o);
+        [[this.addPoint(o.userId(), 100);]]
+      }
+
+      @Transactional
+      public void addPoint(long userId,
+          int amount) {
+        Point p = points.findByUserId(userId);
+        p.add(amount);
+      }
+    }
+  splitSave: |-
+    @Service
+    public class OrderService {
+      private final PointService pointService;
+
+      public void placeOrder(Order o) {
+        [[orders.save(o);]]
+        pointService.addPoint(
+            o.userId(), 100);
       }
     }
   probe: |-
@@ -267,6 +295,12 @@ questions:
       - '옮긴 상황: `MemberService.join`(어노테이션 없음)이 회원을 저장한 뒤 같은 클래스의 `@Transactional sendWelcomeCoupon`을 부른다. 쿠폰 저장에서 런타임 예외가 나면 회원 행은 남나 (남는다. 회원 저장은 이미 따로 커밋됐고 쿠폰 메서드에는 트랜잭션도 없다)'
     body:
       - p: '예측의 코드는 예전 테스트([SelfInvocationTest](link:selfTest))가 그대로 돌려요. 결과는 **주문은 저장되고 포인트는 0 그대로**예요. {{predict-result}} 예외도 로그도 없어서 문의가 오기 전까지 아무도 몰라요.'
+      - code: predictSelf
+        again: true
+        notes:
+          - mark: this.addPoint(o.userId(), 100);
+            as: code
+            text: '`@Transactional`이 붙은 `addPoint`를 같은 클래스 안에서 불러요.'
       - h3: 왜 빠지나요
       - p: '[AOP](lesson:aop-audit) 레슨의 내부 호출과 같은 이유예요. 프록시를 거쳐 들어온 것은 `placeOrder`인데, 거기에는 `@Transactional`이 없어요. 프록시는 트랜잭션 없이 원래 객체의 `placeOrder`를 불러요. 그 안의 `this`는 원래 객체라서 `this.addPoint`는 프록시를 거치지 않고, `addPoint`의 어노테이션은 아무도 읽지 않아요. [프록시와 데코레이터 패턴](lesson:proxy-decorator) 레슨에서 동적 프록시로 먼저 본 일이에요.'
       - p: '포인트가 그대로인 이유도 있어요. `p.add(amount)`는 엔티티의 값만 바꿔요. JPA는 **트랜잭션을 커밋할 때** 바뀐 엔티티를 찾아 UPDATE를 보내요(변경 감지). 트랜잭션이 없으니 커밋도 UPDATE도 없어요. 변경 감지는 [영속성 컨텍스트](lesson:jpa-persistence-context) 레슨에서 다뤄요.'
@@ -370,6 +404,12 @@ questions:
           source: TxProxyLessonTest.methodOverridesClass
       - h3: 어노테이션이 없으면 리포지토리가 저마다 열어요
       - p: '`@Transactional`이 없는 메서드에서 Spring Data 리포지토리의 `save`를 두 번 부르면, `save`마다 리포지토리가 스스로 트랜잭션을 열고 커밋해요. Spring Data JPA의 리포지토리 구현에 `@Transactional`이 붙어 있기 때문이에요([근거](link:dataJpaTx)). 질문 2의 나눈 경우에 주문이 남은 이유가 이거예요. 두 번째가 실패해도 첫 번째는 이미 커밋됐어요.'
+      - code: splitSave
+        again: true
+        notes:
+          - mark: orders.save(o);
+            as: code
+            text: '`placeOrder`에는 트랜잭션이 없어서, 이 `save`가 스스로 트랜잭션을 열고 바로 커밋해요.'
       - quiz:
           q: '클래스에 `@Transactional(readOnly = true)`, `update` 메서드에 `@Transactional`이 붙어 있어요. `update` 안의 트랜잭션은 읽기 전용일까요?'
           options:
@@ -447,6 +487,12 @@ practice:
     - p: 'DB 작업만 짧은 트랜잭션으로 묶고 외부 호출은 밖에 둬요. 승인과 DB 기록이 어긋나는 경우를 어떻게 맞출지는 결제 흐름 심화 레슨에서 다뤄요.'
     - h3: '흔한 실수 2: 내부 호출'
     - p: '질문 2의 코드예요. 예외가 없어서 테스트나 문의로만 드러나요. 코드 리뷰에서 `this.`로 부르거나 그냥 이름으로 부른 `@Transactional` 메서드가 보이면, 그 호출이 프록시를 거치는지 확인해요.'
+    - code: predictSelf
+      again: true
+      notes:
+        - mark: this.addPoint(o.userId(), 100);
+          as: code
+          text: '흔한 실수예요. 프록시를 거치지 않아 `addPoint`의 트랜잭션이 열리지 않아요.'
     - h3: 읽기 전용과 트랜잭션 로그
     - p: '읽기만 하는 메서드는 `@Transactional(readOnly = true)`로 둬요. JPA는 읽기 전용 트랜잭션에서 변경 감지를 위한 준비를 줄여요. 효과는 JPA 과정에서 다뤄요.'
     - code: log

@@ -16,6 +16,7 @@ assume: >-
   넣고 꺼내는 방법. `HashMap`이 안에서 어떻게 저장하는지는 몰라도 돼요. 예제는 이메일 하나를 가진 회원 클래스 `Member` 하나만 써요.
 example: 회원 가입. 이메일이 같은 `Member`는 같은 회원으로 본다. 이미 가입한 이메일인지 `HashSet`으로 확인하고, 회원의 등급을 `HashMap`에 담는다
 intro:
+  - '두 객체가 "같다"는 것을 자바가 어떻게 판단하는지, 그 판단을 정하는 두 메서드 `equals`와 `hashCode`를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '회원 가입에서 이미 쓰는 이메일인지 `HashSet`으로 확인했는데, 같은 이메일로 두 번 가입이 돼요. `equals`는 분명히 이메일을 비교하게 고쳐 썼고, 리스트로 바꾸면 잘 찾아요. 컴파일 오류도 예외도 없어요.'
   - '자바 개발자는 값 객체, 캐시의 키, 중복을 거르는 `Set`처럼 "값이 같으면 같은 것"으로 다뤄야 하는 객체를 날마다 만들어요. 그때 `equals`와 `hashCode`를 어떻게 재정의하느냐에 따라 컬렉션이 찾기도 하고 못 찾기도 해요. 면접에서는 "왜 둘을 함께 재정의하나요"를 물어요.'
   - '이 레슨에서는 이메일 하나를 가진 `Member`로 `equals`와 `hashCode`를 하나씩 재정의해 가며, `ArrayList`와 `HashSet`과 `HashMap`이 무엇을 돌려주는지, `equals`가 몇 번 불리는지 자바 21에서 돌려 확인해요.'
@@ -381,6 +382,8 @@ questions:
           answer: 1
           explain: 재정의한 equals가 이메일을 비교해요. 둘 다 kim@a.com이에요.
     - p: 처음에 예측한 코드로 돌아가 볼게요. 첫 줄 `list.contains(b)`는 **true**예요. `equals`를 재정의했으니까요. 그런데 둘째 줄 `set.contains(b)`는 **false**예요. 답은 **true, false**예요. {{predict-result}}
+    - code: predict
+      again: true
     - quiz:
         q: equals를 이메일로 비교하게 재정의한 Member예요. new Member("kim@a.com") == new Member("kim@a.com")의 결과는?
         options:
@@ -428,6 +431,7 @@ questions:
     - muted: 찾을 곳이 실제로 어떻게 생겼는지는 해시 테이블 레슨에서 다뤄요. 이 레슨에서는 "`hashCode`가 같은 객체에만 `equals`를 부른다"까지만 알면 돼요.
     - p: 재정의하지 않은 `hashCode`는 필드 값과 상관없이 객체마다 따로 정해져요. 예측한 코드의 `Member`는 `equals`만 재정의했어요. 그래서 이메일이 같은 `a`와 `b`도 `hashCode`가 서로 달라요.
     - code: predictSet
+      again: true
       notes:
       - mark: set.contains(b)
         as: code

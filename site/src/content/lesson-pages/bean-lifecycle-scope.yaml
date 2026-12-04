@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5. 빈은 기본으로 하나만 만들어 모든 곳에 같은 객체를 넣는다는 것(스프링 빈과 의존성 주입 레슨). static 필드와 객체 필드의 차이(static과 초기화 순서 레슨). 여러 스레드가 같은 변수를 함께 바꾸면 값이 틀어질 수 있다는 것은 이 레슨에서 한 번 보여요.'
 example: '자주 바뀌지 않는 쿠폰 정책을 시작할 때 읽어 두는 `CouponPolicyCache`와, 하루 주문 수를 세는 `OrderCounter`. 캐시로 생명주기를, 카운터로 싱글톤 빈의 상태 문제를, 장바구니 `Cart`로 스코프를 본다.'
 intro:
+  - '스프링 빈이 언제 만들어지고 언제 사라지는지(생명주기), 그리고 몇 개가 만들어져 누가 함께 쓰는지(스코프)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문 수를 세려고 서비스에 `int count` 필드를 두었어요. 혼자 눌러 볼 때는 정확한데, 운영에서 하루가 지나고 보니 실제 주문 수보다 적어요. 또 시작할 때 캐시를 채우려고 생성자에서 주입받은 리포지토리를 썼더니 null이 나와요.'
   - '스프링 빈은 컨테이너가 정한 때에 만들어지고, 정한 순서로 값이 채워지고, 앱이 끝날 때 정리돼요. 하나만 만들어진 빈은 모든 요청 스레드가 동시에 써요. 언제 무엇을 해도 되는지, 빈에 무엇을 두면 안 되는지는 이 생명주기와 스코프에서 나와요.'
   - '이 레슨에서는 생성자, 주입, `@PostConstruct`, `@PreDestroy`가 불리는 순서를 출력으로 보고, 싱글톤 빈의 필드를 여러 스레드가 함께 올렸을 때 사라지는 숫자를 세요.'
@@ -127,6 +128,14 @@ codes:
     @Service
     public class GreetingService {
       public String greet(String name) {
+        audit();
+        return "안녕하세요 " + name;
+      }
+    }
+  statelessParam: |-
+    @Service
+    public class GreetingService {
+      public String greet([[String name]]) {
         audit();
         return "안녕하세요 " + name;
       }
@@ -475,6 +484,18 @@ practice:
     - p: '빈이 직접 만든 스레드 풀이나 외부 연결은 `@PreDestroy`에서 닫아요. 스프링 부트는 종료 신호를 받으면 컨텍스트를 닫으며 이 메서드들을 불러요. `server.shutdown=graceful`을 켜면 처리 중인 요청이 끝날 때까지 기다린 뒤 닫아요([근거](link:graceful)). 기다리는 시간의 한도는 `spring.lifecycle.timeout-per-shutdown-phase`예요.'
     - h3: '흔한 실수 1: 서비스 필드에 요청의 값'
     - p: '질문 3의 `GreetingService`예요. 혼자 테스트하면 늘 맞고, 사용자가 몰릴 때만 남의 값이 보여요. 필드를 지우고 매개변수로 넘기면 고쳐져요. 코드 리뷰에서 서비스와 컨트롤러에 `final`이 아닌 필드가 보이면 의심해요.'
+    - code: stateful
+      again: true
+      notes:
+        - mark: 'private String userName;'
+          as: code
+          text: '흔한 실수예요. 빈이 하나라서 모든 요청이 이 필드를 함께 써요.'
+    - code: statelessParam
+      again: true
+      notes:
+        - mark: String name
+          as: code
+          text: '고친 코드예요. 요청의 값을 필드에 두지 않고 매개변수로 받아요.'
     - h3: '흔한 실수 2: 함께 세야 하는 값을 빈 필드에'
     - p: '`AtomicLong`으로 바꾸면 한 서버 안에서는 정확해요. 하지만 서버가 두 대면 각자 세고, 배포로 재시작하면 0이 돼요. 하루 주문 수처럼 모두가 함께 봐야 하는 값은 DB나 Redis에 둬요.'
 interview:

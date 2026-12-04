@@ -11,6 +11,7 @@ prerequisites:
 assume: 'PostgreSQL 16. 기본 키와 외래 키(키와 제약 조건 레슨). 조인으로 테이블을 다시 붙여 읽는 것은 조인 레슨에서 배우지만, 이 레슨은 몰라도 읽히게 써요.'
 example: '주문 한 건을 엑셀 한 줄처럼 담은 테이블 `order_sheet(order_id, member_email, member_name, product_name, product_price, qty)`. 이 테이블에서 생기는 문제를 보고, 회원, 상품, 주문, 주문 항목으로 나눠 가요.'
 intro:
+  - '같은 값을 여러 곳에 두지 않도록 테이블을 나누는 정규화와, 일부러 다시 겹쳐 두는 반정규화를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '회원이 이름을 바꿨는데 어떤 주문 화면에는 예전 이름이, 어떤 화면에는 새 이름이 나와요. 주문 테이블마다 회원 이름을 복사해 두고 한 곳만 고쳤기 때문이에요. 반대로 상품을 하나도 주문받지 못한 채 새로 등록하려니 주문 테이블에 넣을 곳이 없어요.'
   - '테이블을 어떻게 나눌지는 엔티티를 설계할 때 개발자가 정해요. 같은 값을 여러 곳에 두면 읽기는 쉽지만, 고칠 때 모두 맞춰 고쳐야 하는 책임이 코드로 넘어와요. 면접에서는 "정규화를 왜 하나요", "반정규화는 언제 하나요"를 묻고, 실무에서는 "이 값을 복사해 둘까, 조인할까"를 매번 정해요.'
   - '이 레슨에서는 한 테이블에 다 담은 주문표에서 수정, 삽입, 삭제가 어떻게 어긋나는지 실제로 돌려 보고, 나눈 테이블에서는 같은 일이 생기지 않는 것을 확인해요.'
@@ -71,6 +72,12 @@ codes:
   split: |-
     member(id, email, name)
     product(id, name, price)
+    orders(id, member_id)
+    order_item(order_id, product_id,
+               qty, unit_price)
+  splitMoved: |-
+    [[member(id, email, name)]]
+    [[product(id, name, price)]]
     orders(id, member_id)
     order_item(order_id, product_id,
                qty, unit_price)
@@ -281,6 +288,15 @@ questions:
           - '**제2정규형: 키의 일부에만 종속된 열을 떼어 내요.** 주문표의 키는 (`order_id`, `product_name`)인데, `product_price`는 상품 이름만 알면 정해져요. 키의 일부에 종속돼서, 주문마다 가격이 반복됐어요. 상품 테이블로 옮겨요.'
           - '**제3정규형: 키가 아닌 열을 거쳐 정해지는 열을 떼어 내요.** 주문에 `member_email`과 `member_name`이 함께 있으면, 이름은 주문 id가 아니라 이메일을 거쳐 정해져요(이행 종속). 회원 테이블로 옮겨요.'
       - p: '두 단계 모두 한 질문이에요. **"이 열은 이 테이블의 키 전체에, 키에만 종속되는가?"** 아니면 그 열이 진짜로 종속된 키의 테이블로 옮겨요. 그렇게 나온 것이 질문 1의 코드 split이에요.'
+      - code: splitMoved
+        again: true
+        notes:
+          - mark: member(id, email, name)
+            as: code
+            text: '제3정규형에서 떼어 낸 회원이에요. 이름은 여기 한 곳에만 있어요.'
+          - mark: product(id, name, price)
+            as: code
+            text: '제2정규형에서 떼어 낸 상품이에요. 가격은 여기 한 곳에만 있어요.'
       - p: '실무에서는 정규형 번호를 하나씩 따지기보다 "이 열은 무엇을 알면 정해지나"를 묻고 그 테이블에 둬요. 결과는 대개 제3정규형이에요.'
       - more:
           summary: '더 알아보기: BCNF와 그 위'

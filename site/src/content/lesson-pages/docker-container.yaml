@@ -12,6 +12,7 @@ prerequisites:
 assume: '도커 엔진 27 이상, 자바 21. 운영체제가 프로세스마다 메모리를 따로 준다는 것(프로세스와 스레드 레슨), JVM의 힙과 `-Xmx`(JVM 메모리 구조 레슨). 리눅스 명령(`ps`, `uname`)은 처음 나올 때 한 문장으로 설명해요.'
 example: '스프링 부트로 만든 주문 서버 `order-api`를 도커 이미지로 만들어 띄워요. 같은 이미지로 컨테이너 둘을 띄워 보고, 메모리 한도를 주었을 때 JVM이 힙을 얼마로 잡는지 봐요.'
 intro:
+  - '프로그램과 그 프로그램이 쓰는 파일을 묶어 어느 서버에서나 같은 모습으로 띄우게 해 주는 도커, 그리고 도커가 띄우는 실행 단위인 컨테이너를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '"제 PC에서는 되는데요"라는 말을 없애려고 팀이 도커를 쓰기 시작했어요. 그런데 서버를 컨테이너로 옮긴 날, 메모리 1GB를 준 컨테이너가 아무 로그 없이 죽고 종료 코드 137만 남아요. 컨테이너를 가상 머신처럼 생각했다면 이유를 찾기 어려워요.'
   - '백엔드 개발자는 자기 서버를 이미지로 만들어 배포하고, 개발할 때는 DB와 Redis를 컨테이너로 띄워요. Dockerfile을 쓰고, 컨테이너에 메모리와 포트를 정해 주고, 컨테이너가 사라질 때 데이터가 어디로 가는지 알아야 해요.'
   - '이 레슨에서는 테스트 안에서 도커로 컨테이너를 띄우고 안을 들여다봐요. 컨테이너 안의 프로세스 목록과 커널 버전, 컨테이너를 지웠다 띄웠을 때 남는 파일, 메모리 한도에 따라 JVM이 잡는 힙 크기를 실제로 확인해요.'
@@ -92,6 +93,20 @@ codes:
 
     FROM eclipse-temurin:21-jre
     COPY --from=build ⤶
+    /app/build/libs/app.jar app.jar
+    ENTRYPOINT ["java", "-jar", "/app.jar"]
+  dockerfileStages: |-
+    FROM eclipse-temurin:21-jdk [[AS build]]
+    WORKDIR /app
+    COPY gradlew settings.gradle ⤶
+    build.gradle ./
+    COPY gradle gradle
+    RUN ./gradlew dependencies
+    COPY src src
+    RUN ./gradlew bootJar
+
+    FROM eclipse-temurin:21-jre
+    [[COPY --from=build]] ⤶
     /app/build/libs/app.jar app.jar
     ENTRYPOINT ["java", "-jar", "/app.jar"]
   badDockerfile: |-
@@ -366,6 +381,15 @@ questions:
       - p: '의존성을 먼저 복사한 쪽은 의존성 층을 **캐시에서 꺼냈고**, 한 번에 복사한 쪽은 **다시 실행**했어요. 같은 원리는 자바가 아니어도 같아요. Node 서버라면 `package.json`만 먼저 복사해 `npm install`을 하고, 그다음 소스를 복사해요.'
       - h3: 멀티 스테이지 빌드
       - p: '고친 Dockerfile에는 `FROM`이 두 번 나와요. **멀티 스테이지 빌드**예요. 앞 단계(`AS build`)는 JDK와 그레이들로 jar를 만들고, 뒤 단계는 JRE만 든 이미지에서 시작해 앞 단계의 jar 하나만 복사해 와요(`COPY --from=build`). 최종 이미지에는 JDK, 그레이들, 소스, 의존성 캐시가 남지 않아 작고, 서버에 필요 없는 도구도 없어요([도커 문서](link:multiStage)).'
+      - code: dockerfileStages
+        again: true
+        notes:
+          - mark: AS build
+            as: code
+            text: '앞 단계예요. JDK와 그레이들로 jar를 만들어요.'
+          - mark: COPY --from=build
+            as: code
+            text: '뒤 단계는 앞 단계에서 jar 하나만 가져와요.'
       - quiz:
           q: '의존성을 먼저 받고 소스를 나중에 복사한 Dockerfile에서, 컨트롤러 한 줄만 고치고 다시 빌드했어요. 의존성을 받는 `RUN` 층은 어떻게 될까요?'
           options:
@@ -486,6 +510,18 @@ practice:
     - p: '앱이 쓰는 PostgreSQL, Redis를 `compose.yaml`에 적어 두고 `docker compose up`으로 함께 띄워요. DB 데이터는 질문 2대로 볼륨(`dbdata`)에 둬서 컨테이너를 지워도 남게 해요. 스프링 부트 3.1부터는 `spring-boot-docker-compose` 의존성을 넣으면 앱을 띄울 때 컴포즈도 함께 띄우고 접속 정보를 넘겨 줘요([스프링 부트 문서](link:bootCompose)).'
     - h3: '흔한 실수: COPY . . 한 줄짜리 Dockerfile'
     - p: '질문 3의 처음 Dockerfile이에요. 소스를 고칠 때마다 의존성을 다시 받고, JDK와 그레이들 캐시가 최종 이미지에 남아 이미지도 커요. 고친 것은 질문 3의 멀티 스테이지 Dockerfile이에요.'
+    - code: badDockerfile
+      again: true
+      notes:
+        - mark: COPY . .
+          as: code
+          text: '흔한 실수예요. 소스 한 줄만 바뀌어도 이 층부터 다시 만들어요.'
+    - code: dockerfile
+      again: true
+      notes:
+        - mark: RUN ./gradlew dependencies
+          as: code
+          text: '고친 코드예요. 소스를 고쳐도 이 층은 캐시를 쓰고, 최종 이미지에는 JRE와 jar만 남아요.'
     - h3: '흔한 실수: -Xmx를 한도와 같게'
     - code: xmxBad
       notes:

@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). 스레드를 `start()`로 시작하고 `join()`으로 기다리는 것(프로세스와 스레드 레슨). 람다로 `Runnable`을 넘기는 문법(람다와 함수형 인터페이스 레슨). 큐가 먼저 넣은 것을 먼저 꺼낸다는 것(스택과 큐 레슨).'
 example: '주문 확인 메일을 보내는 작업을 스레드 풀에 맡겨요. 기본 스레드 2개, 최대 4개, 큐 2칸인 풀에 작업을 하나씩 넣으며 풀이 어떻게 반응하는지 보고, `Executors`가 만드는 풀과 종료하는 법을 봐요. 실무 구역에서는 스프링의 `ThreadPoolTaskExecutor` 설정과 요청마다 풀을 만드는 실수로 옮겨요.'
 intro:
+  - '스레드를 일마다 새로 만들지 않고, 미리 만들어 둔 몇 개를 돌려 쓰는 방법, 스레드 풀을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문이 들어올 때마다 메일을 보내는 스레드를 `new Thread`로 만들었어요. 할인 행사 날 주문이 몰리자 스레드가 수천 개 생기고 서버가 메모리 부족으로 멈췄어요. 그래서 `Executors.newFixedThreadPool(10)`으로 바꿨더니 이번에는 메일이 몇 시간씩 늦게 가고 메모리가 서서히 차올라요.'
   - '스레드 풀은 스프링 서버 곳곳에 있어요. 톰캣의 요청 처리, `@Async`, `CompletableFuture`, 스케줄러, 병렬 스트림이 모두 풀에서 돌아요. 풀이 작업을 받는 규칙과 큐를 모르면 "스레드를 늘렸는데 왜 안 빨라지지", "작업이 어디로 사라졌지"에 답할 수 없어요.'
   - '이 레슨에서는 작은 풀에 작업을 하나씩 넣으며 스레드 수와 큐의 길이를 세고, 큐가 가득 찼을 때 거절되는 것과 풀을 끝내는 두 방법을 돌려 확인해요.'
@@ -57,6 +58,11 @@ codes:
     // 오래 걸리는 작업을 하나씩 7개 넣는다
     for (int i = 1; i <= 7; i++)
       pool.execute(slowTask);
+  predictQueue: |-
+    var pool = new ThreadPoolExecutor(
+        2, 4,                // core, max
+        60, SECONDS,
+        new [[ArrayBlockingQueue]]<>(2));
   reuse: |-
     var pool = Executors
         .newFixedThreadPool(2);
@@ -317,6 +323,12 @@ questions:
           - '`LinkedBlockingQueue()`: 크기를 주지 않으면 제한이 없어요'
           - '`SynchronousQueue`: 담지 않고 받는 쪽에게 바로 넘겨요'
       - callout: '**고친 모양:** 몰릴 수 있는 곳에서는 코드 predict처럼 `new ThreadPoolExecutor`에 크기를 정한 `ArrayBlockingQueue`와 거절 정책을 줘요. 넘치면 거절되어 알 수 있어요.'
+      - code: predictQueue
+        again: true
+        notes:
+          - mark: ArrayBlockingQueue
+            as: code
+            text: '크기를 2칸으로 정한 큐예요. 큐와 max가 다 차면 거절해요.'
       - more:
           summary: '더 알아보기: PriorityBlockingQueue'
           body:

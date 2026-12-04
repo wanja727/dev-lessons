@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). `ArrayList`가 안에 배열을 가지고 맨 앞에서 빼면 원소를 모두 당긴다는 것(배열과 연결 리스트 레슨).'
 example: '주문 처리 대기열과 화면의 "뒤로 가기" 기록. 같은 순서로 넣은 주문 번호를 스택과 큐에서 꺼내 순서를 비교해요. 실무 구역에서는 스레드 풀의 작업 큐와, 한 `Deque`에 `push`와 `offer`를 섞어 쓴 코드로 옮겨요.'
 intro:
+  - '넣은 값을 꺼내는 순서가 서로 반대인 두 자료구조, 나중에 넣은 것부터 꺼내는 스택과 먼저 넣은 것부터 꺼내는 큐를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문이 몰리면 서버는 바로 처리하지 못한 주문을 어딘가에 줄 세워 둬요. 먼저 온 주문을 먼저 처리해야 공평해요. 반대로 화면의 "뒤로 가기"는 가장 최근에 본 화면부터 돌아가야 해요. 줄을 세우는 순서가 다를 뿐 둘 다 "넣고 꺼내는" 일이에요.'
   - '자바 개발자는 이 두 순서를 매일 만나요. 메서드 호출이 쌓이는 호출 스택, 스레드 풀이 작업을 쌓아 두는 작업 큐, 톰캣이 연결을 기다리게 하는 대기열이 그래요. 자바에는 `Stack` 클래스가 있지만 지금은 쓰지 말라고 문서에 적혀 있어요. 무엇을 대신 쓰는지 알아야 해요.'
   - '이 레슨에서는 같은 순서로 넣은 값을 스택과 큐에서 꺼내 비교하고, `ArrayDeque`가 맨 앞에서 빼도 원소를 당기지 않는 이유를 들여다봐요.'
@@ -47,6 +48,15 @@ codes:
   predict: |-
     Deque<Integer> stack = new ArrayDeque<>();
     Deque<Integer> queue = new ArrayDeque<>();
+    for (int no = 1; no <= 3; no++) {
+      stack.push(no);
+      queue.offer(no);
+    }
+    System.out.println(stack.pop());
+    System.out.println(queue.poll());
+  predictDeque: |-
+    Deque<Integer> stack = new [[ArrayDeque]]<>();
+    Deque<Integer> queue = new [[ArrayDeque]]<>();
     for (int no = 1; no <= 3; no++) {
       stack.push(no);
       queue.offer(no);
@@ -208,6 +218,12 @@ questions:
       - '실무 구역: 코드 mixed는 무엇을 출력하나 ("홈". `offer`는 뒤에 넣고 `pop`은 앞에서 빼서 큐처럼 동작한다)'
     body:
       - p: '코드 predict에서 스택과 큐를 모두 `Deque<Integer> ... = new ArrayDeque<>()`로 만들었어요. 같은 클래스인데 하나는 스택, 하나는 큐로 동작했어요.'
+      - code: predictDeque
+        again: true
+        notes:
+          - mark: ArrayDeque
+            as: code
+            text: '스택도 큐도 같은 `ArrayDeque`로 만들었어요. 넣고 꺼낼 때 부르는 메서드만 달라요.'
       - p: '`Deque`(덱)는 **양쪽 끝에서 넣고 뺄 수 있는 줄**이에요. 한쪽 끝에서만 넣고 빼면 스택이 되고, 한쪽에 넣고 반대쪽에서 빼면 큐가 돼요. 어느 끝을 쓰는지는 부르는 메서드가 정해요.'
       - table:
           head: [쓰임, 메서드, 하는 일]
@@ -384,6 +400,12 @@ practice:
         label: 두 코드의 실제 출력 보기
         source: StackAndQueueTest.mixedMethods
     - p: '스택으로 쓸 `Deque`에는 `push`, `pop`, `peek`만, 큐로 쓸 것에는 `offer`, `poll`, `peek`만 써요. 큐라면 질문 2처럼 `Queue` 타입으로 받아 섞을 여지를 없애요.'
+    - code: queueOnly
+      again: true
+      notes:
+        - mark: Queue
+          as: code
+          text: '`Queue` 타입으로 받으면 `push`와 `pop`이 보이지 않아 섞어 쓸 수 없어요.'
     - muted: '주문마다 우선순위가 달라서 급한 것을 먼저 꺼내야 한다면, 큐의 앞에 끼워 넣는 대신 우선순위 큐를 써요. 힙과 우선순위 큐 레슨에서 다뤄요.'
 interview:
   question: 스택과 큐의 차이는 무엇이고, 자바에서는 무엇으로 쓰나요?

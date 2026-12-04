@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). 객체는 힙에, 지역 변수는 스레드마다 있는 스택에 놓인다는 것(JVM 메모리 구조 레슨). 람다로 `Runnable`을 넘기는 문법.'
 example: '방문 수를 세는 `static int count`와 그것을 올리는 스레드 둘. 자바 프로그램 두 개(프로세스 둘)와 한 프로그램 안의 스레드 둘이 같은 변수를 어떻게 보는지 비교해요. 실무 구역에서는 톰캣의 요청 처리 스레드와 싱글톤 빈의 필드로 옮겨요.'
 intro:
+  - '실행 중인 프로그램인 프로세스와, 그 안에서 일을 나눠 하는 실행 흐름인 스레드를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '방문 수를 세는 서비스의 필드에 `count++`를 넣었어요. 혼자 눌러 볼 때는 정확한데, 부하 테스트로 요청 1만 개를 보내자 9천 몇백이 찍혀요. 코드는 한 줄인데 요청이 동시에 들어오면 값이 사라져요.'
   - '스프링 서버는 요청 하나를 스레드 하나가 처리하고, 그 스레드들은 한 프로세스의 메모리를 함께 써요. 싱글톤 빈의 필드, static 변수, 캐시로 쓰는 맵이 모두 함께 쓰는 쪽에 있어요. 무엇을 함께 쓰고 무엇을 따로 가지는지 알아야 어디서 문제가 나는지 짚을 수 있어요.'
   - '이 레슨에서는 자바 프로그램을 하나 더 띄워 프로세스끼리는 변수를 나누지 않는 것을 보고, 한 프로그램 안의 스레드 둘이 같은 변수를 고칠 때 값이 사라지는 것을 직접 돌려 확인해요.'
@@ -57,6 +58,12 @@ codes:
     Thread b = new Thread(inc);
     a.start(); b.start();
     a.join();  b.join();
+    System.out.println(count);
+  predictJoin: |-
+    Thread a = new Thread(inc);
+    Thread b = new Thread(inc);
+    a.start(); b.start();
+    [[a.join();  b.join();]]
     System.out.println(count);
   childProcess: |-
     // 부모 JVM
@@ -254,6 +261,12 @@ questions:
           - '**`join()`은 그 스레드가 끝날 때까지 기다려요.** 처음 예측의 코드에서 `join()`을 빼면 두 스레드가 일하는 중에 출력해서 0이나 중간 값이 나와요.'
           - '**실행 순서는 정해져 있지 않아요.** A를 먼저 `start()`해도 B가 먼저 끝날 수 있어요. 운영체제의 스케줄러가 정해요. 컨텍스트 스위칭 레슨에서 다뤄요.'
           - '**한 스레드는 한 번만 시작해요.** 같은 `Thread` 객체에 `start()`를 두 번 부르면 `IllegalThreadStateException`이에요.'
+      - code: predictJoin
+        again: true
+        notes:
+          - mark: 'a.join();  b.join();'
+            as: code
+            text: '두 스레드가 끝나길 기다리는 줄이에요. 빼면 일하는 중에 출력해요.'
       - more:
           summary: '더 알아보기: 데몬 스레드와 JVM이 끝나는 때'
           body:

@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5(스프링 프레임워크 6.2). 인터페이스에 기대고 구현은 밖에서 넣어 준다는 의존성 주입의 생각(의존 역전 원칙 레슨). 어노테이션이 클래스에 붙은 표시라는 것(상속과 다형성, 리플렉션과 어노테이션 레슨). 서블릿과 톰캣 레슨은 몰라도 돼요.'
 example: '커피 주문 서비스. `CoffeeController`가 `CoffeeService`를, `CoffeeService`가 `CoffeeMenuRepository`와 `NoticeSender`(문자로 알림)를 쓴다. 알림을 문자와 메일 두 가지로 늘리며 같은 타입의 빈이 둘일 때를 본다.'
 intro:
+  - '스프링이 객체를 대신 만들어 서로 이어 주는 방식, 스프링 빈과 의존성 주입을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '스프링 프로젝트를 처음 열면 `new`가 거의 보이지 않아요. 컨트롤러는 서비스를 생성자로 받기만 하고, 그 서비스는 누가 만드는지 코드에 없어요. 그러다 알림 구현을 하나 더 만든 날, 앱이 "빈이 둘이라 고를 수 없다"며 뜨지 않아요.'
   - '스프링 컨테이너가 객체를 대신 만들고 서로 이어 줘요. 스프링 개발자는 클래스마다 무엇을 받을지만 적고, 어떤 구현을 넣을지는 컨테이너의 규칙에 맡겨요. 그 규칙(스캔 범위, 타입으로 찾기, 여럿일 때 고르기)을 알아야 뜨지 않는 앱을 고칠 수 있어요.'
   - '이 레슨에서는 컨테이너가 객체를 만드는 순서를 출력으로 보고, 같은 타입의 빈이 둘일 때 나는 에러와 고치는 방법 세 가지를 돌려 봐요.'
@@ -116,6 +117,14 @@ codes:
         "가짜:" + to + ":" + msg;
     CoffeeService service = new CoffeeService(
         new CoffeeMenuRepository(), fake);
+
+    service.order("kim", "latte");
+    // "가짜:kim:latte 5000원 주문 완료"
+  fakeCtor: |-
+    NoticeSender fake = (to, msg) ->
+        "가짜:" + to + ":" + msg;
+    CoffeeService service = new CoffeeService(
+        new CoffeeMenuRepository(), [[fake]]);
 
     service.order("kim", "latte");
     // "가짜:kim:latte 5000원 주문 완료"
@@ -445,11 +454,29 @@ practice:
   body:
     - h3: 서비스는 생성자 하나, 라이브러리 객체는 @Bean
     - p: '질문의 코드가 그대로 프로젝트의 모양이에요. 서비스는 `final` 필드와 생성자 하나로 받고, `@Autowired`는 붙이지 않아요. 롬복을 쓰는 팀은 `@RequiredArgsConstructor`로 그 생성자를 만들기도 해요(이 저장소는 롬복을 쓰지 않아서 확인하지 않았어요).'
+    - code: service
+      again: true
+      notes:
+        - mark: 'CoffeeService('
+          as: code
+          text: '생성자가 하나라서 `@Autowired`를 붙이지 않아요. 받은 것은 `final` 필드에 담아요.'
     - p: '`Clock`처럼 라이브러리 객체를 빈으로 두면 좋은 점이 하나 더 있어요. 시간을 쓰는 서비스가 `LocalDate.now()` 대신 받은 `Clock`을 쓰면, 테스트에서 고정된 시각을 넣을 수 있어요.'
     - code: clockUse
     - p: '테스트에서는 `Clock.fixed(...)`로 만든 시계를 생성자에 넣어요. "쿠폰이 오늘 만료되는가"를 날짜에 상관없이 늘 같은 결과로 확인할 수 있어요. 이것도 테스트로 확인했어요.'
     - h3: '흔한 실수 1: 필드 주입과 new'
     - p: '필드 주입을 쓴 서비스를 단위 테스트에서 `new`로 만들고 `NullPointerException`을 만나요. 질문 2에서 본 그대로예요. 생성자 주입으로 바꾸고 테스트에서 가짜를 넣어요.'
+    - code: field
+      again: true
+      notes:
+        - mark: '@Autowired'
+          as: anno
+          text: '흔한 실수예요. `new`로 만들면 아무도 이 필드를 채우지 않아요.'
+    - code: fakeCtor
+      again: true
+      notes:
+        - mark: fake
+          as: code
+          text: '고친 코드예요. 생성자로 받으니 테스트에서 가짜를 바로 넣어요.'
     - h3: '흔한 실수 2: 스캔 범위 밖의 패키지'
     - p: '메인 클래스가 `com.shop.ShopApplication`인데 공통 클래스를 `com.common`에 만들었어요. 주입하려는 곳에서 `NoSuchBeanDefinitionException`이 나요. `com.common`은 `com.shop`의 아래가 아니라 스캔 밖이에요(질문 1).'
     - p: '클래스를 `com.shop` 아래로 옮기는 것이 가장 간단해요. 스프링 부트 문서는 메인 클래스를 다른 클래스들보다 위의 패키지(루트 패키지)에 두라고 권해요. `@ComponentScan`으로 범위를 따로 넓힐 수도 있지만, 그러면 `@SpringBootApplication`이 정한 스캔 설정을 덮어써서 생각지 못한 클래스가 빠지거나 들어오기도 해요([근거](link:structuring)).'

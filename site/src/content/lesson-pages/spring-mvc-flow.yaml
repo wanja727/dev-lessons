@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5. 톰캣이 요청을 `DispatcherServlet` 하나에 넘긴다는 것(서블릿과 톰캣 레슨). 컨트롤러도 빈이라는 것(스프링 빈과 의존성 주입 레슨). HTTP의 메서드, 경로, 쿼리 문자열, 헤더, 본문, 상태 코드(HTTP 요청과 응답 레슨). JSON 모양은 알고 있다고 봐요.'
 example: '주문 API `OrderController` 하나. `GET /orders/{id}`, `GET /orders?status=PAID`, `POST /orders`(JSON 본문)를 두고 요청이 메서드에 닿기까지와 반환 값이 응답이 되기까지를 따라간다.'
 intro:
+  - '스프링 MVC(Model-View-Controller)가 HTTP 요청을 받아 컨트롤러 메서드를 부르고, 돌려준 객체를 응답으로 바꾸기까지의 흐름을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '컨트롤러에 `@GetMapping("/orders/{id}")`를 쓰고 `/orders/abc`를 부르니 컨트롤러 코드는 한 줄도 돌지 않았는데 400이 와요. 같은 객체를 돌려주는데 어떤 요청에는 JSON이, 어떤 요청에는 406이 와요. 컨트롤러 앞뒤에서 스프링이 하는 일을 모르면 이런 응답이 어디서 왔는지 찾을 수 없어요.'
   - '스프링 MVC에서 개발자는 메서드 하나에 어노테이션을 붙이고 자바 객체를 받고 돌려줘요. 그 사이의 일, 즉 어느 메서드를 부를지 고르기, 문자열을 `long`과 객체로 바꾸기, 반환 값을 JSON으로 쓰기는 `DispatcherServlet`과 그 협력자들이 해요. 어느 단계가 무엇을 하는지 알면 에러 응답을 보고 어느 단계에서 멈췄는지 알 수 있어요.'
   - '이 레슨에서는 작은 웹 앱을 띄워 등록된 요청 매핑 목록을 보고, 단계마다 일부러 실패하는 요청을 보내 어느 단계에서 어떤 상태 코드가 나오는지 확인해요.'
@@ -80,6 +81,28 @@ codes:
       @PostMapping
       Order create(
           [[@RequestBody]] CreateOrder req) {
+        return orders.create(req);
+      }
+    }
+  controllerShape: |-
+    @RestController
+    [[@RequestMapping("/orders")]]
+    class OrderController {
+
+      @GetMapping("/{id}")
+      Order find(@PathVariable long id) {
+        return orders.find(id);
+      }
+
+      @GetMapping
+      List<Order> list(
+          @RequestParam OrderStatus status) {
+        return orders.findBy(status);
+      }
+
+      @PostMapping
+      Order create(
+          @RequestBody [[CreateOrder]] req) {
         return orders.create(req);
       }
     }
@@ -336,6 +359,21 @@ practice:
   body:
     - h3: 요청 본문은 받을 것만 가진 record로
     - p: '질문의 코드처럼 클래스에 공통 경로 `@RequestMapping("/orders")`를 두고, 메서드마다 `@GetMapping`, `@PostMapping`을 붙여요. 요청 본문은 받을 필드만 가진 record(`CreateOrder`)로 받고, 만들 때는 `ResponseEntity.created`로 201을 돌려줘요.'
+    - code: controllerShape
+      again: true
+      notes:
+        - mark: '@RequestMapping("/orders")'
+          as: anno
+          text: '공통 경로는 클래스에 한 번 적어요.'
+        - mark: CreateOrder
+          as: code
+          text: '받을 필드만 가진 요청 record예요.'
+    - code: entity
+      again: true
+      notes:
+        - mark: '.created(URI.create('
+          as: code
+          text: '새로 만든 주문은 201과 그 주소를 담은 `Location` 헤더로 알려요.'
     - h3: '흔한 실수: 엔티티를 그대로 @RequestBody로'
     - code: entityBody
       notes:

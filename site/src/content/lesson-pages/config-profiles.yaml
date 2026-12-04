@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5. 자동 설정의 빈이 `spring.*` 설정 값을 읽어 동작을 바꾼다는 것(스프링 부트의 자동 설정 레슨). record와 불변 객체(불변 객체 레슨). 환경 변수가 운영체제가 프로세스에 넘기는 이름과 값이라는 것은 이 레슨에서 한 번 설명해요.'
 example: '결제 대행사(PG) 연동 설정 `payment.pg.url`, `payment.pg.timeout`, `payment.pg.secret`. 로컬에서는 테스트 서버, 운영에서는 실제 서버를 쓰고, 비밀 키는 파일이 아니라 환경 변수로 넣는다.'
 intro:
+  - '스프링 부트가 설정 값을 어디서 읽는지, 같은 값이 여러 곳에 있으면 무엇을 고르는지, 그리고 로컬과 운영의 설정을 나누는 프로파일을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '로컬에서는 잘 되던 결제가 운영에 올리자 테스트 PG 서버로 나가요. `application.yml`에 운영 주소를 적은 줄이 있는데도요. 알고 보니 서버를 띄우는 스크립트의 실행 인자에 예전 주소가 남아 있었어요.'
   - '스프링 부트는 설정 값을 파일, 환경 변수, 실행 인자 등 여러 곳에서 모아요. 같은 이름이 여러 곳에 있으면 정해진 순서로 하나가 이겨요. 환경마다 다른 값은 프로파일로 나누고, 비밀번호 같은 값은 저장소에 넣지 않고 밖에서 넣어요. 이 순서를 모르면 "분명히 바꿨는데 안 바뀌는" 설정을 붙잡고 하루를 보내요.'
   - '이 레슨에서는 같은 키를 파일, 프로파일 파일, 환경 변수, 실행 인자에 다르게 적고 무엇이 이기는지 확인해요. 설정을 record로 받아 잘못된 값이면 앱이 뜨지 않는 것까지 봐요.'
@@ -80,6 +81,14 @@ codes:
     public record PgProperties(
         [[@NotBlank]] String url,
         Duration timeout,
+        String secret) {
+    }
+  propsTimeout: |-
+    @ConfigurationProperties("payment.pg")
+    @Validated
+    public record PgProperties(
+        @NotBlank String url,
+        [[Duration timeout]],
         String secret) {
     }
   enable: |-
@@ -397,11 +406,29 @@ practice:
         - '`application.yml`: 모든 환경의 공통 값과 기본값'
         - '`application-local.yml`, `application-prod.yml`: 환경마다 다른 값만'
         - '비밀 값(DB 비밀번호, PG 비밀 키): 파일에는 `${PG_SECRET}` 자리만 두고 서버의 환경 변수로 넣어요'
+    - code: yml
+      again: true
+      notes:
+        - mark: '${PG_SECRET}'
+          as: code
+          text: '파일에는 자리만 두고, 값은 서버의 환경 변수 `PG_SECRET`에서 와요.'
     - p: '`${PG_SECRET}`은 "환경에서 `PG_SECRET`을 찾아 이 자리에 넣어라"는 자리 표시자예요. 환경 변수도 질문 1의 출처 가운데 하나라서 이렇게 가져올 수 있어요. `${PG_SECRET:none}`처럼 기본값을 붙일 수도 있지만, 비밀 값에 기본값을 두면 넣는 것을 잊어도 앱이 떠요.'
     - h3: '흔한 실수: 운영 비밀번호를 파일에 적어 저장소에 올림'
     - p: '`application-prod.yml`에 `spring.datasource.password: 실제비밀번호`를 적고 커밋해요. 저장소를 볼 수 있는 모든 사람, 빌드된 jar, CI 로그에 비밀번호가 남아요. 커밋을 지워도 git 기록에 남아요. 고치는 법은 위의 자리 표시자와 환경 변수예요. 이 부분은 테스트가 아니라 스프링 부트 문서의 외부 설정 장이 근거예요([근거](link:external)). `.env` 같은 비밀 파일은 `.gitignore`에 넣어요.'
     - h3: '흔한 실수 2: 기본값이 숨긴 오타'
     - p: '질문 4의 `@Value("${payment.pg.timout:3s}")`예요. 설정을 몇 번 바꿔도 반영되지 않아 한참을 헤매요. 설정 묶음은 `@ConfigurationProperties` record로 받으면 이름이 필드에 묶여 있어 이런 오타가 줄어요. `spring-boot-configuration-processor`를 넣으면 IDE가 설정 파일에서 키를 자동 완성해 줘서 파일 쪽 오타도 줄어요([근거](link:metadata)).'
+    - code: value
+      again: true
+      notes:
+        - mark: timout
+          as: code
+          text: '흔한 실수예요. 키 이름이 틀렸는데 기본값 `3s`가 조용히 들어가요.'
+    - code: propsTimeout
+      again: true
+      notes:
+        - mark: Duration timeout
+          as: code
+          text: '고친 코드예요. 키 이름이 필드 이름에 묶여 있어서 이런 오타가 줄어요.'
     - muted: '실행 중에 설정을 바꾸고 싶어지면 Spring Cloud Config 같은 설정 서버를 써요. 이 과정에서는 다루지 않아요. 컨테이너와 쿠버네티스에서 환경 변수를 넣는 법은 테스트와 운영 과정에서 다뤄요.'
 interview:
   question: 스프링 부트에서 설정 값은 어떻게 읽히고, 환경마다 다른 값은 어떻게 다루나요?

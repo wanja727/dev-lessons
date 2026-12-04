@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21. 인터페이스에 기대고 생성자로 받는 것(의존 역전 원칙과 의존성 주입 레슨), `List`에 담아 for 문으로 도는 것, record. 예외가 호출한 쪽으로 올라간다는 것(예외 레슨).'
 example: '쇼핑몰의 회원 가입. 가입하면 환영 메일을 보내고, 가입 쿠폰을 주고, 가입 통계를 올려요. 처음에는 `SignupService`가 세 일을 직접 부르고, 옵저버 패턴으로 "가입했다"는 알림만 보내게 바꿔요. 실무 구역에서는 스프링의 `ApplicationEventPublisher`와 `@EventListener`로 옮겨요.'
 intro:
+  - '"이런 일이 일어났다"고 알리면 그 소식을 기다리던 쪽들이 각자 할 일을 하게 만드는 옵저버 패턴과 이벤트를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '회원 가입 서비스에 환영 메일, 가입 쿠폰, 통계, 추천인 포인트가 차례로 붙었어요. 마케팅팀이 일을 하나 더할 때마다 가입 서비스를 열었고, 통계 서버가 느린 날에는 가입 자체가 느려졌어요. 한 번은 쿠폰 지급에서 난 예외 때문에 가입이 실패했어요.'
   - '옵저버 패턴은 "일이 일어났다"고 알리는 쪽과 그것을 듣고 무언가 하는 쪽을 떼어 놓는 패턴이에요. 스프링의 이벤트(`ApplicationEventPublisher`), 메시지 큐, 화면의 클릭 리스너가 모두 이 생각이에요. 떼어 놓으면 무엇이 좋아지는지와 함께, 기본으로는 같은 스레드에서 차례로 실행된다는 것을 알아야 실수하지 않아요.'
   - '이 레슨에서는 가입 서비스를 두 모양으로 만들어 리스너를 더할 때 고치는 파일을 세고, 리스너 하나가 예외를 던지거나 느릴 때 가입이 어떻게 되는지 테스트로 확인해요.'
@@ -149,6 +150,14 @@ codes:
       @EventListener
       void on(SignedUp e) {
         couponClient.give(e.email());
+      }
+    }
+  observerLoop: |-
+    void signup(String email) {
+      // 회원 저장
+      var event = new SignedUp(email);
+      for (var l : listeners) {
+        [[l.on(event)]];
       }
     }
 predict:
@@ -296,6 +305,12 @@ questions:
       - '실무 구역: 스프링의 `@EventListener` 메서드가 예외를 던지면 `publishEvent`를 부른 서비스 메서드는 (그 예외를 받는다)'
     body:
       - p: '옵저버 코드의 `signup`을 다시 보세요. 듣는 쪽의 `on`은 가입 서비스의 for 문 안에서 불리는 **평범한 메서드 호출**이에요. 같은 스레드에서 차례로 실행돼요.'
+      - code: observerLoop
+        again: true
+        notes:
+          - mark: l.on(event)
+            as: code
+            text: '평범한 메서드 호출이에요. 앞의 `on`이 끝나야 다음 듣는 쪽의 `on`이 불려요.'
       - p: '아래에서 한 단계씩 실행해 보세요.'
       - widget:
           kind: steps

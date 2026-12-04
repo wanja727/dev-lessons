@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). 재귀가 큰 문제를 같은 모양의 작은 문제로 나눈다는 것(재귀 레슨). 람다로 `Comparator`를 넘기는 문법(람다와 함수형 인터페이스 레슨). O(n²)과 O(n log n)이 뜻하는 것(시간 복잡도 레슨).'
 example: '주문 목록을 금액 순으로, 같은 금액이면 주문 시각 순으로 정렬해요. 정렬 방법 세 가지가 비교를 몇 번 하는지 세고, 자바의 `List.sort`에 정렬 기준을 넘기는 방법을 봐요. 실무 구역에서는 뺄셈으로 만든 `Comparator`와 DB의 `ORDER BY`로 옮겨요.'
 intro:
+  - '값을 크기 순서대로 늘어놓는 정렬과, 자바에서 정렬 기준을 정하는 법을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문 관리 화면에서 "금액 순"을 눌렀더니 같은 금액의 주문들이 누를 때마다 다른 순서로 섞여 보인다는 문의가 와요. 어떤 정렬은 같은 값의 원래 순서를 지키고 어떤 정렬은 지키지 않아요. 또 금액이 아주 큰 주문이 엉뚱한 자리로 가는 일도 있어요. 정렬 기준을 뺄셈으로 만들었기 때문이에요.'
   - '자바 개발자가 정렬 알고리즘을 직접 짤 일은 거의 없어요. `List.sort`와 `Arrays.sort`가 해 줘요. 대신 정렬 기준(`Comparable`, `Comparator`)은 매일 직접 써요. 면접에서는 "퀵 정렬과 병합 정렬의 차이", "안정 정렬이 무엇인가"를 묻고, 그 답이 자바의 정렬이 왜 그렇게 동작하는지로 이어져요.'
   - '이 레슨에서는 버블, 퀵, 병합 정렬이 같은 배열에 비교를 몇 번 하는지 세고, 같은 금액의 주문 순서가 정렬 뒤에 어떻게 되는지 확인해요.'
@@ -64,6 +65,9 @@ codes:
     orders.sort(Comparator.comparingInt(
         Order::amount));
     // id 순서는?
+  predictSort: |-
+    orders.sort(Comparator.[[comparingInt]](
+        Order::amount));
   bubble: |-
     for (int i = 0; i < n - 1; i++) {
       for (int j = 0; [[j < n - 1 - i]]; j++) {
@@ -431,6 +435,12 @@ questions:
       - p: '`String`은 사전 순, `Integer`는 크기 순이라는 자연 순서를 이미 가져요. 한 클래스에 자연 순서는 **하나**예요.'
       - h3: 'Comparator: 밖에서 넘기는 기준'
       - p: '같은 주문을 관리 화면에서는 금액 순으로, 고객 화면에서는 시각 순으로 보여 줘야 해요. 이렇게 그때그때 다른 기준은 `Comparator`로 만들어 `List.sort`에 넘겨요. 몇 개든 만들 수 있어요. 코드 predict의 `Comparator.comparingInt(Order::amount)`가 그거예요.'
+      - code: predictSort
+        again: true
+        notes:
+          - mark: comparingInt
+            as: code
+            text: '금액을 꺼내 비교하는 `Comparator`를 만들어 `sort`에 넘겨요. `Order` 클래스는 고치지 않았어요.'
       - p: '`compareTo`와 `compare`의 약속은 같아요. **앞이 먼저면 음수, 같으면 0, 뒤면 양수**예요. 크기는 뜻이 없어서 -1이든 -500이든 같아요.'
       - h3: 기준을 잇기
       - p: '"금액 높은 순, 같은 금액이면 오래된 순"은 기준 둘을 이어요.'

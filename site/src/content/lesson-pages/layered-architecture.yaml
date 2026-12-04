@@ -12,6 +12,7 @@ prerequisites:
 assume: '스프링 부트 3.5, 자바 21. 요청이 `DispatcherServlet`을 거쳐 컨트롤러에 닿는다는 것(스프링 MVC 요청 흐름 레슨). 생성자 주입과 인터페이스에 기대는 코드(의존 역전 원칙 레슨).'
 example: '회원 가입 API. `POST /members`가 이메일 중복을 확인하고 회원을 저장한다. 한 클래스에 다 넣은 코드를 컨트롤러, 서비스, 리포지토리로 나누고, 요구가 바뀔 때 고치는 곳을 센다.'
 intro:
+  - '코드를 요청을 받는 곳, 업무를 처리하는 곳, DB를 다루는 곳으로 나눠 두는 방법, 계층형 아키텍처를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '처음 만든 회원 가입 API는 컨트롤러 메서드 하나에 요청 읽기, 중복 확인, SQL, 응답 만들기가 다 들어 있어요. 관리자 화면에서도 회원을 만들어야 하는 날, 그 메서드를 복사하거나 HTTP 요청을 흉내 내야 해요.'
   - '스프링 프로젝트를 열면 거의 모두 `controller`, `service`, `repository` 패키지로 나뉘어 있어요. 개발자는 새 코드를 짤 때마다 "이 줄은 어느 계층에 두나"를 정해요. 면접에서도 "계층을 왜 나누나요", "서비스가 컨트롤러를 알면 왜 안 되나요"를 물어요.'
   - '이 레슨에서는 한 클래스에 다 넣은 회원 가입을 세 계층으로 나누고, 저장소를 바꾸거나 다른 입구를 더할 때 고치는 클래스를 세어 봐요. 서비스는 HTTP 없이 테스트로 바로 불러 봐요.'
@@ -91,6 +92,19 @@ codes:
       Long join(String email, String name) {
         if (repo.existsByEmail(email)) {
           throw new DuplicateEmail();
+        }
+        return repo.save(
+            new Member(email, name)).getId();
+      }
+    }
+  serviceValues: |-
+    @Service
+    class MemberService {
+      private final MemberRepository repo;
+      @Transactional
+      Long join([[String email, String name]]) {
+        if (repo.existsByEmail(email)) {
+          [[throw new DuplicateEmail();]]
         }
         return repo.save(
             new Member(email, name)).getId();
@@ -220,6 +234,7 @@ questions:
     body:
       - p: '처음 코드를 다시 볼게요. 메서드 하나가 세 가지 일을 해요.'
       - code: predictMark
+        again: true
         notes:
           - mark: JoinRequest req
             as: code
@@ -344,7 +359,17 @@ questions:
           key: imports
           label: 실제 결과 보기
           source: LayeredArchitectureTest.serviceDoesNotReferenceWeb
-      - p: '고치는 방법은 질문 1의 서비스 모양이에요. **서비스는 값을 받고, 실패는 예외로 알려요.** 예외를 상태 코드로 바꾸는 일은 컨트롤러 쪽이 해요. 스프링에서는 `@RestControllerAdvice`가 그 자리예요.'
+      - p: '고치는 방법은 질문 1의 서비스 모양이에요. **서비스는 값을 받고, 실패는 예외로 알려요.**'
+      - code: serviceValues
+        again: true
+        notes:
+          - mark: String email, String name
+            as: code
+            text: 'HTTP 요청 객체가 아니라 이메일과 이름이라는 값을 받아요.'
+          - mark: throw new DuplicateEmail();
+            as: code
+            text: '실패는 상태 코드가 아니라 예외로 알려요.'
+      - p: '예외를 상태 코드로 바꾸는 일은 컨트롤러 쪽이 해요. 스프링에서는 `@RestControllerAdvice`가 그 자리예요.'
       - code: advice
       - p: '이렇게 두면 같은 `DuplicateEmail`을 컨트롤러는 409로, 배치는 "건너뛴 행"으로, 메시지 컨슈머는 "실패한 메시지"로 각자 다뤄요. 서비스는 누가 불렀는지 몰라요.'
       - more:
@@ -377,6 +402,12 @@ questions:
       - '옮긴 상황: 상품 조회를 DB에서 외부 상품 API로 바꾼다. 서비스가 `ProductReader` 인터페이스에 기대고 있다면 새로 만들 것과 고칠 것은 (새 구현 클래스 하나. 서비스는 그대로)'
     body:
       - p: '서비스의 필드는 `MemberRepository`였어요. 클래스가 아니라 **인터페이스**예요. 서비스가 아는 것은 "이메일이 있는지 물을 수 있고, 회원을 저장할 수 있다"는 약속뿐이에요.'
+      - code: service
+        again: true
+        notes:
+          - mark: MemberRepository
+            as: code
+            text: '서비스가 기대는 것은 이 인터페이스예요. 어떤 구현이 들어올지는 몰라요.'
       - code: repoInterface
       - p: 'PostgreSQL에 SQL을 보내는 구현과 메모리 맵에 담는 구현을 차례로 같은 서비스에 넣어 봤어요. 서비스 코드는 한 글자도 바꾸지 않았어요.'
       - ci:

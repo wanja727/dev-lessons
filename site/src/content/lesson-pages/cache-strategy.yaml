@@ -11,6 +11,7 @@ prerequisites:
 assume: '스프링 부트 3.5, PostgreSQL 16, Redis 7. 서버가 여러 대면 서버 메모리의 값이 서로 어긋난다는 것(서버를 늘리는 방법 레슨). Redis는 키에 값을 두고 만료 시간을 줄 수 있는 메모리 저장소라는 것. Redis 명령은 A5에서 자세히 다뤄요.'
 example: '상품 가격 조회. 가격은 DB에 있고 조회 한 번에 50ms가 걸린다. 가격을 Redis에 캐시하고, 관리자가 가격을 10000원에서 8000원으로 바꿀 때 무슨 일이 생기는지 본다.'
 intro:
+  - '자주 읽는 값을 가까운 곳에 복사해 두고 빠르게 꺼내 쓰는 캐시와, 원본이 바뀌었을 때 그 복사본을 언제 어떻게 버릴지를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '관리자가 상품 가격을 8000원으로 내렸는데 상품 페이지에는 계속 10000원이 보여요. DB를 열어 보면 8000원이 맞아요. 몇 분 뒤에야 바뀐 가격이 보여요. 캐시를 쓰는 서비스에서 흔한 문의예요.'
   - '스프링 개발자는 느린 조회를 빠르게 하려고 `@Cacheable`이나 Redis를 붙여요. 그때 정해야 할 것이 많아요: 언제 캐시에 넣나, 얼마나 두나, 값이 바뀌면 캐시를 어떻게 하나, 캐시가 한꺼번에 비면 어떻게 되나. 면접에서도 "캐시와 DB를 어떻게 맞추나요"를 자주 물어요.'
   - '이 레슨에서는 실제 PostgreSQL과 Redis로 캐시를 붙이고, 지우는 순서를 바꿔 옛 가격이 남는 순간을 재현하고, 만료 순간 요청 100건이 DB로 몰리는 것을 세어 봐요.'
@@ -72,6 +73,12 @@ codes:
       redis.set("price:" + id, str(p),
           px(60_000));
       return p;
+    }
+  predictUpdate: |-
+    void update(long id, long price) {
+      [[jdbc.update]]("update product"
+          + " set price = ? where id = ?",
+          price, id);
     }
   hitRun: |-
     cache.get(1);   // 캐시 없음
@@ -188,6 +195,7 @@ questions:
       - p: '**캐시**는 느린 원본의 사본을 더 빠른 곳에 두는 거예요. 상품 가격의 원본은 DB에 있고 조회 한 번에 50ms가 걸려요. 같은 가격을 Redis에 두면 메모리에서 바로 꺼내요.'
       - p: '가장 흔한 방식은 **cache-aside**예요. 캐시를 옆(aside)에 두고 애플리케이션이 직접 챙겨요.'
       - code: aside
+        again: true
         notes:
           - mark: 'if (c != null) return parse(c);'
             as: code
@@ -245,6 +253,12 @@ questions:
       - '옮긴 상황: 회원 닉네임을 캐시한다. 닉네임을 바꾸는 코드가 `cache.delete(key)` 다음 `memberRepository.save(...)`를 부른다. 이 순서로 생길 수 있는 문제와 고친 순서는 (그 사이의 조회가 옛 닉네임을 다시 넣는다. 저장한 뒤 지운다)'
     body:
       - p: '처음 예측의 답은 **10000**이에요. {{predict-result}} `update`는 DB만 바꾸고 캐시를 그대로 뒀어요. 다음 조회는 캐시에서 적중하니 DB를 보지 않아요. 캐시가 만료되는 60초 동안 옛 가격이 나가요.'
+      - code: predictUpdate
+        again: true
+        notes:
+          - mark: jdbc.update
+            as: code
+            text: 'DB의 가격만 바꿔요. 캐시의 `price:1`은 그대로 남아요.'
       - p: '그래서 값을 바꾸면 캐시를 **지워요**(무효화). 다음 조회가 놓침이 되어 DB에서 새 값을 읽어 오게요. 지우는 때는 DB를 바꾸기 전과 후, 두 가지예요.'
       - code: deleteFirst
       - code: dbFirst

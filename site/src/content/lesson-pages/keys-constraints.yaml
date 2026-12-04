@@ -10,6 +10,7 @@ prerequisites: []
 assume: 'PostgreSQL 16. SQL의 CREATE TABLE, INSERT, SELECT를 한 번 써 본 것. 자바의 예외(try-catch). 트랜잭션은 몰라도 돼요.'
 example: '쇼핑몰의 회원(`member`)과 주문(`orders`) 두 테이블. 회원은 이메일로 가입하고, 주문은 회원 id를 가져요. 제약 조건을 하나씩 걸고 빼며 잘못된 데이터가 들어가는지 봐요.'
 intro:
+  - '테이블에 잘못된 데이터가 들어가지 않게 DB가 지켜 주는 규칙, 행을 가리키는 키와 제약 조건을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '회원 가입 버튼을 빠르게 두 번 누른 사용자가 같은 이메일로 회원이 둘 생겼어요. 코드에는 분명히 "이미 있는 이메일인지 확인" 이 있었는데도요. 다른 날에는 탈퇴한 회원의 주문이 남아서, 주문 목록 화면이 회원 이름을 못 찾고 오류를 냈어요.'
   - '자바 코드의 검사는 요청 하나 안에서만 맞아요. 요청 둘이 동시에 오거나 누군가 SQL로 직접 고치면 코드를 거치지 않아요. 테이블에 건 제약 조건은 어느 길로 들어오든 DB가 막아요. 스프링 개발자는 엔티티를 만들 때 어떤 키와 제약을 둘지 정하고, 위반이 났을 때 어떤 예외가 오는지 알아야 해요.'
   - '이 레슨에서는 PostgreSQL에 두 테이블을 만들고, 제약이 없을 때 들어가는 잘못된 데이터와 제약이 있을 때 나는 오류를 실제로 확인해요. 동시에 가입하는 두 요청도 돌려 봐요.'
@@ -73,6 +74,22 @@ codes:
          as identity primary key,
       member_id bigint not null
          references member(id),
+      amount int not null
+         check (amount > 0)
+    );
+  memberKeys: |-
+    create table member (
+      id bigint generated always
+         as identity [[primary key]],
+      email text not null [[unique]],
+      name text not null
+    );
+  ordersFk: |-
+    create table orders (
+      id bigint generated always
+         as identity primary key,
+      member_id bigint not null
+         [[references member(id)]],
       amount int not null
          check (amount > 0)
     );
@@ -183,6 +200,15 @@ questions:
       - h3: 이메일을 키로 쓰면 안 되나요?
       - p: '이메일은 이미 회원마다 다르니 키로 쓸 수 있을 것 같아요. 업무에 원래 있는 값으로 만든 키를 **자연 키**, 행을 가리키려고만 만든 번호를 **대리 키**라고 해요.'
       - p: '문제는 자연 키가 **바뀔 수 있다**는 거예요. 회원이 이메일을 바꾸면, 그 이메일을 외래 키로 들고 있는 주문, 결제, 리뷰의 값을 모두 고쳐야 해요. 대리 키는 뜻이 없으니 바뀔 일이 없어요. 그래서 대리 키를 기본 키로 두고, 이메일에는 겹치지 않게 **UNIQUE**를 걸어요. 코드 tables가 그렇게 했어요.'
+      - code: memberKeys
+        again: true
+        notes:
+          - mark: primary key
+            as: code
+            text: '뜻 없는 일련번호 `id`가 기본 키예요.'
+          - mark: unique
+            as: code
+            text: '이메일은 키가 아니라 UNIQUE로 겹치지 않게 지켜요.'
       - more:
           summary: '더 알아보기: 번호가 비는 이유'
           body:
@@ -220,7 +246,14 @@ questions:
       - '옮긴 상황: 게시글과 댓글 테이블에서 댓글의 `post_id`가 `on delete cascade`다. 댓글 30개가 달린 글 하나를 지우면 댓글은 몇 개 남나 (0개)'
       - '실무 구역의 상황: 주문이 있는 회원을 기본 설정의 외래 키에서 지우면 (23503 오류. 스프링에서는 `DataIntegrityViolationException`)'
     body:
-      - p: '`orders.member_id`의 `references member(id)`가 **외래 키**예요. "이 열의 값은 `member.id`에 꼭 있어야 한다"는 약속이에요. 없는 회원 999의 주문을 넣어 볼게요. 외래 키를 뺀 테이블에도 같은 것을 넣었어요.'
+      - p: '`orders.member_id`의 `references member(id)`가 **외래 키**예요. "이 열의 값은 `member.id`에 꼭 있어야 한다"는 약속이에요.'
+      - code: ordersFk
+        again: true
+        notes:
+          - mark: references member(id)
+            as: code
+            text: '주문이 가리키는 회원이 `member`에 있어야만 들어가요.'
+      - p: '없는 회원 999의 주문을 넣어 볼게요. 외래 키를 뺀 테이블에도 같은 것을 넣었어요.'
       - ci:
           key: orphan
           label: 실제 결과 보기
@@ -341,6 +374,8 @@ questions:
       - '옮긴 상황: 쿠폰 발급 코드가 "이 회원이 이 쿠폰을 받았는지 조회 → 없으면 발급 행 INSERT"다. 제약 없이 같은 회원의 요청 두 개가 동시에 오면 (두 장이 발급될 수 있다. `unique (member_id, coupon_id)`로 막는다)'
     body:
       - p: '처음 예측으로 돌아가요. UNIQUE 없는 테이블에서 두 요청이 "세고 0이면 넣기"를 동시에 하게 했어요. 두 요청이 모두 센 다음에 넣도록 맞췄어요. 답은 **2명**이에요. {{predict-result}}'
+      - code: predict
+        again: true
       - widget:
           kind: steps
           layout: [selector, duo, buttons, log, verdict]

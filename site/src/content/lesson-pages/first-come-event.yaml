@@ -14,6 +14,7 @@ prerequisites:
 assume: 'Redis 7. 재고를 조건부 UPDATE, 락, Redis Lua로 지키는 법(동시 요청에서 재고 지키기 레슨). 큐로 일을 떼어 놓는 법(메시지 큐 레슨). 요청 수 제한과 429(요청 수 제한 레슨).'
 example: '0시 정각에 여는 선착순 쿠폰 100장. 사용자 500명이 몰리고 그 가운데 100명은 버튼을 두 번 누른다. Redis에서 당첨을 판정하고, 당첨자는 대기열에 넣어 워커가 DB에 쿠폰을 저장한다.'
 intro:
+  - '정해진 시각에 사람이 한꺼번에 몰리는 선착순 쿠폰 이벤트를, 서버가 버티면서 정한 수만큼만 정확히 나눠 주도록 설계하는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '0시 정각 선착순 쿠폰을 열자마자 DB 커넥션이 바닥나 이벤트 페이지와 상관없는 주문까지 멈췄어요. 겨우 살아나니 쿠폰은 120장이 나갔고, 한 사람이 두 장을 받은 경우도 있었어요.'
   - '선착순 이벤트는 평소의 수십 배 요청이 몇 초 안에 한 지점에 몰려요. 그동안 배운 것들, 재고 지키기와 Redis와 메시지 큐와 요청 수 제한을 한꺼번에 써야 하는 문제라 시스템 설계 면접의 단골이에요.'
   - '이 레슨에서는 쿠폰 100장에 요청 600건을 보내, 참여 확인과 수량 차감을 따로 하면 두 번 누른 사용자가 두 번 당첨되는 것과, Redis Lua 한 번으로 판정하면 정확히 100명이 한 번씩 당첨되는 것을 확인하고, 당첨자를 대기열로 넘겨 저장하는 구조를 봐요.'
@@ -83,6 +84,15 @@ codes:
     public void enter(long eventId,
         long memberId) {
       Event e = events.findForUpdate(eventId);
+      if (e.getLeft() <= 0) throw ...;
+      e.decrease();
+      issues.save(new Issue(e, memberId));
+    }
+  dbDirectLock: |-
+    @Transactional
+    public void enter(long eventId,
+        long memberId) {
+      Event e = events.[[findForUpdate]](eventId);
       if (e.getLeft() <= 0) throw ...;
       e.decrease();
       issues.save(new Issue(e, memberId));
@@ -271,7 +281,14 @@ practice:
         - '**Redis가 죽으면?** 판정이 멈춰요. 참여 기록(Set)과 대기열이 사라지면 DB의 발급 기록으로 되살려요. 이벤트 중에는 Redis를 복제해 두고, 되살리는 순서를 미리 연습해요([Redis](lesson:redis-ranking)의 "원본은 DB에").'
         - '**워커가 따라가는지 봐요.** 대기열 길이를 지표로 보고, 쌓이기만 하면 워커를 늘려요.'
     - h3: 흔한 실수 하나
-    - p: '질문 1의 `dbDirect`처럼 이벤트 행을 `SELECT ... FOR UPDATE`로 잠그고 판정하는 거예요. 평소에는 잘 되다가 오픈 순간 모든 요청이 그 행 앞에 줄을 서고, 커넥션 풀이 바닥나 사이트 전체가 느려져요. 고친 구조는 이 레슨의 것이에요. 판정은 Redis Lua로, 저장은 대기열과 워커로, DB에는 유니크 제약을 마지막 방어선으로 둬요.'
+    - p: '질문 1의 `dbDirect`처럼 이벤트 행을 `SELECT ... FOR UPDATE`로 잠그고 판정하는 거예요.'
+    - code: dbDirectLock
+      again: true
+      notes:
+        - mark: findForUpdate
+          as: code
+          text: '이벤트 행을 잠가요. 몰린 요청이 모두 이 줄에서 커넥션을 쥔 채 기다려요.'
+    - p: '평소에는 잘 되다가 오픈 순간 모든 요청이 그 행 앞에 줄을 서고, 커넥션 풀이 바닥나 사이트 전체가 느려져요. 고친 구조는 이 레슨의 것이에요. 판정은 Redis Lua로, 저장은 대기열과 워커로, DB에는 유니크 제약을 마지막 방어선으로 둬요.'
 interview:
   question: 선착순 쿠폰 이벤트를 설계해 보세요.
   model:

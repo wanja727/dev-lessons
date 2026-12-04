@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21. 생성자와 `static` 메서드(static과 초기화 순서 레슨), `==`와 `equals`의 차이(값과 참조 레슨), 인터페이스에 기대는 것(의존 역전 원칙과 의존성 주입 레슨).'
 example: '쇼핑몰의 주문 `Order`와 알림 발송 `Notifier`. 주문은 생성자 대신 이름 있는 정적 메서드로 만들고, 알림은 채널(메일, 문자)에 따라 다른 구현을 돌려주는 팩토리로 만들어요. JDK의 `Integer.valueOf`, `List.of`도 함께 봐요.'
 intro:
+  - '객체를 `new`로 그 자리에서 만들지 않고, 만드는 일을 이름 있는 메서드나 따로 둔 클래스에 맡기는 팩토리를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '`new Order(member, items, 0, null, false)`를 보면 0과 null과 false가 무엇인지 알 수 없어요. 주문을 만드는 곳마다 상태와 금액을 맞추는 코드가 반복되다 한 곳에서 금액을 빠뜨렸어요. 문자 발송 업체를 바꿀 때는 `new AligoSmsSender()`가 든 파일 일곱 개를 찾아 고쳤어요.'
   - '객체를 만드는 코드를 생성자에 그대로 두지 않고 메서드나 클래스로 빼는 것을 팩토리라고 불러요. 자바 API에는 `List.of`, `Optional.ofNullable`, `LocalDate.of` 같은 정적 팩토리 메서드가 가득하고, 스프링의 `@Bean` 메서드도 팩토리예요. 면접에서는 "생성자 대신 정적 팩토리 메서드를 쓰는 이유"와 "팩토리 메서드 패턴"을 따로 물어요.'
   - '이 레슨에서는 정적 팩토리 메서드가 생성자로는 못 하는 일(이름, 같은 객체 다시 주기, 다른 클래스 돌려주기)을 코드로 확인하고, 만드는 코드를 한 곳에 모으면 구현을 바꿀 때 고칠 파일이 줄어드는 것을 세어 봐요.'
@@ -133,6 +134,15 @@ codes:
     Optional<String> name =
         Optional.of(repository
             .findName(id));
+  simpleFactoryNew: |-
+    class NotifierFactory {
+      static Notifier of(Channel ch) {
+        return switch (ch) {
+          case EMAIL -> new MailNotifier();
+          case SMS -> [[new AligoSmsNotifier()]];
+        };
+      }
+    }
 predict:
   title: Integer.valueOf(100)을 두 번 부르면?
   text: '아래 코드에서 `a == b`와 `a == c`는 각각 무엇을 찍을까요? `==`는 같은 객체인지를 봐요(값과 참조 레슨). `new Integer`는 자바 9부터 쓰지 말라는 경고가 나지만 아직 동작해요. 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
@@ -298,6 +308,12 @@ questions:
           label: 두 코드에서 고친 파일 보기
           source: FactoryTest.switchVendor
       - p: '직접 만드는 코드는 일곱 파일을 고쳐요. 팩토리를 쓰는 코드는 팩토리 한 파일과 새 구현만 바뀌고 서비스 일곱 곳은 그대로예요. 쓰는 쪽이 **구체 클래스의 이름을 모르기** 때문이에요.'
+      - code: simpleFactoryNew
+        again: true
+        notes:
+          - mark: new AligoSmsNotifier()
+            as: code
+            text: '문자 구현의 이름은 팩토리 안 이 한 곳에만 있어요. 업체를 바꾸면 여기만 고쳐요.'
       - p: '[의존 역전 원칙과 의존성 주입](lesson:dip-di)에서 본 "조립하는 곳"과 같은 생각이에요. 차이는 누가 움직이느냐예요. 의존성 주입은 만든 객체를 넣어 주고, 팩토리는 쓰는 쪽이 팩토리를 불러 받아 와요.'
       - callout: '**팩토리를 늘 둘 필요는 없어요.** 만드는 곳이 한 곳이고 바뀔 일이 없으면 `new`가 가장 읽기 쉬워요.'
       - quiz:

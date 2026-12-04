@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). 정렬된 범위에서 가운데와 비교해 절반을 버리는 이진 탐색(이진 탐색 레슨). 재귀(재귀 레슨). `Comparable`과 `Comparator`(정렬 레슨).'
 example: '상품 가격을 키로 담는 트리. 가격을 하나씩 넣어 트리를 만들고 찾아 보고, 정렬된 순서로 넣었을 때 트리가 어떻게 되는지 봐요. 자바의 `TreeMap`으로 "3만 원 이하에서 가장 비싼 상품", "1만 원에서 3만 원 사이의 상품"을 찾아요. 실무 구역에서는 가격으로 비교하는 `TreeSet`에 같은 가격의 상품을 넣는 코드로 옮겨요.'
 intro:
+  - '값을 크기 순서대로 나무 모양으로 매달아 두는 자료구조, 이진 탐색 트리를 다루는 레슨이에요. 먼저 이 트리가 어떤 문제를 푸는지 볼게요.'
   - '정렬된 배열은 이진 탐색으로 빨리 찾지만, 새 값을 넣으려면 뒤의 원소를 모두 밀어야 해요. 상품이 계속 들어오고 빠지는데 늘 가격 순서로 찾고 싶다면, 정렬을 유지한 채로 넣고 빼는 것도 빨라야 해요. 이진 탐색 트리가 그 일을 해요.'
   - '자바 개발자는 이 트리를 `TreeMap`과 `TreeSet`으로 만나요. `HashMap`과 같은 맵이지만 키가 늘 정렬되어 있어서 "가장 작은 키", "이 값 이하인 가장 큰 키", "이 범위의 키"를 바로 꺼내요. DB의 인덱스도 같은 생각에서 나온 트리예요. 면접에서는 "`HashMap`과 `TreeMap`의 차이", "트리가 한쪽으로 치우치면"을 물어요.'
   - '이 레슨에서는 트리를 직접 만들어 넣는 순서에 따라 높이가 어떻게 달라지는지 재고, `TreeMap`이 높이를 낮게 유지하는지 비교 횟수로 확인해요.'
@@ -68,6 +69,15 @@ codes:
           ? find(n.left, key)
           : find(n.right, key);
     }
+  findRecursive: |-
+    Node find(Node n, int key) {
+      if (n == null || n.key == key) {
+        return n;
+      }
+      return key < n.key
+          ? [[find(n.left, key)]]
+          : [[find(n.right, key)]];
+    }
   treeA: |2-
           4
         /   \
@@ -120,6 +130,13 @@ codes:
 
     byPrice.[[floorKey]](30_000);
     byPrice.[[subMap]](10_000, 30_000);
+  treeMapPuts: |-
+    TreeMap<Integer, String> byPrice =
+        new TreeMap<>();
+    byPrice.put(12_000, "머그컵");
+    byPrice.put(35_000, "텀블러");
+    byPrice.put(8_000, "컵받침");
+    byPrice.put(27_000, "드리퍼");
   priceSet: |-
     record Product(String name, int price) {}
 
@@ -291,6 +308,15 @@ questions:
       - h3: 정렬된 순서는 흔해요
       - p: '자동으로 늘어나는 주문 번호, 시각 순으로 쌓이는 로그는 **늘 커지는 순서로 들어와요.** 넣는 쪽이 순서를 고를 수 없어요. 그러니 트리가 스스로 높이를 지켜야 해요.'
       - muted: '깊이가 1만인 트리를 코드 node의 `find`처럼 재귀로 내려가면 호출 스택이 깊어져 `StackOverflowError`가 날 수도 있어요(재귀 레슨). 이 레슨의 테스트도 그래서 넣기와 높이 재기를 반복문으로 짰어요.'
+      - code: findRecursive
+        again: true
+        notes:
+          - mark: find(n.left, key)
+            as: code
+            text: '한 층 내려갈 때마다 자기 자신을 다시 불러요. 호출이 끝나지 않은 채 쌓여요.'
+          - mark: find(n.right, key)
+            as: code
+            text: '오른쪽으로 내려갈 때도 같아요. 한 줄로 길어진 트리의 끝까지 가면 호출이 1만 겹 쌓여요.'
       - quiz:
           q: '빈 트리에 7, 6, 5, 4, 3, 2, 1 순서로 넣었어요. 1을 찾을 때 비교는 몇 번일까요?'
           options:
@@ -392,6 +418,8 @@ questions:
           summary: '더 알아보기: null 키'
           body:
             - p: '`TreeMap`에는 null 키를 넣을 수 없어요. 자리를 정하려면 다른 키와 비교해야 하는데 null은 비교할 수 없어서, `put(null, ...)`은 `NullPointerException`을 던져요. 테스트로 확인했어요.'
+      - code: treeMapPuts
+        again: true
       - quiz:
           q: '코드 treeMap에서 `byPrice.ceilingKey(13_000)`은 무엇일까요?'
           options:

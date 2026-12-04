@@ -11,6 +11,7 @@ prerequisites:
 assume: 'HTTP 요청과 응답의 헤더, OPTIONS 메서드(HTTP 요청과 응답 레슨). 쿠키가 요청마다 자동으로 간다는 것(쿠키, 세션, 토큰 레슨)은 질문 4에서 써요. 브라우저는 테스트에서 돌릴 수 없어서, 서버의 응답 헤더는 테스트로 확인하고 브라우저가 그 헤더로 하는 일은 Fetch 명세를 근거로 적어요.'
 example: '프론트엔드는 `https://shop.com`에서, 스프링 API 서버는 `https://api.shop.com`에서 돌아요. 프론트엔드의 자바스크립트가 `fetch`로 API를 부르는 일이에요.'
 intro:
+  - '브라우저에서 다른 주소의 API를 부를 때 응답을 막거나 허락하는 규칙, CORS(Cross-Origin Resource Sharing)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '로컬에서 프론트엔드를 3000번 포트, 스프링을 8080번 포트로 띄우고 API를 불렀더니 브라우저 콘솔에 빨간 CORS 에러가 떠요. 그런데 Postman으로 같은 주소를 부르면 잘 돼요. 서버가 잘못된 걸까요, 브라우저가 잘못된 걸까요?'
   - '스프링 개발자는 프론트엔드와 API의 주소가 다르면 반드시 CORS를 설정해요. 어떤 출처를 허락할지, 쿠키를 함께 받을지, 사전 요청을 얼마나 기억하게 할지가 개발자의 결정이에요. 잘못 열면 보안 구멍이 되고, 잘못 막으면 프론트엔드가 멈춰요.'
   - '이 레슨에서는 스프링 서버에 다른 출처의 요청과 사전 요청을 보내 응답 헤더를 확인하고, CORS 에러가 났을 때 서버에서 실제로 무슨 일이 이미 일어났는지 봐요.'
@@ -53,6 +54,13 @@ codes:
     Origin: https://evil.com
     Content-Type:
       application/x-www-form-urlencoded
+
+    productId=7
+  simplePostForm: |-
+    POST /orders HTTP/1.1
+    Origin: https://evil.com
+    Content-Type:
+      [[application/x-www-form-urlencoded]]
 
     productId=7
   preflight: |-
@@ -238,6 +246,12 @@ questions:
       - '옮긴 상황: 서버가 사전 요청에 403을 줬다. 그 뒤 본 요청(DELETE)은 서버에서 처리되나 (처리되지 않는다. 브라우저가 보내지 않는다)'
     body:
       - p: '질문 2의 폼 POST처럼 웹 초기부터 보낼 수 있던 요청을 **단순 요청**이라고 해요. GET, HEAD, POST이면서 Content-Type이 폼이나 `text/plain`이고 특별한 헤더가 없는 요청이에요. 이런 요청은 CORS를 모르는 옛 서버도 늘 받아 왔으니 브라우저가 바로 보내요.'
+      - code: simplePostForm
+        again: true
+        notes:
+          - mark: application/x-www-form-urlencoded
+            as: code
+            text: '폼 형식의 Content-Type이에요. 그래서 단순 요청이고, 사전 요청 없이 바로 가요.'
       - p: '그 밖의 요청, 예를 들어 이런 요청은 달라요.'
       - code: fetchPut
       - p: 'PUT이고 Content-Type이 JSON이에요. CORS를 모르는 옛 서버라면 다른 출처에서 이런 요청이 오리라고 생각하지 못했을 거예요. 그래서 브라우저는 본 요청을 보내기 전에 **"이렇게 보내도 되나요"**를 먼저 물어요. 이것이 **사전 요청**(preflight)이에요. JSON API는 Content-Type 때문에 대부분 사전 요청이 가요. `Authorization` 헤더를 붙여도 그래요.'

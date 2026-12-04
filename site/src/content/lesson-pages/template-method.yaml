@@ -13,6 +13,7 @@ prerequisites:
 assume: '자바 21. 추상 클래스와 인터페이스의 차이(상속과 다형성 레슨), 상속이 부모의 내부에 묶인다는 것(상속보다 조합 레슨), 바뀌는 부분을 인터페이스로 빼는 전략 패턴(전략 패턴 레슨).'
 example: '주문 목록을 파일로 내보내는 `OrderExporter`. 순서(머리말 쓰기, 주문마다 한 줄 쓰기, 꼬리말 쓰기)는 같고, CSV와 HTML이 각 단계의 모양만 달라요. 실무 구역에서는 스프링의 `OncePerRequestFilter`가 같은 모양이라는 것을 봐요.'
 intro:
+  - '일의 순서는 같고 몇 단계의 내용만 다른 코드를, 순서는 부모 클래스 한 곳에 두고 다른 단계만 자식이 채우게 정리하는 템플릿 메서드 패턴을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '주문 내보내기를 CSV와 HTML 두 가지로 만들었더니, 두 클래스에 "머리말 쓰고, 주문을 돌며 한 줄씩 쓰고, 꼬리말 쓰기"가 똑같이 들어 있어요. 취소된 주문은 빼라는 요구가 오자 두 곳을 고쳤고, 엑셀용을 더하면서 한 곳에는 빠뜨렸어요.'
   - '템플릿 메서드는 이런 "순서는 같고 몇 단계만 다른" 코드의 순서를 부모에 한 번만 두는 패턴이에요. 스프링 코드에서 자주 만나요. 필터를 만들 때 상속하는 `OncePerRequestFilter`, 예전 `JdbcTemplate`의 이름도 여기서 왔어요. 전략 패턴과 무엇이 다른지는 면접에서 함께 묻는 질문이에요.'
   - '이 레슨에서는 두 내보내기 코드를 템플릿 메서드로 합친 뒤 요구를 바꿔 고칠 곳을 세고, 같은 일을 전략 패턴으로 했을 때 클래스 수가 어떻게 다른지 확인해요.'
@@ -175,6 +176,32 @@ codes:
       }
       ...
     }
+  csvHeader: |-
+    class CsvExporter extends OrderExporter {
+      [[protected String header()]] {
+        return "id,total\n";
+      }
+      protected String row(Order o) {
+        return o.id() + "," + o.total()
+            + "\n";
+      }
+    }
+  filterFixed: |-
+    @Component
+    class AccessLogFilter
+        extends OncePerRequestFilter {
+      @Override
+      protected void [[doFilterInternal]](
+          HttpServletRequest req,
+          HttpServletResponse res,
+          FilterChain chain)
+          throws ServletException,
+                 IOException {
+        log.info("{} {}", req.getMethod(),
+            req.getRequestURI());
+        chain.doFilter(req, res);
+      }
+    }
 predict:
   title: CSV로 두 건을 내보내면 몇 줄일까요?
   text: '주문 내보내기의 순서(머리말, 주문마다 한 줄, 꼬리말)는 부모 `OrderExporter`가 정하고, CSV는 머리말과 한 줄의 모양만 채워요. CSV는 꼬리말을 채우지 않았어요. 주문 두 건(id 1은 1000원, id 2는 2000원)을 CSV로 내보내면 몇 줄일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
@@ -216,6 +243,12 @@ questions:
           label: 두 형식으로 내보낸 결과 보기
           source: TemplateMethodTest.exportFormats
       - p: '처음에 예측한 답은 **3줄**이에요. 머리말 `id,total`과 주문마다 한 줄씩 두 줄이에요. CSV는 꼬리말을 채우지 않아서 부모가 정한 기본값(빈 글)이 붙었어요. {{predict-result}}'
+      - code: csvHeader
+        again: true
+        notes:
+          - mark: protected String header()
+            as: code
+            text: 'CSV가 채운 단계는 `header()`와 `row()` 둘이에요. `footer()`는 채우지 않아서 부모의 기본값이 쓰여요.'
       - h3: 순서에 대한 요구는 부모 한 곳에서
       - p: '"취소된 주문은 빼 달라"는 요구가 왔어요. 이것은 **순서**에 대한 요구예요. 템플릿 메서드에서는 부모의 반복에 한 줄을 더하면 CSV와 HTML 모두에 적용돼요.'
       - code: skipCanceled
@@ -394,7 +427,14 @@ practice:
         key: filter-override
         label: 같은 요청에서 두 번 불렀을 때 보기
         source: TemplateMethodTest.overridingDoFilterSkipsSkeleton
-    - p: '몸체가 두 번 돌고 `doFilterInternal`은 한 번도 불리지 않아요. 고친 코드는 위의 `AccessLogFilter`처럼 `doFilterInternal`만 채우는 거예요. 필터가 요청 흐름의 어디에서 실행되는지는 필터와 인터셉터 레슨에서 다뤄요.'
+    - p: '몸체가 두 번 돌고 `doFilterInternal`은 한 번도 불리지 않아요. 고친 코드는 위의 `AccessLogFilter`처럼 `doFilterInternal`만 채우는 거예요.'
+    - code: filterFixed
+      again: true
+      notes:
+        - mark: doFilterInternal
+          as: code
+          text: '고친 코드예요. 뼈대 `doFilter`는 부모에 두고 이 단계만 채워요.'
+    - p: '필터가 요청 흐름의 어디에서 실행되는지는 필터와 인터셉터 레슨에서 다뤄요.'
 interview:
   question: 템플릿 메서드 패턴을 설명하고, 전략 패턴과 비교해 주세요
   model:

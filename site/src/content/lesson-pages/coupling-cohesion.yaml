@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21. 캡슐화와 추상화(객체지향의 네 가지 특징 레슨). 클래스가 다른 클래스의 메서드를 부르는 것을 "기댄다(의존한다)"고 불러요.'
 example: '쇼핑몰의 배송비 계산. 주문 금액이 5만 원 이상이면 무료, 아니면 3000원이고 도서산간은 3000원을 더한다. 이 규칙이 주문 화면, 결제, 영수증 세 클래스에 흩어진 코드와 `Order` 한 곳에 모은 코드를 비교해요. 회원 주소를 `order.getMember().getAddress().getZipCode()`로 꺼내는 줄줄이 호출도 함께 봐요.'
 intro:
+  - '클래스끼리 얼마나 서로 묶여 있는지(결합도)와, 한 클래스 안의 것들이 얼마나 한 목적으로 모여 있는지(응집도)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '배송비를 3000원에서 3500원으로 올렸는데, 결제 금액은 3500원으로 나가고 영수증에는 3000원이 찍혔어요. 같은 계산이 세 클래스에 따로 있었고 한 곳을 빠뜨렸어요. 반대로 회원 클래스의 주소 필드 이름 하나를 바꿨더니 상관없어 보이는 화면 코드 다섯 곳에서 컴파일 오류가 났어요.'
   - '이 두 장면이 각각 응집도가 낮은 코드와 결합도가 높은 코드예요. 설계 원칙(SRP, OCP, DIP)과 디자인 패턴은 모두 "결합도는 낮게, 응집도는 높게"를 이루는 방법이라서, 이 두 말을 먼저 정확히 알아야 뒤의 레슨들이 읽혀요.'
   - '이 레슨에서는 규칙 하나를 바꿀 때 고치는 파일 수와, 클래스 하나를 바꿀 때 컴파일이 깨지는 파일 수를 테스트로 세어서 두 말을 숫자로 확인해요.'
@@ -141,6 +142,47 @@ codes:
 
     // 주문 서비스
     coupons.find(couponId).use(total);
+  chainLinks: |-
+    String zip = order.[[getMember()]]
+        .[[getAddress()]].getZipCode();
+    boolean remote = zip.startsWith("63");
+  demeterJudge: |-
+    class Order {
+      private final Member member;
+
+      [[boolean isRemote()]] {
+        return member.getAddress()
+            .getZipCode().startsWith("63");
+      }
+    }
+
+    // 화면 다섯 곳
+    boolean remote = order.isRemote();
+  scatteredRemote: |-
+    // 주문 화면
+    int fee = order.total() >= 50000
+        ? 0 : 3000;
+
+    // 결제
+    int fee = order.total() >= 50000
+        ? 0 : 3000;
+    [[if (order.isRemote()) fee += 3000;]]
+
+    // 영수증
+    int fee = order.total() >= 50000
+        ? 0 : 3000;
+  cohesiveCall: |-
+    record Order(int total,
+                 boolean isRemote) {
+      int shippingFee() {
+        int fee = total >= 50000 ? 0 : 3000;
+        if (isRemote) fee += 3000;
+        return fee;
+      }
+    }
+
+    // 주문 화면, 결제, 영수증
+    int fee = [[order.shippingFee()]];
 predict:
   title: 배송비를 올리면 몇 파일을 고칠까요?
   text: '배송비 3000원을 3500원으로 올려요. 같은 배송비 계산이 주문 화면, 결제, 영수증 세 곳에 흩어진 코드와 `Order` 한 곳에 모은 코드에서 각각 몇 개의 파일을 고쳐야 할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
@@ -223,9 +265,24 @@ questions:
           - '객체가 돌려준 객체에서 또 꺼내는 줄줄이 호출'
           - '바뀌기 쉬운 구체 클래스를 직접 만들기'
       - p: '질문 1의 `order.getMember().getAddress().getZipCode()`는 "주문은 회원을, 회원은 주소를 가진다"는 구조를 화면 코드가 알아요. 회원이 주소를 여러 개(기본 배송지 포함) 갖게 바뀌면 이 줄들이 모두 깨져요.'
+      - code: chainLinks
+        again: true
+        notes:
+          - mark: getMember()
+            as: code
+            text: '"주문은 회원을 가진다"는 구조를 화면 코드가 알아요.'
+          - mark: getAddress()
+            as: code
+            text: '"회원은 주소를 하나 가진다"는 구조도 알아요. 주소가 여러 개가 되면 이 줄이 깨져요.'
       - h3: 디미터 법칙
       - p: '이런 줄을 줄이는 규칙이 **디미터 법칙**이에요. 메서드는 자기 자신, 받은 인자, 자기 필드, 자기가 만든 객체에게만 말해요. 받은 객체가 돌려준 객체에게 또 말하지 않아요([Law of Demeter](link:demeter)).'
       - p: '고치는 법은 질문을 그 정보를 가진 객체에게 넘기는 거예요. 화면은 `order.isRemote()`만 부르고, 판단은 `Order`가 해요. [객체지향의 네 가지 특징](lesson:oop-four-pillars)에서 본 "꺼내지 말고 시킨다"와 같은 생각이에요.'
+      - code: demeterJudge
+        again: true
+        notes:
+          - mark: boolean isRemote()
+            as: code
+            text: '도서산간인지 판단은 `Order` 안에서 해요. 회원과 주소의 구조도 여기에만 있어요.'
       - callout: '**점이 여러 개라고 다 어긴 것은 아니에요.** `list.stream().filter(...).map(...)`이나 `builder.name("a").price(100)`은 같은 객체(스트림, 빌더)에게 이어 말하는 것이라 다른 객체의 구조를 아는 것이 아니에요.'
       - quiz:
           q: '`report.getCompany().getCeo().getEmail()`과 `builder.name("a").price(100).build()` 가운데 디미터 법칙을 어긴 것은 무엇일까요?'
@@ -276,6 +333,12 @@ questions:
           label: 영수증을 빠뜨린 코드의 결과 보기
           source: CouplingCohesionTest.forgottenReceipt
       - p: '결제는 3500원을 받았는데 영수증에는 3000원이 찍혀요. 도서산간 주문은 더 벌어져요. 흩어진 코드에서는 결제만 도서산간 추가금을 더하고 있어서, **같은 규칙인데 세 곳의 결과가 처음부터 달랐어요.**'
+      - code: scatteredRemote
+        again: true
+        notes:
+          - mark: if (order.isRemote()) fee += 3000;
+            as: code
+            text: '도서산간 추가금은 결제에만 있어요. 주문 화면과 영수증은 이 줄이 없어요.'
       - p: '아래에서 요구를 골라 보세요.'
       - widget:
           kind: compare
@@ -357,6 +420,12 @@ questions:
       - '옮긴 상황: 다음 가운데 결합도와 응집도에 대해 맞는 말은? 보기: 결합도를 0으로 만드는 것이 목표다 / 응집도를 높이면 대개 결합도도 낮아진다 / 둘은 서로 상관이 없다 (둘째)'
     body:
       - p: '질문 3에서 배송비 규칙을 `Order`에 모으자, 주문 화면과 결제와 영수증은 `order.shippingFee()` 하나만 알면 되게 됐어요. 금액 기준이 얼마인지, 도서산간을 어떻게 판단하는지 몰라도 돼요. **응집도를 높였더니 결합도도 낮아진 거예요.**'
+      - code: cohesiveCall
+        again: true
+        notes:
+          - mark: order.shippingFee()
+            as: code
+            text: '세 클래스가 아는 것은 이 메서드 하나예요. 금액 기준과 도서산간 판단은 `Order` 안에 있어요.'
       - p: '반대도 같아요. 규칙이 흩어지면 각 클래스가 그 규칙에 필요한 데이터를 꺼내야 하고(`order.total()`, `order.isRemote()`), 그만큼 주문의 구조를 알아야 해요. 그래서 두 말은 늘 함께 나와요. **"결합도는 낮게, 응집도는 높게."**'
       - h3: 결합도를 0으로 만들 수는 없어요
       - p: '세 클래스는 여전히 `Order`를 알아요. 객체들이 함께 일하려면 서로를 알아야 해요. 줄일 것은 **바뀌기 쉬운 것에 기대는 결합**이에요. `shippingFee()`라는 메서드 이름은 잘 바뀌지 않지만, 회원과 주소가 어떻게 이어져 있는지는 자주 바뀌어요.'

@@ -12,6 +12,7 @@ prerequisites:
 assume: 'Redis 7, 자바 클라이언트 Lettuce. 캐시를 Redis에 두는 cache-aside와 TTL(캐시 전략과 무효화 레슨). 해시 테이블과 정렬, 시간 복잡도 O(1), O(log n)의 뜻(자료구조와 알고리즘 과정).'
 example: '게임 이벤트의 점수 랭킹. 사용자가 점수를 얻을 때마다 더하고, 상위 3명과 내 순위를 보여 준다. 조회수 카운터, 최근 본 상품, 오늘 방문자도 같은 Redis에 둔다.'
 intro:
+  - '데이터를 메모리에 두어 아주 빠르게 읽고 쓰는 저장소 Redis와, 그 안에서 값을 담는 여러 자료구조를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '이벤트 랭킹 페이지를 DB로 만들었더니, 참여자가 10만 명이 넘자 "상위 10명과 내 순위" 쿼리가 요청마다 전체를 정렬해서 느려졌어요. 같은 일을 Redis의 Sorted Set으로 바꾸면 점수를 더하는 순간 순위가 이미 정리돼 있어요.'
   - '스프링 서비스에서 Redis는 캐시만이 아니라 세션 저장소, 카운터, 랭킹, 요청 수 제한, 재고 차감에 두루 쓰여요. 개발자는 값의 모양에 맞는 자료구조를 고르고, 여러 서버가 동시에 바꿔도 값이 맞는지를 알아야 해요. 면접에서는 "Redis가 왜 빠른가요", "싱글 스레드인데 어떻게 동시 요청을 처리하나요"를 물어요.'
   - '이 레슨에서는 Redis 컨테이너에 자료구조 다섯 가지를 직접 넣어 보고, 10만 명 랭킹에서 상위 10명과 내 순위를 구하는 시간을 재고, 연결 50개가 동시에 점수를 더해도 하나도 잃지 않는 것을 확인해요.'
@@ -52,6 +53,11 @@ codes:
     ZADD ranking 100 bob
     ZADD ranking 90 junho
     ZREVRANGE ranking 0 2
+  predictTie: |-
+    ZADD ranking 100 alice
+    ZADD ranking 100 bob
+    ZADD ranking 90 junho
+    [[ZREVRANGE]] ranking 0 2
   structures: |-
     INCR views:product:1   (두 번)
     HSET user:1 name 민지 level 3
@@ -257,6 +263,12 @@ questions:
           source: RedisRankingTest.largeRanking
       - h3: 점수가 같으면
       - p: '처음 예측의 답은 **bob, alice, junho**예요. {{predict-result}} 점수가 같은 멤버는 **이름의 사전 순서**로 놓여요. alice가 bob보다 앞이지만, `ZREVRANGE`는 그 순서를 거꾸로 읽으니 bob이 먼저 나와요.'
+      - code: predictTie
+        again: true
+        notes:
+          - mark: ZREVRANGE
+            as: code
+            text: '점수가 높은 쪽부터 꺼내요. 같은 점수 안에서는 이름의 역순이라 bob이 alice보다 먼저예요.'
       - ci:
           key: tie
           label: 실제 결과 보기

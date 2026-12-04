@@ -14,6 +14,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5. 같은 인터페이스로 진짜 객체를 감싸 앞뒤에 일을 더하는 프록시(프록시와 데코레이터 패턴 레슨). 오버라이딩과, `final`과 `private` 메서드는 오버라이딩할 수 없다는 것(상속과 다형성 레슨). 컨테이너가 빈을 만들어 넣어 준다는 것(스프링 빈과 의존성 주입 레슨).'
 example: '계좌의 하루 이체 한도를 바꾸는 `LimitService.changeLimit`. 누가 언제 한도를 바꿨는지 남기는 감사 로그를, 서비스 코드를 고치지 않고 `@Audited` 어노테이션 하나로 붙인다.'
 intro:
+  - '기록이나 트랜잭션처럼 여러 메서드에 똑같이 들어가는 기능을, 서비스 코드를 고치지 않고 끼워 넣는 방법인 AOP(Aspect-Oriented Programming)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '보안 감사에서 "관리자가 한도를 바꾼 기록을 모두 남기라"는 요구가 와요. 한도, 등급, 권한을 바꾸는 메서드가 스무 개예요. 메서드마다 기록 코드를 넣으면 본래 일보다 기록 코드가 길어지고, 하나를 빠뜨리면 감사에 걸려요.'
   - '스프링은 이런 공통 기능을 빈 앞에 프록시를 세워 끼워 넣어요. 이것이 AOP예요. `@Transactional`, `@Cacheable`, `@Async`가 모두 이 방식으로 동작해요. 스프링 개발자가 AOP를 직접 쓸 일은 많지 않지만, 프록시가 언제 걸리고 언제 빠지는지 모르면 이 어노테이션들이 조용히 동작하지 않는 이유를 찾지 못해요.'
   - '이 레슨에서는 감사 로그 애스펙트를 만들어 주입된 빈이 프록시인지 확인하고, `final` 메서드와 같은 클래스 안의 호출에서 기록이 빠지는 것을 직접 봐요.'
@@ -101,6 +102,37 @@ codes:
         extends LimitService {
 
       @Override
+      public void changeLimit(
+          long id, int limit) {
+        // AuditAspect.audit(...) 실행
+        // 그 안의 proceed()가
+        target.changeLimit(id, limit);
+      }
+    }
+  aspectProceed: |-
+    Object audit(ProceedingJoinPoint jp,
+        Audited audited) throws Throwable {
+      String who = CurrentActor.get();
+      try {
+        Object result = [[jp.proceed()]];
+        logs.success(who, audited.value());
+        return result;
+      } catch (Throwable e) { ... }
+    }
+  aspectRethrow: |-
+    try {
+      Object result = jp.proceed();
+      logs.success(who, audited.value());
+      return result;
+    } catch (Throwable e) {
+      logs.failure(who, audited.value(), e);
+      [[throw e;]]
+    }
+  proxyOverride: |-
+    class LimitService$$SpringCGLIB$$0
+        [[extends LimitService]] {
+
+      [[@Override]]
       public void changeLimit(
           long id, int limit) {
         // AuditAspect.audit(...) 실행
@@ -253,6 +285,12 @@ questions:
           summary: '더 알아보기: 필터, 인터셉터와 무엇이 다른가요'
           body:
             - p: '[필터와 인터셉터](lesson:filter-interceptor)는 웹 요청에만 걸려요. AOP는 빈의 메서드 호출에 걸려서, 배치나 메시지 처리에서 부른 서비스에도 걸려요. 메서드에 거는 공통 기능은 AOP예요.'
+      - code: aspectProceed
+        again: true
+        notes:
+          - mark: jp.proceed()
+            as: code
+            text: '아래 문제에서 지우는 줄이에요.'
       - quiz:
           q: '코드 aspect에서 `jp.proceed()` 줄을 지우고 `return null;`로 바꾸면 `changeLimit(1, 500)`을 불렀을 때 한도는?'
           options:
@@ -294,6 +332,15 @@ questions:
             - ['JDK 동적 프록시', '빈이 구현한 인터페이스를 실행 중에 구현한 객체', '인터페이스가 있어야 한다']
             - ['CGLIB 프록시', '빈의 클래스를 상속한 하위 클래스', '상속할 수 있어야 한다']
       - p: '스프링 부트는 `spring.aop.proxy-target-class=true`가 기본이라, 인터페이스가 있어도 **CGLIB**을 써요([근거](link:bootProps)). CGLIB 프록시는 원래 클래스를 상속해 메서드를 **오버라이딩**한 하위 클래스예요. 질문 1의 코드 proxy가 그 모양이었어요.'
+      - code: proxyOverride
+        again: true
+        notes:
+          - mark: extends LimitService
+            as: code
+            text: '원래 클래스를 상속한 하위 클래스예요.'
+          - mark: '@Override'
+            as: anno
+            text: '메서드를 오버라이딩해서 그 안에서 애스펙트를 실행해요.'
       - p: '[상속과 다형성](lesson:inheritance-polymorphism)에서 본 대로 `final` 메서드와 `private` 메서드는 하위 클래스가 오버라이딩할 수 없어요. 프록시가 그 메서드에 자기 코드를 넣을 방법이 없어요. 그래서 상속받은 원래 메서드가 그대로 돌고 어드바이스는 실행되지 않아요.'
       - h3: final 메서드는 더 이상해요
       - p: '위 결과의 둘째 줄을 보세요. `final` 메서드 안에서 주입받은 `repository`가 **null**이었어요. 오버라이딩되지 않은 `final` 메서드는 원래 객체가 아니라 **프록시 객체 위에서** 돌아요. 프록시 객체는 생성자를 거치지 않고 만들어져서 필드가 비어 있어요. 기록만 빠지는 게 아니라 `NullPointerException`이 나기도 해요.'
@@ -444,6 +491,12 @@ practice:
         label: 실제 결과 보기
         source: AopLessonTest.swallowingAspect
     - p: '호출한 쪽은 예외를 받지 못하고 성공한 줄 알아요. 트랜잭션 안이었다면 롤백되지 않고 커밋돼요. 기록한 뒤에는 질문 1의 코드처럼 `throw e`로 다시 던져요.'
+    - code: aspectRethrow
+      again: true
+      notes:
+        - mark: throw e;
+          as: code
+          text: '고친 코드예요. 실패를 기록한 뒤 예외를 다시 던져요.'
 interview:
   question: 스프링 AOP는 어떻게 동작하고, 어디에 걸리지 않나요?
   model:

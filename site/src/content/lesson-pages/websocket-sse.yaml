@@ -11,6 +11,7 @@ prerequisites:
 assume: 'HTTP 요청과 응답, 연결을 다시 쓰는 것과 chunked(HTTP 요청과 응답 레슨). 스프링 부트 3.5(톰캣 10.1). 브라우저의 EventSource와 WebSocket 객체는 테스트로 돌릴 수 없어서, 서버의 응답과 자바 HttpClient의 웹소켓으로 확인하고 브라우저의 동작은 HTML 명세와 RFC 6455를 근거로 적어요.'
 example: '쇼핑몰의 주문 상태 알림. 주문이 "결제 완료, 배송 시작, 배송 완료"로 바뀔 때 사용자 화면에 바로 보여 주는 일이에요. 폴링, SSE, 웹소켓으로 차례로 만들어 봐요.'
 intro:
+  - '서버에서 생긴 일을 사용자 화면에 바로 전하는 세 가지 방법, 폴링과 SSE(Server-Sent Events)와 웹소켓을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '배달 앱의 "배달원이 출발했어요", 주식 앱의 가격, 채팅 메시지처럼 서버에서 일어난 일을 사용자 화면에 바로 보여 줘야 할 때가 있어요. 그런데 HTTP는 클라이언트가 물어야 서버가 답하는 구조예요. 서버는 어떻게 먼저 말을 걸까요?'
   - '스프링 개발자는 이때 폴링, SSE, 웹소켓 가운데 하나를 골라요. 고른 방식에 따라 서버가 붙잡는 연결의 수, 로드 밸런서의 시간 제한, 서버가 여러 대일 때의 메시지 전달이 달라져요. 면접에서는 "실시간 알림을 어떻게 만들겠어요?", "웹소켓과 SSE의 차이는요?"를 물어요.'
   - '이 레슨에서는 같은 주문 상태 알림을 폴링, SSE, 웹소켓으로 만들어 오가는 요청과 응답을 직접 보고, 무엇을 언제 고르는지 정리해요.'
@@ -48,6 +49,19 @@ codes:
               .name("status")
               .data(e.status())));
       return emitter;
+    }
+  sseControllerSend: |-
+    @GetMapping(value = "/orders/1/events",
+        produces = TEXT_EVENT_STREAM_VALUE)
+    SseEmitter events() {
+      SseEmitter emitter =
+          new SseEmitter(10_000L);
+      orderEvents.subscribe(e ->
+          emitter.[[send]](SseEmitter.event()
+              .id(e.id())
+              .name("status")
+              .data(e.status())));
+      [[return emitter;]]
     }
   sseRun: |-
     GET /orders/1/events HTTP/1.1
@@ -384,6 +398,15 @@ practice:
     - '웹소켓은 `spring-boot-starter-websocket`으로 `WebSocketHandler`나 STOMP(`@MessageMapping`)를 쓴다. 이 레슨의 테스트는 의존성을 더하지 않고 톰캣의 자카르타 웹소켓을 직접 띄웠다 (스프링 문서 근거)'
   body:
     - p: '질문 2의 `SseEmitter` 코드가 스프링 MVC에서 SSE를 만드는 방법이에요. `send`로 이벤트를 쓰고, 끝낼 때 `complete()`를 불러요. 요청을 처리하던 스레드는 컨트롤러가 `SseEmitter`를 돌려준 뒤 풀로 돌아가고, 연결만 열려 있어요.'
+    - code: sseControllerSend
+      again: true
+      notes:
+        - mark: send
+          as: code
+          text: '주문 상태가 바뀔 때마다 열어 둔 응답에 이벤트를 이어 써요.'
+        - mark: return emitter;
+          as: code
+          text: '돌려준 뒤 요청 스레드는 풀로 돌아가고, 응답은 열린 채 남아요.'
     - h3: '흔한 실수: 시간 제한이 짧아요'
     - p: '`SseEmitter`의 생성자에 주는 값은 응답을 **열어 둘 시간**이에요. 값을 주지 않으면 서버의 비동기 요청 시간 제한을 따라요(`spring.mvc.async.request-timeout`, 정하지 않으면 톰캣의 기본값). 시간 제한을 0.5초로 두고 첫 이벤트를 3초 뒤에 보내 봤어요.'
     - code: timeoutMistake

@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). `synchronized`와 `ReentrantLock`, `tryLock`(뮤텍스와 세마포어 레슨). 스레드의 상태 `BLOCKED`와 `WAITING`(컨텍스트 스위칭 레슨).'
 example: '계좌 둘 사이에서 돈을 옮기는 `transfer(from, to, amount)`. 보내는 계좌와 받는 계좌의 락을 차례로 잡아요. A→B와 B→A 이체가 동시에 들어오면 두 스레드가 서로를 기다리며 멈춰요. 실무 구역에서는 같은 이체를 스프링 서비스와 DB 트랜잭션으로 옮겨요.'
 intro:
+  - '두 스레드가 서로 상대가 쥔 것을 기다리느라 둘 다 영원히 멈추는 문제, 데드락(deadlock)을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '이체 기능을 배포한 뒤 며칠에 한 번 서버가 멈춰요. CPU는 0%에 가깝고 에러 로그도 없는데 이체 요청만 끝없이 응답이 없어요. 재시작하면 멀쩡하다가 또 며칠 뒤에 멈춰요.'
   - '락을 둘 이상 잡는 코드는 어디에나 있어요. 계좌 이체, 재고와 주문을 함께 고치기, 캐시와 DB를 함께 갱신하기가 그래요. 데드락은 테스트에서는 거의 안 나고 운영에서 드물게 나서 찾기 어려워요. 생기는 조건을 알면 코드를 읽고 미리 막을 수 있고, 스레드 덤프로 바로 짚을 수 있어요.'
   - '이 레슨에서는 이체 두 개로 데드락을 일부러 만들고, JVM이 찾아 주는 데드락 정보를 읽고, 락을 잡는 순서를 정해 같은 이체 1만 번이 멈추지 않는 것을 확인해요.'
@@ -55,6 +56,16 @@ codes:
     // 스레드 1: transfer(a, b, 10)
     // 스레드 2: transfer(b, a, 10)
     // 둘을 동시에 1만 번씩 되풀이한다
+  predictHold: |-
+    void transfer(Account from, Account to,
+                  long amount) {
+      synchronized (from) {
+        [[synchronized (to)]] {
+          from.balance -= amount;
+          to.balance += amount;
+        }
+      }
+    }
   ordered: |-
     void transfer(Account from, Account to,
                   long amount) {
@@ -252,6 +263,12 @@ questions:
             - {text: '필요한 락을 한꺼번에 모두 잡거나, 하나도 잡지 않는다', answer: 2, explain: '하나를 가진 채 다른 것을 기다리는 상황이 없어요.'}
             - {text: 'tryLock으로 둘째 락을 못 잡으면 가진 락도 내려놓고 다시 한다', answer: 3, explain: '스스로 내려놓아 다른 스레드가 가져갈 수 있게 해요. 기다리며 쥐고 있지 않으니 잡고 기다리기도 깨져요.'}
             - {text: '값을 바꾸지 않는 불변 객체로 바꿔 락 자체가 필요 없게 한다', answer: 1, explain: '함께 고치는 값이 없으면 한 번에 하나만 쓸 필요가 없어요.'}
+      - code: predictHold
+        again: true
+        notes:
+          - mark: synchronized (to)
+            as: code
+            text: '아래 문제에서 묻는 줄이에요. `from`의 락을 가진 채 여기서 `to`의 락을 기다려요.'
       - quiz:
           q: '코드 predict에서 바깥 `synchronized (from)` 안에서 `synchronized (to)`를 기다리는 것은 네 조건 가운데 무엇일까요?'
           options:

@@ -11,6 +11,7 @@ prerequisites:
 assume: '자바 21(OpenJDK). `for` 반복문과 `ArrayList`, `HashSet`에 넣고 꺼내는 방법. 수학은 곱셈과 "2를 몇 번 곱하면 n이 되나"(로그)까지만 써요.'
 example: '회원 목록에서 이메일로 회원을 찾는 코드와, 주문 목록과 회원 목록을 짝짓는 코드. 반복문이 도는 횟수를 세어서 회원이 10명, 1천 명, 10만 명일 때 어떻게 늘어나는지 봐요. 실무 구역에서는 서비스 코드의 이중 반복을 `Map`으로 바꿔요.'
 intro:
+  - '데이터가 많아질수록 코드가 얼마나 느려지는지 가늠하는 방법, 시간 복잡도를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '개발할 때는 회원 100명으로 테스트해서 빨랐던 화면이, 회원이 10만 명이 된 운영 서버에서 몇 초씩 걸려요. 코드는 한 줄도 바뀌지 않았어요. 데이터가 천 배 늘었을 때 걸리는 시간이 천 배가 아니라 백만 배로 늘어나는 코드였기 때문이에요.'
   - '자바 개발자는 같은 일을 하는 코드를 여러 모양으로 쓸 수 있어요. `List`로 찾을지 `Set`으로 찾을지, 반복문 안에서 다시 반복할지 미리 `Map`을 만들어 둘지를 고르는 기준이 시간 복잡도예요. 면접에서 "이 코드의 시간 복잡도는?"이라고 묻는 것도 이 감각을 보려는 거예요.'
   - '이 레슨에서는 반복문이 도는 횟수를 직접 세어, 입력이 늘 때 횟수가 늘어나는 모양 네 가지(O(1), O(log n), O(n), O(n²))를 코드에서 알아보는 법을 확인해요.'
@@ -65,10 +66,39 @@ codes:
       }
       return false;
     }
+  predictFor: |-
+    boolean exists(List<Member> members,
+                   String email) {
+      [[for (Member m : members)]] {
+        if (m.email().equals(email)) {
+          return true;
+        }
+      }
+      return false;
+    }
+  predictReturn: |-
+    boolean exists(List<Member> members,
+                   String email) {
+      for (Member m : members) {
+        if (m.email().equals(email)) {
+          [[return true;]]
+        }
+      }
+      return false;
+    }
   pairLoop: |-
     // 이메일이 같은 회원이 둘 있나
     for (int i = 0; i < n; i++) {
       for (int j = [[i + 1]]; j < n; j++) {
+        if (emails[i].equals(emails[j])) {
+          return true;
+        }
+      }
+    }
+  pairInner: |-
+    // 이메일이 같은 회원이 둘 있나
+    for (int i = 0; i < n; i++) {
+      [[for (int j = i + 1; j < n; j++)]] {
         if (emails[i].equals(emails[j])) {
           return true;
         }
@@ -218,6 +248,12 @@ questions:
       - p: '배열의 `i`번째 칸을 읽는 `arr[i]`는 배열이 10칸이든 10만 칸이든 한 단계예요. 칸이 어디 있는지 바로 계산하기 때문이에요(배열과 연결 리스트 레슨에서 봐요). n과 상관없는 것을 **O(1)**이라고 써요.'
       - h3: 'O(n): 한 겹 반복'
       - p: '코드 predict처럼 n개를 한 번씩 보는 반복이에요.'
+      - code: predictFor
+        again: true
+        notes:
+          - mark: 'for (Member m : members)'
+            as: code
+            text: '회원 n명을 한 번씩 봐요. 반복이 한 겹이라 O(n)이에요.'
       - h3: 'O(n²): 겹친 반복'
       - code: pairLoop
         notes:
@@ -326,6 +362,12 @@ questions:
       - '옮긴 상황: 정수 배열에서 가장 큰 값을 찾는 반복문은 값이 어떻게 놓여 있든 끝까지 돈다. 최선과 최악의 비교 횟수는 각각 어떻게 되나 (둘 다 n-1번. 최선과 최악이 같은 O(n)이다)'
     body:
       - p: '코드 predict는 찾는 이메일이 어디 있느냐에 따라 비교 횟수가 달라요. 회원 1천 명에서 맨 앞의 이메일을 찾으면 한 번에 끝나는 것을 위의 실제 출력에서 봤어요.'
+      - code: predictReturn
+        again: true
+        notes:
+          - mark: return true;
+            as: code
+            text: '찾으면 그 자리에서 끝나요. 맨 앞에 있으면 비교 한 번, 목록에 없으면 n번이에요.'
       - table:
           head: [경우, 언제, 비교 횟수]
           rows:
@@ -374,6 +416,12 @@ questions:
             as: code
             text: '`add`는 이미 있으면 false를 돌려줘요. 반복은 한 겹이고, 안의 확인은 평균 O(1)이라 전체가 O(n)이에요.'
       - p: '코드 pairLoop(O(n²))와 이 코드(O(n))를 같은 이메일 배열로 돌려 걸린 시간을 쟀어요. 중복이 없는 배열이라 둘 다 끝까지 돌아요. n이 100일 때와 10만일 때를 견줘 보세요.'
+      - code: pairInner
+        again: true
+        notes:
+          - mark: 'for (int j = i + 1; j < n; j++)'
+            as: code
+            text: '바깥 반복이 한 번 돌 때마다 안쪽 반복이 남은 만큼 돌아요. 비교가 n(n-1)/2번이라 O(n²)이에요.'
       - ci:
           key: timing
           label: 실제로 걸린 시간 보기

@@ -12,6 +12,7 @@ prerequisites:
 assume: 'TCP 연결 위로 HTTP 요청이 글로 간다는 것(HTTP 요청과 응답 레슨), 연결을 맺는 데 왕복이 든다는 것(TCP와 UDP 레슨). 자바 21의 TLS(JSSE). 암호의 수학은 다루지 않고, 무엇을 지키는지와 순서를 다뤄요. TLS의 메시지는 자바 코드에 보이지 않아서 RFC 8446을 근거로 적어요.'
 example: '로그인 요청 `POST /login`(비밀번호가 든 본문)을 HTTP와 HTTPS로 보내기. 테스트에서는 클라이언트와 서버 사이에 오가는 바이트를 엿보는 중계기를 두고, keytool로 만든 인증서로 TLS 서버를 띄워요.'
 intro:
+  - '주고받는 내용을 중간에서 엿보거나 바꾸지 못하게 지키는 HTTPS와, 그 바탕인 TLS(Transport Layer Security)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '카페 와이파이에서 로그인하면 같은 와이파이에 있는 사람이 비밀번호를 볼 수 있을까요? HTTP라면 볼 수 있어요. 요즘 브라우저가 HTTP 사이트에 "안전하지 않음"을 띄우는 이유예요.'
   - '스프링 개발자는 HTTPS를 직접 구현하지 않지만 자주 만나요. 외부 API를 부르다 `SSLHandshakeException: PKIX path building failed`를 보거나, 로드 밸런서 뒤의 서버가 `http://`로 리다이렉트해서 로그인이 깨지는 일이 그래요. 면접에서는 "HTTPS는 어떻게 안전한가요", "TLS handshake를 설명해 주세요"를 물어요.'
   - '이 레슨에서는 중계기로 HTTP와 HTTPS의 바이트를 엿봐서 무엇이 보이는지 비교하고, 직접 만든 인증서로 TLS 서버를 띄워 클라이언트가 어떤 경우에 연결을 거부하는지 확인해요.'
@@ -40,6 +41,12 @@ codes:
     Content-Type: application/json
 
     {"user":"kim","password":"s3cret!"}
+  loginPassword: |-
+    POST /login HTTP/1.1
+    Host: localhost
+    Content-Type: application/json
+
+    {"user":"kim","password":"[[s3cret!]]"}
   sniffRun: |-
     // 클라이언트 → [중계기] → 서버
     // 중계기는 지나가는 바이트를 기록한다
@@ -78,6 +85,12 @@ codes:
     HttpClient client = HttpClient
         .newBuilder().sslContext(ctx)
         .build();
+  trustStore: |-
+    KeyStore ts = KeyStore.getInstance(
+        "PKCS12");
+    ts.load(null, null);
+    ts.[[setCertificateEntry]]("shop",
+        shopCert);
   bootSsl: |-
     server:
       port: 8443
@@ -159,6 +172,12 @@ questions:
           - '**바꾸기(변조):** 지나가는 글을 고쳐요. 송금 계좌를 바꾸거나 응답에 광고 스크립트를 끼워 넣어요.'
           - '**흉내 내기(사칭):** 서버인 척 대신 답해요. 가짜 로그인 화면을 줘요.'
       - p: 정말 보이는지 확인해 봤어요. 클라이언트와 서버 사이에 지나가는 바이트를 기록하는 중계기를 두고, 처음 예측한 로그인 요청을 HTTP와 HTTPS로 보냈어요.
+      - code: loginPassword
+        again: true
+        notes:
+          - mark: s3cret!
+            as: str
+            text: '중계기의 기록에서 찾을 비밀번호예요.'
       - ci:
           key: sniff
           label: 중계기가 본 바이트 보기
@@ -436,6 +455,12 @@ practice:
           as: code
           text: 질문 3의 세 가지 확인을 모두 건너뛰어요.
     - p: '에러는 사라지지만 질문 1의 **인증**을 끈 거예요. 이제 누가 그 API인 척해도 연결해요. 사내 CA가 발급한 인증서라면, 그 **CA의 인증서를 신뢰 저장소에 넣어요**(위 질문 3의 `trustClient`처럼, 또는 JVM의 `cacerts`에). 그러면 그 CA가 발급한 인증서만 믿고 나머지 확인은 그대로 해요.'
+    - code: trustStore
+      again: true
+      notes:
+        - mark: setCertificateEntry
+          as: code
+          text: '믿을 인증서를 신뢰 저장소에 넣어요. 사내 CA라면 그 CA의 인증서를 넣어요. 확인은 끄지 않아요.'
     - muted: '근거: [자바 JSSE 문서](link:jsse), [스프링 부트 문서의 프록시 뒤에서 쓰기](link:bootProxy). 인증서 확인의 결과와 forward-headers-strategy는 테스트로 확인했어요.'
 interview:
   question: HTTPS는 어떻게 안전한가요? TLS handshake를 설명해 주세요

@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5. 컨트롤러, 서비스, 리포지토리로 나누는 계층형 구조(계층형 아키텍처 레슨). 규칙을 엔티티에 두는 도메인 모델(도메인 모델과 트랜잭션 스크립트 레슨). 인터페이스에 기대고 구현을 주입받는 것(의존 역전 원칙 레슨).'
 example: '주문하기 유스케이스. 주문을 만들고, 결제를 요청하고, 저장한다. 결제는 처음엔 가짜, 나중엔 HTTP로 부르는 PG이고, 주문하기는 웹 컨트롤러와 배치가 함께 부른다.'
 intro:
+  - '업무 규칙을 가운데 두고, DB나 외부 API 같은 바깥 기술은 갈아 끼울 수 있게 떼어 놓는 코드 구조, 헥사고날 아키텍처를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - 'PG사를 바꾸기로 했는데 결제 API 호출 코드가 주문 서비스, 환불 서비스, 정산 배치 곳곳에 흩어져 있어요. 주문 서비스의 테스트도 진짜 PG를 불러야 돌아가서 느리고 자주 깨져요.'
   - '헥사고날 아키텍처는 업무 규칙(도메인)을 가운데 두고, DB, 웹, 외부 API 같은 바깥 기술은 모두 도메인이 정한 인터페이스(포트) 뒤의 구현(어댑터)으로 둬요. 경력 면접에서 "헥사고날, 클린 아키텍처를 써 봤나요, 계층형과 무엇이 다른가요"를 물어요.'
   - '이 레슨에서는 주문하기 유스케이스에 결제 어댑터를 가짜에서 HTTP로 바꿔 끼우고, 웹과 배치가 같은 유스케이스를 부르고, 도메인 클래스 파일이 바깥 기술을 하나도 참조하지 않는 것을 확인해요.'
@@ -53,6 +54,12 @@ codes:
     interface PlaceOrder {
       Order place(String orderId,
           long amount);
+    }
+  storePort: |-
+    // 나가는 포트 (도메인이 정함)
+    interface OrderStore {
+      void [[save]](Order order);
+      Order [[find]](String id);
     }
   service: |-
     class PlaceOrderService
@@ -231,6 +238,12 @@ questions:
       - code: layeredDep
       - p: '계층형에서 `OrderRepository extends JpaRepository<Order, Long>`를 쓰면, 서비스는 `findById`, `saveAll`, `Page` 같은 JPA의 말과 타입에 묶여요. 인터페이스가 데이터 접근 계층의 것이기 때문이에요.'
       - p: '헥사고날은 포트를 **도메인이** 자기가 필요한 말로 정해요(`OrderStore.save`, `find`). JPA는 그 포트를 구현하는 어댑터 안으로 들어가고, 화살표는 어댑터에서 도메인 쪽을 향해요. [의존 역전 원칙과 의존성 주입](lesson:dip-di)을 층 전체에 적용한 모양이에요.'
+      - code: storePort
+        again: true
+        notes:
+          - mark: save
+            as: code
+            text: '`save`와 `find`는 도메인이 필요한 말로 정했어요. `findById`나 `Page` 같은 JPA의 말과 타입이 없어요.'
       - widget:
           kind: compare
           layout: [selector, sides, verdict]

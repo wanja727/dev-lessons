@@ -12,6 +12,7 @@ prerequisites:
 assume: '자바 21. 인터페이스에 기대고 밖에서 받는 것(의존 역전 원칙과 의존성 주입 레슨), 람다와 함수형 인터페이스(람다와 함수형 인터페이스 레슨), 상수마다 다른 동작을 갖는 enum(enum 레슨).'
 example: '쇼핑몰의 배송비 계산. 기본 배송비(5만 원 이상 무료, 아니면 3000원), 무료 배송 이벤트(항상 0원), 묶음 배송(상자 하나에 3000원) 세 가지를 바꿔 끼워요. 실무 구역에서는 배송비 정책들을 스프링 빈으로 만들고 이름으로 골라요.'
 intro:
+  - '같은 일을 하는 여러 방법을 바꿔 끼울 수 있게 따로 빼 두는 전략 패턴을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '배송비 계산 메서드에 `if (event) ... else if (bundle) ...`가 쌓여 가요. 이벤트가 하나 생길 때마다 이 메서드를 열고, 지난 이벤트를 지울 때도 열어요. 연말 이벤트 기간에만 계산 방식을 바꿔야 해서 배포 시각에 맞춰 코드를 올린 적도 있어요.'
   - '전략 패턴은 이렇게 "같은 일을 하는 여러 방법"을 인터페이스 뒤로 빼서 갈아 끼우는 패턴이에요. 자바 개발자는 이미 매일 써요. `list.sort(comparator)`에 넘기는 `Comparator`가 전략이고, 스프링이 구현 여럿을 `Map`으로 넣어 주는 것도 이 패턴을 쓰기 위해서예요.'
   - '이 레슨에서는 배송비 코드를 `if`로 쓴 판과 전략으로 쓴 판에 새 정책을 더해 고칠 파일을 비교하고, 같은 전략을 클래스, 람다, enum으로 쓸 때 무엇이 다른지 확인해요.'
@@ -183,6 +184,17 @@ codes:
       }
       return basicFee.fee(total, boxes);
     }
+  selectorGet: |-
+    int fee(String mode, int total,
+            int boxes) {
+      ShippingFeePolicy p =
+          [[policies.get(mode)]];
+      if (p == null) {
+        throw new IllegalArgumentException(
+            "없는 정책: " + mode);
+      }
+      return p.fee(total, boxes);
+    }
 predict:
   title: 정책을 바꾸면 결제 금액은?
   text: '`Checkout`을 기본 배송비 정책(5만 원 이상 무료, 아니면 3000원)으로 만들고 주문 3만 원(상자 2개)을 결제해요. 그다음 `change(new FreeFee())`로 정책을 바꾸고 같은 주문을 다시 결제해요. 두 결제 금액은 얼마일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
@@ -217,6 +229,7 @@ questions:
       - code: strategy
       - p: '결제하는 `Checkout`은 그 인터페이스만 들고 있다가 계산을 맡겨요.'
       - code: contextMark
+        again: true
         notes:
           - mark: ShippingFeePolicy policy
             as: code
@@ -428,6 +441,12 @@ practice:
     - h3: '흔한 실수: 빈으로 만들고도 if로 고른다'
     - code: springBad
     - p: '정책을 빈으로 만들었지만 고르는 코드가 다시 `if`예요. 정책이 늘 때마다 이 메서드를 고쳐야 해서, 질문 2에서 얻은 것을 잃어요. 고친 코드는 위의 `FeeSelector`처럼 맵에서 꺼내는 거예요.'
+    - code: selectorGet
+      again: true
+      notes:
+        - mark: policies.get(mode)
+          as: code
+          text: '고친 코드예요. 이름으로 맵에서 꺼내서, 정책이 늘어도 이 메서드는 그대로예요.'
     - muted: '`List<ShippingFeePolicy>`로 받으면 모든 구현이 들어와요. 각 정책이 `supports(mode)`를 가지면 목록을 돌며 고를 수 있어요. 단일 책임과 개방 폐쇄 원칙 레슨의 코드 C가 이 모양이에요.'
     - more:
         summary: 전략 빈에 필드로 상태를 두면 안 되나요?

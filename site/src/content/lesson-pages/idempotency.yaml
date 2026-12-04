@@ -12,6 +12,7 @@ prerequisites:
 assume: '스프링 부트 3.5, 스프링 데이터 JPA, PostgreSQL 16. HTTP 메서드의 안전과 멱등의 정의(REST API 설계 레슨). `@Transactional` 메서드가 끝날 때 커밋된다는 것(@Transactional 동작 원리 레슨). 유니크 제약은 키와 제약 조건 레슨에서 다뤄요.'
 example: '주문 결제 API `POST /payments`. 클라이언트가 결제 요청을 보냈는데 응답을 받기 전에 연결이 끊겨 같은 요청을 다시 보낸다. 결제가 두 번 저장되는지 본다.'
 intro:
+  - '같은 요청이 두 번 와도 한 번 처리한 것과 결과가 같게 만드는 성질, 멱등성과 중복 요청을 막는 방법을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '고객이 결제 버튼을 눌렀는데 화면이 멈춰서 한 번 더 눌렀어요. 카드 내역에 같은 금액이 두 번 찍혔어요. 서버 로그를 보면 첫 요청도 성공했어요. 응답만 고객에게 닿지 못했을 뿐이에요.'
   - '네트워크는 응답을 잃을 수 있고, 클라이언트와 게이트웨이와 메시지 큐는 실패하면 다시 보내요. 그래서 스프링 개발자는 "같은 요청이 두 번 오면 어떻게 되나"를 API마다 정해야 해요. 결제, 주문, 포인트 적립처럼 두 번 되면 안 되는 일에서 면접관이 꼭 묻는 질문이에요.'
   - '이 레슨에서는 실제 PostgreSQL에서 같은 결제 요청을 두 번, 그리고 동시에 열 번 보내요. "먼저 조회하고 없으면 저장"이 왜 뚫리는지 보고, 멱등 키와 유니크 제약으로 한 건만 남는 것을 확인해요.'
@@ -108,6 +109,21 @@ codes:
           throw new IllegalStateException();
         }
         return first;
+      }
+    }
+  idempotentFix: |-
+    // @Transactional을 붙이지 않는다
+    Payment pay(String key, long orderId,
+        long amount) {
+      try {
+        return [[repo.saveAndFlush(]]
+            new Payment(key, orderId, amount));
+      } catch (
+          DataIntegrityViolationException e) {
+        Payment first =
+            repo.findByIdempotencyKey(key)
+                .orElseThrow();
+        ...
       }
     }
   businessKey: |-
@@ -279,6 +295,7 @@ questions:
     body:
       - p: '저장하기 전에 같은 키의 결제가 있는지 먼저 보는 코드예요. 클라이언트가 요청마다 붙여 보내는 **멱등 키**(자세히는 질문 3)로 같은 요청인지 알아봐요.'
       - code: predictMark
+        again: true
         notes:
           - mark: 'if (repo.existsByIdempotencyKey(key)) {'
             as: code
@@ -430,6 +447,12 @@ practice:
         code: sameTxRun
     - p: '두 가지가 막았어요. 하나, 저장에 실패한 엔티티가 영속성 컨텍스트에 남아 있어서, 조회 전에 하는 flush에서 Hibernate가 `AssertionFailure`를 던졌어요("flushed after an exception occurs"). 둘, 리포지토리가 던진 예외가 이미 트랜잭션을 롤백 전용으로 표시해서, 예외를 다 잡았는데도 커밋할 때 `UnexpectedRollbackException`이 났어요. DB 쪽에서도 PostgreSQL은 오류가 난 트랜잭션의 다음 SQL을 받지 않아요. 어느 쪽이든 처음 결과를 돌려주지 못해요.'
     - p: '고친 코드는 질문 3의 모양이에요. 서비스 메서드에는 트랜잭션을 걸지 않고, `saveAndFlush`가 **자기 트랜잭션**에서 INSERT하게 해요(스프링 데이터 JPA의 리포지토리 메서드는 각자 트랜잭션을 열어요). 실패하면 그 트랜잭션만 롤백되고, 바깥에서 잡아 새 트랜잭션으로 조회해요. 결제와 함께 다른 저장을 묶어야 하면 저장 부분만 `TransactionTemplate`이나 `@Transactional(propagation = REQUIRES_NEW)`로 떼어 내요.'
+    - code: idempotentFix
+      again: true
+      notes:
+        - mark: repo.saveAndFlush(
+          as: code
+          text: '메서드에 트랜잭션이 없어서, 이 저장은 리포지토리가 연 자기 트랜잭션에서 끝나요. 실패해도 그 트랜잭션만 롤백돼요.'
     - h3: save와 saveAndFlush
     - p: 'JPA의 `save`는 INSERT를 커밋할 때까지 미룰 수 있어요. 그러면 유니크 위반이 `try` 블록 안이 아니라 메서드가 끝난 뒤 커밋할 때 나서 잡을 수 없어요. 그 자리에서 INSERT를 보내는 `saveAndFlush`를 써요. 스프링은 DB 예외를 `DataIntegrityViolationException` 같은 자기 예외로 바꿔 줘서 어느 DB든 같은 예외를 잡아요([스프링 문서](link:dao)).'
 interview:

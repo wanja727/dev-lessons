@@ -13,6 +13,7 @@ prerequisites:
 assume: '스프링 부트 3.5, 깃허브 액션. 브랜치와 PR(Git 브랜치와 병합 레슨), 이미지와 컨테이너(도커와 컨테이너 레슨), 테스트를 자동으로 돌릴 수 있다는 것(통합 테스트와 Testcontainers 레슨). 로드 밸런서는 질문 3에서 한 문장으로 설명해요.'
 example: '주문 서버 `order-api`. 서버 두 대가 로드 밸런서 뒤에 있고, `main`에 합치면 깃허브 액션이 테스트하고 이미지를 만들어 배포해요. 이 저장소 자신의 `.github/workflows`도 예로 써요.'
 intro:
+  - '코드를 합칠 때마다 테스트와 배포를 기계가 대신 돌리는 CI/CD(Continuous Integration/Continuous Delivery)와, 서비스를 멈추지 않고 새 버전으로 바꾸는 무중단 배포를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '금요일 오후에 배포하려고 서버에 접속해 `git pull`, 빌드, 재시작을 손으로 하다가 빌드가 깨진 걸 늦게 알았어요. 서버를 재시작하는 30초 동안 결제 요청이 502로 실패했고요. 사람 손으로 하는 배포는 빠뜨리고, 멈추고, 되돌리기 어려워요.'
   - 'CI/CD는 코드를 합칠 때마다 빌드와 테스트를 자동으로 돌리고(CI), 통과한 것을 자동으로 배포하는 것(CD)이에요. 백엔드 개발자는 워크플로 파일을 쓰고, 테스트가 실패하면 합치지 않고, 배포하는 동안에도 요청이 끊기지 않게 서버를 바꾸는 방법을 골라요. 스프링 서버가 처리하던 요청을 마치고 꺼지게 하는 설정도 개발자 몫이에요.'
   - '이 레슨에서는 이 저장소의 실제 워크플로를 읽고, 스프링 부트 서버를 처리 중인 요청이 있는 채로 꺼 보며 "그냥 끄기"와 "우아하게 끄기"의 차이를 실제로 돌려서 확인해요. 배포 방식 자체는 도구마다 달라서 공식 문서를 근거로 설명해요.'
@@ -90,6 +91,13 @@ codes:
               distribution: temurin
               java-version: '21'
           - run: gradle test --no-daemon
+  verifyPaths: |-
+    on:
+      push:
+        branches: [main]
+        [[paths]]: ["verification/**"]
+      pull_request:
+        paths: ["verification/**"]
   pages: |-
     jobs:
       build:
@@ -202,6 +210,12 @@ questions:
           - '**`runs-on`**은 실행기예요. 깃허브가 매번 **새로 만든 깨끗한 가상 머신**을 빌려줘요([워크플로 문법](link:ghSyntax)).'
       - p: '깨끗한 실행기가 중요해요. 내 PC에만 있는 파일, 내 PC의 JDK 버전, 지난번 빌드가 남긴 결과물에 기댄 코드는 실행기에서 실패해요. "제 PC에서는 되는데요"가 합치기 전에 드러나요. 이 저장소의 Testcontainers 테스트도 실행기에 도커가 있어서 그대로 돌아요.'
       - p: 'PR을 열면 CI 결과가 PR에 붙어요. 브랜치 보호 규칙으로 "CI가 통과해야 합칠 수 있다"를 걸면 깨진 코드는 `main`에 들어가지 못해요.'
+      - code: verifyPaths
+        again: true
+        notes:
+          - mark: paths
+            as: code
+            text: '어느 파일이 바뀌었을 때 도는지 정하는 칸이에요.'
       - quiz:
           q: '코드 verify의 워크플로는 `docs/roadmap.md`만 고친 push에서 돌까요?'
           options:
@@ -250,6 +264,8 @@ questions:
       - p: '검증 서버에서 확인한 이미지와 운영에 올라간 이미지는 **같아야** 해요. 환경마다 이미지를 따로 빌드하면 검증한 것과 다른 것이 운영에 가요. 환경마다 다른 DB 주소 같은 값은 이미지에 넣지 않고, 도커와 컨테이너 레슨에서 본 대로 환경 변수로 넘겨요.'
       - p: '비밀번호와 토큰은 워크플로 파일에 쓰지 않아요. 저장소 설정의 **시크릿**에 두고 `secrets.이름`으로 읽어요. 이 저장소의 문제 워크플로가 이렇게 토큰을 읽어요.'
       - code: secret
+      - code: pages
+        again: true
       - quiz:
           q: '코드 pages에서 `build` 잡의 테스트가 실패하면 `deploy` 잡은 어떻게 될까요?'
           options:
@@ -521,6 +537,12 @@ practice:
     - p: '`docker kill`은 SIGKILL을 보내서 우아한 종료가 돌 틈이 없어요. 처리 중인 결제가 질문 4의 immediate처럼 끊겨요. `server.shutdown=immediate`로 두는 것도 같아요.'
     - code: stopGood
     - p: '`docker stop`은 SIGTERM을 보내고 기다렸다가, 그래도 안 꺼지면 SIGKILL을 보내요. 기다리는 시간의 기본값은 **10초**예요([도커 문서](link:dockerStop)). 스프링 쪽 한도(30초)보다 짧으면 스프링이 요청을 기다리는 도중에 SIGKILL이 와요. 그래서 `--time`(또는 쿠버네티스의 종료 유예 시간)을 스프링의 한도보다 길게 맞춰요. 도커 쪽 동작은 문서가 근거이고, 스프링 쪽은 질문 4의 테스트가 근거예요.'
+    - code: graceful
+      again: true
+      notes:
+        - mark: 'timeout-per-shutdown-phase: 30s'
+          as: code
+          text: '스프링 쪽 한도예요. `docker stop --time`은 이보다 길게 줘요.'
     - h3: '흔한 실수: 열 이름을 한 번에 바꾼다'
     - p: '마이그레이션 파일 하나에 `ALTER TABLE ... RENAME COLUMN`을 넣고 새 코드와 함께 롤링 배포하면, 바꾸는 동안 옛 서버의 쿼리가 실패해요. 질문 5의 늘리고, 옮기고, 줄이기로 세 번의 배포에 나눠요.'
 interview:

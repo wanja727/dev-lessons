@@ -11,6 +11,7 @@ prerequisites:
 assume: '스프링 부트 3.5, Testcontainers 1.21, PostgreSQL 16, H2 2.3. `@SpringBootTest`와 `@DataJpaTest`, 테스트의 트랜잭션 롤백(스프링 테스트 레슨). 도커가 이미지로 컨테이너를 띄운다는 것은 한 문장으로 설명하고, 자세한 것은 도커와 컨테이너 레슨에서 다뤄요.'
 example: '상품 재고 테이블. 운영 DB는 PostgreSQL이고, 재고를 넣을 때 같은 상품이 있으면 수량만 더하는 `INSERT ... ON CONFLICT` 쿼리를 써요. 이 쿼리를 H2로 테스트할 때와 PostgreSQL 컨테이너로 테스트할 때를 비교해요.'
 intro:
+  - '운영과 같은 DB를 테스트에 붙여 여러 부품을 함께 확인하는 통합 테스트와, 그 DB를 테스트 코드에서 도커로 띄워 주는 Testcontainers를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '테스트는 다 초록색이었는데 배포하자마자 쿼리 오류가 나요. 테스트는 H2라는 메모리 DB에서 돌았고, 운영은 PostgreSQL이었어요. 테스트가 확인한 것은 운영과 다른 DB였던 거예요.'
   - '스프링 개발자는 리포지토리와 쿼리를 진짜 DB로 확인해야 마음 놓고 배포할 수 있어요. Testcontainers는 테스트가 시작할 때 도커로 운영과 같은 DB를 띄우고, 끝나면 지워요. 컨테이너를 언제 띄우고 몇 번 띄울지, 테스트끼리 데이터를 어떻게 나눌지는 개발자가 정해야 해요.'
   - '이 레슨에서는 같은 쿼리를 H2와 PostgreSQL 컨테이너에서 돌려 결과를 비교하고, 컨테이너가 어떤 포트로 붙는지, 몇 번 뜨는지, 데이터가 다음 테스트로 새는지를 실제로 돌려서 확인해요.'
@@ -94,6 +95,22 @@ codes:
             "postgres:16-alpine");
       }
     }
+  containerBean: |-
+    @TestConfiguration(proxyBeanMethods = false)
+    class PostgresContainerConfig {
+      [[@Bean]]
+      @ServiceConnection
+      PostgreSQLContainer<?> postgres() {
+        return new PostgreSQLContainer<>(
+            "postgres:16-alpine");
+      }
+    }
+  useConfigImport: |-
+    @DataJpaTest
+    @AutoConfigureTestDatabase(
+        replace = Replace.NONE)
+    [[@Import(PostgresContainerConfig.class)]]
+    class StockRepositoryTest { ... }
   useConfig: |-
     @DataJpaTest
     @AutoConfigureTestDatabase(
@@ -354,6 +371,13 @@ questions:
       - h3: 여러 클래스가 하나를 같이 쓰기
       - ul:
           - '**스프링 빈으로 두기.** 질문 2의 `PostgresContainerConfig`처럼 컨테이너를 빈으로 두면 컨텍스트와 같이 뜨고 닫혀요. 스프링 테스트 레슨에서 본 **컨텍스트 캐시** 덕분에, 설정이 같은 테스트 클래스는 컨텍스트와 그 안의 컨테이너를 함께 다시 써요. 이 저장소의 레슨 테스트들이 이렇게 해요.'
+      - code: containerBean
+        again: true
+        notes:
+          - mark: '@Bean'
+            as: anno
+            text: '컨테이너가 빈이라 컨텍스트와 함께 뜨고 닫혀요. 컨텍스트를 다시 쓰면 컨테이너도 함께 다시 써요.'
+      - ul:
           - '**싱글톤 컨테이너.** 부모 클래스의 static 블록에서 `start()`만 하고 멈추지 않아요. 그 클래스를 상속한 모든 테스트가 JVM이 끝날 때까지 컨테이너 하나를 써요. 끝나면 Ryuk가 지워요([Testcontainers 문서](link:tcManual)).'
       - code: singleton
       - quiz:
@@ -397,6 +421,8 @@ questions:
             - ['테스트마다 비우기', '`@AfterEach`에서 `TRUNCATE`하거나 `@Sql`로 지우는 SQL을 돌려요. 커밋까지 운영처럼 돌아요', '테이블이 많으면 느려지고, 비울 테이블을 챙겨야 해요']
             - ['겹치지 않는 키', '테스트마다 다른 상품 id, 이메일을 써서 서로 보지 않아요', '"전체 몇 건" 같은 테스트에는 쓸 수 없어요']
       - p: '코드 leak을 둘째 방법으로 고쳤어요. 테스트가 끝날 때마다 테이블을 비워요.'
+      - code: leak
+        again: true
       - code: truncate
       - p: '실제 결과의 셋째 줄이에요. 넣는 테스트가 먼저 돌아도 끝나면 비워지니, 순서와 상관없이 통과해요. 스프링에서는 지우는 SQL 파일을 `@Sql`로 걸어도 돼요([스프링 문서](link:sql)).'
       - code: sqlAnnotation
@@ -419,6 +445,12 @@ practice:
     - 'CI에서 돌리려면 실행기에 도커가 있어야 한다. 깃허브 액션의 `ubuntu-latest`에는 도커가 있어 이 저장소의 `Verify lessons`가 그대로 돈다. 로컬에서는 도커 데스크톱을 켜 둔다'
   body:
     - p: '이 저장소의 레슨 테스트는 질문 2의 설정(`PostgresContainerConfig`)을 `@Import`해서 써요. 스프링 테스트 레슨의 테스트도 그랬어요. 설정이 같으니 컨텍스트와 컨테이너를 테스트 클래스들이 함께 써요.'
+    - code: useConfigImport
+      again: true
+      notes:
+        - mark: '@Import(PostgresContainerConfig.class)'
+          as: anno
+          text: '질문 2의 컨테이너 설정을 가져와요. 테스트 클래스마다 이 줄이 같아야 컨텍스트를 함께 써요.'
     - h3: '흔한 실수: 이미지 태그를 latest로 둔다'
     - code: latest
       notes:
@@ -428,6 +460,12 @@ practice:
     - p: '`latest`는 "지금 가장 새 버전"이라 PostgreSQL 17이 나오면 어느 날부터 테스트가 17에서 돌아요. 운영은 아직 16이라면 질문 1의 문제가 버전 사이에서 다시 생겨요. 고친 코드는 운영과 같은 버전으로 고정하는 거예요: `postgres:16-alpine`. 운영 DB를 올릴 때 이 태그도 함께 올려요([Testcontainers 문서](link:tcJunit)).'
     - h3: '흔한 실수: 인스턴스 필드의 @Container'
     - p: '질문 3의 실제 출력처럼 테스트 메서드마다 컨테이너가 떠서 느려져요. static 필드로 바꾸거나 스프링 빈으로 둬요.'
+    - code: shared
+      again: true
+      notes:
+        - mark: static
+          as: code
+          text: '고친 코드예요. 클래스에 하나라서 컨테이너가 한 번만 떠요.'
     - h3: DB 말고도 띄워요
     - p: 'Redis, Kafka처럼 테스트에 필요한 다른 서버도 같은 방식으로 띄워요. 이 저장소의 Redis와 Kafka 레슨 테스트가 그렇게 해요.'
     - code: redis

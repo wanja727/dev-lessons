@@ -12,6 +12,7 @@ prerequisites:
 assume: 'PostgreSQL 16. 읽고 계산해서 쓰면 READ COMMITTED에서 갱신 손실이 생긴다는 것(격리 수준 레슨). 스프링의 `@Transactional`. JPA는 몰라도 되고, 실무 구역에서 처음 보는 사람도 읽히게 써요.'
 example: '상품 재고 테이블 `stock(product_id, quantity, version)`. 재고 100에서 주문 요청 여러 개가 동시에 재고를 빼요. 락 없이, 낙관적 락으로, 비관적 락으로 같은 일을 시켜 남은 재고를 봐요.'
 intro:
+  - '여러 요청이 같은 데이터를 동시에 고칠 때 한쪽의 수정이 사라지지 않게 막는 두 방법, 낙관적 락과 비관적 락을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '재고가 100개인 상품에 주문 두 건이 동시에 들어와 10개씩 빼 갔어요. 남은 재고는 80개여야 하는데 90개예요. 두 요청이 같은 100을 읽고 각자 90을 썼기 때문이에요. 이 상품은 결국 실제보다 많이 팔려요.'
   - '할인 계산이나 외부 결제 결과처럼 앱에서 계산한 값을 써야 하면 `quantity = quantity - 10` 같은 원자적 UPDATE로 바꿀 수 없어요. 이때 스프링 개발자가 고르는 것이 낙관적 락과 비관적 락이에요. JPA에서는 `@Version`이나 `@Lock` 하나로 켜지만, 고른 쪽에 따라 실패하는 모양과 기다리는 모양이 완전히 달라요.'
   - '이 레슨에서는 PostgreSQL에서 두 트랜잭션의 순서를 맞춰 갱신 손실을 재현하고, 버전 열과 `SELECT ... FOR UPDATE`가 각각 그것을 어떻게 막는지 실제로 확인해요. 동시에 요청 50개를 보내 남은 재고가 맞는지도 봐요.'
@@ -409,7 +410,17 @@ practice:
         key: optimistic-jpa
         label: 하이버네이트가 보낸 SQL과 충돌한 쪽의 예외
         source: LockingLessonTest.optimisticJpa
-    - p: '질문 2에서 손으로 쓴 SQL과 같은 모양이에요. 스프링은 충돌을 `ObjectOptimisticLockingFailureException`으로 바꿔 던져요.'
+    - p: '질문 2에서 손으로 쓴 SQL과 같은 모양이에요.'
+    - code: optimistic
+      again: true
+      notes:
+        - mark: version = version + 1
+          as: code
+          text: '하이버네이트도 고칠 때마다 버전을 올려요.'
+        - mark: and version = 7
+          as: code
+          text: '하이버네이트도 읽은 버전을 조건에 넣어요.'
+    - p: '스프링은 충돌을 `ObjectOptimisticLockingFailureException`으로 바꿔 던져요.'
     - h3: 비관적 락은 @Lock
     - code: lock
       notes:
