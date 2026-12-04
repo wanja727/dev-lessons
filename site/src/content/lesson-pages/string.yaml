@@ -97,8 +97,8 @@ codes:
   loopRun: |-
     // 같은 ids로 두 메서드를 돌려
     // 걸린 시간을 잰다
-    withPlus(ids);     // 코드 loop
-    withBuilder(ids);  // 코드 builder
+    withPlus(ids);     // += 로 누적
+    withBuilder(ids);  // StringBuilder
   controllerBad: |-
     @GetMapping("/orders")
     List<Order> orders(

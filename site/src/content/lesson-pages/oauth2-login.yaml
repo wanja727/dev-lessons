@@ -38,20 +38,6 @@ covers:
   - {topic: '우리 서비스가 인가 서버가 되는 일(Spring Authorization Server)', where: '다루지 않음: 백엔드 신입이 만들 일이 드물어 로드맵에 두지 않는다'}
   - {topic: '클라이언트 자격 증명 방식(서버끼리 부르는 OAuth)', where: '질문 1의 더 알아보기'}
 codes:
-  authorize: |-
-    HTTP/1.1 302
-    Location: https://auth.kakao.com
-      /oauth/authorize
-      ?response_type=[[code]]
-      &client_id=shop
-      &redirect_uri=https://shop.com
-        /login/oauth2/code/kakao
-      &scope=profile
-      &state=[[x7Kp2]]
-  callback: |-
-    GET /login/oauth2/code/kakao
-        ?code=[[Sp1xlOBe]]&state=x7Kp2
-    Host: shop.com
   tokenRequest: |-
     POST /oauth/token
     Host: auth.kakao.com
@@ -214,9 +200,9 @@ questions:
       lead: '우리 서버가 브라우저를 인가 서버로 보내고, 사용자가 거기서 로그인하고 동의하면, 인가 서버가 코드를 붙여 브라우저를 우리 서버로 돌려보내요. 우리 서버는 그 코드를 인가 서버에 직접 보내 토큰으로 바꿔요.'
       sub: 'state 값을 보냈다가 돌아올 때 같은지 확인해서, 우리가 시작한 흐름으로 돌아온 것인지 봐요.'
     says:
-      - '1단계: kim이 "카카오로 로그인"을 누르면 쇼핑몰 서버는 302로 브라우저를 인가 서버로 보낸다(코드 authorize). response_type=code, client_id, redirect_uri, scope, state를 쿼리로 붙인다'
+      - '1단계: kim이 "카카오로 로그인"을 누르면 쇼핑몰 서버는 302로 브라우저를 인가 서버로 보낸다. response_type=code, client_id, redirect_uri, scope, state를 쿼리로 붙인다'
       - '2단계: kim은 카카오 화면에서 카카오 비밀번호로 로그인하고 동의한다. 쇼핑몰은 이 화면을 보지 못한다'
-      - '3단계: 인가 서버는 302로 브라우저를 redirect_uri로 돌려보낸다. 주소에 code와 state가 붙는다(코드 callback)'
+      - '3단계: 인가 서버는 302로 브라우저를 redirect_uri로 돌려보낸다. 주소에 code와 state가 붙는다'
       - '4단계: 쇼핑몰 서버는 state가 1단계에서 세션에 넣어 둔 값과 같은지 확인한다. 다르면 멈춘다. 공격자가 자기 코드를 kim의 브라우저로 보내 kim을 공격자 계정으로 로그인시키는 일을 막는다'
       - '5단계: 쇼핑몰 서버가 인가 서버에 코드와 client_secret을 보내 토큰을 받는다(코드 tokenRequest, tokenResponse). 6단계: 액세스 토큰을 `Authorization: Bearer`에 실어 사용자 정보 API를 부른다'
       - '작은 인가 서버로 흐름 전체를 돌린 기록(주고받은 주소와 응답)을 실제 출력으로 보인다'

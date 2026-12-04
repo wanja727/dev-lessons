@@ -183,7 +183,7 @@ codes:
     }
 predict:
   title: 없는 경로에는 무엇이 기록될까요?
-  text: '코드 predict의 필터와 인터셉터(`/orders/**`에 등록)를 두고, 어떤 컨트롤러에도 없는 경로 `GET /no-such-path`를 보내요. 기록에 무엇이 남을까요? 답은 질문 3에 나와요.'
+  text: '아래 코드의 필터와 인터셉터(`/orders/**`에 등록)를 두고, 어떤 컨트롤러에도 없는 경로 `GET /no-such-path`를 보내요. 기록에 무엇이 남을까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -437,7 +437,7 @@ practice:
         source: FilterInterceptorTest.oncePerRequest
     - p: '일반 `Filter`는 두 번, `OncePerRequestFilter`는 한 번이에요. 처리 시간 기록이 두 줄 남거나 추적 id가 두 번 붙는 일을 막아 줘요.'
     - h3: 로그인 검사 인터셉터
-    - p: '질문 3의 코드 annotation과 질문 2의 코드 register가 그대로 프로젝트의 모양이에요. 검사할 메서드에 `@LoginRequired`를 붙이고, 인터셉터는 `addInterceptors`에서 `/orders/**`에 걸고 공개 경로는 `excludePathPatterns`로 빼요.'
+    - p: '질문 3의 애너테이션 검사 코드와 질문 2의 인터셉터 등록 코드가 그대로 프로젝트의 모양이에요. 검사할 메서드에 `@LoginRequired`를 붙이고, 인터셉터는 `addInterceptors`에서 `/orders/**`에 걸고 공개 경로는 `excludePathPatterns`로 빼요.'
     - code: annotationLogin
       again: true
       notes:

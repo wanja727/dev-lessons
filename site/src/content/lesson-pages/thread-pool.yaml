@@ -322,7 +322,7 @@ questions:
           - '`ArrayBlockingQueue(n)`: 크기를 정한 큐'
           - '`LinkedBlockingQueue()`: 크기를 주지 않으면 제한이 없어요'
           - '`SynchronousQueue`: 담지 않고 받는 쪽에게 바로 넘겨요'
-      - callout: '**고친 모양:** 몰릴 수 있는 곳에서는 코드 predict처럼 `new ThreadPoolExecutor`에 크기를 정한 `ArrayBlockingQueue`와 거절 정책을 줘요. 넘치면 거절되어 알 수 있어요.'
+      - callout: '**고친 모양:** 몰릴 수 있는 곳에서는 처음 예측한 코드처럼 `new ThreadPoolExecutor`에 크기를 정한 `ArrayBlockingQueue`와 거절 정책을 줘요. 넘치면 거절되어 알 수 있어요.'
       - code: predictQueue
         again: true
         notes:

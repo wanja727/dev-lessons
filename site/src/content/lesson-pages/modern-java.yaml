@@ -121,8 +121,9 @@ codes:
     record Pending(String txId)
         implements PaymentResult {}
   predictRun: |-
-    // 코드 added를 적용하고
-    // chain과 switchType은 그대로 둔 채
+    // Pending을 permits에 더하고
+    // instanceof 코드와 switch 코드는
+    // 그대로 둔 채
     // 컴파일한다
   refunded: |-
     // permits는 그대로
@@ -292,7 +293,7 @@ questions:
             - ['`final`', '더는 상속하지 못해요']
             - ['`sealed ... permits ...`', '다시 정해 둔 자식만 상속해요']
             - ['`non-sealed`', '그 아래로는 누구나 상속하게 풀어요']
-      - p: '**record는 언제나 `final`**이라서 따로 쓰지 않아도 돼요. 코드 sealed의 세 record가 그래요.'
+      - p: '**record는 언제나 `final`**이라서 따로 쓰지 않아도 돼요. 앞에서 본 `PaymentResult`의 세 record가 그래요.'
       - code: sealedRecord
         again: true
         notes:

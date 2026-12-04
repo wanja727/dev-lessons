@@ -86,6 +86,10 @@ codes:
       synchronized void inc() {
         count++;
       }
+
+      synchronized int get() {
+        return count;
+      }
     }
   wrongLock: |-
     void inc() {

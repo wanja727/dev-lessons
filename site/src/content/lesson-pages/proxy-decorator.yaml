@@ -242,7 +242,7 @@ questions:
           source: ProxyDecoratorTest.wrappingDoesNotTouchCallers
       - p: '`ApiPriceService`도 그대로예요. 캐시라는 일이 따로 한 클래스에 모였어요. [상속보다 조합](lesson:composition-over-inheritance)에서 본 위임과 같은 모양인데, 다른 점은 감싸는 쪽이 **진짜와 같은 인터페이스를 구현해서 진짜 자리에 들어간다**는 거예요.'
       - quiz:
-          q: '코드 cache로 감싼 가격 서비스에 id를 1, 2, 1, 3, 2 순서로 물으면 진짜 API는 몇 번 불릴까요?'
+          q: '위의 캐시 클래스로 감싼 가격 서비스에 id를 1, 2, 1, 3, 2 순서로 물으면 진짜 API는 몇 번 불릴까요?'
           options:
             - 5번
             - 3번
@@ -341,7 +341,7 @@ questions:
             - p: '아래 코드는 바이트를 글자로 바꾸는 `InputStreamReader` 위에 버퍼를 얹는 `BufferedReader`를 겹쳐요. 모두 `Reader`라서 겹쳐 쌓을 수 있어요.'
             - code: io
       - quiz:
-          q: '코드 stack의 b(캐시가 바깥)로 같은 상품을 다섯 번 물으면 시간 로그는 몇 번 찍힐까요?'
+          q: '겹쳐 본 두 순서 가운데 b(캐시가 바깥)로 같은 상품을 다섯 번 물으면 시간 로그는 몇 번 찍힐까요?'
           options:
             - 5번
             - 1번

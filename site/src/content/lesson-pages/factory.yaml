@@ -180,7 +180,7 @@ questions:
       - h3: 둘, 매번 새 객체를 만들지 않아도 돼요
       - ci:
           key: valueof
-          label: 코드 valueOf를 돌린 결과 보기
+          label: '`valueOf`와 `new`를 비교한 결과 보기'
           source: FactoryTest.valueOfCaches
           code: valueOf
       - p: '처음에 예측한 답은 **true와 false**예요. `Integer.valueOf`는 -128부터 127까지 미리 만들어 둔 객체를 돌려줘서 두 번 불러도 같은 객체예요. 생성자 `new`는 항상 새 객체를 만들어요. 1000처럼 범위 밖이면 `valueOf`도 새 객체예요([API 문서](link:valueOf)). {{predict-result}}'

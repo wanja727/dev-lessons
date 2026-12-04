@@ -200,7 +200,7 @@ links:
   stereotype: https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
 predict:
   title: 같은 규칙을 배치에서도 쓰려면?
-  text: '코드 predict는 회원 가입을 컨트롤러 메서드 하나에 다 넣었어요. 관리자가 엑셀로 회원 100명을 한꺼번에 등록하는 배치를 만들어야 해요. 이메일 중복 확인 규칙을 다시 쓰지 않고 쓰려면 어떻게 해야 할까요? 답은 질문 1에 나와요.'
+  text: '아래 코드는 회원 가입을 컨트롤러 메서드 하나에 다 넣었어요. 관리자가 엑셀로 회원 100명을 한꺼번에 등록하는 배치를 만들어야 해요. 이메일 중복 확인 규칙을 다시 쓰지 않고 쓰려면 어떻게 해야 할까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -281,7 +281,7 @@ questions:
               - {value: jpa, label: 저장을 JPA로 바꾸기}
               - {value: rule, label: 중복 기준에 전화번호 더하기}
           sides:
-            - label: 한 클래스 (코드 predict)
+            - label: 한 클래스 (예측한 코드)
               items:
                 - {name: MemberController.join, note: 'HTTP, 규칙, SQL이 한 메서드에'}
             - label: 세 계층

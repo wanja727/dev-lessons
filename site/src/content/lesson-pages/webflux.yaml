@@ -98,7 +98,7 @@ codes:
     }
 predict:
   title: 요청 100개는 얼마나 걸릴까요?
-  text: '코드 predict를 이벤트 루프 스레드 2개로 띄우고 요청 100개를 동시에 보내요. 외부 재고 서버는 1초 걸려요. 100개가 모두 응답할 때까지 대략 얼마 걸릴까요? 답은 질문 2에 나와요.'
+  text: '아래 코드를 이벤트 루프 스레드 2개로 띄우고 요청 100개를 동시에 보내요. 외부 재고 서버는 1초 걸려요. 100개가 모두 응답할 때까지 대략 얼마 걸릴까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -268,7 +268,7 @@ practice:
         source: WebFluxLessonTest.mvcWinsWhenBothPresent
     - p: '`spring-boot-starter-web`과 `spring-boot-starter-webflux`가 함께 있으면 스프링 부트는 서블릿(MVC) 앱으로 띄워요([근거](link:bootReactive)). MVC 앱에서 `WebClient`만 쓰려고 웹플럭스 스타터를 넣는 일이 흔해서예요. 이 저장소의 테스트도 그래서 MVC 앱은 그대로이고, S16 테스트만 리액티브 앱을 직접 골라 띄워요. 이 저장소에는 톰캣도 있어서, 리액티브 앱을 띄울 때 네티 서버를 직접 골라야 했어요. 웹플럭스만 넣은 프로젝트는 네티가 기본이에요.'
     - h3: '흔한 실수: 웹플럭스 컨트롤러에서 JPA'
-    - p: '질문 3의 코드 jpa예요. 처음에는 요청이 적어 문제가 안 보이다가, 몰리는 날 이벤트 루프가 DB를 기다리며 멈추고 모든 요청이 느려져요. DB가 JPA라면 MVC를 쓰는 편이 나아요. 꼭 섞어야 하면 블로킹 호출을 `Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())`으로 옮겨요. 이벤트 루프에서 블로킹 호출이 일어나면 알려 주는 도구(BlockHound)를 테스트에 넣는 팀도 있어요.'
+    - p: '질문 3에서 본, 웹플럭스 컨트롤러가 JPA를 바로 부르는 코드예요. 처음에는 요청이 적어 문제가 안 보이다가, 몰리는 날 이벤트 루프가 DB를 기다리며 멈추고 모든 요청이 느려져요. DB가 JPA라면 MVC를 쓰는 편이 나아요. 꼭 섞어야 하면 블로킹 호출을 `Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())`으로 옮겨요. 이벤트 루프에서 블로킹 호출이 일어나면 알려 주는 도구(BlockHound)를 테스트에 넣는 팀도 있어요.'
     - code: jpa
       again: true
       notes:

@@ -129,7 +129,7 @@ links:
   restClient: https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
 predict:
   title: 롤백하면 재고도 돌아올까요?
-  text: '코드 predict에서 `stockClient`는 재고 서버를 HTTP로 불러요. 재고는 재고 서버의 DB에서 줄었어요. 그다음 `payment.approve`가 예외를 던져 주문 서버의 트랜잭션이 롤백돼요. 재고 서버의 재고는 어떻게 될까요? 답은 질문 3에 나와요.'
+  text: '아래 코드에서 `stockClient`는 재고 서버를 HTTP로 불러요. 재고는 재고 서버의 DB에서 줄었어요. 그다음 `payment.approve`가 예외를 던져 주문 서버의 트랜잭션이 롤백돼요. 재고 서버의 재고는 어떻게 될까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:

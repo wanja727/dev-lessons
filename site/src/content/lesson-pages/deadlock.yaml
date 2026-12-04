@@ -247,7 +247,7 @@ questions:
     body:
       - p: '데드락은 아래 네 조건이 **모두** 있어야 생겨요. 하나라도 없으면 생기지 않아요.'
       - table:
-          head: [조건, 뜻, 코드 predict에서]
+          head: [조건, 뜻, 예측한 코드에서]
           rows:
             - [상호 배제, '자원을 한 번에 한 스레드만 써요', '`synchronized`의 락']
             - [잡고 기다리기, '이미 하나를 가진 채 다른 것을 기다려요', '바깥 `synchronized (from)` 안에서 `to`를 기다려요']
@@ -270,7 +270,7 @@ questions:
             as: code
             text: '아래 문제에서 묻는 줄이에요. `from`의 락을 가진 채 여기서 `to`의 락을 기다려요.'
       - quiz:
-          q: '코드 predict에서 바깥 `synchronized (from)` 안에서 `synchronized (to)`를 기다리는 것은 네 조건 가운데 무엇일까요?'
+          q: '위 코드에서 바깥 `synchronized (from)` 안에서 `synchronized (to)`를 기다리는 것은 네 조건 가운데 무엇일까요?'
           options:
             - 상호 배제
             - 잡고 기다리기

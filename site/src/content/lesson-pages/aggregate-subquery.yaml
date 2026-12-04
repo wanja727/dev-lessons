@@ -222,7 +222,7 @@ questions:
           key: having
           label: WHERE와 HAVING의 실제 결과 보기
           source: AggregateSubqueryTest.whereVsHaving
-      - p: '**WHERE에는 집계 함수를 쓸 수 없어요.** WHERE를 처리할 때는 아직 묶기 전이라 합계가 없기 때문이에요. 묶은 뒤에 거르는 자리가 **HAVING**이에요. 코드 having이 kim 한 명을 돌려줬어요.'
+      - p: '**WHERE에는 집계 함수를 쓸 수 없어요.** WHERE를 처리할 때는 아직 묶기 전이라 합계가 없기 때문이에요. 묶은 뒤에 거르는 자리가 **HAVING**이에요. 아래 HAVING 쿼리가 kim 한 명을 돌려줬어요.'
       - code: having
       - h3: SQL이 처리되는 순서
       - p: 'SQL은 쓰는 순서와 처리되는 순서가 달라요. 아래 순서로 처리된다고 보면 대부분의 규칙이 풀려요.'
@@ -370,7 +370,7 @@ practice:
         - mark: findAll()
           as: code
           text: '주문 전체를 DB에서 앱으로 옮겨요. 주문이 늘수록 옮기는 행, 메모리, 시간이 함께 늘어요.'
-    - p: '주문 20만 건, 회원 1000명으로 두 방법을 비교했어요. 고친 쪽은 코드 groupBy의 SQL을 그대로 보냈어요.'
+    - p: '주문 20만 건, 회원 1000명으로 두 방법을 비교했어요. 고친 쪽은 아래 GROUP BY 쿼리를 그대로 보냈어요.'
     - code: groupBy
       again: true
     - ci:

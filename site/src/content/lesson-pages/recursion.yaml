@@ -170,7 +170,7 @@ links:
   withRecursive: https://www.postgresql.org/docs/current/queries-with.html
 predict:
   title: 끝나는 조건이 있는데도?
-  text: '코드 predict의 `sum`은 끝나는 조건(`n == 0`)을 가진 재귀예요. 기본 설정의 JVM에서 `sum(100_000)`을 부르면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '아래 코드의 `sum`은 끝나는 조건(`n == 0`)을 가진 재귀예요. 기본 설정의 JVM에서 `sum(100_000)`을 부르면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -209,7 +209,7 @@ questions:
           source: RecursionTest.countCategories
           code: countRun
       - h3: 재귀의 두 부분
-      - p: '재귀 메서드에는 늘 두 부분이 있어요. 코드 predict의 `sum`으로 보면 또렷해요.'
+      - p: '재귀 메서드에는 늘 두 부분이 있어요. 처음 예측한 코드의 `sum`으로 보면 또렷해요.'
       - code: sumParts
         again: true
         notes:

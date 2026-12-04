@@ -197,7 +197,7 @@ codes:
       * com.shop..*Service.*(..))")
 predict:
   title: 감사 로그는 몇 줄 남을까요?
-  text: '코드 predict의 두 메서드에는 같은 `@Audited`가 붙어 있고, 다른 점은 두 번째 메서드의 `final`뿐이에요. 밖에서 두 메서드를 한 번씩 부르면 감사 로그는 몇 줄 남을까요? 답은 질문 2에 나와요.'
+  text: '아래 코드의 두 메서드에는 같은 `@Audited`가 붙어 있고, 다른 점은 두 번째 메서드의 `final`뿐이에요. 밖에서 두 메서드를 한 번씩 부르면 감사 로그는 몇 줄 남을까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -292,7 +292,7 @@ questions:
             as: code
             text: '아래 문제에서 지우는 줄이에요.'
       - quiz:
-          q: '코드 aspect에서 `jp.proceed()` 줄을 지우고 `return null;`로 바꾸면 `changeLimit(1, 500)`을 불렀을 때 한도는?'
+          q: '위 코드에서 `jp.proceed()` 줄을 지우고 `return null;`로 바꾸면 `changeLimit(1, 500)`을 불렀을 때 한도는?'
           options:
             - 500으로 바뀐다
             - 바뀌지 않는다
@@ -331,7 +331,7 @@ questions:
           rows:
             - ['JDK 동적 프록시', '빈이 구현한 인터페이스를 실행 중에 구현한 객체', '인터페이스가 있어야 한다']
             - ['CGLIB 프록시', '빈의 클래스를 상속한 하위 클래스', '상속할 수 있어야 한다']
-      - p: '스프링 부트는 `spring.aop.proxy-target-class=true`가 기본이라, 인터페이스가 있어도 **CGLIB**을 써요([근거](link:bootProps)). CGLIB 프록시는 원래 클래스를 상속해 메서드를 **오버라이딩**한 하위 클래스예요. 질문 1의 코드 proxy가 그 모양이었어요.'
+      - p: '스프링 부트는 `spring.aop.proxy-target-class=true`가 기본이라, 인터페이스가 있어도 **CGLIB**을 써요([근거](link:bootProps)). CGLIB 프록시는 원래 클래스를 상속해 메서드를 **오버라이딩**한 하위 클래스예요. 질문 1에서 자바로 풀어 쓴 프록시가 그 모양이었어요.'
       - code: proxyOverride
         again: true
         notes:

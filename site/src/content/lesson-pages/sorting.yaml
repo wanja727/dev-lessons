@@ -103,7 +103,7 @@ codes:
     quick([0, 1, 2, ..., 1999]); // 정렬됨
     quick(shuffled(2000));       // 섞임
   stableRun: |-
-    // 코드 predict의 주문을 금액 순으로
+    // 예측한 주문을 금액 순으로
     orders.sort(comparingInt(Order::amount));
     quickByAmount(orders);
     // 이미 정렬된 1,000개를 세며 정렬
@@ -164,7 +164,7 @@ links:
   pgOrder: https://www.postgresql.org/docs/current/queries-order.html
 predict:
   title: 같은 금액의 주문은 어떤 순서로?
-  text: '코드 predict는 id 1~4의 주문을 금액 순으로 정렬해요. 1번과 3번은 5000원, 2번과 4번은 3000원이에요. 정렬한 뒤 id의 순서는 무엇일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '아래 코드는 id 1~4의 주문을 금액 순으로 정렬해요. 1번과 3번은 5000원, 2번과 4번은 3000원이에요. 정렬한 뒤 id의 순서는 무엇일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -434,7 +434,7 @@ questions:
             text: '"주문은 원래 금액 순으로 놓인다"를 클래스 안에 정해요. 이것이 자연 순서예요. `Collections.sort(orders)`가 기준 없이 이 순서로 정렬해요.'
       - p: '`String`은 사전 순, `Integer`는 크기 순이라는 자연 순서를 이미 가져요. 한 클래스에 자연 순서는 **하나**예요.'
       - h3: 'Comparator: 밖에서 넘기는 기준'
-      - p: '같은 주문을 관리 화면에서는 금액 순으로, 고객 화면에서는 시각 순으로 보여 줘야 해요. 이렇게 그때그때 다른 기준은 `Comparator`로 만들어 `List.sort`에 넘겨요. 몇 개든 만들 수 있어요. 코드 predict의 `Comparator.comparingInt(Order::amount)`가 그거예요.'
+      - p: '같은 주문을 관리 화면에서는 금액 순으로, 고객 화면에서는 시각 순으로 보여 줘야 해요. 이렇게 그때그때 다른 기준은 `Comparator`로 만들어 `List.sort`에 넘겨요. 몇 개든 만들 수 있어요. 처음 예측한 코드의 `Comparator.comparingInt(Order::amount)`가 그거예요.'
       - code: predictSort
         again: true
         notes:

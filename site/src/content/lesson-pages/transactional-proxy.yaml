@@ -188,7 +188,7 @@ codes:
         .interceptor: TRACE
 predict:
   title: 포인트는 쌓일까요?
-  text: '코드 predict의 `placeOrder`를 컨트롤러에서 불러요. `placeOrder`에는 `@Transactional`이 없고 `addPoint`에만 있어요. `p.add(amount)`는 엔티티의 값만 바꾸고 `save`를 부르지 않아요(커밋할 때 바뀐 값을 반영하는 JPA의 변경 감지에 맡김). 끝난 뒤 DB는 어떨까요? 답은 질문 2에 나와요.'
+  text: '아래 코드의 `placeOrder`를 컨트롤러에서 불러요. `placeOrder`에는 `@Transactional`이 없고 `addPoint`에만 있어요. `p.add(amount)`는 엔티티의 값만 바꾸고 `save`를 부르지 않아요(커밋할 때 바뀐 값을 반영하는 JPA의 변경 감지에 맡김). 끝난 뒤 DB는 어떨까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:

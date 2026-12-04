@@ -217,7 +217,7 @@ questions:
             as: code
             text: '어느 파일이 바뀌었을 때 도는지 정하는 칸이에요.'
       - quiz:
-          q: '코드 verify의 워크플로는 `docs/roadmap.md`만 고친 push에서 돌까요?'
+          q: '위 워크플로는 `docs/roadmap.md`만 고친 push에서 돌까요?'
           options:
             - 돈다. main에 push했다
             - '돌지 않는다. `paths`가 `verification/**`이다'
@@ -267,7 +267,7 @@ questions:
       - code: pages
         again: true
       - quiz:
-          q: '코드 pages에서 `build` 잡의 테스트가 실패하면 `deploy` 잡은 어떻게 될까요?'
+          q: '위 배포 워크플로에서 `build` 잡의 테스트가 실패하면 `deploy` 잡은 어떻게 될까요?'
           options:
             - 그래도 돈다
             - '돌지 않는다. `needs: build`다'

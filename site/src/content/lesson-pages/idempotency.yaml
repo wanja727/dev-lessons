@@ -174,7 +174,7 @@ links:
   pgUnique: https://www.postgresql.org/docs/16/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS
 predict:
   title: 먼저 조회하면 막을 수 있을까요?
-  text: '코드 predict는 같은 멱등 키의 결제가 이미 있으면 저장하지 않아요. 같은 키의 결제 요청 두 개가 정확히 같은 순간에 들어와 둘 다 `existsByIdempotencyKey`를 먼저 실행한 뒤 저장으로 넘어가요. 결제는 몇 건 저장될까요? 답은 질문 2에 나와요.'
+  text: '아래 코드는 같은 멱등 키의 결제가 이미 있으면 저장하지 않아요. 같은 키의 결제 요청 두 개가 정확히 같은 순간에 들어와 둘 다 `existsByIdempotencyKey`를 먼저 실행한 뒤 저장으로 넘어가요. 결제는 몇 건 저장될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:

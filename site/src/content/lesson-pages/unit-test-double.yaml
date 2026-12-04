@@ -309,7 +309,7 @@ questions:
           label: 실제 결과 보기
           source: UnitTestDoubleTest.unitTestsAreFast
       - p: '1000번에 1초가 안 걸려요. 서버를 띄우고 손으로 확인하면 한 번에 몇 분이에요. 그래서 고칠 때마다 전부 돌릴 수 있어요.'
-      - p: '그런데 회원 가입(코드 service)은 배송비처럼 혼자 돌지 않아요. `MemberRepository`는 DB를, `MailSender`는 메일 서버를 써요.'
+      - p: '그런데 아래의 회원 가입 서비스는 배송비처럼 혼자 돌지 않아요. `MemberRepository`는 DB를, `MailSender`는 메일 서버를 써요.'
       - code: service
       - more:
           summary: '더 알아보기: 커버리지와 TDD'
@@ -344,7 +344,7 @@ questions:
       - '본문의 예시: `SignupService`가 생성자에서 `this.mail = new SmtpMailSender()`로 메일을 만든다면 테스트에서 메일을 가짜로 바꿀 수 있나 (없다. 바깥에서 넣을 길이 없다)'
       - '옮긴 상황: 주문 서비스 테스트에서 `HashMap`으로 저장과 조회를 진짜처럼 구현한 `OrderRepository`를 썼다. 이 테스트 더블은 무엇인가 (페이크)'
     body:
-      - p: '코드 service의 생성자를 다시 보세요. `SignupService`는 `MemberRepository`와 `MailSender`를 **인터페이스로, 생성자에서** 받아요. 그래서 테스트는 진짜(JPA 저장소, SMTP 메일) 대신 같은 인터페이스의 다른 구현을 넣을 수 있어요. 의존 역전 원칙과 의존성 주입 레슨에서 본 구조가 테스트를 가능하게 해요.'
+      - p: '질문 1에서 본 회원 가입 서비스의 생성자를 다시 보세요. `SignupService`는 `MemberRepository`와 `MailSender`를 **인터페이스로, 생성자에서** 받아요. 그래서 테스트는 진짜(JPA 저장소, SMTP 메일) 대신 같은 인터페이스의 다른 구현을 넣을 수 있어요. 의존 역전 원칙과 의존성 주입 레슨에서 본 구조가 테스트를 가능하게 해요.'
       - code: serviceCtor
         again: true
         notes:

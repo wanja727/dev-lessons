@@ -343,7 +343,7 @@ questions:
           label: 실제 출력 보기
           source: EnumTest.richEnum
           code: richRun
-      - p: '규칙이 enum 밖에 있으면 어떨까요? 서비스 여기저기에 `if (status == CREATED || status == PAID)`가 흩어져요. 상태를 하나 추가하면 그 조건들을 모두 찾아 고쳐야 하고, 하나라도 놓치면 버그예요. 코드 rich에서는 새 상수를 쓰는 순간 생성자가 `cancellable`을 요구해서 **정하지 않고 넘어갈 수가 없어요.**'
+      - p: '규칙이 enum 밖에 있으면 어떨까요? 서비스 여기저기에 `if (status == CREATED || status == PAID)`가 흩어져요. 상태를 하나 추가하면 그 조건들을 모두 찾아 고쳐야 하고, 하나라도 놓치면 버그예요. 위의 `OrderStatus`에서는 새 상수를 쓰는 순간 생성자가 `cancellable`을 요구해서 **정하지 않고 넘어갈 수가 없어요.**'
       - h3: 상수마다 동작이 다르면
       - p: '데이터가 아니라 **계산 방법** 자체가 다를 때는 enum에 추상 메서드를 두고 상수마다 본문을 써요. 결제 수단마다 수수료를 다르게 계산하는 예예요.'
       - code: payMethod

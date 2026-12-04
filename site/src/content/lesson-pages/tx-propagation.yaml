@@ -139,7 +139,7 @@ codes:
         .JpaTransactionManager: DEBUG
 predict:
   title: 주문은 커밋될까요?
-  text: '코드 predict의 `place`는 적립 실패를 `try-catch`로 잡고 로그만 남겨요. 두 메서드 모두 기본 설정의 `@Transactional`이고 서로 다른 빈이에요. `place`가 끝나면 어떻게 될까요? 답은 질문 1에 나와요.'
+  text: '아래 코드의 `place`는 적립 실패를 `try-catch`로 잡고 로그만 남겨요. 두 메서드 모두 기본 설정의 `@Transactional`이고 서로 다른 빈이에요. `place`가 끝나면 어떻게 될까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -420,7 +420,7 @@ practice:
     - '트랜잭션 로그로 합류와 새 트랜잭션을 구분하는 법'
   body:
     - h3: 본 작업은 기본 전파, 실패 기록은 REQUIRES_NEW
-    - p: '결제 서비스는 기본 전파로 두고, 실패한 결제 시도를 남기는 감사 기록만 질문 2의 코드 audit처럼 `REQUIRES_NEW`로 떼어요. 결제가 롤백돼도 기록은 남아요. [AOP](lesson:aop-audit)의 감사 애스펙트가 이 `AuditService`를 부르면 "실패해도 남는 감사 로그"가 돼요. 예전 테스트(`audit/AuditAspectTest`)가 이 조합을 확인해요.'
+    - p: '결제 서비스는 기본 전파로 두고, 실패한 결제 시도를 남기는 감사 기록만 질문 2의 `AuditService`처럼 `REQUIRES_NEW`로 떼어요. 결제가 롤백돼도 기록은 남아요. [AOP](lesson:aop-audit)의 감사 애스펙트가 이 `AuditService`를 부르면 "실패해도 남는 감사 로그"가 돼요. 예전 테스트(`audit/AuditAspectTest`)가 이 조합을 확인해요.'
     - code: auditNew
       again: true
       notes:

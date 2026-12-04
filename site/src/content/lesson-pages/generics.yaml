@@ -299,7 +299,7 @@ questions:
           source: GenericsTest.predict
           code: predict
       - p: '둘 다 그냥 `ArrayList`예요. 실행 중인 리스트는 자기가 `String`용인지 `Long`용인지 **몰라요.** 컴파일러가 꺾쇠 안의 타입으로 검사를 마친 뒤 그 정보를 **지우기** 때문이에요. 이것을 **타입 소거**라고 해요.'
-      - p: '지우는 대신 컴파일러는 꺼내는 자리에 형변환을 넣어요. 질문 1의 코드 raw에서 손으로 쓰던 그 형변환이에요.'
+      - p: '지우는 대신 컴파일러는 꺼내는 자리에 형변환을 넣어요. 질문 1의 제네릭 없는 코드에서 손으로 쓰던 그 형변환이에요.'
       - code: raw
         again: true
         notes:
@@ -525,7 +525,7 @@ practice:
         label: 고치기 전과 뒤의 실제 결과 보기
         source: GenericsTest.jacksonRawList
         code: jsonRun
-    - p: '대입은 경고만 내고 지나가요. 질문 2의 코드 pollution과 같아서, 원소를 `OrderDto`로 꺼내는 줄의 숨은 형변환에서 터져요.'
+    - p: '대입은 경고만 내고 지나가요. 질문 2의 로 타입 코드와 같아서, 원소를 `OrderDto`로 꺼내는 줄의 숨은 형변환에서 터져요.'
     - code: pollutionGet
       again: true
       notes:

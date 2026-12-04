@@ -249,7 +249,7 @@ questions:
     body:
       - ci:
           key: public
-          label: 코드 publicWallet을 실제로 돌린 결과 보기
+          label: 예측해 본 코드를 실제로 돌린 결과 보기
           source: OopFourPillarsTest.publicFieldGoesNegative
           code: publicWallet
       - p: '처음에 예측한 답은 **잔액이 -2000이 된다**예요. 컴파일러도 JVM도 막지 않아요. 필드가 열려 있으면 "잔액보다 많이 쓸 수 없다"는 규칙을 아무도 확인하지 않기 때문이에요. {{predict-result}}'

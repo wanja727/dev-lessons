@@ -165,7 +165,7 @@ links:
   linkedHashMap: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html
 predict:
   title: 그릇 하나만 바꾸면?
-  text: '코드 predict는 이미 쓴 쿠폰 50만 개를 `ArrayList`에 담아 두고, 결제할 때마다 `contains`로 확인해요. `used`를 `HashSet`으로 바꾸면, 없는 쿠폰 하나를 확인할 때 쿠폰끼리 `equals`로 비교하는 횟수는 어떻게 될까요? 답은 질문 1에 나와요.'
+  text: '아래 코드는 이미 쓴 쿠폰 50만 개를 `ArrayList`에 담아 두고, 결제할 때마다 `contains`로 확인해요. `used`를 `HashSet`으로 바꾸면, 없는 쿠폰 하나를 확인할 때 쿠폰끼리 `equals`로 비교하는 횟수는 어떻게 될까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -421,7 +421,7 @@ questions:
       - code: removeLoop
         again: true
       - quiz:
-          q: '코드 removeLoop에서 지우는 조건을 "A"로 바꾸면 어떻게 될까요?'
+          q: '위 코드에서 지우는 조건을 "A"로 바꾸면 어떻게 될까요?'
           options:
             - '"A"만 빠지고 정상으로 끝난다'
             - '`ConcurrentModificationException`이 난다'
