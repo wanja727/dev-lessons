@@ -4,10 +4,12 @@
 //   node check-questions.mjs <문제 파일 디렉터리>
 //
 // 핵심 질문 구조로 쓴 파일(coreQuestions가 있는 파일)만 검사한다. 옛 구조 파일은 새로 쓸 때 검사 대상이 된다.
+// 핵심 질문의 빈칸 문장(blanks)은 blanks.mjs가 Retrievo 앱과 같은 기준으로 본다.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
+import { checkBlanks } from "./blanks.mjs";
 
 const JUDGMENT_TYPES = new Set(["multiple_choice", "ox", "code_predict", "line_pick"]);
 const ALL = "all";
@@ -62,6 +64,17 @@ export function checkQuestionFile(text) {
       errors.push(`핵심 질문 '${c.key}': 판정 문제가 ${judgment}개다. ${RULES.judgmentPerCoreQuestionMin}개 이상 필요하다 (본문의 예시로 하나, 다른 상황으로 옮긴 것 하나)`);
     } else if (judgment > RULES.judgmentPerCoreQuestionMax) {
       warnings.push(`핵심 질문 '${c.key}': 판정 문제가 ${judgment}개다. ${RULES.judgmentPerCoreQuestionMax}개까지만 둔다`);
+    }
+  }
+
+  // 빈칸 문장은 선택이다. 적었으면 카드에 그대로 나가므로 기준을 어기면 오류다
+  for (const c of core) {
+    if (c.blanks === undefined || c.blanks === null) continue;
+    if (!Array.isArray(c.points) || c.points.length === 0) {
+      errors.push(`핵심 질문 '${c.key}': blanks는 points가 있는 질문에만 적는다`);
+    }
+    for (const issue of checkBlanks(c.blanks, String(c.text ?? ""))) {
+      errors.push(`핵심 질문 '${c.key}'의 blanks: ${issue}`);
     }
   }
 

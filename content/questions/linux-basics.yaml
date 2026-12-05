@@ -23,22 +23,35 @@ coreQuestions:
     answer: "`ps`로 지금 도는 프로세스의 목록을 보고 `grep`으로 내 프로그램을 고르거나, `pgrep`으로 바로 찾습니다. 여기서 얻은 PID가 있어야 신호를 보내거나 포트와 스레드를 볼 수 있습니다."
     points:
       - "`ps`와 `grep`, `pgrep`, `jps`, `top`, `systemctl status`처럼 지금 도는 프로세스를 보여 주는 명령으로 찾아요 (하나 이상 말하면 돼요)"
+    blanks:
+      - "{`ps`|ps|피에스|ps -ef|ps aux}로 도는 프로세스 목록을 보고 `grep`으로 골라요"
+      - "{`pgrep`|pgrep|피그렙}으로 이름에 맞는 프로세스를 바로 찾아요"
+      - "{`jps`|jps|제이피에스}로 떠 있는 자바 프로세스를 봐요"
   - key: q2
     text: "kill과 kill -9는 무엇이 다른가요?"
     answer: "`kill`은 SIGTERM을 보내 프로그램이 스스로 정리하고 끝나게 하고, `kill -9`는 SIGKILL로 커널이 바로 죽여 정리할 틈을 주지 않습니다. 그래서 먼저 `kill`을 보내고, 끝나지 않을 때만 `kill -9`를 씁니다."
     points:
       - "`kill`은 프로그램이 스스로 정리하고 끝나게 해요 (SIGTERM을 보내요. 종료 훅이 돌아요)"
       - "`kill -9`는 바로 죽여서 프로그램이 정리하지 못해요 (SIGKILL이라 커널이 죽여요. 종료 훅과 우아한 종료를 건너뛰어요)"
+    blanks:
+      - "`kill`은 {SIGTERM|시그텀|TERM|텀|15}을 보내 프로그램이 스스로 정리하고 끝나게 해요 (종료 훅이 돌아요)"
+      - "`kill -9`는 {SIGKILL|시그킬|KILL|킬}이라 프로그램이 정리할 틈이 없어요 (커널이 바로 죽여요. 종료 훅과 우아한 종료를 건너뛰어요)"
   - key: q3
     text: "포트를 누가 쓰고 있는지 어떻게 찾나요?"
     answer: "`ss -ltnp`로 듣고 있는 포트와 그 포트를 잡은 프로세스의 PID를 봅니다. `Address already in use`가 나면 이렇게 찾은 프로세스를 끄거나 다른 포트를 씁니다."
     points:
       - "듣고 있는(LISTEN) 포트와 그 포트를 잡은 프로세스의 PID를 보여 주는 명령으로 찾아요 (`ss -ltnp`, `netstat -tnlp`, `lsof -i`)"
+    blanks:
+      - "{`ss -ltnp`|ss -ltnp|ss -tlnp|ss -lntp|ss -tulpn|ss|에스에스|netstat -tnlp|netstat|넷스탯|lsof -i|lsof|엘에스오에프}로 듣고 있는 포트를 봐요 (`netstat -tnlp`, `lsof -i`도 돼요)"
+      - "포트를 잡은 프로세스는 {PID|pid|피아이디|프로세스 ID|프로세스 번호}로 알아봐요 (`ss -ltnp`의 결과에 함께 나와요)"
   - key: q4
     text: "리눅스 서버의 로그 파일에서 오류를 어떻게 찾나요?"
     answer: "`tail`로 로그의 끝부분과 새로 쌓이는 줄을 보고, `grep`으로 오류가 든 줄만 고릅니다. `grep -A`, `-B`를 붙이면 그 줄의 앞뒤, 곧 스택 트레이스까지 함께 봅니다."
     points:
       - "`grep`으로 오류가 든 줄만 고르거나, `tail`로 로그의 끝부분이나 새로 쌓이는 줄을 봐요 (하나 이상 말하면 돼요)"
+    blanks:
+      - "{`grep`|grep|그렙}으로 로그에서 오류가 든 줄만 골라요 (`-A`, `-B`를 붙이면 앞뒤 줄, 곧 스택 트레이스까지 봐요)"
+      - "{`tail`|tail|테일|tail -f}로 로그의 끝부분과 새로 쌓이는 줄을 봐요"
 questions:
   # ── 질문 1 ──
   - key: lx-grep-self

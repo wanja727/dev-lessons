@@ -24,23 +24,33 @@ coreQuestions:
     points:
       - "cascade가 없으면 자식은 저장되지 않아요 (JPA는 엔티티를 하나씩 따로 저장해요)"
       - "cascade(`PERSIST`나 `ALL`)를 붙이면 부모를 저장할 때 자식도 함께 저장돼요"
+    blanks:
+      - "{cascade|캐스케이드|캐스캐이드}가 없으면 자식은 저장되지 않아요 (JPA는 엔티티를 하나씩 따로 저장해요)"
+      - "{`PERSIST`|퍼시스트}나 `ALL`을 붙이면 자식도 함께 저장돼요"
   - key: q2
     text: "부모 엔티티를 지우면 자식 엔티티는 어떻게 되나요?"
     answer: "cascade REMOVE가 없으면 자식이 남은 부모는 지울 수 없습니다. 자식 행이 부모를 가리키고 있어서 외래 키 제약이 막기 때문입니다. cascade REMOVE를 붙이면 자식을 먼저 지운 뒤 부모를 지웁니다."
     points:
       - "cascade REMOVE가 없으면 자식이 남은 부모는 지워지지 않아요 (외래 키 제약이 막아서 삭제가 실패해요)"
       - "cascade REMOVE가 있으면 자식도 함께 지워져요 (자식을 먼저 지운 뒤 부모를 지워요)"
+    blanks:
+      - "cascade `REMOVE`가 없으면 {외래 키|외래키|FK|포린 키|foreign key} 제약이 삭제를 막아요"
+      - "cascade `REMOVE`가 있으면 자식을 {먼저|우선|앞서} 지워요 (그 뒤에 부모를 지워요)"
   - key: q3
     text: "부모의 컬렉션에서 자식 엔티티를 빼면 어떻게 되나요?"
     answer: "`orphanRemoval = true`면 뺀 자식이 DELETE되고, 없으면 아무 일도 없습니다. orphanRemoval은 부모와 연결이 끊긴 자식, 곧 고아를 지우라는 설정입니다."
     points:
       - "`orphanRemoval = true`면 컬렉션에서 뺀 자식이 DB에서 지워져요 (DELETE가 나가요)"
       - "orphanRemoval이 없으면 아무 일도 없어요 (SQL이 나가지 않고 자식 행이 그대로예요)"
+    blanks:
+      - "{`orphanRemoval`|orphan removal|오펀 리무벌|고아 제거}을 켜면 DB에서도 지워져요 (끄면 아무 일도 없어요)"
   - key: q4
     text: "cascade와 orphanRemoval은 언제 쓰나요?"
     answer: "자식의 생명주기를 부모 하나가 온전히 가질 때만 씁니다. 자식이 부모 없이는 뜻이 없고, 다른 엔티티가 그 자식을 가리키지 않을 때입니다."
     points:
       - "자식의 생명주기를 부모 하나가 온전히 가질 때만 써요 (자식이 부모 없이는 뜻이 없고, 다른 엔티티가 그 자식을 가리키지 않을 때)"
+    blanks:
+      - "자식의 {생명주기|라이프사이클|lifecycle|수명}를 {부모|부모 엔티티} 하나가 온전히 가질 때만 써요 (자식이 부모 없이는 뜻이 없고, 다른 엔티티가 그 자식을 가리키지 않을 때)"
 questions:
   # ── 질문 1 ──
   - key: cas-no-cascade-insert

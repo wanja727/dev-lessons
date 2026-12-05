@@ -24,29 +24,47 @@ coreQuestions:
     points:
       - "중간 연산이 원본에서 나온 원소를 거르고 바꿔요 (`filter`, `map`. 스트림을 돌려줘서 이어 쓸 수 있어요) (거르기와 바꾸기 가운데 하나 이상 말하면 돼요)"
       - "최종 연산이 결과를 만들어요 (`toList`, `count`. 한 스트림에 한 번만 쓸 수 있어요)"
+    blanks:
+      - "{중간 연산|중간연산|intermediate operation}은 원본에서 나온 원소를 거르고 바꿔요 (`filter`, `map`. 스트림을 돌려줘서 이어 쓸 수 있어요)"
+      - "{최종 연산|최종연산|terminal operation|종단 연산}이 결과를 만들어요 (`toList`, `count`. 한 스트림에 한 번만 써요)"
   - key: q2
     text: "스트림의 중간 연산은 언제 실행되나요?"
     answer: "최종 연산이 불릴 때 실행됩니다. 그 전까지는 할 일을 등록해 두기만 하고, 이것을 지연 평가라고 합니다. 그래서 최종 연산을 빠뜨리면 아무것도 실행되지 않습니다."
     points:
       - "최종 연산이 불릴 때 실행돼요 (그 전까지는 할 일을 등록해 두기만 해요. 지연 평가. 최종 연산이 없으면 아무것도 실행되지 않아요)"
+    blanks:
+      - "중간 연산은 {최종 연산|최종연산|terminal operation|종단 연산}이 불릴 때 실행돼요"
+      - "할 일을 등록만 해 두고 미루는 것을 {지연 평가|lazy evaluation|게으른 평가|레이지 평가|지연 연산}라고 해요"
   - key: q3
     text: "스트림의 결과는 어떻게 모으나요?"
     answer: "최종 연산으로 모읍니다. 리스트는 `toList()`로, 맵이나 묶음은 `collect`에 `toMap`이나 `groupingBy`를 넘겨서 모읍니다."
     points:
       - "리스트는 `toList()`로 모아요 (어떻게 모을지는 최종 연산이 정해요)"
       - "맵이나 묶음은 `collect`에 `toMap`이나 `groupingBy`를 넘겨서 모아요 (둘 가운데 하나 이상 말하면 돼요)"
+    blanks:
+      - "스트림의 결과는 {최종 연산|최종연산|terminal operation|종단 연산}으로 모아요"
+      - "리스트는 {`toList`|toList|투리스트|투 리스트}로 모아요"
+      - "맵은 `collect`에 {`toMap`|toMap|투맵|투 맵}을 넘겨 모아요"
+      - "묶음은 `collect`에 {`groupingBy`|groupingBy|그루핑바이|그룹핑바이|그루핑 바이}를 넘겨 모아요"
   - key: q4
     text: "Optional은 무엇이고 값을 어떻게 꺼내나요?"
     answer: "결과가 없을 수 있다는 것을 반환 타입으로 알리는 상자입니다. 꺼낼 때는 `orElseThrow`나 `orElse`처럼 없을 때 할 일을 함께 정하는 메서드를 씁니다."
     points:
       - "`Optional`은 결과가 없을 수 있다는 것을 알리는 상자예요 (반환 타입으로 알려요. 값이 있거나 비어 있어요)"
       - "꺼낼 때는 없을 때 할 일을 함께 정하는 메서드를 써요 (`orElse`, `orElseThrow`, `map`, `ifPresent` 가운데 하나 이상 말하면 돼요)"
+    blanks:
+      - "`Optional`은 결과가 없을 수 있다는 것을 {반환 타입|리턴 타입|return type|타입}으로 알리는 상자예요"
+      - "값이 비었을 때 예외를 던지려면 {`orElseThrow`|orElseThrow|오어엘스스로우|오얼엘스스로우}로 꺼내요"
+      - "값이 비었을 때 기본값을 쓰려면 {`orElse`|orElse|오어엘스|오얼엘스}로 꺼내요"
   - key: q5
     text: "orElse와 orElseGet은 무엇이 다른가요?"
     answer: "`orElse`의 인자는 값이 있어도 언제나 먼저 계산되고, `orElseGet`의 람다는 값이 없을 때만 실행됩니다. 그래서 인자가 메서드 호출이나 객체를 만드는 것이면 `orElseGet`을 씁니다."
     points:
       - "`orElse`의 인자는 값이 있어도 언제나 먼저 계산돼요"
       - "`orElseGet`의 람다는 값이 없을 때만 실행돼요"
+    blanks:
+      - "`orElse`의 인자는 값이 있어도 {언제나|항상|늘|무조건|매번} 먼저 계산돼요"
+      - "`orElseGet`의 람다는 값이 {없을 때|비었을 때|비어 있을 때|없으면|empty일 때}만 실행돼요"
 questions:
   # ── 질문 1 ──
   - key: sop-pipeline

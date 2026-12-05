@@ -24,23 +24,34 @@ coreQuestions:
     points:
       - "IDENTITY는 INSERT를 해야 id를 얻어요 (INSERT할 때 DB가 id를 만들어요. `persist` 즉시 INSERT가 나가요)"
       - "SEQUENCE는 INSERT하기 전에 시퀀스에서 id를 미리 얻어요 (INSERT는 flush까지 미룰 수 있어요)"
+    blanks:
+      - "IDENTITY는 INSERT를 한 {뒤|후|다음|이후}에 얻어요 (INSERT할 때 DB가 만들어요. `persist` 즉시 INSERT가 나가요)"
+      - "SEQUENCE는 INSERT하기 {전|이전|앞}에 미리 얻어요 (INSERT는 flush까지 미룰 수 있어요)"
   - key: q2
     text: "allocationSize는 무엇을 아끼나요?"
     answer: "시퀀스를 부르는 횟수를 아낍니다. 시퀀스를 한 번 부를 때 번호를 여러 개 예약해 두고, 나머지는 메모리에서 나눠 주기 때문입니다."
     points:
       - "시퀀스를 부르는 횟수를 아껴요 (id를 받으려고 DB에 가는 횟수)"
       - "번호를 여러 개(기본 50개) 한 번에 예약해 둬요 (예약한 번호를 메모리에서 나눠 줘요)"
+    blanks:
+      - "{시퀀스|시퀸스|sequence}를 부르는 횟수를 아껴요 (id를 받으려고 DB에 가는 횟수)"
+      - "번호를 기본 {50|오십}개씩 한 번에 {예약|확보|할당}해 둬요 (예약한 번호를 메모리에서 나눠 줘요)"
   - key: q3
     text: "한꺼번에 많이 넣을 때 IDENTITY와 SEQUENCE는 왜 차이가 나나요?"
     answer: "SEQUENCE는 id를 미리 받아 두어서 INSERT를 모아 JDBC 배치로 묶어 보낼 수 있습니다. IDENTITY는 INSERT마다 DB가 만든 id를 돌려받아야 해서 배치로 묶지 못하고 하나씩 보냅니다."
     points:
       - "SEQUENCE는 id를 미리 받아 두어서 INSERT를 모아 JDBC 배치로 묶어 보낼 수 있어요"
       - "IDENTITY는 INSERT마다 DB가 만든 id를 돌려받아야 해서 배치로 묶이지 않고 하나씩 나가요"
+    blanks:
+      - "SEQUENCE는 id를 미리 받아 INSERT를 {배치|batch|JDBC 배치|묶음}로 묶어 보내요"
+      - "IDENTITY는 INSERT마다 id를 돌려받아야 해서 {하나|한 건|1건|한 개|1개}씩 나가요"
   - key: q4
     text: "롤백하면 이미 받은 id 번호는 돌아오나요?"
     answer: "돌아오지 않습니다. 시퀀스와 identity는 롤백해도 한 번 준 번호를 다시 주지 않아서, 그 번호는 구멍으로 남습니다. 그래서 id를 순번이나 건수로 쓰지 않습니다."
     points:
       - "돌아오지 않아요 (시퀀스와 identity는 롤백해도 한 번 준 번호를 다시 주지 않아요. 그 번호는 구멍으로 남아요)"
+    blanks:
+      - "번호는 돌아오지 않고 {구멍|빈 번호|빈자리|gap|갭}으로 남아요 (시퀀스와 identity는 한 번 준 번호를 다시 주지 않아요)"
 questions:
   # ── 질문 1 ──
   - key: idgen-seq-persist

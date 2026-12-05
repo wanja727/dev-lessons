@@ -24,23 +24,38 @@ coreQuestions:
     points:
       - "인증은 요청한 사람이 누구인지 확인하는 것이에요 (실패하면 401)"
       - "인가는 그 사람이 이 일을 해도 되는지(권한) 정하는 것이에요 (실패하면 403)"
+    blanks:
+      - "인증은 요청한 사람의 {신원|정체|누구인지|identity}을 확인하는 거예요"
+      - "인가는 그 사람에게 이 일을 할 {권한|permission|authority|허가}이 있는지 정하는 거예요"
+      - "인증 실패는 {401|사백일}, 인가 실패는 {403|사백삼}이에요 (인증이 먼저이고 인가는 그 결과를 써요)"
   - key: q2
     text: "스프링 시큐리티는 요청을 어디에서 막나요?"
     answer: "`DispatcherServlet` 앞의 서블릿 필터에서 막습니다. 그래서 막힌 요청은 컨트롤러에 닿지 않고, `@ControllerAdvice`로는 그 401과 403의 모양을 바꿀 수 없습니다."
     points:
       - "서블릿 필터에서 막아요 (시큐리티 필터 체인. `DispatcherServlet` 앞이라 막힌 요청은 컨트롤러에 닿지 않아요)"
+    blanks:
+      - "막는 곳은 DispatcherServlet 앞의 {서블릿 필터|필터|filter|시큐리티 필터 체인|필터 체인|security filter chain}예요 (시큐리티 필터 체인이에요)"
+      - "막힌 요청은 {컨트롤러|controller}에 닿지 않아요"
+      - "시큐리티가 낸 401과 403은 {`@ControllerAdvice`|ControllerAdvice|컨트롤러 어드바이스|RestControllerAdvice}로 바꿀 수 없어요"
   - key: q3
     text: "로그인한 사용자 정보는 요청 동안 어디에 있나요?"
     answer: "`SecurityContextHolder`에 있습니다. 요청을 처리하는 스레드에 묶인 저장소라서, 같은 요청 안의 어디서든 꺼낼 수 있지만 새 스레드로는 따라가지 않습니다."
     points:
       - "`SecurityContextHolder`에 있어요"
       - "요청을 처리하는 스레드에 묶인 저장소예요 (`ThreadLocal`이라 같은 요청 안의 어디서든 꺼낼 수 있어요)"
+    blanks:
+      - "로그인 정보는 {`SecurityContextHolder`|SecurityContextHolder|시큐리티 컨텍스트 홀더|시큐리티컨텍스트홀더|SecurityContext|시큐리티 컨텍스트}에 있어요"
+      - "로그인 정보 저장소는 요청을 처리하는 {스레드|쓰레드|thread}에 묶여 있어요 (`ThreadLocal`이라 같은 요청 안의 어디서든 꺼낼 수 있어요)"
   - key: q4
     text: "스프링 시큐리티에서 토큰 방식은 세션 방식과 설정이 어떻게 다른가요?"
     answer: "세션을 만들지 않게 `STATELESS`로 두고, 요청마다 헤더의 토큰을 검증해 로그인 정보를 채우는 필터를 체인에 넣습니다. 서버가 로그인 상태를 기억하지 않아서, 클라이언트가 요청마다 토큰을 보냅니다."
     points:
       - "세션을 만들지 않게 설정해요 (`STATELESS`)"
       - "토큰을 검증하는 필터를 체인에 넣어요 (요청마다 헤더의 토큰을 검증해 로그인 정보를 채워요. `Authorization` 헤더, `SecurityContextHolder`)"
+    blanks:
+      - "세션을 만들지 않게 {`STATELESS`|STATELESS|스테이트리스|무상태}로 둬요"
+      - "헤더의 토큰을 검증하는 {필터|filter}를 체인에 넣어요 (요청마다 토큰을 검증해 로그인 정보를 채워요)"
+      - "클라이언트는 요청마다 {`Authorization`|Authorization|어소리제이션|오소리제이션|오쏘리제이션} 헤더에 토큰을 보내요 (서버가 로그인 상태를 기억하지 않아요)"
 questions:
   # ── 질문 1 ──
   - key: sec-403
