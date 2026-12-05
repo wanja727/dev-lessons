@@ -109,3 +109,27 @@ test("출처 주소는 없는 페이지만 오류로 본다", async () => {
   assert.equal(classify(403), "unknown");
   assert.equal(classify(503), "unknown");
 });
+
+test("빈칸 문장은 선택이고, 적으면 기준에 맞아야 한다", () => {
+  const withBlanks = (blanks) =>
+    validFile().replace(
+      "  - {key: q1, text: 첫째 질문}",
+      ["  - key: q1", "    text: 트랜잭션은 무엇인가요?", "    answer: 답", "    points: [포인트]", `    blanks: ${JSON.stringify(blanks)}`].join("\n"),
+    );
+  assert.deepEqual(errorsOf(withBlanks(["작업을 모두 {반영}하거나 모두 {취소|롤백}해요 (원자성)"])), []);
+
+  const issues = (blanks) => errorsOf(withBlanks(blanks)).join("\n");
+  assert.match(issues([]), /줄이 0개다/);
+  assert.match(issues(["빈칸이 없는 줄이에요"]), /1번째 줄에 빈칸이 없다/);
+  assert.match(issues(["{트랜잭션}은 작업 단위예요"]), /답 "트랜잭션"가 질문 글에 보인다/);
+  assert.match(issues(["{커밋}하면 남아요", "커밋하면 {영구|영원}히 남아요"]), /1번째 줄의 답 "커밋"가 2번째 줄에 보인다/);
+  assert.match(issues(["그래서 {롤백|취소}해요"]), /앞줄에 기댄다/);
+  assert.match(issues(["{commit}하면 남아요"]), /영문 답 "commit"에 한글 표기가 없다/);
+  assert.match(issues(["작업 단위는 여러 SQL 문장을 하나로 묶어서 전부 반영하거나 전부 취소하는 {묶음|덩어리}예요"]), /1번째 줄이 4\d자다/);
+  // 문장 끝 괄호는 답을 본 뒤에만 보여서 길이와 답 노출을 따지지 않는다. 괄호 안에는 빈칸을 두지 않는다
+  assert.deepEqual(errorsOf(withBlanks(["{커밋|commit|커밋하다}하면 남아요 (커밋한 뒤에는 장애가 나도 남고, 이것을 지속성이라고 해요)"])), []);
+  assert.match(issues(["{커밋}하면 남아요 ({지속성})"]), /괄호 안에 빈칸이 있다|표시가 어긋났다/);
+
+  const noPoints = validFile().replace("  - {key: q1, text: 첫째 질문}", '  - {key: q1, text: 첫째 질문, blanks: ["{a|에이}"]}');
+  assert.match(errorsOf(noPoints).join("\n"), /points가 있는 질문에만/);
+});

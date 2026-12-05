@@ -24,22 +24,35 @@ coreQuestions:
     points:
       - "변경 감지는 엔티티마다 UPDATE를 한 번씩 보내요"
       - "벌크 연산은 조건에 맞는 행을 쿼리 한 번으로 바꿔요 (UPDATE나 DELETE 한 번)"
+    blanks:
+      - "변경 감지는 {엔티티|행|건|객체}마다 UPDATE를 보내요"
+      - "벌크 연산은 조건에 맞는 행을 쿼리 {한 번|1번|하나|1개}으로 바꿔요 (UPDATE나 DELETE 한 번)"
   - key: q2
     text: "벌크 연산 뒤 조회한 엔티티는 왜 옛 값인가요?"
     answer: "벌크 연산은 영속성 컨텍스트를 거치지 않고 DB만 바꾸기 때문입니다. 그래서 이미 조회한 엔티티는 1차 캐시에 옛 값으로 남고, 다시 조회해도 그 객체를 돌려줍니다."
     points:
       - "벌크 연산은 영속성 컨텍스트를 거치지 않고 DB만 바꾸기 때문이에요"
       - "이미 조회한 엔티티는 1차 캐시에 옛 값으로 남아 있어요 (다시 조회해도 그 객체를 돌려줘요)"
+    blanks:
+      - "벌크 연산은 영속성 컨텍스트를 거치지 않고 {DB|디비|데이터베이스|database}만 바꿔요"
+      - "이미 조회한 것은 {1차 캐시|일차 캐시|영속성 컨텍스트|first level cache}에 그대로 남아요 (다시 조회해도 그 객체를 돌려줘요)"
   - key: q3
     text: "벌크 연산과 영속성 컨텍스트는 어떻게 맞추나요?"
     answer: "벌크 연산 뒤에 영속성 컨텍스트를 비우거나, 벌크 연산을 트랜잭션의 맨 앞에서 합니다. 그래야 1차 캐시에 옛 값의 엔티티가 남지 않습니다."
     points:
       - "벌크 연산 뒤에 영속성 컨텍스트를 비우거나(`clearAutomatically = true`, `em.clear()`), 벌크 연산을 트랜잭션의 맨 앞에서 해요 (하나 이상 말하면 돼요)"
+    blanks:
+      - "벌크 연산 뒤에 {clear|클리어|em.clear|clearAutomatically}로 비워요 (`em.clear`나 `clearAutomatically = true`)"
+      - "벌크 연산을 트랜잭션의 {맨 앞|앞|처음|맨 처음|시작}에서 해요"
   - key: q4
     text: "벌크 연산에서는 엔티티에 걸어 둔 동작 가운데 무엇이 빠지나요?"
     answer: "엔티티를 거치지 않으니 엔티티에 걸어 둔 동작이 빠집니다. `@Version`이 오르지 않고, `@PreUpdate` 같은 콜백이 불리지 않고, 벌크 DELETE는 cascade를 따르지 않습니다."
     points:
       - "빠지는 것은 `@Version`이 오르는 것, 엔티티 콜백(`@PreUpdate`)이 불리는 것, 벌크 DELETE에서 cascade를 따르는 것이에요 (둘 이상 말하면 돼요)"
+    blanks:
+      - "낙관적 락에 쓰는 {`@Version`|버전}이 오르지 않아요"
+      - "엔티티 {콜백|callback|콜백 메서드}이 불리지 않아요 (`@PreUpdate` 같은 것)"
+      - "벌크 DELETE는 {cascade|캐스케이드|캐스캐이드}를 따르지 않아요"
 questions:
   # ── 질문 1 ──
   - key: bulk-dirty-count
