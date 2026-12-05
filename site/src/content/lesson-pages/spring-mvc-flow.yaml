@@ -228,7 +228,7 @@ questions:
       - next: '메서드를 찾았어요. 그런데 경로의 `abc`는 문자열인데 메서드는 `long`을 받아요. 누가 바꿔 줄까요?'
     recall: 'DispatcherServlet은 앱이 뜰 때 RequestMappingHandlerMapping이 @GetMapping 등을 읽어 만든 경로와 메서드의 표에서 요청에 맞는 메서드를 찾고(핸들러 매핑), 핸들러 어댑터로 인자를 채워 불러요. 경로가 표에 없으면 404, 경로는 있지만 HTTP 메서드가 다르면 405이고, 둘 다 컨트롤러는 불리지 않아요.'
   - id: q2
-    title: 메서드의 인자는 누가 어떻게 채우나요?
+    title: 컨트롤러 메서드의 인자는 누가 어떻게 채우나요?
     conclusion:
       lead: '인자마다 맞는 리졸버가 요청에서 값을 꺼내 인자의 타입으로 바꿔 넣어요. 바꾸지 못하면 컨트롤러를 부르기 전에 400으로 끝나요.'
       sub: '`@PathVariable`과 `@RequestParam`은 문자열을 `long`, enum으로 바꾸고, `@RequestBody`는 메시지 컨버터(잭슨)가 본문 JSON을 객체로 바꿔요.'
@@ -291,7 +291,7 @@ questions:
       - next: '인자를 채워 메서드를 불렀어요. 메서드가 돌려준 `Order` 객체는 어떻게 JSON이 될까요?'
     recall: '핸들러 어댑터가 메서드를 부르기 전에 인자마다 리졸버가 값을 꺼내 타입을 바꿔 넣어요. @PathVariable은 경로, @RequestParam은 쿼리 문자열, @RequestBody는 본문이고, 본문 JSON은 메시지 컨버터(잭슨)가 객체로 바꿔요. 바꾸지 못하면(abc를 long으로, paid를 enum으로, 잘린 JSON) 컨트롤러를 부르기 전에 400이에요. JSON에 없는 int 필드는 0, 모르는 필드는 무시돼요.'
   - id: q3
-    title: 반환한 객체는 어떻게 응답 본문이 되나요?
+    title: 컨트롤러가 반환한 객체는 어떻게 응답 본문이 되나요?
     conclusion:
       lead: '메시지 컨버터가 반환 값을 본문에 써요. 어느 컨버터를 쓸지는 반환 타입과 요청의 `Accept` 헤더로 골라요.'
       sub: '객체는 잭슨이 JSON으로, `String`은 글자 그대로 써요. 요청이 원하는 형식을 만들 수 없으면 406이에요. 상태 코드와 헤더는 `ResponseEntity`로 정해요.'

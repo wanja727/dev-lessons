@@ -191,7 +191,7 @@ questions:
       - next: '다섯 곳에 같은 키가 있으면 어느 값이 쓰일까요?'
     recall: '스프링 부트는 jar 안의 application.yml, 프로파일 파일, 환경 변수, 시스템 속성(-D), 실행 인자(--)에서 설정 값을 읽어 Environment 하나에 출처(PropertySource)별로 쌓아요. @Value, @ConfigurationProperties, 자동 설정은 출처를 모른 채 키 이름으로 꺼내요. 환경 변수는 점을 밑줄로 바꾼 대문자(PAYMENT_PG_URL)로 적으면 맞춰 읽어요.'
   - id: q2
-    title: 같은 키가 여러 곳에 있으면 무엇이 이기나요?
+    title: 같은 설정 키가 여러 곳에 있으면 무엇이 이기나요?
     conclusion:
       lead: '실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일 순서로 앞의 것이 이겨요.'
       sub: '밖에서 넣는 값일수록 이겨요. 이기는 곳에 없는 키는 아래쪽 값이 그대로 쓰여서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어써요.'

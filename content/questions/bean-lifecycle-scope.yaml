@@ -19,7 +19,7 @@ concepts:
     name: 빈의 생명주기와 스코프
 coreQuestions:
   - key: q1
-    text: "빈은 어떤 순서로 만들어지고 사라지나요?"
+    text: "스프링 빈은 어떤 순서로 만들어지고 사라지나요?"
     answer: "생성자로 만들고, 의존성을 넣고, `@PostConstruct`를 부른 뒤에 쓰입니다. 컨테이너가 닫힐 때 `@PreDestroy`를 부르고 사라지는데, 사라지는 순서는 만든 순서의 반대입니다."
     points:
       - "생성자로 만들고, 의존성을 넣고, `@PostConstruct`(초기화 콜백)를 부른 뒤에 쓰여요"

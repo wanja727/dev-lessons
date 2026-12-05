@@ -312,7 +312,7 @@ questions:
       - next: '없는 회원은 해결했어요. 이번에는 애초에 잘못된 값이 들어오는 것을 막아 볼까요?'
     recall: '@RestControllerAdvice 클래스에 예외마다 @ExceptionHandler 메서드를 두면, 컨트롤러가 그 예외를 던질 때 그 메서드가 돌려준 값(ProblemDetail, ResponseEntity)이 응답이 돼요. 모든 컨트롤러에 걸리고, 던진 예외와 가장 가까운 타입의 핸들러가 골라지며, 컨트롤러 안의 핸들러가 어드바이스보다 먼저예요. 컨트롤러는 orElseThrow로 던지기만 해요.'
   - id: q3
-    title: 잘못된 입력은 어떻게 막나요?
+    title: 컨트롤러로 들어오는 잘못된 입력은 어떻게 막나요?
     conclusion:
       lead: '요청 record의 필드에 검증 어노테이션을 붙이고 인자에 `@Valid`를 붙여요. 걸리면 컨트롤러를 부르기 전에 400이 돼요.'
       sub: '`@NotNull`은 null만, `@NotEmpty`는 빈 문자열까지, `@NotBlank`는 공백만 있는 문자열까지 막아요. `@Valid`를 빠뜨리면 어노테이션이 있어도 검사하지 않아요.'

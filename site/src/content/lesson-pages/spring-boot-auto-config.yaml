@@ -151,7 +151,7 @@ predict:
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
 questions:
   - id: q1
-    title: 의존성만 넣었는데 왜 빈이 생기나요?
+    title: 스프링 부트에서는 의존성만 넣었는데 왜 빈이 생기나요?
     conclusion:
       lead: '스프링 부트가 미리 들고 있는 자동 설정 클래스들을 `@EnableAutoConfiguration`이 읽어서, 조건이 맞는 것의 빈을 만들어 주기 때문이에요.'
       sub: '`@SpringBootApplication` 안에 `@EnableAutoConfiguration`이 들어 있어요. 스타터는 라이브러리를 가져올 뿐이고, 빈을 만드는 것은 `spring-boot-autoconfigure` 안의 설정 클래스예요.'
@@ -252,7 +252,7 @@ questions:
       - next: '`@ConditionalOnMissingBean`은 "같은 빈이 없을 때"라고 했어요. 그럼 내가 `ObjectMapper`를 직접 만들면 어떻게 될까요?'
     recall: '자동 설정 클래스마다 조건이 붙어 있어서 조건이 맞을 때만 빈을 만들어요. @ConditionalOnClass는 필요한 클래스가 클래스패스에 있을 때, @ConditionalOnMissingBean은 같은 빈이 없을 때, @ConditionalOnProperty는 설정 값이 맞을 때예요. 어느 자동 설정이 왜 켜지고 빠졌는지는 조건 평가 보고서로 봐요.'
   - id: q3
-    title: 내가 같은 빈을 만들면 무엇이 쓰이나요?
+    title: 자동 설정이 만드는 빈을 내가 같은 타입으로 만들면 무엇이 쓰이나요?
     conclusion:
       lead: '내 빈이 쓰여요. 자동 설정은 같은 타입의 빈이 이미 있으면 물러나도록 만들어져 있어서, 빈이 둘이 되지 않아요.'
       sub: '대신 자동 설정이 그 빈에 해 주던 일(설정 값 적용, 모듈 등록)도 함께 사라져요. 내 빈은 처음부터 내가 다 설정해야 해요.'

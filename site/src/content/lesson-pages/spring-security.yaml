@@ -309,7 +309,7 @@ questions:
       - next: '세션 방식은 서버가 로그인 상태를 기억해요. 서버가 기억하지 않는 토큰 방식은 설정이 어떻게 다를까요?'
     recall: '인증에 성공하면 필터가 Authentication을 SecurityContextHolder(기본 ThreadLocal)에 넣어서, 같은 요청 스레드의 컨트롤러(@AuthenticationPrincipal)와 서비스가 꺼내 써요. 새 스레드로는 따라가지 않고, 요청이 끝나면 비워요. 세션 방식에서는 로그인 성공 시 SecurityContext를 세션에 저장하고 다음 요청의 JSESSIONID 쿠키로 다시 꺼내며, 로그인하면 세션 id를 바꿔 세션 고정을 막아요.'
   - id: q4
-    title: 토큰 방식은 세션 방식과 설정이 어떻게 다른가요?
+    title: 스프링 시큐리티에서 토큰 방식은 세션 방식과 설정이 어떻게 다른가요?
     conclusion:
       lead: '세션을 만들지 않게(`STATELESS`) 하고, 요청마다 `Authorization` 헤더의 토큰을 검증해 `SecurityContextHolder`를 채우는 필터를 체인에 넣어요.'
       sub: '서버가 로그인 상태를 기억하지 않으니 요청마다 토큰을 보내야 해요. 쿠키로 로그인 상태를 보내지 않으므로 CSRF 보호를 끄는 경우가 많아요.'
