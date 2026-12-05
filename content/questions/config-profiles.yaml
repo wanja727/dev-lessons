@@ -23,24 +23,38 @@ coreQuestions:
     answer: "설정 파일(`application.yml`, 프로파일 파일)뿐 아니라 환경 변수, 시스템 속성, 실행 인자까지 읽어 `Environment` 하나로 모읍니다. 그래서 코드를 고치지 않고 띄우는 방법만 바꿔 값을 바꿀 수 있습니다."
     points:
       - "설정 파일(`application.yml`, 프로파일 파일)뿐 아니라 환경 변수, 시스템 속성, 실행 인자에서도 읽어요 (파일과 파일 밖의 출처를 하나 이상씩 말하면 돼요)"
+    blanks:
+      - "설정 파일 {`application.yml`|application.yml|application.yaml|application.properties|애플리케이션 yml}과 프로파일 파일을 읽어요"
+      - "파일 밖의 {환경 변수|환경변수|env|시스템 속성|시스템 프로퍼티|실행 인자|명령줄 인자|커맨드라인 인자}도 읽어요 (시스템 속성과 실행 인자도 읽어요)"
+      - "모든 출처의 값을 {`Environment`|Environment|인바이런먼트|환경} 하나로 모아요"
   - key: q2
     text: "같은 설정 키가 여러 곳에 있으면 무엇이 이기나요?"
     answer: "실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일 순서로 앞의 것이 이깁니다. 밖에서 넣는 값일수록 이겨서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어쓸 수 있습니다."
     points:
       - "밖에서 넣는 값(실행 인자, 환경 변수)이 설정 파일의 값을 이겨요 (실행 인자, 시스템 속성, 환경 변수, 설정 파일 순서로 앞의 것이 이겨요)"
       - "파일끼리는 프로파일 파일이 기본 `application.yml`을 이겨요"
+    blanks:
+      - "밖에서 넣는 {실행 인자|명령줄 인자|커맨드라인 인자|환경 변수|환경변수|시스템 속성}가 파일의 값을 이겨요 (실행 인자, 시스템 속성, 환경 변수, 설정 파일 순서로 앞의 것이 이겨요)"
+      - "파일끼리는 {프로파일|profile|프로필} 파일이 기본 `application.yml`을 이겨요"
+      - "파일에는 {기본값|기본 값|디폴트|default}을 두고 필요한 것만 밖에서 덮어써요"
   - key: q3
     text: "환경마다 다른 설정은 어떻게 나누나요?"
     answer: "프로파일로 나눕니다. 환경마다 다른 값만 `application-local.yml` 같은 프로파일 파일에 두고, `spring.profiles.active`로 켜면 그 값이 기본 파일 위에 덮어써집니다."
     points:
       - "환경마다 다른 값은 프로파일 파일(`application-local.yml` 같은 파일)에 따로 둬요 (프로파일로 나눠요)"
       - "프로파일을 켜면 그 파일의 값이 기본 파일 위에 덮어써져요 (`spring.profiles.active`로 켜요)"
+    blanks:
+      - "환경마다 다른 값만 {프로파일|profile|프로필} 파일에 따로 둬요 (`application-local.yml` 같은 파일이에요)"
+      - "{`spring.profiles.active`|spring.profiles.active|스프링 프로파일즈 액티브}로 켠 파일의 값이 기본 파일을 덮어써요"
   - key: q4
     text: "설정 값을 코드에서 안전하게 받으려면 어떻게 하나요?"
     answer: "`@ConfigurationProperties`로 접두사 아래 값을 record 하나에 묶어 받습니다. 타입이 안 맞거나 검증에 걸리면 앱이 뜰 때 바로 실패해서, 잘못된 설정을 일찍 알 수 있습니다."
     points:
       - "접두사 아래 값을 객체 하나(record)에 묶어 받아요 (`@ConfigurationProperties`를 써요)"
       - "타입이 안 맞거나 검증에 걸리면 앱이 뜰 때 바로 실패해요"
+    blanks:
+      - "{`@ConfigurationProperties`|ConfigurationProperties|컨피그레이션 프로퍼티즈|컨피규레이션 프로퍼티스}로 {접두사|prefix|프리픽스} 아래 값을 묶어 받아요 (record 하나에 묶어요)"
+      - "{타입|type|자료형}이 안 맞거나 {검증|validation|밸리데이션|유효성 검사}에 걸리면 앱이 뜰 때 바로 실패해요"
 questions:
   # ── 질문 1 ──
   - key: cp-env-name

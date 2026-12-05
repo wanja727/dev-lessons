@@ -24,6 +24,9 @@ coreQuestions:
     points:
       - "필터는 `DispatcherServlet`이 불리기 전후에 실행돼요 (서블릿의 기능이라 톰캣이 불러요)"
       - "인터셉터는 `DispatcherServlet`이 컨트롤러를 부르기 전후에 실행돼요 (스프링 MVC의 기능이에요)"
+    blanks:
+      - "필터는 {톰캣|tomcat|서블릿 컨테이너}이 DispatcherServlet을 부르기 전후에 실행돼요 (서블릿의 기능이에요)"
+      - "인터셉터는 DispatcherServlet이 {컨트롤러|controller|핸들러}를 부르기 전후에 실행돼요 (스프링 MVC의 기능이에요. 필터가 바깥이에요)"
   - key: q2
     text: "필터와 인터셉터는 어떻게 등록하고, 여러 개면 순서는 어떻게 되나요?"
     answer: "필터는 빈으로 두면 등록되고, 인터셉터는 `WebMvcConfigurer`의 `addInterceptors`에 등록해야 합니다. 여러 개면 앞쪽 처리는 정한 순서대로, 뒤쪽 처리는 반대 순서로 불립니다. 바깥 것이 안쪽 것을 감싸기 때문입니다."
@@ -31,18 +34,29 @@ coreQuestions:
       - "필터는 빈으로 두면 등록돼요 (경로나 순서를 정하려면 `FilterRegistrationBean`을 써요)"
       - "인터셉터는 `WebMvcConfigurer`의 `addInterceptors`에 등록해야 해요 (빈으로 두기만 하면 불리지 않아요)"
       - "여러 개면 앞쪽 처리는 정한 순서대로, 뒤쪽 처리는 반대 순서로 불려요 (바깥 것이 안쪽 것을 감싸요)"
+    blanks:
+      - "필터는 {빈|bean|스프링 빈}으로 두면 등록돼요 (경로나 순서를 정하려면 `FilterRegistrationBean`을 써요)"
+      - "인터셉터는 {`addInterceptors`|addInterceptors|애드인터셉터스|애드 인터셉터즈}로 등록해요 (`WebMvcConfigurer`의 메서드예요. 빈으로 두기만 하면 불리지 않아요)"
+      - "앞쪽 처리는 정한 순서대로, 뒤쪽 처리는 {반대|역순|거꾸로} 순서로 불려요 (바깥 것이 안쪽 것을 감싸요)"
   - key: q3
     text: "공통 기능은 필터와 인터셉터 가운데 어디에 두나요?"
     answer: "모든 요청에 똑같이 할 일은 필터에, 부를 메서드에 따라 다르게 할 일은 인터셉터에 둡니다. 필터는 매핑이 없는 경로까지 모든 요청에 걸리고, 인터셉터는 부를 컨트롤러 메서드와 그 어노테이션을 알기 때문입니다."
     points:
       - "모든 요청에 똑같이 할 일은 필터에 둬요 (필터는 매핑이 없는 경로까지 모든 요청에 걸려요)"
       - "부를 메서드에 따라 다르게 할 일은 인터셉터에 둬요 (인터셉터는 부를 컨트롤러 메서드와 그 어노테이션을 알아요)"
+    blanks:
+      - "모든 {요청|request|리퀘스트|HTTP 요청}에 똑같이 할 일은 필터에 둬요 (필터는 매핑이 없는 경로까지 모든 요청에 걸려요)"
+      - "부를 {메서드|method|컨트롤러 메서드|핸들러}에 따라 다르게 할 일은 인터셉터에 둬요 (인터셉터는 부를 컨트롤러 메서드와 그 어노테이션을 알아요)"
   - key: q4
     text: "컨트롤러에서 예외가 나면 필터와 인터셉터의 무엇이 불리나요?"
     answer: "인터셉터의 `postHandle`은 불리지 않고, `afterCompletion`은 예외를 받아 불립니다. 그래서 끝나면 꼭 할 일은 `afterCompletion`이나 필터의 `finally`에 둡니다."
     points:
       - "인터셉터의 `postHandle`은 불리지 않아요 (컨트롤러가 정상으로 끝났을 때만 불려요)"
       - "`afterCompletion`은 예외가 나도 불려요 (예외를 인자로 받아요)"
+    blanks:
+      - "인터셉터의 {`postHandle`|postHandle|포스트핸들|포스트 핸들}은 불리지 않아요 (컨트롤러가 정상으로 끝났을 때만 불려요)"
+      - "인터셉터의 {`afterCompletion`|afterCompletion|애프터컴플리션|애프터 컴플리션}은 예외를 받아 불려요 (예외를 인자로 받아요)"
+      - "필터에서는 끝나면 꼭 할 일을 {`finally`|finally|파이널리} 블록에 둬요"
 questions:
   # ── 질문 1 ──
   - key: fi-order
