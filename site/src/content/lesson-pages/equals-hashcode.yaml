@@ -568,7 +568,7 @@ questions:
     - next: '`hashCode`가 달라서 `equals`까지 가지 못했어요. 그러면 `hashCode`는 어떻게 재정의해야 할까요?'
     recall: '`HashSet`은 찾는 객체의 `hashCode`로 찾을 곳을 먼저 좁히고, `hashCode`가 같은 객체에만 `equals`를 불러요. `hashCode`를 재정의하지 않으면 이메일이 같아도 객체마다 값이 달라서 `equals`까지 가지 못해요. 그래서 `contains`가 false이고, 같은 회원이 두 번 들어가고, `HashMap`의 `get`은 null을 돌려줘요.'
   - id: q3
-    title: 그러면 hashCode는 어떻게 재정의해야 하나요?
+    title: hashCode는 어떻게 재정의해야 하나요?
     conclusion:
       lead: '`equals`가 같다고 하는 두 객체는 `hashCode`도 같은 값을 돌려주게 재정의해요.'
       sub: '`equals`에서 비교한 필드로 `hashCode`를 만들면 돼요. 이것이 `hashCode`의 규약이고, 둘을 함께 재정의해야 하는 이유예요.'
@@ -707,7 +707,7 @@ questions:
     - next: 같은 객체면 `hashCode`가 같아야 해요. 그러면 거꾸로, `hashCode`가 같은 두 객체는 `equals`도 같아야 할까요?
     recall: '`equals`가 같다고 하는 두 객체는 `hashCode`도 같은 값을 돌려주게 재정의해요. 이것이 `hashCode`의 규약이에요. `HashSet`과 `HashMap`은 `hashCode`가 다른 객체를 건너뛰므로, 규약을 어기면 같은 객체를 찾지 못해요. `equals`에서 비교한 필드로 `hashCode`를 만들면 지킬 수 있어요. 컴파일러는 규약을 검사하지 않아요.'
   - id: q4
-    title: 거꾸로 hashCode가 같은 두 객체는 equals도 같아야 하나요?
+    title: hashCode가 같은 두 객체는 equals도 같아야 하나요?
     conclusion:
       lead: '아니요. 규약은 한 방향이에요. `equals`가 다른 두 객체가 같은 `hashCode`를 돌려줘도 결과는 맞아요.'
       sub: '대신 `hashCode`가 같은 객체가 많을수록 `equals`로 비교하는 횟수가 늘어 느려져요.'
@@ -822,7 +822,7 @@ questions:
     - next: 규약을 지키고 `hashCode`도 잘 만들었어요. 그러면 `HashMap`에서 언제나 찾을 수 있을까요?
     recall: 아니요. 규약은 "같은 객체면 같은 `hashCode`" 한 방향이에요. `"Aa"`와 `"BB"`처럼 `equals`가 다른 두 객체가 같은 `hashCode`를 돌려줘도, `HashSet`이 `equals`로 마지막 확인을 하므로 결과는 맞아요. 대신 `hashCode`가 같은 객체가 많을수록 `equals`로 비교하는 횟수가 늘어 느려져요. `hashCode`가 항상 1이면 들어 있는 것 전부와 비교해요.
   - id: q5
-    title: 둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요?
+    title: equals와 hashCode를 둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요?
     conclusion:
       lead: '아니요. 키로 넣은 뒤에 `hashCode`에 쓰인 필드를 바꾸면 그 키로 찾지 못해요.'
       sub: '넣을 때의 `hashCode`로 자리가 정해졌는데 찾을 때는 바뀐 `hashCode`로 찾기 때문이에요. 그래서 `equals`와 `hashCode`에 쓰는 필드는 바꾸지 못하게 만들어요.'

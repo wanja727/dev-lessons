@@ -28,18 +28,18 @@ coreQuestions:
       - "`HashSet`은 `hashCode`가 같은 객체에만 `equals`를 불러요 (`hashCode`로 찾을 곳을 먼저 좁혀요)"
       - "`hashCode`를 재정의하지 않아서 값이 같은 두 객체의 `hashCode`가 달랐어요 (그래서 `equals`까지 가지 못해요)"
   - key: q3
-    text: "그러면 hashCode는 어떻게 재정의해야 하나요?"
+    text: "hashCode는 어떻게 재정의해야 하나요?"
     answer: "`equals`가 같다고 하는 두 객체는 `hashCode`도 같은 값을 돌려주게 재정의합니다. 그러려면 `equals`에서 비교한 필드로 `hashCode`를 만들면 됩니다."
     points:
       - "`equals`가 같다고 하는 두 객체는 `hashCode`도 같은 값을 돌려주게 재정의해요"
       - "`equals`에서 비교한 필드로 `hashCode`를 만들어요"
   - key: q4
-    text: "거꾸로 hashCode가 같은 두 객체는 equals도 같아야 하나요?"
+    text: "hashCode가 같은 두 객체는 equals도 같아야 하나요?"
     answer: "아닙니다. 규약은 한 방향이라, `equals`가 다른 두 객체가 같은 `hashCode`를 가져도 됩니다. `hashCode`가 같으면 `equals`로 마지막 확인을 하므로 결과는 틀리지 않습니다."
     points:
       - "아니에요. `equals`가 다른 두 객체가 같은 `hashCode`를 가져도 돼요 (규약은 한 방향이에요)"
   - key: q5
-    text: "둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요?"
+    text: "equals와 hashCode를 둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요?"
     answer: "아닙니다. 키로 넣은 뒤에 `hashCode`에 쓰인 필드를 바꾸면, 넣을 때와 다른 자리를 찾게 되어 그 키로 찾지 못합니다. 그래서 그 필드는 `final`로 두어 바꾸지 못하게 합니다."
     points:
       - "아니에요. 키로 넣은 뒤에 `hashCode`에 쓰인 필드를 바꾸면 그 키로 찾지 못해요"
@@ -204,7 +204,7 @@ questions:
       - HashSet도 equals를 써요. hashCode가 같은 객체를 찾았을 때 equals로 확인해요
     source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html
 
-  # ── 질문 3. 그러면 hashCode는 어떻게 재정의해야 하나요? ──
+  # ── 질문 3. hashCode는 어떻게 재정의해야 하나요? ──
   - key: eqh-both-size
     concept: core
     coreQuestion: q3
@@ -263,7 +263,7 @@ questions:
       - 어기면 HashSet과 HashMap의 결과만 틀려요
     source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()
 
-  # ── 질문 4. 거꾸로 hashCode가 같은 두 객체는 equals도 같아야 하나요? ──
+  # ── 질문 4. hashCode가 같은 두 객체는 equals도 같아야 하나요? ──
   - key: eqh-aa-bb-size
     concept: core
     coreQuestion: q4
@@ -306,7 +306,7 @@ questions:
       - 후보마다 equals를 불러요. 전부 false라서 contains는 false를 돌려줘요
     source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()
 
-  # ── 질문 5. 둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요? ──
+  # ── 질문 5. equals와 hashCode를 둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요? ──
   - key: eqh-mutate-output
     concept: core
     coreQuestion: q5
