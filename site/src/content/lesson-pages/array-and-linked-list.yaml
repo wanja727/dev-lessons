@@ -252,7 +252,7 @@ questions:
       - next: '둘 다 O(n)인 곳이 있고, 맨 앞에 넣기는 `LinkedList`만 O(1)이었어요. 그러면 `LinkedList`는 언제 더 빠를까요?'
     recall: '`ArrayList`는 넣는 자리 뒤의 원소를 모두 한 칸씩 밀어요. 맨 앞이면 전부 밀어서 O(n)이에요. `LinkedList`는 노드를 참조로 이은 양쪽 연결 리스트라 밀리는 것은 없고 참조 넷만 바꾸지만, 그 자리까지 끝에서부터 노드를 따라가야 해서 역시 O(n)이에요. 같은 이유로 `LinkedList.get(i)`도 O(n)이에요.'
   - id: q3
-    title: 그러면 LinkedList는 언제 더 빠른가요?
+    title: LinkedList는 언제 ArrayList보다 더 빠른가요?
     conclusion:
       lead: '맨 앞에서 넣고 빼는 일이 많을 때예요. 그 밖에는 `ArrayList`가 같거나 더 빨라요.'
       sub: '`LinkedList`는 `get(i)`가 O(n)이고, 원소마다 노드 객체를 하나씩 더 만들어 메모리를 더 써요.'
