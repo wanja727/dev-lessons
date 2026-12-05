@@ -24,22 +24,35 @@ coreQuestions:
     points:
       - "잘못된 타입을 넣는 실수를 컴파일 오류로 잡아 줘요"
       - "제네릭이 없으면 그 실수가 실행 중에 드러나요 (꺼낼 때의 `ClassCastException`으로 드러나요. `Object`로 담고 꺼낼 때 형변환해요)"
+    blanks:
+      - "제네릭은 잘못된 타입을 넣는 실수를 {컴파일 오류|컴파일 에러|컴파일|compile error|컴파일 타임 오류}로 잡아 줘요"
+      - "제네릭 없이 `Object`로 담으면 그 실수가 {실행 중|실행할 때|런타임|runtime|실행 시}에 드러나요 (꺼낼 때 형변환하다 `ClassCastException`이 나요)"
   - key: q2
     text: "제네릭의 꺾쇠 안의 타입은 실행 중에 어떻게 되나요?"
     answer: "실행 중에는 남아 있지 않습니다. 컴파일러가 검사를 마친 뒤 타입 인자를 지우고, 이것을 타입 소거라고 합니다. 그래서 실행 중에는 `List<String>`과 `List<Long>`을 구별할 수 없습니다."
     points:
       - "실행 중에는 남아 있지 않아요 (컴파일러가 검사를 마친 뒤 타입 인자를 지워요. 타입 소거. `List<String>`과 `List<Long>`이 실행 중에 구별되지 않아요)"
+    blanks:
+      - "꺾쇠 안의 타입은 {컴파일러|javac|컴파일|자바 컴파일러}가 검사를 마친 뒤 지워요 (실행 중에는 남아 있지 않아요)"
+      - "타입 인자를 지우는 것을 {타입 소거|type erasure|소거|타입 이레이저|이레이저}라고 해요"
+      - "실행 중에 `List<String>`과 `List<Long>`은 {구별|구분|분간}되지 않아요"
   - key: q3
     text: "List<Integer>는 왜 List<Number>에 넣을 수 없나요?"
     answer: "넣을 수 있다면 `List<Number>` 변수로 그 리스트에 `Double`을 넣을 수 있게 되어 `List<Integer>`가 깨지기 때문입니다. 그래서 `Integer`가 `Number`의 자식이어도 컴파일러가 대입을 막습니다."
     points:
       - "넣을 수 있다면 `List<Number>` 변수로 그 리스트에 `Integer`가 아닌 것(예: `Double`)을 넣을 수 있게 되기 때문이에요 (`List<Integer>`가 깨져요)"
+    blanks:
+      - "대입되면 `List<Number>` 변수로 {`Double`|Double|더블|실수|Long|롱|Float|플로트|다른 숫자|다른 타입|다른 수}도 넣을 수 있어요 (그 리스트에 넣게 되어 `List<Integer>`가 깨져요)"
+      - "`Integer`가 `Number`의 자식이어도 {컴파일러|javac|컴파일|자바 컴파일러}가 대입을 막아요"
   - key: q4
     text: "와일드카드 ? extends와 ? super는 언제 쓰나요?"
     answer: "컬렉션에서 꺼내기만 하는 매개변수에는 `? extends T`를, 넣기만 하는 매개변수에는 `? super T`를 씁니다. 쉽게 말해, 값을 내주는 쪽은 extends, 값을 받는 쪽은 super입니다."
     points:
       - "컬렉션에서 꺼내기만 하는 매개변수에는 `? extends T`를 써요 (값을 내주는 쪽)"
       - "컬렉션에 넣기만 하는 매개변수에는 `? super T`를 써요 (값을 받는 쪽)"
+    blanks:
+      - "`? extends T`는 컬렉션에서 {꺼내기|읽기|가져오기|꺼내|조회|get}만 하는 매개변수에 써요 (값을 내주는 쪽이에요)"
+      - "`? super T`는 컬렉션에 {넣기|쓰기|추가|저장|넣|add}만 하는 매개변수에 써요 (값을 받는 쪽이에요)"
 questions:
   # ── 질문 1 ──
   - key: gen-raw-vs-typed
