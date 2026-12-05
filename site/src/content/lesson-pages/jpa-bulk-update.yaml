@@ -267,7 +267,7 @@ questions:
       - next: '값은 맞췄어요. 그런데 엔티티를 거치지 않는다는 것은 다른 것도 빠진다는 뜻이에요.'
     recall: '벌크 연산 뒤에 영속성 컨텍스트를 비우거나(`@Modifying(clearAutomatically = true)`, `em.clear()`), 벌크 연산을 트랜잭션의 맨 앞에서 해요. 비우면 아직 보내지 않은 변경도 버리지만, Hibernate는 벌크 연산 직전에 자동으로 flush해서 기본 설정에서는 사라지지 않아요. flush 모드를 바꾼 곳은 `flushAutomatically`로 보장해요.'
   - id: q4
-    title: 벌크 연산에서 빠지는 것은 무엇인가요?
+    title: 벌크 연산에서는 엔티티에 걸어 둔 동작 가운데 무엇이 빠지나요?
     conclusion:
       lead: '엔티티를 거치지 않으니, 엔티티에 걸어 둔 동작이 빠져요.'
       sub: '`@Version`이 오르지 않고, `@PreUpdate` 같은 콜백이 불리지 않고, 벌크 DELETE는 cascade를 따르지 않아요.'

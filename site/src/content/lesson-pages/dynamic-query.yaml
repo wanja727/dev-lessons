@@ -253,7 +253,7 @@ questions:
       - next: 'Specification은 조합을 해결했지만 필드 이름이 문자열이었어요. 필드 이름까지 컴파일러가 확인하게 할 수는 없을까요?'
     recall: '조건 하나를 Specification 하나로 만들고, `allOf`나 `and`로 이어 `findAll(spec)`에 넘겨요. 조건 값이 null이면 null을 돌려주는 Specification은 WHERE에서 빠져서, 메서드 하나로 모든 조합을 처리해요. 다만 `root.get("price")`처럼 필드 이름이 문자열이라 오타는 실행할 때 드러나요.'
   - id: q3
-    title: Querydsl은 무엇이 다른가요?
+    title: Querydsl은 Specification과 무엇이 다른가요?
     conclusion:
       lead: '엔티티로 만든 Q 클래스를 써서 쿼리를 자바 코드로 쓰고, 필드 이름의 오타를 컴파일러가 잡아요.'
       sub: '조건 값이 null이면 그 조건을 빼는 메서드를 만들어 `where`에 나열하면, 들어온 것만 WHERE에 들어가요.'

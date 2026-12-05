@@ -205,7 +205,7 @@ questions:
       - next: '저장은 봤어요. 결제 목록처럼 종류를 섞어 조회하면 어떨까요?'
     recall: '한 테이블에 모두 담기(SINGLE_TABLE), 부모와 자식을 나눠 같은 id로 잇기(JOINED), 자식마다 따로 두기(TABLE_PER_CLASS)가 있어요. `@Inheritance(strategy = ...)`로 고르고 기본값은 SINGLE_TABLE이에요. SINGLE_TABLE은 `dtype` 컬럼으로 종류를 나누고 자식만의 컬럼은 NULL을 허용해야 해요. JOINED는 저장할 때 INSERT가 두 번이에요.'
   - id: q2
-    title: 부모 타입으로 조회하면 SQL은 어떻게 다른가요?
+    title: 부모 타입으로 조회하면 상속 매핑 전략마다 SQL은 어떻게 다른가요?
     conclusion:
       lead: 'SINGLE_TABLE은 테이블 하나를 읽고, JOINED는 자식 테이블을 조인하고, TABLE_PER_CLASS는 자식 테이블을 UNION으로 모두 읽어요.'
       sub: '그래서 기본은 SINGLE_TABLE을 쓰고, 자식 컬럼이 많고 제약이 중요하면 JOINED를 써요. TABLE_PER_CLASS는 쓰지 않아요.'

@@ -361,7 +361,7 @@ questions:
       - next: '저장도 미뤘다 보내요. 그러면 처음 코드처럼 `save()`조차 부르지 않았는데 UPDATE는 누가 만들었을까요?'
     recall: '바로 나가지 않고 영속성 컨텍스트가 모아 두었다가 flush할 때 한꺼번에 나가요. 이것이 쓰기 지연이에요. flush는 커밋 직전, JPQL 실행 직전, `flush()`를 부를 때 일어나요. flush는 SQL을 보내는 것이지 커밋이 아니라서 그 뒤에 롤백하면 없던 일이 돼요. 순서는 코드와 상관없이 INSERT, UPDATE, DELETE라서, 유니크 값이 같은 행을 지우고 다시 넣으면 INSERT가 먼저 나가 실패해요. IDENTITY 전략은 id를 받으려고 `persist` 즉시 INSERT해요.'
   - id: q4
-    title: save()를 부르지 않았는데 왜 UPDATE가 나가나요?
+    title: 엔티티의 값만 바꾸고 save()를 부르지 않았는데 왜 UPDATE가 나가나요?
     conclusion:
       lead: 'JPA가 조회할 때 찍어 둔 스냅샷과 flush할 때의 값을 비교해서, 바뀐 엔티티의 UPDATE를 직접 만들기 때문이에요.'
       sub: '내가 바꾼 객체가 영속성 컨텍스트가 담고 있는 바로 그 객체라서 변경이 보여요. 이것을 변경 감지라고 해요.'

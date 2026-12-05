@@ -26,7 +26,7 @@ coreQuestions:
       - "부모와 자식 테이블을 나눠 조인으로 잇는 방법이 있어요 (JOINED, 조인 전략이에요)"
       - "자식마다 테이블을 따로 두는 방법이 있어요 (TABLE_PER_CLASS, 구현 클래스마다 테이블 전략이에요)"
   - key: q2
-    text: "부모 타입으로 조회하면 SQL은 어떻게 다른가요?"
+    text: "부모 타입으로 조회하면 상속 매핑 전략마다 SQL은 어떻게 다른가요?"
     answer: "SINGLE_TABLE은 테이블 하나만 읽고, JOINED는 부모 테이블에 자식 테이블을 조인하고, TABLE_PER_CLASS는 자식 테이블을 UNION으로 합쳐 읽습니다. 그래서 조회가 무거운 TABLE_PER_CLASS는 쓰지 않습니다."
     points:
       - "SINGLE_TABLE은 테이블 하나만 읽어요"
