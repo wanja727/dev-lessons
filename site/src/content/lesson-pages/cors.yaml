@@ -341,7 +341,7 @@ questions:
       - next: 지금까지는 쿠키 없이 보냈어요. 로그인 세션 쿠키를 함께 보내야 하는 API라면 무엇이 달라질까요?
     recall: PUT, DELETE 같은 메서드나 JSON Content-Type, Authorization 같은 헤더를 쓰는 요청은, 브라우저가 본 요청 전에 OPTIONS에 Access-Control-Request-Method와 Request-Headers를 붙여 먼저 물어요. 서버가 Allow-Methods와 Allow-Headers로 허락해야 본 요청이 가고, 403이면 본 요청은 가지 않아요. Max-Age로 답을 기억해 왕복을 줄여요.
   - id: q4
-    title: 쿠키를 함께 보내는 요청은 무엇이 다른가요?
+    title: CORS에서 쿠키를 함께 보내는 요청은 무엇이 다른가요?
     conclusion:
       lead: '프론트엔드가 `credentials: "include"`로 보내고, 서버가 `Access-Control-Allow-Credentials: true`와 정확한 출처를 함께 답해야 브라우저가 응답을 넘겨줘요.'
       sub: '쿠키가 실린 응답에는 모든 출처(`*`)를 허락할 수 없어요. 누구나 내 쿠키로 읽게 되기 때문이에요.'
