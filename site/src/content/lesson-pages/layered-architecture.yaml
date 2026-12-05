@@ -388,7 +388,7 @@ questions:
       - next: '위층을 모르게 했으니 아래층은 어떨까요? 서비스가 리포지토리의 구현까지 알아야 할까요?'
     recall: '의존은 컨트롤러에서 서비스, 서비스에서 리포지토리로 한 방향이에요. 아래층이 위층을 모르게 해야 아래층을 여러 입구에서 그대로 써요. 서비스가 `HttpServletRequest`를 받거나 `ResponseEntity`와 상태 코드를 돌려주면 HTTP가 없는 배치나 메시지 컨슈머에서 쓸 수 없어요. 서비스는 값을 받고 실패는 예외로 알리고, 상태 코드는 `@RestControllerAdvice` 같은 컨트롤러 쪽이 정해요.'
   - id: q3
-    title: 저장 방식을 바꿔도 서비스는 왜 그대로인가요?
+    title: 계층을 나누면 저장 방식을 바꿔도 서비스는 왜 그대로인가요?
     conclusion:
       lead: '서비스가 리포지토리의 구현이 아니라 인터페이스에 기대기 때문이에요.'
       sub: '`MemberRepository` 인터페이스의 구현을 JDBC에서 JPA로 바꿔도, 서비스는 `existsByEmail`과 `save`를 부르는 그대로예요.'
