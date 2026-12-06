@@ -65,7 +65,7 @@ codes:
       CREATED, PAID, SHIPPED, CANCELLED
     }
 
-    void changeStatus(long orderId,
+    void changeStatus(long orderId,⤶
         OrderStatus status)
   typeRun: |-
     // int로 받는 changeStatus와
@@ -91,7 +91,7 @@ codes:
       private final String label;
       private final boolean cancellable;
 
-      OrderStatus(String label,
+      OrderStatus(String label,⤶
           boolean cancellable) {
         this.label = label;
         this.cancellable = cancellable;
@@ -105,7 +105,7 @@ codes:
     enum PayMethod {
       CARD {
         BigDecimal fee(BigDecimal amount) {
-          return amount.multiply(
+          return amount.multiply(⤷
               new BigDecimal("0.03"));
         }
       },
@@ -115,7 +115,7 @@ codes:
         }
       };
 
-      [[abstract]] BigDecimal fee(
+      [[abstract]] BigDecimal fee(⤷
           BigDecimal amount);
     }
   richRun: |-
@@ -171,7 +171,7 @@ codes:
     // 같은 행을 읽는다
   controller: |-
     @GetMapping("/orders")
-    List<OrderResponse> orders(
+    List<OrderResponse> orders(⤷
         @RequestParam [[OrderStatus]] status) {
       ...
     }
@@ -183,7 +183,7 @@ codes:
     POST /orders/status {"status":"SHIPPED"}
     POST /orders/status {"status":"PIAD"}
   ruleOutside: |-
-    if (order.getStatus() == CREATED
+    if (order.getStatus() == CREATED⤶
         || order.getStatus() == PAID) {
       order.cancel();
     }
@@ -202,7 +202,7 @@ codes:
     // 엔티티
     void cancel() {
       if (![[status.canCancel()]]) {
-        throw new IllegalStateException(
+        throw new IllegalStateException(⤷
             status + "는 취소할 수 없어요");
       }
       this.status = OrderStatus.CANCELLED;

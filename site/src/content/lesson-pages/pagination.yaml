@@ -78,13 +78,13 @@ codes:
         .findAll(PageRequest.of(
             2, 20,
             Sort.by("createdAt").descending()
-                .and(Sort.by("id")
+                .and(Sort.by("id")⤷
                     .descending())));
   slice: |-
-    Slice<Post> findByBoardId(
+    Slice<Post> findByBoardId(⤷
         Long boardId, Pageable p);
   findAll: |-
-    List<Post> all =
+    List<Post> all =⤶
         postRepository.findAll();
   tieOnly: |-
     select id from post
@@ -96,8 +96,8 @@ codes:
               [[id desc]]
      limit 20 offset ?;
   nextCursor: |-
-    record PostPage(
-        List<PostDto> items,
+    record PostPage(⤷
+        List<PostDto> items,⤶
         String nextCursor) {}
 
     // nextCursor: 마지막 글의
@@ -105,7 +105,7 @@ codes:
   window: |-
     Window<Post> page = postRepository
         .findFirst20By⤷
-        OrderByCreatedAtDescIdDesc(
+        OrderByCreatedAtDescIdDesc(⤷
             ScrollPosition.keyset());
 predict:
   title: 끝 페이지는 얼마나 느릴까?

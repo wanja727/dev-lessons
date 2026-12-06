@@ -80,7 +80,7 @@ codes:
     print("new 뒤");
   loaderRun: |-
     print(String.class.getClassLoader());
-    print(JavaExecutionTest.class
+    print(JavaExecutionTest.class⤷
         .getClassLoader());
   notFoundRun: |-
     Class.forName("lab.shop.Coupon");
@@ -109,7 +109,7 @@ codes:
   toolchain: |-
     java {
       toolchain {
-        languageVersion =
+        languageVersion =⤶
             JavaLanguageVersion.of([[21]])
       }
     }

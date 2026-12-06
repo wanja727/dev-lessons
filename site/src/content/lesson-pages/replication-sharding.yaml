@@ -58,7 +58,7 @@ codes:
     create publication pub
         for table member;
     -- 복제본
-    create subscription sub
+    create subscription sub⤶
         connection 'host=primary ...'
         publication pub;
   readAfterWrite: |-
@@ -87,12 +87,12 @@ codes:
     // 샤드마다 가상 노드 100개를 링에 둔다
     // 키는 시계 방향으로 처음 만나는
     // 노드의 샤드로 간다
-    SortedMap<Long, Integer> tail =
+    SortedMap<Long, Integer> tail =⤶
         ring.tailMap(hash(key));
   routing: |-
-    class ReplicaRouting
+    class ReplicaRouting⤶
         extends AbstractRoutingDataSource {
-      protected Object
+      protected Object⤶
           determineCurrentLookupKey() {
         return TransactionSynchronization⤷
     Manager.isCurrentTransactionReadOnly()
@@ -103,7 +103,7 @@ codes:
     @Transactional(readOnly = true)
     public Member afterJoin(Long id) {
       // 가입 직후 화면
-      return members.findById(id)
+      return members.findById(id)⤷
           [[.orElseThrow()]];
     }
 links:

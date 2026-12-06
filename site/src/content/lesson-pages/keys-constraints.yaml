@@ -72,9 +72,9 @@ codes:
     create table orders (
       id bigint generated always
          as identity primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
          references member(id),
-      amount int not null
+      amount int not null⤶
          check (amount > 0)
     );
   memberKeys: |-
@@ -88,9 +88,9 @@ codes:
     create table orders (
       id bigint generated always
          as identity primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
          [[references member(id)]],
-      amount int not null
+      amount int not null⤶
          check (amount > 0)
     );
   orphan: |-
@@ -99,7 +99,7 @@ codes:
   catchDup: |-
     try {
       memberRepository.save(member);
-    } catch (
+    } catch (⤷
         DataIntegrityViolationException e) {
       throw new EmailTakenException();
     }
@@ -110,7 +110,7 @@ codes:
     insert into member(email, name)
     values ('kim@a.com', 'kim2');
   onDelete: |-
-    member_id bigint
+    member_id bigint⤶
       references member(id)
       [[on delete cascade]]
   nulls: |-
@@ -128,11 +128,11 @@ codes:
   entity: |-
     @Entity
     class Member {
-      @Id @GeneratedValue(
+      @Id @GeneratedValue(⤷
           strategy = IDENTITY)
       Long id;
 
-      [[@Column(unique = true,]]
+      [[@Column(unique = true,]]⤶
       [[    nullable = false)]]
       String email;
     }
@@ -146,7 +146,7 @@ codes:
       [[  unique (email)]]
     );
   catchAll: |-
-    } catch (
+    } catch (⤷
         [[DataIntegrityViolationException]] e) {
       throw new EmailTakenException();
     }

@@ -99,7 +99,7 @@ codes:
     create index on bt_events ([[url]]);
     -- url은 평균 176자
   hashKey: |-
-    alter table bt_events
+    alter table bt_events⤶
       add column url_hash bigint;
     create index on bt_events ([[url_hash]]);
 

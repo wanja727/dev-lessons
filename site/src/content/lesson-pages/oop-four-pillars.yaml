@@ -67,7 +67,7 @@ codes:
 
       void use(int amount) {
         if (amount > balance) {
-          throw new IllegalStateException(
+          throw new IllegalStateException(⤷
               "잔액 부족");
         }
         balance -= amount;
@@ -88,7 +88,7 @@ codes:
     int b = wallet.getBalance();
     wallet.setBalance(b - 3000);
   history: |-
-    private final List<Long> history =
+    private final List<Long> history =⤶
         new ArrayList<>();
 
     List<Long> getHistory() {
@@ -118,7 +118,7 @@ codes:
       }
     }
   checkout: |-
-    void checkout(Payment payment,
+    void checkout(Payment payment,⤶
                   int amount) {
       payment.pay(amount);
     }
@@ -129,7 +129,7 @@ codes:
 
       void use(int amount) {
         [[if (amount > balance)]] {
-          throw new IllegalStateException(
+          throw new IllegalStateException(⤷
               "잔액 부족");
         }
         balance -= amount;
@@ -160,7 +160,7 @@ codes:
   tell: |-
     // 꺼내서 계산한다 (묻기)
     if (wallet.getBalance() >= 3000) {
-      wallet.setBalance(
+      wallet.setBalance(⤷
           wallet.getBalance() - 3000);
     }
 
@@ -172,7 +172,7 @@ codes:
           .unmodifiableList(history)]];
     }
   checkoutMark: |-
-    void checkout(Payment payment,
+    void checkout(Payment payment,⤶
                   int amount) {
       [[payment.pay(amount)]];
     }
@@ -184,7 +184,7 @@ codes:
     }
   entityBad: |-
     // 롬복 @Setter로 모든 필드에 setter
-    member.setPoint(
+    member.setPoint(⤷
         member.getPoint() - 3000);
   entityGood: |-
     class Member {
@@ -192,7 +192,7 @@ codes:
 
       void usePoint(int amount) {
         if (amount > point) {
-          throw new IllegalStateException(
+          throw new IllegalStateException(⤷
               "포인트 부족");
         }
         point -= amount;
@@ -206,7 +206,7 @@ codes:
 
       void use(int amount) {
         [[if (amount > balance)]] {
-          throw new IllegalStateException(
+          throw new IllegalStateException(⤷
               "잔액 부족");
         }
         balance -= amount;

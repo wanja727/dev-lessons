@@ -112,17 +112,17 @@ codes:
       void send(Member to, String msg);
     }
 
-    abstract class AbstractNotifier
+    abstract class AbstractNotifier⤶
         implements Notifier {
       private int sent;
 
-      public final void send(Member to,
+      public final void send(Member to,⤶
           String msg) {
         if (to.refusedAlarm()) return;
         deliver(to, msg);
         sent++;
       }
-      protected abstract void deliver(
+      protected abstract void deliver(⤷
           Member to, String msg);
     }
   springList: |-
@@ -131,10 +131,10 @@ codes:
     }
 
     @Component
-    class SmsNotifier
+    class SmsNotifier⤶
         implements Notifier { ... }
     @Component
-    class EmailNotifier
+    class EmailNotifier⤶
         implements Notifier { ... }
 
     @Service

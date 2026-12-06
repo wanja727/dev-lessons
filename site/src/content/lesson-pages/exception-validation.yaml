@@ -66,30 +66,30 @@ codes:
     @GetMapping("/members/{id}")
     Member find(@PathVariable long id) {
       return members.findById(id)
-          .orElseThrow(() ->
+          .orElseThrow(() ->⤶
               new MemberNotFoundException(id));
     }
 
-    class MemberNotFoundException
+    class MemberNotFoundException⤶
         extends RuntimeException { ... }
     // GET /members/999 (없는 회원)
   findThrow: |-
     @GetMapping("/members/{id}")
     Member find(@PathVariable long id) {
       return members.findById(id)
-          [[.orElseThrow]](() ->
+          [[.orElseThrow]](() ->⤶
               new MemberNotFoundException(id));
     }
   adviceFix: |-
     [[@RestControllerAdvice]]
     class ApiExceptionHandler {
 
-      @ExceptionHandler(
+      @ExceptionHandler(⤷
           MemberNotFoundException.class)
-      ProblemDetail notFound(
+      ProblemDetail notFound(⤷
           MemberNotFoundException e) {
-        return ProblemDetail.forStatusAndDetail(
-            HttpStatus.NOT_FOUND,
+        return ProblemDetail.forStatusAndDetail(⤷
+            HttpStatus.NOT_FOUND,⤶
             e.getMessage());
       }
     }
@@ -97,12 +97,12 @@ codes:
     [[@RestControllerAdvice]]
     class ApiExceptionHandler {
 
-      [[@ExceptionHandler(]]
+      [[@ExceptionHandler(]]⤷
           [[MemberNotFoundException.class)]]
-      ProblemDetail notFound(
+      ProblemDetail notFound(⤷
           MemberNotFoundException e) {
-        return ProblemDetail.forStatusAndDetail(
-            HttpStatus.NOT_FOUND,
+        return ProblemDetail.forStatusAndDetail(⤷
+            HttpStatus.NOT_FOUND,⤶
             e.getMessage());
       }
     }
@@ -114,18 +114,18 @@ codes:
     }
 
     @PostMapping("/members")
-    Member create(
+    Member create(⤷
         @RequestBody [[@Valid]] SignUp req) {
       return members.create(req);
     }
   invalid: |-
-    @ExceptionHandler(
+    @ExceptionHandler(⤷
         MethodArgumentNotValidException.class)
-    ProblemDetail invalid(
+    ProblemDetail invalid(⤷
         MethodArgumentNotValidException e) {
       ProblemDetail p = ProblemDetail
-          .forStatusAndDetail(
-              HttpStatus.BAD_REQUEST,
+          .forStatusAndDetail(⤷
+              HttpStatus.BAD_REQUEST,⤶
               "입력 값이 올바르지 않아요");
       p.setProperty("errors", e
           .getBindingResult()
@@ -136,9 +136,9 @@ codes:
       return p;
     }
   unreadable: |-
-    @ExceptionHandler(
+    @ExceptionHandler(⤷
         HttpMessageNotReadableException.class)
-    ProblemDetail unreadable(
+    ProblemDetail unreadable(⤷
         HttpMessageNotReadableException e) {
       return ProblemDetail.forStatusAndDetail(
           HttpStatus.BAD_REQUEST,
@@ -157,23 +157,23 @@ codes:
     class OrderController {
       @GetMapping("/orders/conflict")
       String conflict() {
-        throw new IllegalStateException(
+        throw new IllegalStateException(⤷
             "이미 결제된 주문");
       }
 
-      @ExceptionHandler(
+      @ExceptionHandler(⤷
           IllegalStateException.class)
-      ProblemDetail local(
+      ProblemDetail local(⤷
           IllegalStateException e) {
         return ProblemDetail
-            .forStatusAndDetail(
-                HttpStatus.CONFLICT,
+            .forStatusAndDetail(⤷
+                HttpStatus.CONFLICT,⤶
                 e.getMessage());
       }
     }
   standard: |-
     @RestControllerAdvice
-    class ApiExceptionHandler extends
+    class ApiExceptionHandler extends⤶
         [[ResponseEntityExceptionHandler]] {
       // 내 예외 핸들러와 Exception 그물을
       // 여기에 더한다
@@ -183,13 +183,13 @@ codes:
     spring-boot-starter-validation'
   tryCatch: |-
     @GetMapping("/members/{id}")
-    ResponseEntity<?> find(
+    ResponseEntity<?> find(⤷
         @PathVariable long id) {
       try {
-        return ResponseEntity.ok(
+        return ResponseEntity.ok(⤷
             members.get(id));
       } catch (Exception e) {
-        return ResponseEntity.status(500)
+        return ResponseEntity.status(500)⤷
             .body([[e.getMessage()]]);
       }
     }

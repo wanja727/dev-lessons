@@ -47,7 +47,7 @@ links:
 codes:
   predict: |-
     @Bean
-    Step importStep(JobRepository repo,
+    Step importStep(JobRepository repo,⤶
         PlatformTransactionManager tx) {
       return new StepBuilder("import", repo)
           .<Integer, Integer>chunk(10, tx)
@@ -59,7 +59,7 @@ codes:
     // 25건을 읽는다
   job: |-
     @Bean
-    Job importJob(JobRepository repo,
+    Job importJob(JobRepository repo,⤶
         Step importStep) {
       return new JobBuilder("importJob", repo)
           .start(importStep)
@@ -84,7 +84,7 @@ codes:
         .build();
   params: |-
     JobParameters p = new JobParametersBuilder()
-        .addLocalDate("date",
+        .addLocalDate("date",⤶
             LocalDate.of(2026, 11, 25))
         .toJobParameters();
     jobLauncher.run(importJob, p);

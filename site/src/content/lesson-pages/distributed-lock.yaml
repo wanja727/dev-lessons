@@ -40,9 +40,9 @@ covers:
 codes:
   predict: |-
     // 서버 3대가 같은 순간 정산 시작
-    String token = UUID.randomUUID()
+    String token = UUID.randomUUID()⤷
         .toString();
-    if ("OK".equals(redis.set(
+    if ("OK".equals(redis.set(⤷
         "lock:settle", token,
         SetArgs.Builder.nx().px(10_000)))) {
       settle();
@@ -78,7 +78,7 @@ codes:
       reject();
     }
   redisson: |-
-    RLock lock =
+    RLock lock =⤶
         redisson.getLock("lock:settle");
     if (lock.[[tryLock]](0, TimeUnit.SECONDS)) {
       try {
@@ -88,7 +88,7 @@ codes:
       }
     }
   noFinally: |-
-    RLock lock =
+    RLock lock =⤶
         redisson.getLock("lock:settle");
     lock.lock();
     settle();

@@ -47,7 +47,7 @@ codes:
     stock.decrease(...);  // 실패
     // 결제와 주문은 어떻게 되나?
   orchestrator: |-
-    public long placeOrder(String item,
+    public long placeOrder(String item,⤶
         long amount) {
       long id = orders.create(item);
       payments.charge(id, amount);
@@ -62,7 +62,7 @@ codes:
       return id;
     }
   orchestratorHead: |-
-    public long [[placeOrder]](String item,
+    public long [[placeOrder]](String item,⤶
         long amount) {
       long id = orders.create(item);
       payments.charge(id, amount);
@@ -111,7 +111,7 @@ codes:
     );
   deleteComp: |-
     void compensate(long orderId) {
-      [[paymentRepository]]
+      [[paymentRepository]]⤷
           [[.deleteByOrderId(orderId);]]
       [[orderRepository.deleteById(orderId);]]
     }

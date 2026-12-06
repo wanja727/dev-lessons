@@ -84,7 +84,7 @@ codes:
     POST /oauth/token (다른 redirect_uri)
   stateRun: |-
     // 콜백 주소의 state만 바꿔서
-    GET /login/oauth2/code/kakao
+    GET /login/oauth2/code/kakao⤷
         ?code=...&[[state=attacker]]
     Cookie: OAUTH_STATE=(처음 받은 값)
   gradle: |-
@@ -112,10 +112,10 @@ codes:
                 user-name-attribute: id
   security: |-
     @Bean
-    SecurityFilterChain web(HttpSecurity http)
+    SecurityFilterChain web(HttpSecurity http)⤶
         throws Exception {
       http
-        .authorizeHttpRequests(a -> a
+        .authorizeHttpRequests(a -> a⤷
           .anyRequest().authenticated())
         .[[oauth2Login]](Customizer.withDefaults());
       return http.build();

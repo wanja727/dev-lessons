@@ -36,7 +36,7 @@ codes:
     @GetMapping("/products")
     ResponseEntity<List<String>> list() {
       return ResponseEntity.ok()
-          .cacheControl(CacheControl
+          .cacheControl(CacheControl⤷
               .[[maxAge(Duration.ofSeconds(60))]])
           .body(List.of("커피", "라떼"));
     }
@@ -59,22 +59,22 @@ codes:
     If-Modified-Since: (한 시간 전)
   checkNotModified: |-
     @GetMapping("/products/{id}")
-    ResponseEntity<Product> one(
-        @PathVariable long id,
+    ResponseEntity<Product> one(⤷
+        @PathVariable long id,⤶
         WebRequest request) {
       Product p = products.find(id);
       var etag = "\"v" + p.version() + "\"";
       if (request.[[checkNotModified]](etag)) {
         return null;  // 스프링이 304를 만든다
       }
-      return ResponseEntity.ok()
+      return ResponseEntity.ok()⤷
           .[[eTag(etag)]].body(p);
     }
   shallow: |-
     @Bean
     FilterRegistrationBean<⤷
     ShallowEtagHeaderFilter> etagFilter() {
-      return new FilterRegistrationBean<>(
+      return new FilterRegistrationBean<>(⤷
           new [[ShallowEtagHeaderFilter]]());
     }
   shallowRun: |-
@@ -95,7 +95,7 @@ codes:
     @GetMapping("/me")
     ResponseEntity<String> me() {
       return ResponseEntity.ok()
-          .cacheControl(
+          .cacheControl(⤷
               CacheControl.[[noStore()]])
           .body(...);
     }

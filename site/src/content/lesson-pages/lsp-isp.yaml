@@ -59,7 +59,7 @@ codes:
       void partialRefund(int amount);
     }
 
-    class GiftCardPayment
+    class GiftCardPayment⤶
         implements Payment {
       public void pay(int amount) {...}
       public void refund() {...}
@@ -69,7 +69,7 @@ codes:
       }
     }
   cancel: |-
-    void cancelItem(Payment payment,
+    void cancelItem(Payment payment,⤶
                     int itemPrice) {
       payment.partialRefund(itemPrice);
     }
@@ -107,11 +107,11 @@ codes:
     class CardPayment implements⤶
         Payment, PartialRefundable {...}
 
-    class GiftCardPayment
+    class GiftCardPayment⤶
         implements Payment {...}
   cancelSplit: |-
-    void cancelItem(
-        PartialRefundable payment,
+    void cancelItem(⤷
+        PartialRefundable payment,⤶
         int itemPrice) {
       payment.partialRefund(itemPrice);
     }
@@ -123,7 +123,7 @@ codes:
       void partialRefund(int amount);
     }
 
-    class GiftCardPayment
+    class GiftCardPayment⤶
         implements Payment {
       public void pay(int amount) {...}
       public void refund() {...}
@@ -145,7 +145,7 @@ codes:
     class CardPayment implements⤶
         Payment, PartialRefundable {...}
 
-    class GiftCardPayment
+    class GiftCardPayment⤶
         implements Payment {...}
   fatIface: |-
     interface Payment {
@@ -154,7 +154,7 @@ codes:
       [[void partialRefund(int amount);]]
     }
 
-    class GiftCardPayment
+    class GiftCardPayment⤶
         implements Payment {
       public void pay(int amount) {...}
       public void refund() {...}
@@ -173,15 +173,15 @@ codes:
     addDefaults(List.of(1L, 2L));
   listGood: |-
     void addDefaults(List<Long> ids) {
-      List<Long> copy =
+      List<Long> copy =⤶
           new ArrayList<>(ids);
       copy.add(0L);
     }
   readOnlyRepo: |-
-    interface ProductReader
+    interface ProductReader⤶
         extends Repository<Product, Long> {
       Optional<Product> findById(Long id);
-      List<Product> findByCategory(
+      List<Product> findByCategory(⤷
           String category);
     }
 predict:

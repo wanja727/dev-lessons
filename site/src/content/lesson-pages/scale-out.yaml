@@ -55,43 +55,43 @@ codes:
     }
     @GetMapping("/me")
     String me(HttpSession session) {
-      Object u =
+      Object u =⤶
           session.getAttribute("user");
       return u == null ? "guest" : (String) u;
     }
   predictMark: |-
     @GetMapping("/me")
     String me([[HttpSession session]]) {
-      Object u =
+      Object u =⤶
           session.getAttribute("user");
       return u == null ? "guest" : (String) u;
     }
   readOnly: |-
     @GetMapping("/me")
     String me(HttpServletRequest req) {
-      HttpSession s =
+      HttpSession s =⤶
           req.[[getSession(false)]];
       ...
     }
   counter: |-
-    private final AtomicLong views =
+    private final AtomicLong views =⤶
         new AtomicLong();
     @PostMapping("/views")
     long view() {
       return views.incrementAndGet();
     }
   redisSession: |-
-    String sid = UUID.randomUUID()
+    String sid = UUID.randomUUID()⤷
         .toString();
-    redis.setex("session:" + sid,
+    redis.setex("session:" + sid,⤶
         1800, "minji");
-    res.addHeader("Set-Cookie",
+    res.addHeader("Set-Cookie",⤶
         "SID=" + sid + "; Path=/");
   redisMe: |-
     @GetMapping("/me")
-    String me(@CookieValue("SID")
+    String me(@CookieValue("SID")⤶
         String sid) {
-      String u =
+      String u =⤶
           redis.get("session:" + sid);
       return u == null ? "guest" : u;
     }
@@ -113,8 +113,8 @@ codes:
           port: 6379
   guarded: |-
     @Component
-    @ConditionalOnProperty(
-        name = "app.scheduling.enabled",
+    @ConditionalOnProperty(⤷
+        name = "app.scheduling.enabled",⤶
         havingValue = "true")
     class SettlementJob {
       @Scheduled(cron = "0 0 0 * * *")

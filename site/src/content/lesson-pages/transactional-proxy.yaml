@@ -67,7 +67,7 @@ codes:
       }
 
       @Transactional
-      public void addPoint(long userId,
+      public void addPoint(long userId,⤶
           int amount) {
         Point p = points.findByUserId(userId);
         p.add(amount);
@@ -83,7 +83,7 @@ codes:
       }
 
       @Transactional
-      public void addPoint(long userId,
+      public void addPoint(long userId,⤶
           int amount) {
         Point p = points.findByUserId(userId);
         p.add(amount);
@@ -96,19 +96,19 @@ codes:
 
       public void placeOrder(Order o) {
         [[orders.save(o);]]
-        pointService.addPoint(
+        pointService.addPoint(⤷
             o.userId(), 100);
       }
     }
   probe: |-
     @Transactional
     public boolean annotated() {
-      return TransactionSynchronizationManager
+      return TransactionSynchronizationManager⤷
           .isActualTransactionActive();
     }
   interceptor: |-
     // TransactionInterceptor가 하는 일
-    TransactionStatus tx =
+    TransactionStatus tx =⤶
         txManager.[[getTransaction]](def);
     try {
       Object result = target.method();
@@ -131,7 +131,7 @@ codes:
 
       public void placeOrder(Order o) {
         orders.save(o);
-        [[pointService.addPoint(]]
+        [[pointService.addPoint(]]⤷
             [[o.userId(), 100);]]
       }
     }
@@ -175,10 +175,10 @@ codes:
     }
   externalFix: |-
     public void pay(Order o) {
-      tx.executeWithoutResult(s ->
+      tx.executeWithoutResult(s ->⤶
           orders.markPaying(o.id()));
       pgClient.approve(o);
-      tx.executeWithoutResult(s ->
+      tx.executeWithoutResult(s ->⤶
           orders.markPaid(o.id()));
     }
   log: |-

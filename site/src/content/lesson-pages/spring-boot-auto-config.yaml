@@ -52,7 +52,7 @@ links:
   conditions: https://docs.spring.io/spring-boot/api/rest/actuator/conditions.html
 codes:
   predict: |-
-    record OrderSummary(long orderId,
+    record OrderSummary(long orderId,⤶
         String menuName, int quantity) {}
 
     @Configuration
@@ -70,7 +70,7 @@ codes:
     [[@SpringBootApplication]]
     public class ShopApplication {
       public static void main(String[] a) {
-        SpringApplication.run(
+        SpringApplication.run(⤷
             ShopApplication.class, a);
       }
     }
@@ -87,9 +87,9 @@ codes:
       @Bean
       @Primary
       [[@ConditionalOnMissingBean]]
-      ObjectMapper jacksonObjectMapper(
+      ObjectMapper jacksonObjectMapper(⤷
           Jackson2ObjectMapperBuilder b) {
-        return b.createXmlMapper(false)
+        return b.createXmlMapper(false)⤷
             .build();
       }
     }
@@ -97,9 +97,9 @@ codes:
     @Bean
     @Primary
     [[@ConditionalOnMissingBean]]
-    ObjectMapper jacksonObjectMapper(
+    ObjectMapper jacksonObjectMapper(⤷
         Jackson2ObjectMapperBuilder b) {
-      return b.createXmlMapper(false)
+      return b.createXmlMapper(false)⤷
           .build();
     }
   myMapper: |-
@@ -116,9 +116,9 @@ codes:
         [[property-naming-strategy: SNAKE_CASE]]
   customizer: |-
     @Bean
-    Jackson2ObjectMapperBuilderCustomizer
+    Jackson2ObjectMapperBuilderCustomizer⤶
         snakeCase() {
-      return b -> b.propertyNamingStrategy(
+      return b -> b.propertyNamingStrategy(⤷
           PropertyNamingStrategies.SNAKE_CASE);
     }
   yml: |-
@@ -126,7 +126,7 @@ codes:
       jackson:
         property-naming-strategy: SNAKE_CASE
   exclude: |-
-    @SpringBootApplication(exclude =
+    @SpringBootApplication(exclude =⤶
         RedisAutoConfiguration.class)
     public class ShopApplication { ... }
 

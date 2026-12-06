@@ -85,9 +85,9 @@ codes:
      where study_id = 1;
   pk: |-
     create table study_member (
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id),
-      study_id bigint not null
+      study_id bigint not null⤶
         references study(id),
       [[primary key (member_id, study_id)]]
     );
@@ -95,9 +95,9 @@ codes:
     create table study_member (
       [[id bigint generated always]]
          [[as identity primary key]],
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id),
-      study_id bigint not null
+      study_id bigint not null⤶
         references study(id),
       unique (member_id, study_id)
     );
@@ -107,8 +107,8 @@ codes:
       member_id bigint not null,
       study_id bigint not null,
       attended_on date not null,
-      [[foreign key (member_id, study_id)]]
-        references study_member
+      [[foreign key (member_id, study_id)]]⤶
+        references study_member⤶
           (member_id, study_id)
     );
   byMember: |-
@@ -124,29 +124,29 @@ codes:
       on study_member ([[study_id, member_id]]);
   follow: |-
     create table follow (
-      follower_id bigint not null
+      follower_id bigint not null⤶
         references member(id),
-      followee_id bigint not null
+      followee_id bigint not null⤶
         references member(id),
-      primary key
+      primary key⤶
         (follower_id, followee_id)
     );
     -- 나를 팔로우하는 사람
     create index follow_followee_idx
       on follow (followee_id, follower_id);
   roleOnMember: |-
-    alter table member
+    alter table member⤶
       add column [[role]] text;
     -- kim은 자바 스터디의 LEADER,
     -- SQL 스터디의 MEMBER인데?
   attrs: |-
     create table study_member (
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id),
-      study_id bigint not null
+      study_id bigint not null⤶
         references study(id),
-      [[role text not null]]
-        check (role in
+      [[role text not null]]⤶
+        check (role in⤶
           ('LEADER', 'MEMBER')),
       [[joined_at date not null]],
       primary key (member_id, study_id)
@@ -155,40 +155,40 @@ codes:
     create table study_member (
       id bigint generated always
          as identity primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id),
-      study_id bigint not null
+      study_id bigint not null⤶
         references study(id),
       role text not null,
       joined_at date not null,
       [[left_at date]]
     );
-    create unique index
+    create unique index⤶
         study_member_active
-      on study_member
+      on study_member⤶
         (member_id, study_id)
       [[where left_at is null]];
   cascade: |-
     create table study_member (
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id)
         [[on delete cascade]],
-      study_id bigint not null
+      study_id bigint not null⤶
         references study(id)
         [[on delete cascade]],
       primary key (member_id, study_id)
     );
   enrollment: |-
     create table enrollment (
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id),
-      study_id bigint not null
+      study_id bigint not null⤶
         references study(id),
       [[grade text]],
       primary key (member_id, study_id)
     );
   setNull: |-
-    member_id bigint
+    member_id bigint⤶
       references member(id)
       [[on delete set null]],
   manyToMany: |-
@@ -196,11 +196,11 @@ codes:
     class Member {
       @ManyToMany
       @JoinTable(name = "member_study",
-        joinColumns = @JoinColumn(
+        joinColumns = @JoinColumn(⤷
           name = "member_id"),
-        inverseJoinColumns = @JoinColumn(
+        inverseJoinColumns = @JoinColumn(⤷
           name = "study_id"))
-      [[List<Study>]] studies =
+      [[List<Study>]] studies =⤶
           new ArrayList<>();
     }
   removeOne: |-
@@ -209,11 +209,11 @@ codes:
   entity: |-
     @Entity
     @Table(name = "study_member",
-      uniqueConstraints =
-        @UniqueConstraint(columnNames =
+      uniqueConstraints =⤶
+        @UniqueConstraint(columnNames =⤶
           {"member_id", "study_id"}))
     class StudyMember {
-      @Id @GeneratedValue(
+      @Id @GeneratedValue(⤷
           strategy = IDENTITY)
       Long id;
 
@@ -233,10 +233,10 @@ codes:
     create table study_member (
       id bigint generated always
          as identity primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
          references member(id)
          on delete cascade,
-      study_id bigint not null
+      study_id bigint not null⤶
          references study(id)
          on delete cascade,
       role text not null,

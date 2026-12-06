@@ -64,7 +64,7 @@ codes:
       }
     }
 
-    class LogInterceptor
+    class LogInterceptor⤶
         implements HandlerInterceptor {
       public boolean preHandle(...) {
         log("preHandle");
@@ -82,7 +82,7 @@ codes:
       log("필터 뒤");
     }
   interceptor: |-
-    class LogInterceptor
+    class LogInterceptor⤶
         implements HandlerInterceptor {
       public boolean [[preHandle]](...) {
         log("preHandle");
@@ -91,28 +91,28 @@ codes:
       public void [[postHandle]](...) {
         log("postHandle");
       }
-      public void [[afterCompletion]](
+      public void [[afterCompletion]](⤷
           ..., Exception ex) {
         log("afterCompletion");
       }
     }
   register: |-
     @Configuration
-    class WebConfig
+    class WebConfig⤶
         implements WebMvcConfigurer {
       @Override
-      public void [[addInterceptors]](
+      public void [[addInterceptors]](⤷
           InterceptorRegistry r) {
         r.addInterceptor(new LoginInterceptor())
             .addPathPatterns("/orders/**")
-            .excludePathPatterns(
+            .excludePathPatterns(⤷
                 "/orders/public");
       }
     }
   filterBean: |-
     @Bean
     FilterRegistrationBean<LogFilter> log() {
-      var b = new FilterRegistrationBean<>(
+      var b = new FilterRegistrationBean<>(⤷
           new LogFilter());
       b.addUrlPatterns("/*");
       [[b.setOrder(1);]]
@@ -124,7 +124,7 @@ codes:
         HttpServletResponse res,
         Object [[handler]]) {
       if (handler instanceof HandlerMethod m
-          && m.hasMethodAnnotation(
+          && m.hasMethodAnnotation(⤷
               LoginRequired.class)
           && req.getHeader("X-User") == null) {
         res.setStatus(401);
@@ -138,7 +138,7 @@ codes:
         HttpServletResponse res,
         Object handler) {
       if (handler instanceof HandlerMethod m
-          && m.hasMethodAnnotation(
+          && m.hasMethodAnnotation(⤷
               [[LoginRequired.class]])
           && req.getHeader("X-User") == null) {
         res.setStatus(401);
@@ -148,20 +148,20 @@ codes:
     }
   registerPaths: |-
     @Configuration
-    class WebConfig
+    class WebConfig⤶
         implements WebMvcConfigurer {
       @Override
-      public void addInterceptors(
+      public void addInterceptors(⤷
           InterceptorRegistry r) {
         r.addInterceptor(new LoginInterceptor())
             [[.addPathPatterns("/orders/**")]]
-            .excludePathPatterns(
+            .excludePathPatterns(⤷
                 [["/orders/public"]]);
       }
     }
   timing: |-
     @Component
-    class TimingFilter
+    class TimingFilter⤶
         extends [[OncePerRequestFilter]] {
       @Override
       protected void doFilterInternal(

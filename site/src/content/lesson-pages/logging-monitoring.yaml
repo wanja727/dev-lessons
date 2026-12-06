@@ -72,10 +72,10 @@ codes:
   exception: |-
     log.error("결제 실패: "
         + e.getMessage());
-    log.error("결제 실패 주문 {}",
+    log.error("결제 실패 주문 {}",⤶
         orderId, [[e]]);
   mdcFilter: |-
-    class RequestIdFilter
+    class RequestIdFilter⤶
         extends OncePerRequestFilter {
       protected void doFilterInternal(
           HttpServletRequest req,

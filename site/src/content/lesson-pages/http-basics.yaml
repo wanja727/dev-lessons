@@ -73,7 +73,7 @@ codes:
     StreamingResponseBody stream() {
       return out -> {
         for (int i = 1; i <= 3; i++) {
-          out.write(("주문" + i + "\n")
+          out.write(("주문" + i + "\n")⤷
               .getBytes(UTF_8));
           out.flush();
         }
@@ -91,7 +91,7 @@ codes:
     Host: localhost
     [[Connection: close]]
   controller: |-
-    @PostMapping(value = "/products",
+    @PostMapping(value = "/products",⤶
         [[consumes]] = "application/json")
     ResponseEntity<Product> create(
         @RequestBody NewProduct body,

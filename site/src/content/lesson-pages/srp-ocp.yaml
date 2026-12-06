@@ -64,8 +64,8 @@ codes:
       }
     }
   assemble: |-
-    var policies = List.of(
-        new VipDiscount(),
+    var policies = List.of(⤷
+        new VipDiscount(),⤶
         new GoldDiscount());
   silver: |-
     class SilverDiscount⤶
@@ -110,7 +110,7 @@ codes:
   predictA: |-
     enum Grade { VIP, GOLD, BASIC }
 
-    record Order(Grade grade, int price,
+    record Order(Grade grade, int price,⤶
                  String email) {}
 
     class OrderService {
@@ -242,8 +242,8 @@ codes:
         }
     }
   assembleSilver: |-
-    var policies = List.of(
-        new VipDiscount(),
+    var policies = List.of(⤷
+        new VipDiscount(),⤶
         new GoldDiscount(),
         [[new SilverDiscount()]]);
   BReturn: |-
@@ -260,23 +260,23 @@ codes:
         }
     }
   bWrite: |-
-    ReceiptWriter writer =
+    ReceiptWriter writer =⤶
         new ReceiptWriter();
     writer.write(9000);
   cList: |-
     // 목록에 넣지 않았을 때
-    var policies = List.of(
-        new VipDiscount(),
+    var policies = List.of(⤷
+        new VipDiscount(),⤶
         new GoldDiscount());
 
     // 목록에 넣었을 때
-    var policies = List.of(
-        new VipDiscount(),
+    var policies = List.of(⤷
+        new VipDiscount(),⤶
         new GoldDiscount(),
         new SilverDiscount());
   springList: |-
     @Component
-    class SilverDiscount
+    class SilverDiscount⤶
         implements DiscountPolicy {...}
 
     @Component
@@ -284,14 +284,14 @@ codes:
       private final⤶
           List<DiscountPolicy> policies;
 
-      DiscountCalculator(
+      DiscountCalculator(⤷
           List<DiscountPolicy> ps) {
         this.policies = ps;
       }
     }
   springForgot: |-
     // @Component를 빠뜨렸다
-    class SilverDiscount
+    class SilverDiscount⤶
         implements DiscountPolicy {...}
 predict:
   title: OrderService를 고쳐야 하는 요구는 몇 개일까요?

@@ -101,7 +101,7 @@ codes:
     withBuilder(ids);  // StringBuilder
   controllerBad: |-
     @GetMapping("/orders")
-    List<Order> orders(
+    List<Order> orders(⤷
         @RequestParam String status) {
       if (status [[==]] "PAID") {
         return orderService.paid();

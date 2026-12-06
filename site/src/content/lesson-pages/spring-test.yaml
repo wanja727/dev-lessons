@@ -72,7 +72,7 @@ codes:
   service: |-
     @Transactional(readOnly = true)
     public Member find(Long id) {
-      return repo.findById(id)
+      return repo.findById(id)⤷
           .orElseThrow(() -> new NoMember(id));
     }
   member: |-
@@ -92,7 +92,7 @@ codes:
       @Test
       void 무엇이_떠_있나() {
         ctx.getBeanDefinitionCount();
-        ctx.getBeanNamesForType(
+        ctx.getBeanNamesForType(⤷
             MemberController.class);
       }
     }
@@ -104,9 +104,9 @@ codes:
 
       @Test
       void 없는_회원은_404() throws Exception {
-        given(service.find(9L))
+        given(service.find(9L))⤷
             .willThrow(new NoMember(9L));
-        mvc.perform(get("/members/9"))
+        mvc.perform(get("/members/9"))⤷
             .andExpect(status().isNotFound());
       }
     }

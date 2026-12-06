@@ -52,37 +52,37 @@ covers:
 codes:
   predict: |-
     @Transactional
-    boolean pay(String key, long orderId,
+    boolean pay(String key, long orderId,⤶
         long amount) {
       if (repo.existsByIdempotencyKey(key)) {
         return false;
       }
-      repo.save(new Payment(key, orderId,
+      repo.save(new Payment(key, orderId,⤶
           amount));
       return true;
     }
   predictMark: |-
     @Transactional
-    boolean pay(String key, long orderId,
+    boolean pay(String key, long orderId,⤶
         long amount) {
       [[if (repo.existsByIdempotencyKey(key)) {]]
         return false;
       }
-      [[repo.save(new Payment(key, orderId,]]
+      [[repo.save(new Payment(key, orderId,]]⤶
           [[amount));]]
       return true;
     }
   naive: |-
     @Transactional
     void pay(long orderId, long amount) {
-      repo.save(new Payment(orderId,
+      repo.save(new Payment(orderId,⤶
           amount));
     }
   unique: |-
     @Entity
     @Table(name = "payment")
     class Payment {
-      @Column(name = "idempotency_key",
+      @Column(name = "idempotency_key",⤶
           nullable = false, [[unique = true]])
       private String idempotencyKey;
       ...
@@ -95,15 +95,15 @@ codes:
     {"orderId": 1, "amount": 10000}
   idempotent: |-
     // @Transactional을 붙이지 않는다
-    Payment pay(String key, long orderId,
+    Payment pay(String key, long orderId,⤶
         long amount) {
       try {
-        return [[repo.saveAndFlush(]]
+        return [[repo.saveAndFlush(]]⤷
             new Payment(key, orderId, amount));
-      } catch (
+      } catch (⤷
           DataIntegrityViolationException e) {
-        Payment first =
-            repo.findByIdempotencyKey(key)
+        Payment first =⤶
+            repo.findByIdempotencyKey(key)⤷
                 .orElseThrow();
         [[if (first.getAmount() != amount)]] {
           throw new IllegalStateException();
@@ -113,15 +113,15 @@ codes:
     }
   idempotentFix: |-
     // @Transactional을 붙이지 않는다
-    Payment pay(String key, long orderId,
+    Payment pay(String key, long orderId,⤶
         long amount) {
       try {
-        return [[repo.saveAndFlush(]]
+        return [[repo.saveAndFlush(]]⤷
             new Payment(key, orderId, amount));
-      } catch (
+      } catch (⤷
           DataIntegrityViolationException e) {
-        Payment first =
-            repo.findByIdempotencyKey(key)
+        Payment first =⤶
+            repo.findByIdempotencyKey(key)⤷
                 .orElseThrow();
         ...
       }
@@ -129,7 +129,7 @@ codes:
   businessKey: |-
     create table payment (
       id bigserial primary key,
-      idempotency_key varchar(64)
+      idempotency_key varchar(64)⤶
           not null unique,
       order_id bigint not null [[unique]],
       amount bigint not null
@@ -140,7 +140,7 @@ codes:
         @RequestHeader("Idempotency-Key")
         String key,
         @RequestBody PayRequest req) {
-      Payment p = service.pay(key,
+      Payment p = service.pay(key,⤶
           req.orderId(), req.amount());
       return PaymentResponse.from(p);
     }
@@ -149,7 +149,7 @@ codes:
     Payment pay(String key, ...) {
       try {
         return repo.saveAndFlush(...);
-      } catch (
+      } catch (⤷
           DataIntegrityViolationException e) {
         return repo
             .findByIdempotencyKey(key)
@@ -160,7 +160,7 @@ codes:
     tx.executeWithoutResult(s -> {
       try {
         repo.saveAndFlush(dup);
-      } catch (
+      } catch (⤷
           DataIntegrityViolationException e) {
         repo.findByIdempotencyKey("key-1");
       }

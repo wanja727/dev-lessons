@@ -50,7 +50,7 @@ codes:
     @Transactional
     void bulkCancel(List<Long> ids) {
       for (Long id : ids) {
-        Order o = orders.findById(id)
+        Order o = orders.findById(id)⤷
             .orElseThrow();
         o.setStatus(CANCELED);
       }
@@ -59,7 +59,7 @@ codes:
     @Transactional
     void bulkCancel(List<Long> ids) {
       for (Long id : ids) {
-        Order o = orders.findById(id)
+        Order o = orders.findById(id)⤷
             .orElseThrow();
         [[o.setStatus(CANCELED);]]
       }
@@ -67,7 +67,7 @@ codes:
   script: |-
     @Transactional
     void cancel(Long orderId) {
-      Order o = orders.findById(orderId)
+      Order o = orders.findById(orderId)⤷
           .orElseThrow();
       [[if (o.getStatus() == SHIPPED) {]]
         [[throw new CannotCancel();]]
@@ -100,20 +100,20 @@ codes:
       Order order = new Order(1L);
       order.addLine(product, 1, 5_000);
       order.ship();
-      assertThatThrownBy(order::cancel)
+      assertThatThrownBy(order::cancel)⤷
           .isInstanceOf(CannotCancel.class);
     }
   aggregate: |-
     public class Order {
       private Long memberId;
       private long totalPrice;
-      @OneToMany(cascade = ALL,
+      @OneToMany(cascade = ALL,⤶
           orphanRemoval = true)
       private List<OrderLine> lines;
 
-      public void addLine(Product p,
+      public void addLine(Product p,⤶
           int qty, long price) {
-        lines.add(
+        lines.add(⤷
             new OrderLine(p, qty, price));
         [[totalPrice += price * qty;]]
       }
@@ -126,23 +126,23 @@ codes:
   withService: |-
     @Transactional
     void cancel(Long orderId) {
-      Order order = orders
+      Order order = orders⤷
           .findById(orderId).orElseThrow();
       order.cancel();
-      [[refundClient.refund(]]
+      [[refundClient.refund(]]⤷
           [[order.getPaymentId())]];
     }
   entityShape: |-
     @Entity
     @Getter
-    @NoArgsConstructor(
+    @NoArgsConstructor(⤷
         access = AccessLevel.PROTECTED)
     public class Order {
       ...
       public Order(Long memberId) { ... }
       public void addLine(...) { ... }
       public void cancel() { ... }
-      public void changeAddress(
+      public void changeAddress(⤷
           Address to) { ... }
     }
   lombokData: |-

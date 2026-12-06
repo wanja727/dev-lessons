@@ -44,7 +44,7 @@ covers:
     where: '실무에서는. 자세한 것은 DB 데드락(D11)'
 codes:
   predict: |-
-    void transfer(Account from, Account to,
+    void transfer(Account from, Account to,⤶
                   long amount) {
       synchronized (from) {
         synchronized (to) {
@@ -57,7 +57,7 @@ codes:
     // 스레드 2: transfer(b, a, 10)
     // 둘을 동시에 1만 번씩 되풀이한다
   predictHold: |-
-    void transfer(Account from, Account to,
+    void transfer(Account from, Account to,⤶
                   long amount) {
       synchronized (from) {
         [[synchronized (to)]] {
@@ -67,7 +67,7 @@ codes:
       }
     }
   ordered: |-
-    void transfer(Account from, Account to,
+    void transfer(Account from, Account to,⤶
                   long amount) {
       Account first = [[from.id < to.id]]
           ? from : to;
@@ -96,7 +96,7 @@ codes:
       // 둘 다 풀었다. 무작위로 쉬고 다시
     }
   detect: |-
-    ThreadMXBean mx = ManagementFactory
+    ThreadMXBean mx = ManagementFactory⤷
         .getThreadMXBean();
     long[] ids = mx.findDeadlockedThreads();
   dump: |-
@@ -115,7 +115,7 @@ codes:
     repo.findByIdForUpdate(second);
   dbTransfer: |-
     @Transactional
-    public void transfer(long fromId, long toId,
+    public void transfer(long fromId, long toId,⤶
                          long amount) {
       var from = repo.findByIdForUpdate(fromId);
       var to = repo.findByIdForUpdate(toId);

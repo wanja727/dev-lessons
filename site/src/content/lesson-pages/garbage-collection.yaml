@@ -64,7 +64,7 @@ codes:
     a = null;
     b = null;
   roots: |-
-    static List<Order> history =
+    static List<Order> history =⤶
         new ArrayList<>();
 
     static void handle() {
@@ -85,7 +85,7 @@ codes:
     }
     // 앞뒤로 수집기별 횟수를 읽는다
   countRead: |-
-    for (var gc : ManagementFactory
+    for (var gc : ManagementFactory⤷
         .getGarbageCollectorMXBeans()) {
       gc.getName();
       gc.getCollectionCount();
@@ -97,11 +97,11 @@ codes:
     // 로그의 첫 줄 "Using ..."을 본다
   leak: |-
     class RateCache {
-      private final Map<String, Rate> cache =
+      private final Map<String, Rate> cache =⤶
           new HashMap<>();
 
       Rate get(String key) {
-        return cache.[[computeIfAbsent]](
+        return cache.[[computeIfAbsent]](⤷
             key, k -> load(k));
       }
     }
@@ -113,24 +113,24 @@ codes:
   searchCache: |-
     @Component
     class SearchCache {
-      private final Map<String, Result>
+      private final Map<String, Result>⤶
           cache = new HashMap<>();
 
       Result find(String query) {
-        return cache.computeIfAbsent(
+        return cache.computeIfAbsent(⤷
             query, q -> search(q));
       }
     }
   caffeine: |-
-    private final Cache<String, Result>
+    private final Cache<String, Result>⤶
         cache = Caffeine.newBuilder()
             [[.maximumSize(10_000)]]
-            [[.expireAfterWrite(]]
+            [[.expireAfterWrite(]]⤷
                 Duration.ofMinutes(10))
             .build();
 
     Result find(String query) {
-      return cache.get(
+      return cache.get(⤷
           query, q -> search(q));
     }
   caffeineRun: |-

@@ -45,13 +45,13 @@ links:
   httpRequest: https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html
 codes:
   ctor: |-
-    new Product("머그컵", 100, 25000,
+    new Product("머그컵", 100, 25000,⤶
         "주방", 0, null, true);
   telescoping: |-
     Product(String name, int price) {
       this(name, price, 0);
     }
-    Product(String name, int price,
+    Product(String name, int price,⤶
             int stock) {
       this(name, price, stock, null);
     }
@@ -95,7 +95,7 @@ codes:
 
         Product build() {
           if (name == null) {
-            throw new IllegalStateException(
+            throw new IllegalStateException(⤷
                 "name은 꼭 있어야 해요");
           }
           return new Product(this);
@@ -109,7 +109,7 @@ codes:
         .stock(100)
         .build();
   required: |-
-    static Builder builder(String name,
+    static Builder builder(String name,⤶
                            int price) {
       return new Builder(name, price);
     }
@@ -124,7 +124,7 @@ codes:
       private boolean visible = true;
     }
 
-    Product.builder().name("컵").build()
+    Product.builder().name("컵").build()⤷
         .isVisible();
   # 여기부터는 본문 단계에서 더한 코드다
   builderMark: |-
@@ -160,7 +160,7 @@ codes:
 
         Product [[build()]] {
           if (name == null) {
-            throw new IllegalStateException(
+            throw new IllegalStateException(⤷
                 "name은 꼭 있어야 해요");
           }
           return new Product(this);
@@ -172,7 +172,7 @@ codes:
         .price(25000)
         .build();
   recordBuilder: |-
-    record Coupon(String name,
+    record Coupon(String name,⤶
                   int rate) {
       static Builder builder() {...}
 
@@ -204,7 +204,7 @@ codes:
   http: |-
     HttpRequest req = HttpRequest
         .newBuilder()
-        .uri(URI.create(
+        .uri(URI.create(⤷
             "https://api.example.com"))
         .GET()
         .build();

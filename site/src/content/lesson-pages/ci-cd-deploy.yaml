@@ -68,7 +68,7 @@ links:
 codes:
   predict: |-
     @GetMapping("/orders/{id}/pay")
-    String pay(@PathVariable Long id)
+    String pay(@PathVariable Long id)⤶
         throws Exception {
       Thread.sleep(3000); // 결제사 응답
       return "paid";

@@ -44,9 +44,9 @@ codes:
     cluster.quorumWrite("C", "준호3", 2);
     // C에서의 쓰기는 어떻게 될까?
   cp: |-
-    boolean quorumWrite(String via,
+    boolean quorumWrite(String via,⤶
         String value, int w) {
-      List<String> targets =
+      List<String> targets =⤶
           reachableFrom(via);
       if (targets.size() < w) {
         [[return false;]] // 거절
@@ -54,11 +54,11 @@ codes:
       ...
     }
   ap: |-
-    void localWrite(String via,
+    void localWrite(String via,⤶
         String value) {
       // 닿는 쪽에만 쓰고 늘 성공
       for (String t : reachableFrom(via)) {
-        replicas.put(t, new Versioned(
+        replicas.put(t, new Versioned(⤷
             value, ++clock));
       }
     }
@@ -73,11 +73,11 @@ codes:
     N = 3 (복제본 수)
     W = 쓰기를 확인받을 수
     R = 읽을 복제본 수
-    R + W > N → 읽은 것 가운데
+    R + W > N → 읽은 것 가운데⤶
                 최신 쓰기가 반드시 있다
   badBalance: |-
     @Transactional(readOnly = true)
-    public boolean canWithdraw(Long id,
+    public boolean canWithdraw(Long id,⤶
         long amount) {
       // 복제본(결과적 일관성)에서 읽음
       return [[accounts.balance(id)]]

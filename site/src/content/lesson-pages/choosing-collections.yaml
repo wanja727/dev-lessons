@@ -61,7 +61,7 @@ codes:
       return ![[used.contains(code)]];
     }
   fixed: |-
-    Set<String> used =
+    Set<String> used =⤶
         [[new HashSet<>(loadUsedCoupons())]];
   dedupBefore: |-
     if (!visitors.contains(id)) {
@@ -79,7 +79,7 @@ codes:
     // put한 뒤 모두 get한다
   lru: |-
     new LinkedHashMap<K, V>(16, 0.75f, [[true]]) {
-      protected boolean removeEldestEntry(
+      protected boolean removeEldestEntry(⤷
           Map.Entry<K, V> e) {
         return [[size() > 3]];
       }
@@ -87,24 +87,24 @@ codes:
   status: |-
     enum Status { ORDERED, PAID, SHIPPED }
 
-    Map<Status, Integer> count =
+    Map<Status, Integer> count =⤶
         [[new EnumMap<>(Status.class)]];
     for (Order o : orders) {
-      count.merge(o.status(), 1,
+      count.merge(o.status(), 1,⤶
           Integer::sum);
     }
   enumSet: |-
-    Set<Status> done =
+    Set<Status> done =⤶
         EnumSet.of(Status.PAID, Status.SHIPPED);
   declare: |-
-    [[Map<Status, Integer>]] count =
+    [[Map<Status, Integer>]] count =⤶
         new EnumMap<>(Status.class);
 
     [[List<Order>]] findRecent(int days) {
       ...
     }
   removeLoop: |-
-    List<String> cart = new ArrayList<>(
+    List<String> cart = new ArrayList<>(⤷
         List.of("A", "B", "C", "D"));
     for (String item : cart) {
       if (item.equals("B")) {
@@ -121,15 +121,15 @@ codes:
       }
     }
   mapRemove: |-
-    stock.values()
+    stock.values()⤷
         .[[removeIf]](v -> v == 0);
   grouping: |-
     Map<Integer, List<Order>> byBand =
-        orders.stream().collect(
-            Collectors.groupingBy(
+        orders.stream().collect(⤷
+            Collectors.groupingBy(⤷
                 o -> o.amount() / 10_000));
   groupingSorted: |-
-    Map<Integer, List<Order>> byBand =
+    Map<Integer, List<Order>> byBand =⤶
         orders.stream().collect(
             Collectors.groupingBy(
                 o -> o.amount() / 10_000,
@@ -141,18 +141,18 @@ codes:
         [[() -> new EnumMap<>(Status.class)]],
         Collectors.counting())
   serviceBad: |-
-    List<Order> filter(List<Order> orders,
+    List<Order> filter(List<Order> orders,⤶
         List<Long> blocked) {
       return orders.stream()
-          .filter(o -> ![[blocked.contains]](
+          .filter(o -> ![[blocked.contains]](⤷
               o.memberId()))
           .toList();
     }
   serviceFixed: |-
-    Set<Long> blockedSet =
+    Set<Long> blockedSet =⤶
         [[new HashSet<>(blocked)]];
     return orders.stream()
-        .filter(o -> !blockedSet.contains(
+        .filter(o -> !blockedSet.contains(⤷
             o.memberId()))
         .toList();
 links:

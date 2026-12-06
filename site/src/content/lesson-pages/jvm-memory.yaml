@@ -149,7 +149,7 @@ codes:
       -jar app.jar
   findAll: |-
     // 행이 늘면 언젠가 힙을 넘는다
-    List<Order> all = orderRepository
+    List<Order> all = orderRepository⤷
         [[.findAll()]];
   heapDump: |-
     java -Xmx512m \

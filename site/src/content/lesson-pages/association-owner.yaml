@@ -81,8 +81,8 @@ codes:
     em.persist(team);
     em.flush();
   dto: |-
-    public record TeamResponse(
-        String name,
+    public record TeamResponse(⤷
+        String name,⤶
         List<String> members) {}
 
     @GetMapping("/teams/{id}")
@@ -92,7 +92,7 @@ codes:
   predict: |-
     @Transactional
     public void join(Long teamId) {
-      Team team = teamRepository
+      Team team = teamRepository⤷
           .findById(teamId).orElseThrow();
       Member kim = new Member("kim");
       team.getMembers().add(kim);
@@ -117,7 +117,7 @@ codes:
       private String name;
 
       @OneToMany([[mappedBy = "team"]])
-      private List<Member> members =
+      private List<Member> members =⤶
           new ArrayList<>();
     }
   entities: |-
@@ -128,7 +128,7 @@ codes:
 
     // Team
     @OneToMany(mappedBy = "team")
-    private List<Member> members =
+    private List<Member> members =⤶
         new ArrayList<>();
   convenience: |-
     // Member
@@ -146,7 +146,7 @@ codes:
     public class Team {
       @OneToMany
       @JoinColumn(name = "team_id")
-      private List<Member> members =
+      private List<Member> members =⤶
           new ArrayList<>();
     }
   json: |-

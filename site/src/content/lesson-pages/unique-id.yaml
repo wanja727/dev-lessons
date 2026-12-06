@@ -68,7 +68,7 @@ codes:
     @Entity
     public class Order {
       @Id
-      @GeneratedValue(strategy =
+      @GeneratedValue(strategy =⤶
           GenerationType.[[UUID]])
       private UUID id;
     }
@@ -76,7 +76,7 @@ codes:
     @Entity
     public class Order {
       @Id
-      @GeneratedValue(strategy =
+      @GeneratedValue(strategy =⤶
           GenerationType.IDENTITY)
       private Long id;          // 내부용
       @Column(unique = true)
@@ -86,7 +86,7 @@ codes:
     @Entity
     public class Order {
       @Id
-      @GeneratedValue(strategy =
+      @GeneratedValue(strategy =⤶
           GenerationType.IDENTITY)
       [[private Long id;]]          // 내부용
       @Column(unique = true)

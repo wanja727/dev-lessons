@@ -134,7 +134,7 @@ codes:
 
     void client() {
       print("C1");
-      throw new IllegalStateException(
+      throw new IllegalStateException(⤷
           "결제 서버 응답 없음");
     }
   stackRun: |-
@@ -159,17 +159,17 @@ codes:
       try {
         client.request(orderId);
       } catch (IOException e) {
-        throw new PaymentFailedException(
+        throw new PaymentFailedException(⤷
             orderId, [[e]]);
       }
     }
   exceptionClass: |-
-    class PaymentFailedException
+    class PaymentFailedException⤶
         extends [[RuntimeException]] {
 
-      PaymentFailedException(long orderId,
+      PaymentFailedException(long orderId,⤶
           Throwable cause) {
-        super("결제 실패 orderId=" + orderId,
+        super("결제 실패 orderId=" + orderId,⤶
             [[cause]]);
       }
     }
@@ -179,19 +179,19 @@ codes:
     }
   logFixed: |-
     } catch (IOException e) {
-      log.error("결제 실패 orderId={}",
+      log.error("결제 실패 orderId={}",⤶
           orderId, [[e]]);
-      throw new PaymentFailedException(
+      throw new PaymentFailedException(⤷
           orderId, e);
     }
   logRun: |-
     log.error("결제 실패: " + e.getMessage());
-    log.error("결제 실패 orderId={}",
+    log.error("결제 실패 orderId={}",⤶
         orderId, e);
   jdbc: |-
-    try ([[Connection con]] = dataSource
+    try ([[Connection con]] = dataSource⤷
              .getConnection();
-         PreparedStatement ps =
+         PreparedStatement ps =⤶
              con.prepareStatement(sql)) {
       ...
     }

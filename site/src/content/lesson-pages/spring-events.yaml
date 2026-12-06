@@ -49,7 +49,7 @@ codes:
     @Transactional
     public void join(SignUp s) {
       members.save(new Member(s.email()));
-      events.publishEvent(
+      events.publishEvent(⤷
           new MemberJoined(s.email()));
     }
 
@@ -62,13 +62,13 @@ codes:
 
     @Service
     class MemberService {
-      private final ApplicationEventPublisher
+      private final ApplicationEventPublisher⤶
           events;
 
       @Transactional
       public void join(SignUp s) {
         members.save(new Member(s.email()));
-        [[events.publishEvent(]]
+        [[events.publishEvent(]]⤷
             [[new MemberJoined(s.email()));]]
       }
     }
@@ -87,7 +87,7 @@ codes:
     }
   coupon: |-
     // CouponService
-    @Transactional(propagation =
+    @Transactional(propagation =⤶
         [[Propagation.REQUIRES_NEW]])
     public void issue(String email) {
       coupons.save(new Coupon(email));
@@ -98,7 +98,7 @@ codes:
       couponService.issue(e.email());
     }
   phase: |-
-    @TransactionalEventListener(
+    @TransactionalEventListener(⤷
         phase = TransactionPhase.AFTER_ROLLBACK)
     void alertFailed(MemberJoined e) { ... }
 predict:

@@ -73,13 +73,13 @@ codes:
       }
 
       @GetMapping
-      List<Order> list(
+      List<Order> list(⤷
           [[@RequestParam]] OrderStatus status) {
         return orders.findBy(status);
       }
 
       @PostMapping
-      Order create(
+      Order create(⤷
           [[@RequestBody]] CreateOrder req) {
         return orders.create(req);
       }
@@ -95,13 +95,13 @@ codes:
       }
 
       @GetMapping
-      List<Order> list(
+      List<Order> list(⤷
           @RequestParam OrderStatus status) {
         return orders.findBy(status);
       }
 
       @PostMapping
-      Order create(
+      Order create(⤷
           @RequestBody [[CreateOrder]] req) {
         return orders.create(req);
       }
@@ -113,11 +113,11 @@ codes:
     {"menu":"latte","quantity":2}
   entity: |-
     @PostMapping
-    ResponseEntity<Order> create(
+    ResponseEntity<Order> create(⤷
         @RequestBody CreateOrder req) {
       Order o = orders.create(req);
       return [[ResponseEntity]]
-          [[.created(URI.create(]]
+          [[.created(URI.create(]]⤷
               [["/orders/" + o.id()))]]
           .body(o);
     }
@@ -127,19 +127,19 @@ codes:
       return "pong";
     }
   createOrder: |-
-    public record CreateOrder(
+    public record CreateOrder(⤷
         String menu, int quantity) {
     }
   entityBody: |-
     @PostMapping
-    Order create(
+    Order create(⤷
         @RequestBody [[OrderEntity]] req) {
       return orders.save(req);
     }
   optionalParam: |-
     @GetMapping
-    List<Order> list(
-        @RequestParam(defaultValue = "PAID")
+    List<Order> list(⤷
+        @RequestParam(defaultValue = "PAID")⤶
         OrderStatus status) { ... }
 predict:
   title: 컨트롤러는 불릴까요?

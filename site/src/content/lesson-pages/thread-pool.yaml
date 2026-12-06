@@ -64,23 +64,23 @@ codes:
         60, SECONDS,
         new [[ArrayBlockingQueue]]<>(2));
   reuse: |-
-    var pool = Executors
+    var pool = Executors⤷
         .newFixedThreadPool(2);
     for (int i = 0; i < 20; i++)
-      pool.execute(() -> names.add(
+      pool.execute(() -> names.add(⤷
           Thread.currentThread().getName()));
   callable: |-
     // Runnable: 결과 없음
     pool.execute(() -> sendMail(order));
 
     // Callable: 결과를 돌려줌
-    Future<Integer> f = pool.submit(
+    Future<Integer> f = pool.submit(⤷
         () -> countUnread(user));
   fixed: |-
     // Executors.newFixedThreadPool(2)가
     // 실제로 만드는 것
-    new ThreadPoolExecutor(2, 2,
-        0L, MILLISECONDS,
+    new ThreadPoolExecutor(2, 2,⤶
+        0L, MILLISECONDS,⤶
         new [[LinkedBlockingQueue]]<>());
   cached: |-
     // Executors.newCachedThreadPool()이
@@ -91,7 +91,7 @@ codes:
         new SynchronousQueue<>());
   shutdown: |-
     pool.shutdown();
-    if (!pool.awaitTermination(
+    if (!pool.awaitTermination(⤷
         30, SECONDS)) {
       pool.shutdownNow();
     }
@@ -103,16 +103,16 @@ codes:
       ex.setMaxPoolSize(8);
       ex.setQueueCapacity(100);
       ex.setThreadNamePrefix("mail-");
-      ex.setRejectedExecutionHandler(
+      ex.setRejectedExecutionHandler(⤷
           new CallerRunsPolicy());
       return ex;
     }
   perRequest: |-
     @GetMapping("/report")
     String report() throws Exception {
-      var pool = Executors
+      var pool = Executors⤷
           .newFixedThreadPool(4);
-      return pool.submit(this::build)
+      return pool.submit(this::build)⤷
           .get();
     }
 links:

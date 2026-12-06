@@ -54,7 +54,7 @@ codes:
     }
     // 안쪽 배열의 길이는?
   insert: |-
-    List<Integer> tickets =
+    List<Integer> tickets =⤶
         new ArrayList<>(List.of(1, 2, 3, 4, 5));
     tickets.add(1, 99);
     System.out.println(tickets);
@@ -79,7 +79,7 @@ codes:
       process(id);
     }
   presize: |-
-    List<OrderDto> result =
+    List<OrderDto> result =⤶
         new ArrayList<>([[orders.size()]]);
     for (Order o : orders) {
       result.add(OrderDto.from(o));

@@ -79,7 +79,7 @@ codes:
   meetings: |-
     record Meeting(int start, int end) {}
 
-    meetings.sort(Comparator.comparingInt(
+    meetings.sort(Comparator.comparingInt(⤷
         [[Meeting::end]]));
     int lastEnd = 0;
     int count = 0;
@@ -120,7 +120,7 @@ codes:
       for (int m = 1; m <= amount; m++) {
         for (int u : units) {
           if (u <= m && dp[m - u] != NONE) {
-            dp[m] = Math.min(dp[m],
+            dp[m] = Math.min(dp[m],⤶
                 [[dp[m - u] + 1]]);
           }
         }
@@ -142,7 +142,7 @@ codes:
 
     long fib(int n) {
       if (n < 2) return n;
-      return memo.[[computeIfAbsent]](n,
+      return memo.[[computeIfAbsent]](n,⤶
           k -> fib(k - 1) + fib(k - 2));
     }
   fixedMemo: |-

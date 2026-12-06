@@ -48,7 +48,7 @@ codes:
   fixed: |-
     local n = redis.call('INCR', KEYS[1])
     if n == 1 then
-      redis.call('PEXPIRE', KEYS[1],
+      redis.call('PEXPIRE', KEYS[1],⤶
         ARGV[2])
     end
     if n <= tonumber(ARGV[1]) then
@@ -62,25 +62,25 @@ codes:
     String key = "rl:fixed:" + userId
         + ":" + [[(now / 1000)]];
   bucket: |-
-    local t = redis.call('HMGET', KEYS[1],
+    local t = redis.call('HMGET', KEYS[1],⤶
       'tokens', 'at')
     local tokens = tonumber(t[1]) or cap
     local at = tonumber(t[2]) or now
-    tokens = math.min(cap,
+    tokens = math.min(cap,⤶
       tokens + (now - at) * rate / 1000)
     local ok = 0
     if tokens >= 1 then
       tokens = tokens - 1
       ok = 1
     end
-    redis.call('HSET', KEYS[1],
+    redis.call('HSET', KEYS[1],⤶
       'tokens', tokens, 'at', now)
     return ok
   interceptor: |-
     public boolean preHandle(
         HttpServletRequest req,
         HttpServletResponse res, Object h) {
-      String user =
+      String user =⤶
           req.getHeader("X-User-Id");
       if (limiter.tryAcquire(user)) {
         return true;
@@ -90,11 +90,11 @@ codes:
       return false;
     }
   memoryLimiter: |-
-    private final Map<String, AtomicInteger>
+    private final Map<String, AtomicInteger>⤶
         counts = [[new ConcurrentHashMap<>()]];
 
     boolean tryAcquire(String user) {
-      return counts.computeIfAbsent(user,
+      return counts.computeIfAbsent(user,⤶
           k -> new AtomicInteger())
           .incrementAndGet() <= 5;
     }

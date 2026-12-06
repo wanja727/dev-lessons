@@ -34,13 +34,13 @@ covers:
   - {topic: '커넥션 풀의 크기', where: '다루지 않음: 커넥션 풀(D 과정의 connection-pool)'}
 codes:
   connectNoAccept: |-
-    ServerSocket server =
+    ServerSocket server =⤶
         new ServerSocket(0);
     // [[accept()를 부르지 않는다]]
-    Socket client = new Socket(
+    Socket client = new Socket(⤷
         "localhost", server.getLocalPort());
     client.isConnected();
-    client.getOutputStream()
+    client.getOutputStream()⤷
         .write("PAY:1000".getBytes());
 
     // 이제야 꺼낸다
@@ -65,7 +65,7 @@ codes:
     // 받는 쪽: [[read를 부르지 않는다]]
   closeRead: |-
     // 결제 서버: OK를 보내고 닫는다
-    accepted.getOutputStream()
+    accepted.getOutputStream()⤷
         .write("OK".getBytes());
     accepted.close();
 
@@ -73,10 +73,10 @@ codes:
     in.read(buf);
     in.read(buf);
   udpRun: |-
-    DatagramSocket udp =
+    DatagramSocket udp =⤶
         new DatagramSocket();
     // 아무도 듣지 않는 포트로
-    udp.send(new DatagramPacket(
+    udp.send(new DatagramPacket(⤷
         data, data.length, addr, 닫힌포트));
 
     // 받는 쪽이 있는 포트로 두 번
@@ -86,19 +86,19 @@ codes:
     receiver.receive(p);
   newClientEachTime: |-
     for (int i = 0; i < 5; i++) {
-      HttpClient c =
+      HttpClient c =⤶
           [[HttpClient.newHttpClient()]];
       c.send(req, ofString());
     }
   sharedClient: |-
     @Component
     class PayClient {
-      private final HttpClient [[client]] =
+      private final HttpClient [[client]] =⤶
           HttpClient.newHttpClient();
 
-      String pay(HttpRequest req)
+      String pay(HttpRequest req)⤶
           throws Exception {
-        return client.send(req, ofString())
+        return client.send(req, ofString())⤷
             .body();
       }
     }

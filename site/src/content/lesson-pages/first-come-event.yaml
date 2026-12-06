@@ -49,9 +49,9 @@ codes:
     // 같은 사용자가 두 번 눌러
     // 두 요청이 동시에 오면?
   enter: |-
-    if redis.call('SISMEMBER', KEYS[2],
+    if redis.call('SISMEMBER', KEYS[2],⤶
         ARGV[1]) == 1 then return -2 end
-    local left = tonumber(
+    local left = tonumber(⤷
         redis.call('GET', KEYS[1]))
     if left <= 0 then return -1 end
     redis.call('SADD', KEYS[2], ARGV[1])
@@ -60,10 +60,10 @@ codes:
   worker: |-
     @Scheduled(fixedDelay = 200)
     public void issue() {
-      List<String> batch =
+      List<String> batch =⤶
           redis.lpop(queue, 20);
       if (batch == null) return;
-      couponRepository.saveAll(
+      couponRepository.saveAll(⤷
           toCoupons(batch));
     }
   unique: |-
@@ -81,7 +81,7 @@ codes:
     if (r == -1) soldOutFlag.set(true);
   dbDirect: |-
     @Transactional
-    public void enter(long eventId,
+    public void enter(long eventId,⤶
         long memberId) {
       Event e = events.findForUpdate(eventId);
       if (e.getLeft() <= 0) throw ...;
@@ -90,7 +90,7 @@ codes:
     }
   dbDirectLock: |-
     @Transactional
-    public void enter(long eventId,
+    public void enter(long eventId,⤶
         long memberId) {
       Event e = events.[[findForUpdate]](eventId);
       if (e.getLeft() <= 0) throw ...;

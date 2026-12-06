@@ -79,19 +79,19 @@ codes:
         on orders (email);
 
     explain select * from orders
-     where [[lower(email)]] =
+     where [[lower(email)]] =⤶
            'user77@example.com';
   composite: |-
     create index idx_status_created
         on orders (status, created_at);
   stream: |-
-    List<Order> canceled =
+    List<Order> canceled =⤶
         orderRepository.findAll()
             .stream()
             .filter(o -> o.isCanceled())
             .toList();
   query: |-
-    List<Order> findByStatus(
+    List<Order> findByStatus(⤷
         OrderStatus status);
   withIndex: |-
     create index idx_member
@@ -127,7 +127,7 @@ codes:
       level:
         org.hibernate.SQL: debug
   concurrent: |-
-    create index concurrently
+    create index concurrently⤶
         idx_status_created
         on orders (status, created_at);
 predict:

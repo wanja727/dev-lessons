@@ -93,7 +93,7 @@ codes:
     public class CouponPolicyCache {
       private final CouponRepository repository;
 
-      public CouponPolicyCache(
+      public CouponPolicyCache(⤷
           CouponRepository repository) {
         this.repository = repository;
       }
@@ -106,7 +106,7 @@ codes:
   atomic: |-
     @Service
     public class OrderCounter {
-      private final AtomicLong count =
+      private final AtomicLong count =⤶
           new AtomicLong();
 
       public void increase() {
@@ -144,7 +144,7 @@ codes:
     @Component
     [[@Scope("prototype")]]
     public class Cart {
-      final List<String> items =
+      final List<String> items =⤶
           new ArrayList<>();
     }
 
@@ -159,10 +159,10 @@ codes:
   provider: |-
     @Service
     public class CartService {
-      private final ObjectProvider<Cart>
+      private final ObjectProvider<Cart>⤶
           carts;
 
-      public CartService(
+      public CartService(⤷
           ObjectProvider<Cart> carts) {
         this.carts = carts;
       }
@@ -185,7 +185,7 @@ codes:
     @Component
     class WarmUp implements ApplicationRunner {
       @Override
-      public void run(
+      public void run(⤷
           ApplicationArguments args) {
         cache.load();
         pgClient.ping();

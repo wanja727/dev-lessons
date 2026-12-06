@@ -68,13 +68,13 @@ codes:
     String sql = "select id, menu_name,"
         + " price from cafe_menu"
         + " where id = ?";
-    PreparedStatement ps =
+    PreparedStatement ps =⤶
         conn.prepareStatement(sql);
     ps.setLong(1, id);
     ResultSet rs = ps.executeQuery();
     rs.next();
-    CafeMenu menu = new CafeMenu(
-        rs.getString("menu_name"),
+    CafeMenu menu = new CafeMenu(⤷
+        rs.getString("menu_name"),⤶
         rs.getInt("price"));
   layers: |-
     내 코드
@@ -104,7 +104,7 @@ codes:
       protected CafeMenu() {
       }
 
-      public CafeMenu(String name,
+      public CafeMenu(String name,⤶
           int price) {
         this.name = name;
         this.price = price;
@@ -131,16 +131,16 @@ codes:
   typo: |-
     List<CafeMenu> [[findByNmae]](String name);
   typoFixed: |-
-    Optional<CafeMenu> findByName(
+    Optional<CafeMenu> findByName(⤷
         String name);
   repository: |-
-    public interface CafeMenuRepository
+    public interface CafeMenuRepository⤶
         extends JpaRepository<CafeMenu, Long> {
 
-      Optional<CafeMenu> findByName(
+      Optional<CafeMenu> findByName(⤷
           String name);
 
-      List<CafeMenu> findByPriceLessThan(
+      List<CafeMenu> findByPriceLessThan(⤷
           int price);
     }
   yml: |-

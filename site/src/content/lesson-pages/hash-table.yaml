@@ -53,10 +53,10 @@ covers:
     where: '다루지 않음: equals와 hashCode(J6)'
 codes:
   predict: |-
-    Map<String, String> grade =
+    Map<String, String> grade =⤶
         new HashMap<>();
     for (int i = 1; i <= 13; i++) {
-      grade.put("user" + i + "@a.com",
+      grade.put("user" + i + "@a.com",⤶
           "BASIC");
     }
     // 안쪽 배열의 길이는?
@@ -99,7 +99,7 @@ codes:
     m.put("orange", 3);
     System.out.println(m.keySet());
   presize: |-
-    Map<Long, Member> byId =
+    Map<Long, Member> byId =⤶
         [[HashMap.newHashMap(members.size())]];
   presizeRun: |-
     // 키 10,000개를 넣으며
@@ -107,7 +107,7 @@ codes:
   response: |-
     @GetMapping("/summary")
     Map<String, Object> summary() {
-      Map<String, Object> body =
+      Map<String, Object> body =⤶
           new [[HashMap]]<>();
       body.put("total", 3);
       body.put("paid", 2);
@@ -115,7 +115,7 @@ codes:
       return body;
     }
   responseFixed: |-
-    record Summary(
+    record Summary(⤷
         int total, int paid, int canceled) {}
 
     @GetMapping("/summary")

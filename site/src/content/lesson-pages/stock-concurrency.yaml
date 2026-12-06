@@ -49,34 +49,34 @@ codes:
   predict: |-
     @Transactional
     void order(long itemId) {
-      Item item = items.findById(itemId)
+      Item item = items.findById(itemId)⤷
           .orElseThrow();
       if (item.getQuantity() < 1) {
         throw new SoldOutException();
       }
-      item.setQuantity(
+      item.setQuantity(⤷
           item.getQuantity() - 1);
     }
   predictMark: |-
     @Transactional
     void order(long itemId) {
-      Item item = [[items.findById(itemId)]]
+      Item item = [[items.findById(itemId)]]⤷
           .orElseThrow();
       if (item.getQuantity() < 1) {
         throw new SoldOutException();
       }
-      [[item.setQuantity(]]
+      [[item.setQuantity(]]⤷
           [[item.getQuantity() - 1);]]
     }
   predictFind: |-
     @Transactional
     void order(long itemId) {
-      Item item = [[items.findById(itemId)]]
+      Item item = [[items.findById(itemId)]]⤷
           .orElseThrow();
       if (item.getQuantity() < 1) {
         throw new SoldOutException();
       }
-      item.setQuantity(
+      item.setQuantity(⤷
           item.getQuantity() - 1);
     }
   conditional: |-
@@ -108,11 +108,11 @@ codes:
         + " where i.id = :id")
     Item findForUpdate(long id);
   lua: |-
-    local s = tonumber(
+    local s = tonumber(⤷
       redis.call('GET', KEYS[1]))
     if s == nil or s < tonumber(ARGV[1])
     then return -1 end
-    return redis.call('DECRBY',
+    return redis.call('DECRBY',⤶
       KEYS[1], ARGV[1])
   decrOnly: |-
     long left = redis.decr("stock:1");
@@ -131,7 +131,7 @@ codes:
   longLock: |-
     @Transactional
     void order(long itemId) {
-      Item item =
+      Item item =⤶
           items.findForUpdate(itemId);
       item.decrease();
       [[payment.approve(...)]]; // 2초
@@ -147,7 +147,7 @@ codes:
     int decrease(long id);
   lockTimeout: |-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(
+    @QueryHints(@QueryHint(⤷
         name = "jakarta.persistence⤷
     .lock.timeout", value = "3000"))
     @Query("select i from Item i"

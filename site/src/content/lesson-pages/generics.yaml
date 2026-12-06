@@ -57,7 +57,7 @@ codes:
     List<String> names = new ArrayList<>();
     List<Long> ids = new ArrayList<>();
 
-    System.out.println(
+    System.out.println(⤷
         names.getClass() == ids.getClass());
   raw: |-
     List list = new ArrayList();
@@ -82,7 +82,7 @@ codes:
     Page<Order> orders = ...;
     List<Order> list = orders.getContent();
   max: |-
-    static <[[T extends Comparable<T>]]> T max(
+    static <[[T extends Comparable<T>]]> T max(⤷
         List<T> list) {
       T best = list.get(0);
       for (T t : list) {
@@ -115,7 +115,7 @@ codes:
     Number[] nums = new Integer[1];
     nums[0] = 3.14;
   sum: |-
-    static double sum(
+    static double sum(⤷
         List<[[? extends Number]]> list) {
       double total = 0;
       for (Number n : list) {
@@ -127,7 +127,7 @@ codes:
     sum(List.of(1, 2, 3));        // Integer
     sum(List.of(1.5, 2.5));       // Double
   fill: |-
-    static void fill(
+    static void fill(⤷
         List<[[? super Integer]]> list) {
       list.add(1);
       list.add(2);
@@ -139,7 +139,7 @@ codes:
     double sum(List<? extends Number> l);
     double sumExact(List<Number> l);
   apiResponse: |-
-    record ApiResponse<[[T]]>(T data,
+    record ApiResponse<[[T]]>(T data,⤶
         String message) {
 
       static <T> ApiResponse<T> ok(T data) {
@@ -148,16 +148,16 @@ codes:
     }
 
     @GetMapping("/orders/{id}")
-    ApiResponse<OrderDto> order(
+    ApiResponse<OrderDto> order(⤷
         @PathVariable long id) {
       return ApiResponse.ok(service.find(id));
     }
   apiRun: |-
     ApiResponse.ok(new OrderDto(1, 10000));
-    ApiResponse.ok(List.of(
+    ApiResponse.ok(List.of(⤷
         new OrderDto(1, 10000)));
   repository: |-
-    interface OrderRepository
+    interface OrderRepository⤶
         extends JpaRepository<[[Order, Long]]> {
     }
   pollutionGet: |-
@@ -167,24 +167,24 @@ codes:
 
     String first = [[names.get(0)]];
   jsonBad: |-
-    List<OrderDto> orders =
-        objectMapper.readValue(json,
+    List<OrderDto> orders =⤶
+        objectMapper.readValue(json,⤶
             [[List.class]]);
     OrderDto first = orders.get(0);
   jsonFixed: |-
     List<OrderDto> orders =
-        objectMapper.readValue(json,
-            new [[TypeReference]]<
+        objectMapper.readValue(json,⤶
+            new [[TypeReference]]<⤷
                 List<OrderDto>>() {});
   jsonRun: |-
     // json: 주문 객체 둘의 배열
-    [{"id":1,"price":10000},
+    [{"id":1,"price":10000},⤶
      {"id":2,"price":20000}]
   restClient: |-
     List<OrderDto> orders = restClient.get()
         .uri("/orders")
         .retrieve()
-        .body(new [[ParameterizedTypeReference]]<
+        .body(new [[ParameterizedTypeReference]]<⤷
             List<OrderDto>>() {});
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/generics/GenericsTest.java

@@ -67,15 +67,15 @@ codes:
       }
     }
 
-    Method m = OrderController.class
+    Method m = OrderController.class⤷
         .getMethod("myOrders");
-    System.out.println(
-        m.isAnnotationPresent(
+    System.out.println(⤷
+        m.isAnnotationPresent(⤷
             LoginRequired.class));
   getClass: |-
     OrderService.class
     service.getClass()
-    Class.forName(
+    Class.forName(⤷
         "lab.devlessons.OrderService")
   inspect: |-
     Class<?> c = OrderService.class;
@@ -95,7 +95,7 @@ codes:
     }
 
     OrderService service = new OrderService();
-    Field f = OrderService.class
+    Field f = OrderService.class⤷
         .getDeclaredField("repo");
     [[f.setAccessible(true)]];
     f.set(service, new OrderRepository());
@@ -103,7 +103,7 @@ codes:
     // 1. setAccessible 없이 f.set(...)
     // 2. setAccessible(true) 뒤 f.set(...)
   typo: |-
-    OrderService.class
+    OrderService.class⤷
         .getDeclaredField([["repoo"]]);
   retention: |-
     [[@Retention(RetentionPolicy.RUNTIME)]]
@@ -115,17 +115,17 @@ codes:
     // 남는 기간만 다른 어노테이션 셋을
     // 메서드에 붙이고 실행 중에 묻는다
     m.isAnnotationPresent(...);
-    m.getAnnotation(LoginRequired.class)
+    m.getAnnotation(LoginRequired.class)⤷
         .role();
   container: |-
-    Object create(Class<?> type)
+    Object create(Class<?> type)⤶
         throws Exception {
       Object bean = type
           .getDeclaredConstructor()
           .newInstance();
 
       for (Field f : type.getDeclaredFields()) {
-        if (f.[[isAnnotationPresent]](
+        if (f.[[isAnnotationPresent]](⤷
             Inject.class)) {
           f.setAccessible(true);
           f.set(bean, [[create(f.getType())]]);
@@ -156,12 +156,12 @@ codes:
     @Service
     class PayService { }
 
-    PayService.class.isAnnotationPresent(
+    PayService.class.isAnnotationPresent(⤷
         Component.class);
-    AnnotatedElementUtils.hasAnnotation(
+    AnnotatedElementUtils.hasAnnotation(⤷
         PayService.class, Component.class);
   interceptor: |-
-    class LoginInterceptor
+    class LoginInterceptor⤶
         implements HandlerInterceptor {
       public boolean preHandle(
           HttpServletRequest req,
@@ -169,7 +169,7 @@ codes:
           Object handler) {
         if (handler instanceof
             HandlerMethod m
-            && m.[[getMethodAnnotation(]]
+            && m.[[getMethodAnnotation(]]⤷
                 LoginRequired.class) != null
             && !loggedIn(req)) {
           res.setStatus(401);
@@ -199,7 +199,7 @@ codes:
       String[] value() default {};
     }
   typeRef: |-
-    TypeReference<List<OrderDto>> ref =
+    TypeReference<List<OrderDto>> ref =⤶
         new TypeReference<>() [[{}]];
 
     ref.getClass().getGenericSuperclass();

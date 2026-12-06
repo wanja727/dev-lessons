@@ -136,11 +136,11 @@ codes:
              [[group by order_id]]) pay
         on pay.order_id = o.id;
   group: |-
-    Map<String, List<Long>> byMember =
+    Map<String, List<Long>> byMember =⤶
         new LinkedHashMap<>();
     for (OrderRow r : rows) {
-      byMember.computeIfAbsent(
-          r.name(),
+      byMember.computeIfAbsent(⤷
+          r.name(),⤶
           k -> new ArrayList<>())
         .add(r.id());
     }

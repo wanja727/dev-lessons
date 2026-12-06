@@ -114,14 +114,14 @@ codes:
       count.incrementAndGet();
       return Integer.compare(x, y);
     };
-    var map = new TreeMap<Integer, Integer>(
+    var map = new TreeMap<Integer, Integer>(⤷
         counting);
     for (int i = 1; i <= 1_000_000; i++) {
       map.put(i, i);
     }
     map.get(1_000_000);
   treeMap: |-
-    TreeMap<Integer, String> byPrice =
+    TreeMap<Integer, String> byPrice =⤶
         new TreeMap<>();
     byPrice.put(12_000, "머그컵");
     byPrice.put(35_000, "텀블러");
@@ -131,7 +131,7 @@ codes:
     byPrice.[[floorKey]](30_000);
     byPrice.[[subMap]](10_000, 30_000);
   treeMapPuts: |-
-    TreeMap<Integer, String> byPrice =
+    TreeMap<Integer, String> byPrice =⤶
         new TreeMap<>();
     byPrice.put(12_000, "머그컵");
     byPrice.put(35_000, "텀블러");
@@ -140,8 +140,8 @@ codes:
   priceSet: |-
     record Product(String name, int price) {}
 
-    Set<Product> products = new TreeSet<>(
-        Comparator.comparingInt(
+    Set<Product> products = new TreeSet<>(⤷
+        Comparator.comparingInt(⤷
             [[Product::price]]));
     products.add(new Product("머그컵", 12000));
     products.add(new Product("텀블러", 12000));
@@ -151,14 +151,14 @@ codes:
         Comparator.comparingInt(Product::price)
             [[.thenComparing(Product::name)]]);
   rateTable: |-
-    TreeMap<LocalDateTime, Integer> fee =
+    TreeMap<LocalDateTime, Integer> fee =⤶
         new TreeMap<>();
-    fee.put(LocalDateTime.parse(
+    fee.put(LocalDateTime.parse(⤷
         "2026-01-01T00:00"), 3000);
-    fee.put(LocalDateTime.parse(
+    fee.put(LocalDateTime.parse(⤷
         "2026-07-01T00:00"), 3500);
 
-    int now = fee.[[floorEntry]](
+    int now = fee.[[floorEntry]](⤷
         LocalDateTime.now()).getValue();
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/bst/BinarySearchTreeTest.java

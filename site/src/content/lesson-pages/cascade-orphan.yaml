@@ -44,12 +44,12 @@ links:
 codes:
   plain: |-
     @OneToMany(mappedBy = "order")
-    private List<OrderItem> items =
+    private List<OrderItem> items =⤶
         new ArrayList<>();
   cascadeOnly: |-
-    @OneToMany(mappedBy = "order",
+    @OneToMany(mappedBy = "order",⤶
         [[cascade = CascadeType.ALL]])
-    private List<OrderItem> items =
+    private List<OrderItem> items =⤶
         new ArrayList<>();
   addItem: |-
     public void addItem(OrderItem item) {
@@ -68,7 +68,7 @@ codes:
     // orphanRemoval = true인 컬렉션
     order.items = [[new ArrayList<>()]];
   memberBad: |-
-    @ManyToOne(fetch = FetchType.LAZY,
+    @ManyToOne(fetch = FetchType.LAZY,⤶
         [[cascade = CascadeType.ALL]])
     @JoinColumn(name = "team_id")
     private Team team;
@@ -89,10 +89,10 @@ codes:
       @Id @GeneratedValue
       private Long id;
 
-      @OneToMany(mappedBy = "order",
-          cascade = CascadeType.ALL,
+      @OneToMany(mappedBy = "order",⤶
+          cascade = CascadeType.ALL,⤶
           [[orphanRemoval = true]])
-      private List<OrderItem> items =
+      private List<OrderItem> items =⤶
           new ArrayList<>();
     }
 predict:

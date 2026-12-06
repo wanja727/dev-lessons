@@ -77,7 +77,7 @@ codes:
         where o.member_id = m.id
           and o.status = 'CANCELED');
   projection: |-
-    public record MemberTotal(
+    public record MemberTotal(⤷
         Long memberId, Long total) {}
 
     @Query("""
@@ -130,11 +130,11 @@ codes:
         where o.member_id = m.id
           and o.amount > 50000);
   streamSum: |-
-    Map<Long, Long> totals =
+    Map<Long, Long> totals =⤶
         orderRepository.findAll()
             .stream()
-            .collect(groupingBy(
-                Order::memberId,
+            .collect(groupingBy(⤷
+                Order::memberId,⤶
                 summingLong(Order::amount)));
 predict:
   title: 취소한 적 없는 회원은 몇 명?

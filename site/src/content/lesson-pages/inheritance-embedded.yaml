@@ -43,7 +43,7 @@ links:
 codes:
   joined: |-
     @Entity
-    @Inheritance(strategy =
+    @Inheritance(strategy =⤶
         InheritanceType.[[JOINED]])
     abstract class Payment { ... }
   polyRun: |-
@@ -52,7 +52,7 @@ codes:
         Payment.class).getResultList();
   override: |-
     @Embedded
-    @AttributeOverride(name = "city",
+    @AttributeOverride(name = "city",⤶
         column = @Column(name = "work_city"))
     // street, zipcode도 같은 방식
     Address work;
@@ -75,7 +75,7 @@ codes:
       this.home = home;
     }
 
-    kim.moveHome(new Address(
+    kim.moveHome(new Address(⤷
         "부산", "중앙대로 1", "48058"));
   base: |-
     @MappedSuperclass
@@ -87,7 +87,7 @@ codes:
     }
   predict: |-
     @Entity
-    @Inheritance(strategy =
+    @Inheritance(strategy =⤶
         InheritanceType.SINGLE_TABLE)
     abstract class Payment {
       @Id @GeneratedValue Long id;
@@ -105,9 +105,9 @@ codes:
     }
   address: |-
     @Embeddable
-    public record Address(
-        String city,
-        String street,
+    public record Address(⤷
+        String city,⤶
+        String street,⤶
         String zipcode) {}
 
     @Entity
@@ -117,7 +117,7 @@ codes:
     }
   predictStrategy: |-
     @Entity
-    @Inheritance(strategy =
+    @Inheritance(strategy =⤶
         InheritanceType.[[SINGLE_TABLE]])
     abstract class Payment {
       @Id @GeneratedValue Long id;
@@ -135,9 +135,9 @@ codes:
     }
   addressRecord: |-
     @Embeddable
-    public [[record]] Address(
-        String city,
-        String street,
+    public [[record]] Address(⤷
+        String city,⤶
+        String street,⤶
         String zipcode) {}
 predict:
   title: 테이블은 몇 개 만들어질까요?

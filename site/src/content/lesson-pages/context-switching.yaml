@@ -48,13 +48,13 @@ codes:
   predict: |-
     // 코어 4개인 기계
     // 계산만 하는 작업 8개
-    var pool4 = Executors
+    var pool4 = Executors⤷
         .newFixedThreadPool(4);
-    var pool64 = Executors
+    var pool64 = Executors⤷
         .newFixedThreadPool(64);
     // 같은 8개를 두 풀로 돌려 시간을 잰다
   cores: |-
-    int cores = Runtime.getRuntime()
+    int cores = Runtime.getRuntime()⤷
         .availableProcessors();
   pingPong: |-
     var ping = new SynchronousQueue<Integer>();
@@ -75,9 +75,9 @@ codes:
     }
   fixedPool: |-
     // 계산 중심 작업용 풀
-    int n = Runtime.getRuntime()
+    int n = Runtime.getRuntime()⤷
         .[[availableProcessors()]];
-    var imagePool = Executors
+    var imagePool = Executors⤷
         .newFixedThreadPool(n);
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/contextswitch/ContextSwitchingTest.java

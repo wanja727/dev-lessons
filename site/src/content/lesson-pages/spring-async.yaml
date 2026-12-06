@@ -75,21 +75,21 @@ codes:
   handler: |-
     @Configuration
     @EnableAsync
-    class AsyncConfig
+    class AsyncConfig⤶
         implements AsyncConfigurer {
       @Override
-      public AsyncUncaughtExceptionHandler
+      public AsyncUncaughtExceptionHandler⤶
           getAsyncUncaughtExceptionHandler() {
-        return (e, method, params) ->
+        return (e, method, params) ->⤶
             failures.record(method, e);
       }
     }
   future: |-
     @Async
-    public [[CompletableFuture<Void>]] send(
+    public [[CompletableFuture<Void>]] send(⤷
         Receipt r) {
       mail.send(r);
-      return CompletableFuture
+      return CompletableFuture⤷
           .completedFuture(null);
     }
   executor: |-
@@ -100,7 +100,7 @@ codes:
       e.setMaxPoolSize(8);
       e.setQueueCapacity(500);
       e.setThreadNamePrefix("mail-");
-      e.setWaitForTasksToCompleteOnShutdown(
+      e.setWaitForTasksToCompleteOnShutdown(⤷
           true);
       return e;
     }

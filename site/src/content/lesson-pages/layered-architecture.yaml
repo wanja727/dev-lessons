@@ -46,7 +46,7 @@ covers:
 codes:
   predict: |-
     @PostMapping("/members")
-    MemberResponse join(
+    MemberResponse join(⤷
         @RequestBody JoinRequest req) {
       Integer n = jdbc.queryForObject(
           "select count(*) from member"
@@ -60,7 +60,7 @@ codes:
     }
   predictMark: |-
     @PostMapping("/members")
-    MemberResponse join(
+    MemberResponse join(⤷
         @RequestBody [[JoinRequest req]]) {
       Integer n = jdbc.queryForObject(
           "select count(*) from member"
@@ -77,9 +77,9 @@ codes:
     class MemberController {
       private final MemberService service;
       @PostMapping("/members")
-      MemberResponse join(
+      MemberResponse join(⤷
           @RequestBody JoinRequest req) {
-        Long id = [[service.join(]]
+        Long id = [[service.join(]]⤷
             [[req.email(), req.name())]];
         return new MemberResponse(id);
       }
@@ -93,7 +93,7 @@ codes:
         if (repo.existsByEmail(email)) {
           throw new DuplicateEmail();
         }
-        return repo.save(
+        return repo.save(⤷
             new Member(email, name)).getId();
       }
     }
@@ -106,27 +106,27 @@ codes:
         if (repo.existsByEmail(email)) {
           [[throw new DuplicateEmail();]]
         }
-        return repo.save(
+        return repo.save(⤷
             new Member(email, name)).getId();
       }
     }
   serviceRun: |-
-    MemberService service = new MemberService(
+    MemberService service = new MemberService(⤷
         new MemoryMemberRepository());
     service.join("minji@a.com", "민지");
     service.join("minji@a.com", "민지2");
   batch: |-
     for (Row row : excelRows) {
-      memberService.join(
+      memberService.join(⤷
           row.email(), row.name());
     }
   httpService: |-
-    ResponseEntity<String> join(
+    ResponseEntity<String> join(⤷
         [[HttpServletRequest req]]) {
-      String email =
+      String email =⤶
           req.getParameter("email");
       if (repo.existsByEmail(email)) {
-        return [[ResponseEntity.status(409)]]
+        return [[ResponseEntity.status(409)]]⤷
             .body("duplicate");
       }
       ...
@@ -137,15 +137,15 @@ codes:
       Member save(Member member);
     }
 
-    class JdbcMemberRepository
+    class JdbcMemberRepository⤶
         implements MemberRepository { ... }
-    class MemoryMemberRepository
+    class MemoryMemberRepository⤶
         implements MemberRepository { ... }
   swapRun: |-
     for (MemberRepository repo : List.of(
         new MemoryMemberRepository(),
         new JdbcMemberRepository(jdbc))) {
-      MemberService s =
+      MemberService s =⤶
           new MemberService(repo);
       s.join("junho@a.com", "준호");
       s.join("junho@a.com", "준호");
@@ -157,11 +157,11 @@ codes:
     @GetMapping("/dto")
     MemberResponse get() { ... }
   dto: |-
-    record JoinRequest(
+    record JoinRequest(⤷
         String email, String name) { }
 
-    record MemberResponse(
-        Long id, String email,
+    record MemberResponse(⤷
+        Long id, String email,⤶
         String name) { }
   advice: |-
     @RestControllerAdvice

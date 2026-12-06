@@ -51,7 +51,7 @@ links:
 codes:
   direct: |-
     class SignupService {
-      private final SmtpMailSender mail =
+      private final SmtpMailSender mail =⤶
           new SmtpMailSender();
 
       void signup(String email) {
@@ -73,24 +73,24 @@ codes:
       }
 
       void signup(String email) {
-        notifier.notify(email,
+        notifier.notify(email,⤶
             "가입을 환영해요");
       }
     }
 
     // 패키지 infra
     class SmtpNotifier implements Notifier {
-      public void notify(String to,
+      public void notify(String to,⤶
                          String msg) {...}
     }
   assemble: |-
     Notifier notifier = new SmtpNotifier();
-    SignupService service =
+    SignupService service =⤶
         new SignupService(notifier);
   fake: |-
     class FakeNotifier implements Notifier {
       List<String> sent = new ArrayList<>();
-      public void notify(String to,
+      public void notify(String to,⤶
                          String msg) {
         sent.add(to);
       }
@@ -110,7 +110,7 @@ codes:
   # 여기부터는 본문 단계에서 더한 코드다
   directMark: |-
     class SignupService {
-      private final SmtpMailSender mail =
+      private final SmtpMailSender mail =⤶
           [[new SmtpMailSender()]];
 
       void signup(String email) {
@@ -132,7 +132,7 @@ codes:
       }
 
       void signup(String email) {
-        notifier.notify(email,
+        notifier.notify(email,⤶
             "가입을 환영해요");
       }
     }
@@ -141,16 +141,16 @@ codes:
     import member.Notifier;
 
     class SmtpNotifier implements Notifier {
-      public void notify(String to,
+      public void notify(String to,⤶
                          String msg) {...}
     }
   assembleKakao: |-
     Notifier notifier = new KakaoNotifier();
-    SignupService service =
+    SignupService service =⤶
         new SignupService(notifier);
   locator: |-
     class SignupService {
-      private final Notifier notifier =
+      private final Notifier notifier =⤶
           Registry.get(Notifier.class);
     }
   springGood: |-
@@ -178,7 +178,7 @@ codes:
     new SignupService().signup("a@b.c");
   directImport: |-
     class SignupService {
-      private final [[SmtpMailSender]] mail =
+      private final [[SmtpMailSender]] mail =⤶
           new SmtpMailSender();
 
       void signup(String email) {
@@ -195,7 +195,7 @@ codes:
       }
 
       void signup(String email) {
-        notifier.notify(email,
+        notifier.notify(email,⤶
             "가입을 환영해요");
       }
     }

@@ -76,7 +76,7 @@ codes:
       [[sum += i]];
     }
   rangeRun: |-
-    for (int v : new int[]{-128, 127,
+    for (int v : new int[]{-128, 127,⤶
                            128, 10000}) {
       Integer a = v;
       Integer b = v;
@@ -104,13 +104,13 @@ codes:
       ...
     }
   idBad: |-
-    if (order.getMember().getId()
+    if (order.getMember().getId()⤶
         [[==]] loginMemberId) {
       // 내 주문이다
     }
   idFixed: |-
-    if ([[Objects.equals]](
-        order.getMember().getId(),
+    if ([[Objects.equals]](⤷
+        order.getMember().getId(),⤶
         loginMemberId)) {
       // 내 주문이다
     }
@@ -124,11 +124,11 @@ codes:
     record OrderRequest([[Integer]] quantity) {}
   pageBad: |-
     @GetMapping("/orders")
-    String orders(@RequestParam(
+    String orders(@RequestParam(⤷
         required = false) [[int]] page) { ... }
   pageFixed: |-
     @GetMapping("/orders")
-    String orders(@RequestParam(
+    String orders(@RequestParam(⤷
         [[defaultValue = "0"]]) int page) { ... }
   pageRun: |-
     GET /orders           # page 없이

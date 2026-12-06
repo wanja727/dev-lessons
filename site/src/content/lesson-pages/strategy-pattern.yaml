@@ -64,14 +64,14 @@ codes:
       int fee(int total, int boxes);
     }
 
-    class BasicFee
+    class BasicFee⤶
         implements ShippingFeePolicy {
       public int fee(int total, int boxes) {
         return total >= 50000 ? 0 : 3000;
       }
     }
 
-    class FreeFee
+    class FreeFee⤶
         implements ShippingFeePolicy {
       public int fee(int total, int boxes) {
         return 0;
@@ -96,12 +96,12 @@ codes:
     }
   lambda: |-
     ShippingFeePolicy free = (t, b) -> 0;
-    ShippingFeePolicy bundle =
+    ShippingFeePolicy bundle =⤶
         (t, b) -> b * 3000;
 
     var checkout = new Checkout(bundle);
   comparator: |-
-    orders.sort(Comparator
+    orders.sort(Comparator⤷
         .comparing(Order::total));
   enumFee: |-
     enum FeeType {
@@ -135,7 +135,7 @@ codes:
       }
     }
   region: |-
-    class RegionFee
+    class RegionFee⤶
         implements ShippingFeePolicy {
       public int fee(int total, int boxes) {
         return 5000;
@@ -146,11 +146,11 @@ codes:
     new Checkout(new RegionFee());
   springPolicies: |-
     @Component("basic")
-    class BasicFee
+    class BasicFee⤶
         implements ShippingFeePolicy {...}
 
     @Component("free")
-    class FreeFee
+    class FreeFee⤶
         implements ShippingFeePolicy {...}
 
     @Component
@@ -163,19 +163,19 @@ codes:
         this.policies = policies;
       }
 
-      int fee(String mode, int total,
+      int fee(String mode, int total,⤶
               int boxes) {
-        ShippingFeePolicy p =
+        ShippingFeePolicy p =⤶
             policies.get(mode);
         if (p == null) {
-          throw new IllegalArgumentException(
+          throw new IllegalArgumentException(⤷
               "없는 정책: " + mode);
         }
         return p.fee(total, boxes);
       }
     }
   springBad: |-
-    int fee(String mode, int total,
+    int fee(String mode, int total,⤶
             int boxes) {
       if (mode.equals("free")) {
         return freeFee.fee(total, boxes);
@@ -185,12 +185,12 @@ codes:
       return basicFee.fee(total, boxes);
     }
   selectorGet: |-
-    int fee(String mode, int total,
+    int fee(String mode, int total,⤶
             int boxes) {
-      ShippingFeePolicy p =
+      ShippingFeePolicy p =⤶
           [[policies.get(mode)]];
       if (p == null) {
-        throw new IllegalArgumentException(
+        throw new IllegalArgumentException(⤷
             "없는 정책: " + mode);
       }
       return p.fee(total, boxes);

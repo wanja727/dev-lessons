@@ -70,7 +70,7 @@ codes:
     static int count = 0;
 
     // 자식 JVM을 띄워 count = 100으로 바꾼다
-    Process child = new ProcessBuilder(
+    Process child = new ProcessBuilder(⤷
         "java", "Child").start();
     child.waitFor();
     System.out.println(count);
@@ -82,7 +82,7 @@ codes:
     a.join();
     System.out.println(count);
   startRun: |-
-    Runnable job = () -> System.out.println(
+    Runnable job = () -> System.out.println(⤷
         Thread.currentThread().getName());
 
     new Thread(job, "worker").run();

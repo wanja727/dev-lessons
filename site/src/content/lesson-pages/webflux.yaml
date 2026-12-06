@@ -46,7 +46,7 @@ links:
 codes:
   predict: |-
     @GetMapping("/products")
-    Mono<Product> product(
+    Mono<Product> product(⤷
         @RequestParam long id) {
       return webClient.get()
           .uri("/stock")  // 1초
@@ -66,7 +66,7 @@ codes:
       return new Product(id, stock);
     }
   lazy: |-
-    Mono<Integer> m = Mono.fromCallable(
+    Mono<Integer> m = Mono.fromCallable(⤷
         () -> callStock());
     // 아직 아무 일도 일어나지 않는다
 
@@ -74,7 +74,7 @@ codes:
     // 이제 callStock()이 불린다
   blocking: |-
     @GetMapping("/blocking")
-    Mono<String> blocking()
+    Mono<String> blocking()⤶
         throws InterruptedException {
       [[Thread.sleep(1000);]]
       return Mono.just("done");
@@ -86,14 +86,14 @@ codes:
             Thread.sleep(1000);
             return "done";
           })
-          [[.subscribeOn(]]
+          [[.subscribeOn(]]⤷
               [[Schedulers.boundedElastic());]]
     }
   jpa: |-
     @GetMapping("/orders/{id}")
     Mono<Order> order(@PathVariable long id) {
-      return Mono.just(
-          [[orderRepository.findById(id)]]
+      return Mono.just(⤷
+          [[orderRepository.findById(id)]]⤷
               .orElseThrow());
     }
 predict:

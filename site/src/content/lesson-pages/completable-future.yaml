@@ -50,30 +50,30 @@ covers:
     where: '다루지 않음: 동기와 비동기, 블로킹과 논블로킹(C9), 웹플럭스(S16)'
 codes:
   predict: |-
-    var pool = Executors
+    var pool = Executors⤷
         .newFixedThreadPool(3);
     // 각 호출은 300ms 걸린다
-    Future<Order> o =
+    Future<Order> o =⤶
         pool.submit(() -> orderApi());
-    Future<Delivery> d =
+    Future<Delivery> d =⤶
         pool.submit(() -> deliveryApi());
-    Future<List<Coupon>> c =
+    Future<List<Coupon>> c =⤶
         pool.submit(() -> couponApi());
 
     render(o.get(), d.get(), c.get());
   serial: |-
-    Order o = pool.submit(
+    Order o = pool.submit(⤷
         () -> orderApi()).get();
-    Delivery d = pool.submit(
+    Delivery d = pool.submit(⤷
         () -> deliveryApi()).get();
-    List<Coupon> c = pool.submit(
+    List<Coupon> c = pool.submit(⤷
         () -> couponApi()).get();
   serialGet: |-
-    Order o = pool.submit(
+    Order o = pool.submit(⤷
         () -> orderApi()).[[get()]];
-    Delivery d = pool.submit(
+    Delivery d = pool.submit(⤷
         () -> deliveryApi()).get();
-    List<Coupon> c = pool.submit(
+    List<Coupon> c = pool.submit(⤷
         () -> couponApi()).get();
   timeout: |-
     Future<Order> f = pool.submit(
@@ -81,7 +81,7 @@ codes:
     f.get(500, MILLISECONDS);
   failGet: |-
     Future<Order> f = pool.submit(() -> {
-      throw new IllegalStateException(
+      throw new IllegalStateException(⤷
           "주문 없음");
     });
     try {
@@ -90,27 +90,27 @@ codes:
       e.getCause(); // IllegalStateException
     }
   combine: |-
-    var order = CompletableFuture
+    var order = CompletableFuture⤷
         .supplyAsync(() -> orderApi(), pool);
-    var delivery = CompletableFuture
+    var delivery = CompletableFuture⤷
         .supplyAsync(() -> deliveryApi(), pool);
 
-    var page = order.[[thenCombine]](
+    var page = order.[[thenCombine]](⤷
         delivery, Page::new);
   compose: |-
-    CompletableFuture<Order> order =
+    CompletableFuture<Order> order =⤶
         supplyAsync(() -> orderApi(), pool);
 
     // thenApply면 CF<CF<Coupon>>이 된다
     CompletableFuture<Coupon> coupon =
-        order.[[thenCompose]](o ->
+        order.[[thenCompose]](o ->⤶
             couponApiAsync(o.couponId()));
   allOf: |-
-    var all = CompletableFuture.allOf(
+    var all = CompletableFuture.allOf(⤷
         order, delivery, coupons);
     all.join();
     // 셋 다 끝났다. join은 바로 돌아온다
-    render(order.join(), delivery.join(),
+    render(order.join(), delivery.join(),⤶
            coupons.join());
   recover: |-
     supplyAsync(() -> couponApi(), pool)
@@ -118,21 +118,21 @@ codes:
         .[[exceptionally]](e -> List.of());
   springService: |-
     var ex = [[apiExecutor]];
-    var order = supplyAsync(
+    var order = supplyAsync(⤷
         () -> orderApi.get(id), ex);
-    var delivery = supplyAsync(
+    var delivery = supplyAsync(⤷
         () -> deliveryApi.get(id), ex);
-    var coupons = supplyAsync(
+    var coupons = supplyAsync(⤷
         () -> couponApi.get(id), ex)
         .orTimeout(500, MILLISECONDS)
         .exceptionally(e -> List.of());
 
     allOf(order, delivery, coupons).join();
-    return new OrderPage(order.join(),
+    return new OrderPage(order.join(),⤶
         delivery.join(), coupons.join());
   commonPool: |-
     // executor를 넘기지 않으면
-    CompletableFuture.supplyAsync(
+    CompletableFuture.supplyAsync(⤷
         () -> callExternalApi());
     // ForkJoinPool.commonPool에서 돈다
 links:

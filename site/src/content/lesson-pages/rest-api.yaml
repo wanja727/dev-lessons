@@ -76,7 +76,7 @@ codes:
     HTTP/1.1 200
     Content-Type: application/json
 
-    {"success":false,
+    {"success":false,⤶
      "message":"상품이 없습니다"}
   problem: |-
     HTTP/1.1 404
@@ -93,42 +93,42 @@ codes:
     GET /products/99
   created: |-
     @PostMapping("/products")
-    ResponseEntity<Product> create(
+    ResponseEntity<Product> create(⤷
         @RequestBody NewProduct body) {
       Product p = products.save(body);
-      URI location = URI.create(
+      URI location = URI.create(⤷
           "/products/" + p.id());
-      return ResponseEntity
+      return ResponseEntity⤷
           .[[created(location)]].body(p);
     }
   handler: |-
     @GetMapping("/products/{id}")
     Product get(@PathVariable long id) {
       return products.find(id)
-          .orElseThrow(() ->
+          .orElseThrow(() ->⤶
               new ProductNotFound(id));
     }
 
     @ExceptionHandler
-    [[ProblemDetail]] notFound(
+    [[ProblemDetail]] notFound(⤷
         ProductNotFound e) {
       ProblemDetail pd = ProblemDetail
-          .forStatusAndDetail(
-              HttpStatus.NOT_FOUND,
+          .forStatusAndDetail(⤷
+              HttpStatus.NOT_FOUND,⤶
               e.getMessage());
       pd.[[setProperty]]("productId", e.id());
       return pd;
     }
   mistake: |-
     @GetMapping("/v0/products/{id}")
-    Map<String, Object> get(
+    Map<String, Object> get(⤷
         @PathVariable long id) {
       Product p = products.get(id);
       if (p == null) {
-        return Map.of("success", [[false]],
+        return Map.of("success", [[false]],⤶
             "message", "상품이 없습니다");
       }
-      return Map.of("success", true,
+      return Map.of("success", true,⤶
           "data", p);
     }
   mistakeRun: |-

@@ -93,7 +93,7 @@ codes:
     s.count();
     s.count();
   first: |-
-    Optional<String> first =
+    Optional<String> first =⤶
         Stream.of("A", "B", "C")
             .filter(s -> {
               print("filter " + s);
@@ -113,12 +113,12 @@ codes:
   collectRun: |-
     // 회원 번호와 금액: (1, 10000),
     // (1, 5000), (2, 20000)
-    orders.stream().collect(
+    orders.stream().collect(⤷
         groupingBy(Order::getMemberId));
-    orders.stream().collect(
-        toMap(Order::getMemberId,
+    orders.stream().collect(⤷
+        toMap(Order::getMemberId,⤶
               Order::getPrice));
-    orders.stream()
+    orders.stream()⤷
         .mapToInt(Order::getPrice).sum();
   optionalRun: |-
     Optional.empty().get();
@@ -128,14 +128,14 @@ codes:
         .map(Object::toString)
         .orElse("기본");
   find: |-
-    Optional<Member> member =
+    Optional<Member> member =⤶
         repository.findById(id);
 
     // 없으면 예외
-    member.orElseThrow(
+    member.orElseThrow(⤷
         () -> new MemberNotFoundException(id));
     // 없으면 다른 값
-    member.map(Member::getName)
+    member.map(Member::getName)⤷
         .orElse("탈퇴한 회원");
     // 있을 때만
     member.ifPresent(m -> mailer.send(m));
@@ -145,10 +145,10 @@ codes:
     }
     return "탈퇴한 회원";
   orElse: |-
-    Member m = repo.findByEmail(email)
+    Member m = repo.findByEmail(email)⤷
         .orElse([[createMember(email)]]);
   orElseGet: |-
-    Member m = repo.findByEmail(email)
+    Member m = repo.findByEmail(email)⤷
         .orElseGet([[() -> createMember(email)]]);
   orElseRun: |-
     // createMember가 불린 횟수를 센다
@@ -156,7 +156,7 @@ codes:
   serviceFind: |-
     Member member = memberRepository
         .findById(id)
-        [[.orElseThrow(() ->]]
+        [[.orElseThrow(() ->]]⤶
             new MemberNotFoundException(id));
   toDto: |-
     List<OrderResponse> body = orders.stream()
@@ -165,12 +165,12 @@ codes:
   saveBad: |-
     Member member = memberRepository
         .findByEmail(email)
-        .orElse([[memberRepository.save(]]
+        .orElse([[memberRepository.save(]]⤷
             new Member(email)));
   saveFixed: |-
     Member member = memberRepository
         .findByEmail(email)
-        .orElseGet([[() -> memberRepository.save(]]
+        .orElseGet([[() -> memberRepository.save(]]⤷
             new Member(email)));
   saveRun: |-
     // 이미 가입한 kim@a.com으로 세 번 요청

@@ -52,32 +52,32 @@ links:
 codes:
   ours: |-
     interface PaymentGateway {
-      Approval approve(long orderId,
+      Approval approve(long orderId,⤶
                        int amount);
     }
 
-    record Approval(boolean ok,
+    record Approval(boolean ok,⤶
                     String txId) {}
   sdk: |-
     // 결제 대행사 SDK (고칠 수 없다)
     class TossSdk {
-      Map<String, String> requestPayment(
+      Map<String, String> requestPayment(⤷
           Map<String, Object> params) {...}
     }
     // 결과: {"code": "0000", "tid": "T1"}
   adapter: |-
-    class TossAdapter
+    class TossAdapter⤶
         implements PaymentGateway {
       private final TossSdk sdk;
 
-      public Approval approve(long orderId,
+      public Approval approve(long orderId,⤶
                               int amount) {
         var res = sdk.requestPayment(Map.of(
             "orderNo", String.valueOf(orderId),
             "amount", (long) amount,
             "currency", "KRW"));
-        return new Approval(
-            "0000".equals(res.get("code")),
+        return new Approval(⤷
+            "0000".equals(res.get("code")),⤶
             res.get("tid"));
       }
     }
@@ -98,24 +98,24 @@ codes:
     }
   # 여기부터는 본문 단계에서 더한 코드다
   adapterMark: |-
-    class TossAdapter
+    class TossAdapter⤶
         [[implements PaymentGateway]] {
       private final [[TossSdk sdk]];
 
-      public Approval approve(long orderId,
+      public Approval approve(long orderId,⤶
                               int amount) {
         var res = sdk.requestPayment(Map.of(
             "orderNo", String.valueOf(orderId),
             "amount", (long) amount,
             "currency", "KRW"));
-        return new Approval(
-            [["0000".equals(res.get("code"))]],
+        return new Approval(⤷
+            [["0000".equals(res.get("code"))]],⤶
             res.get("tid"));
       }
     }
   leak: |-
     // 주문 서비스, 환불 서비스, 정산 배치
-    Map<String, String> res =
+    Map<String, String> res =⤶
         tossSdk.requestPayment(params);
     if ("0000".equals(res.get("code"))) {
       ...
@@ -131,7 +131,7 @@ codes:
     orderFacade.placeOrder(cart);
   asList: |-
     String[] array = {"a", "b", "c"};
-    List<String> list =
+    List<String> list =⤶
         Arrays.asList(array);
     list.set(0, "X");
     list.add("d");
@@ -139,7 +139,7 @@ codes:
     import org.slf4j.Logger;
     import org.slf4j.LoggerFactory;
 
-    Logger log = LoggerFactory
+    Logger log = LoggerFactory⤷
         .getLogger(OrderService.class);
     log.info("주문 {}", orderId);
   sdkLeakBad: |-

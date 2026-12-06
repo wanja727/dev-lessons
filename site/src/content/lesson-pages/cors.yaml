@@ -37,7 +37,7 @@ covers:
 codes:
   fetch: |-
     // https://shop.com 의 자바스크립트
-    const res = await fetch(
+    const res = await fetch(⤷
       "https://api.shop.com/products");
     const body = await res.json();
   request: |-
@@ -46,7 +46,7 @@ codes:
     [[Origin: https://shop.com]]
   allowed: |-
     HTTP/1.1 200
-    [[Access-Control-Allow-Origin:]]
+    [[Access-Control-Allow-Origin:]]⤶
       [[https://shop.com]]
     Vary: Origin
   simplePost: |-
@@ -86,14 +86,14 @@ codes:
     Origin: https://admin.shop.com
   config: |-
     @Configuration
-    class CorsConfig
+    class CorsConfig⤶
         implements WebMvcConfigurer {
       @Override
-      public void addCorsMappings(
+      public void addCorsMappings(⤷
           CorsRegistry registry) {
         registry.addMapping("/**")
           .[[allowedOrigins]]("https://shop.com")
-          .allowedMethods("GET", "POST",
+          .allowedMethods("GET", "POST",⤶
               "PUT", "DELETE")
           .[[allowCredentials]](true)
           .[[maxAge]](1800);
@@ -105,7 +105,7 @@ codes:
       .allowCredentials([[true]]);
   fixed: |-
     registry.addMapping("/**")
-      .[[allowedOriginPatterns]](
+      .[[allowedOriginPatterns]](⤷
           "https://*.shop.com")
       .allowCredentials(true);
   securityCors: |-

@@ -62,7 +62,7 @@ codes:
       return n + [[sum(n - 1)]];
     }
   category: |-
-    record Category(String name,
+    record Category(String name,⤶
                     List<Category> children) {}
 
     static int count(Category c) {
@@ -149,7 +149,7 @@ codes:
            p.getParent() != null;
            p = p.getParent()) {
         if ([[!seen.add(p.getId())]]) {
-          throw new IllegalStateException(
+          throw new IllegalStateException(⤷
               "카테고리 순환: id " + p.getId());
         }
         d++;

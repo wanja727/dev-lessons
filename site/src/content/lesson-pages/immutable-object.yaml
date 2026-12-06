@@ -88,7 +88,7 @@ codes:
   money: |-
     record Money(long amount, String currency) {
       Money plus(long more) {
-        return [[new Money(amount + more,]]
+        return [[new Money(amount + more,]]⤶
             currency);
       }
     }
@@ -100,7 +100,7 @@ codes:
     final int[] scores = {1, 2, 3};
     scores[0] = 9;
 
-    final List<String> items =
+    final List<String> items =⤶
         new ArrayList<>();
     items.add("A");
     items = List.of("A");
@@ -109,14 +109,14 @@ codes:
       this.items = [[List.copyOf(items)]];
     }
   viewRun: |-
-    List<String> src =
+    List<String> src =⤶
         new ArrayList<>(List.of("A"));
-    List<String> view =
+    List<String> view =⤶
         Collections.unmodifiableList(src);
     List<String> copy = List.copyOf(src);
     src.add("B");
   record: |-
-    record OrderResponse(long id,
+    record OrderResponse(long id,⤶
         List<String> items) {
 
       OrderResponse {
@@ -124,7 +124,7 @@ codes:
       }
     }
   recordRun: |-
-    record Money(long amount,
+    record Money(long amount,⤶
         String currency) {}
 
     Money a = new Money(1000, "KRW");
@@ -134,21 +134,21 @@ codes:
     print(a.hashCode() == b.hashCode());
     print(a);
   responseBad: |-
-    record OrderResponse(long id,
+    record OrderResponse(long id,⤶
         List<String> items) {}
 
     // 서비스
-    return new OrderResponse(order.getId(),
+    return new OrderResponse(order.getId(),⤶
         [[order.getItemNames()]]);
   responseRun: |-
     OrderResponse response = ...;
     response.items().add("모니터");
   dto: |-
-    record OrderRequest(Long productId,
+    record OrderRequest(Long productId,⤶
         Integer quantity) {}
 
     @PostMapping("/orders")
-    OrderResponse order(
+    OrderResponse order(⤷
         @RequestBody OrderRequest request) {
       ...
     }
@@ -157,7 +157,7 @@ codes:
     // 응답 record를 JSON으로 쓴다
   properties: |-
     [[@ConfigurationProperties("pay")]]
-    record PayProperties(String url,
+    record PayProperties(String url,⤶
         Duration timeout) {}
   yml: |-
     pay:
@@ -170,7 +170,7 @@ codes:
       private Long id;
       private OrderStatus status;
       @OneToMany(mappedBy = "order")
-      private List<OrderItem> items =
+      private List<OrderItem> items =⤶
           new ArrayList<>();
 
       protected Order() {}
@@ -178,7 +178,7 @@ codes:
       void [[cancel()]] { ... }
 
       List<OrderItem> getItems() {
-        return [[Collections.unmodifiableList]](
+        return [[Collections.unmodifiableList]](⤷
             items);
       }
     }

@@ -71,7 +71,7 @@ codes:
     redis.zincrby("ranking", 80, "준호");
     redis.zincrby("ranking", 150, "서연");
     redis.zincrby("ranking", 50, "준호");
-    redis.[[zrevrangeWithScores]](
+    redis.[[zrevrangeWithScores]](⤷
         "ranking", 0, 2);
     redis.[[zrevrank]]("ranking", "준호");
   dbRank: |-
@@ -79,7 +79,7 @@ codes:
     where point > (select point
       from score where user_id = ?);
   tie: |-
-    점수 = 포인트 × 10^10
+    점수 = 포인트 × 10^10⤶
          + (기준 시각 - 달성 시각)
   getSet: |-
     String v = redis.get("views");
@@ -104,24 +104,24 @@ codes:
     ZUNIONSTORE ranking:week 2 ⤶
     ranking:day1 ranking:day2
   template: |-
-    redis.opsForZSet()
+    redis.opsForZSet()⤷
         .incrementScore(key, user, score);
-    Set<TypedTuple<String>> top =
+    Set<TypedTuple<String>> top =⤶
         redis.opsForZSet()
-            .reverseRangeWithScores(
+            .reverseRangeWithScores(⤷
                 key, 0, 9);
   badTemplate: |-
     @Autowired
     [[RedisTemplate<Object, Object>]] redis;
 
-    redis.opsForValue()
+    redis.opsForValue()⤷
         .set("views", 1);
   goodTemplate: |-
     @Autowired
     StringRedisTemplate redis;
 
     String day = "ranking:" + today;
-    redis.opsForZSet()
+    redis.opsForZSet()⤷
         .incrementScore(day, user, 10);
     [[redis.expire(day, Duration.ofDays(8));]]
 links:

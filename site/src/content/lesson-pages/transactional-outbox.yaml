@@ -44,7 +44,7 @@ codes:
   predict: |-
     @Transactional
     public Long place(String item) {
-      Order o = orders.saveAndFlush(
+      Order o = orders.saveAndFlush(⤷
           new Order(item));
       broker.send(toMessage(o));
       checkStock(o); // 여기서 예외
@@ -62,12 +62,12 @@ codes:
     @Transactional
     public Long place(String item) {
       Order o = orders.saveAndFlush(...);
-      events.publishEvent(
+      events.publishEvent(⤷
           new OrderPlaced(o.getId(), ...));
       return o.getId();
     }
 
-    @TransactionalEventListener(
+    @TransactionalEventListener(⤷
         phase = [[AFTER_COMMIT]])
     public void on(OrderPlaced e) {
       broker.send(e.payload());
@@ -76,14 +76,14 @@ codes:
     @Transactional
     public Long place(String item) {
       Order o = orders.saveAndFlush(...);
-      [[outbox.save(new OutboxEvent(]]
+      [[outbox.save(new OutboxEvent(]]⤷
           [["OrderPlaced", payload(o)));]]
       return o.getId();
     }
   relay: |-
     public int publishPending() {
       int sent = 0;
-      for (OutboxEvent e : outbox
+      for (OutboxEvent e : outbox⤷
           .findTop100ByPublishedAtIsNull⤷
     OrderByIdAsc()) {
         [[broker.send(e.toMessage());]]

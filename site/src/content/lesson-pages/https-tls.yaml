@@ -50,46 +50,46 @@ codes:
   sniffRun: |-
     // 클라이언트 → [중계기] → 서버
     // 중계기는 지나가는 바이트를 기록한다
-    new Socket("localhost", 중계기)
+    new Socket("localhost", 중계기)⤷
         .getOutputStream().write(로그인);
 
     // 같은 요청을 TLS로
-    tls.createSocket("localhost", 중계기)
+    tls.createSocket("localhost", 중계기)⤷
         .getOutputStream().write(로그인);
   suiteRun: |-
-    SSLSocket s = (SSLSocket) factory
+    SSLSocket s = (SSLSocket) factory⤷
         .createSocket("localhost", port);
     s.startHandshake();
     s.getSession().getProtocol();
     s.getSession().getCipherSuite();
   keytool: |-
-    keytool -genkeypair -alias shop
+    keytool -genkeypair -alias shop⤶
       -keyalg EC -validity 1
       -dname "CN=localhost"
       -ext "SAN=dns:localhost"
       -keystore server.p12
   trustClient: |-
-    KeyStore ts = KeyStore.getInstance(
+    KeyStore ts = KeyStore.getInstance(⤷
         "PKCS12");
     ts.load(null, null);
-    ts.setCertificateEntry("shop",
+    ts.setCertificateEntry("shop",⤶
         [[shopCert]]);
-    TrustManagerFactory tmf =
-        TrustManagerFactory.getInstance(
+    TrustManagerFactory tmf =⤶
+        TrustManagerFactory.getInstance(⤷
             "PKIX");
     tmf.init(ts);
-    SSLContext ctx =
+    SSLContext ctx =⤶
         SSLContext.getInstance("TLS");
-    ctx.init(null,
+    ctx.init(null,⤶
         tmf.getTrustManagers(), null);
     HttpClient client = HttpClient
         .newBuilder().sslContext(ctx)
         .build();
   trustStore: |-
-    KeyStore ts = KeyStore.getInstance(
+    KeyStore ts = KeyStore.getInstance(⤷
         "PKCS12");
     ts.load(null, null);
-    ts.[[setCertificateEntry]]("shop",
+    ts.[[setCertificateEntry]]("shop",⤶
         shopCert);
   bootSsl: |-
     server:
@@ -122,8 +122,8 @@ codes:
   trustAll: |-
     // 이렇게 하지 않는다
     new X509TrustManager() {
-      public void checkServerTrusted(
-          X509Certificate[] chain,
+      public void checkServerTrusted(⤷
+          X509Certificate[] chain,⤶
           String authType) {
         [[// 아무것도 확인하지 않음]]
       }

@@ -128,30 +128,30 @@ codes:
       private BigDecimal amount;
     }
   jpaRun: |-
-    em.persist(new Payment(
+    em.persist(new Payment(⤷
         new BigDecimal("10000")));
     em.clear();
-    BigDecimal stored =
+    BigDecimal stored =⤶
         em.find(Payment.class, id).getAmount();
   rateBad: |-
     BigDecimal rate = [[new BigDecimal(0.1)]];
     BigDecimal discount = price.multiply(rate);
   rateFixed: |-
     BigDecimal rate = new BigDecimal("0.1");
-    BigDecimal discount = price.multiply(rate)
+    BigDecimal discount = price.multiply(rate)⤷
         [[.setScale(0, RoundingMode.DOWN)]];
   compareBad: |-
-    if (!payment.getAmount()
+    if (!payment.getAmount()⤷
         [[.equals]](order.getAmount())) {
       throw new AmountMismatchException();
     }
   compareFixed: |-
-    if (payment.getAmount()
+    if (payment.getAmount()⤷
         [[.compareTo]](order.getAmount()) != 0) {
       throw new AmountMismatchException();
     }
   duration: |-
-    long expireMs =
+    long expireMs =⤶
         [[Duration.ofDays(30).toMillis()]];
   jsonDto: |-
     record PaymentResponse(

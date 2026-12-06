@@ -50,7 +50,7 @@ links:
 codes:
   predict: |-
     @GetMapping("/orders/{id}")
-    String order(@PathVariable long id)
+    String order(@PathVariable long id)⤶
         throws InterruptedException {
       Thread.sleep(1000);
       return "order " + id;
@@ -64,18 +64,18 @@ codes:
           + [[Thread.currentThread().getName()]];
     }
   servlet: |-
-    public class HelloServlet
+    public class HelloServlet⤶
         extends [[HttpServlet]] {
       @Override
-      protected void doGet(
-          HttpServletRequest req,
+      protected void doGet(⤷
+          HttpServletRequest req,⤶
           HttpServletResponse res)
           throws IOException {
         res.getWriter().write("hello");
       }
     }
   counting: |-
-    public class CountingServlet
+    public class CountingServlet⤶
         extends HttpServlet {
       @Override
       public void [[init]]() {
@@ -89,15 +89,15 @@ codes:
       }
     }
   stateful: |-
-    public class GreetingServlet
+    public class GreetingServlet⤶
         extends HttpServlet {
       [[private String currentUser;]]
 
       protected void doGet(...) {
-        currentUser =
+        currentUser =⤶
             req.getParameter("user");
         audit();
-        res.getWriter().write(
+        res.getWriter().write(⤷
             "안녕하세요 " + currentUser);
       }
     }
@@ -111,7 +111,7 @@ codes:
         accept-count: 100
         connection-timeout: 20s
   noTimeout: |-
-    RestClient client = RestClient
+    RestClient client = RestClient⤷
         .create("https://pg.example.com");
 
     client.post().uri("/approve")
@@ -120,12 +120,12 @@ codes:
         .body(Approval.class);
   timeout: |-
     var http = HttpClient.newBuilder()
-        .connectTimeout(
+        .connectTimeout(⤷
             Duration.ofSeconds(1))
         .build();
-    var factory =
+    var factory =⤶
         new JdkClientHttpRequestFactory(http);
-    [[factory.setReadTimeout(]]
+    [[factory.setReadTimeout(]]⤷
         [[Duration.ofSeconds(2));]]
 
     RestClient client = RestClient.builder()

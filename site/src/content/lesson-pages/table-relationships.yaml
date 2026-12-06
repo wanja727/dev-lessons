@@ -67,7 +67,7 @@ codes:
   predict: |-
     create table profile (
       id bigint primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
         references member(id),
       bio text
     );
@@ -105,7 +105,7 @@ codes:
   post: |-
     create table post (
       id bigint primary key,
-      [[member_id bigint not null]]
+      [[member_id bigint not null]]⤶
         references member(id),
       title text not null
     );
@@ -119,20 +119,20 @@ codes:
     create table category (
       id bigint primary key,
       name text not null,
-      parent_id bigint
+      parent_id bigint⤶
         references category(id)
     );
   profileUnique: |-
     create table profile (
       id bigint primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
         [[unique]]
         references member(id),
       bio text
     );
   profileShared: |-
     create table profile (
-      [[member_id bigint primary key]]
+      [[member_id bigint primary key]]⤶
         references member(id),
       bio text
     );
@@ -140,14 +140,14 @@ codes:
     create table study (
       id bigint primary key,
       title text not null,
-      [[member_id bigint]]
+      [[member_id bigint]]⤶
         references member(id)
     );
   studyMember: |-
     create table study_member (
-      member_id bigint
+      member_id bigint⤶
         references member(id),
-      study_id bigint
+      study_id bigint⤶
         references study(id),
       primary key (member_id, study_id)
     );
@@ -173,14 +173,14 @@ codes:
     create table profile (
       id bigint generated always
          as identity primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
          [[unique]] references member(id),
       bio text
     );
     create table post (
       id bigint generated always
          as identity primary key,
-      member_id bigint not null
+      member_id bigint not null⤶
          references member(id),
       title text not null
     );
@@ -189,7 +189,7 @@ codes:
   entities: |-
     @Entity
     class Post {
-      @ManyToOne(fetch = LAZY,
+      @ManyToOne(fetch = LAZY,⤶
           optional = false)
       @JoinColumn(name = "member_id")
       Member member;
@@ -197,7 +197,7 @@ codes:
 
     @Entity
     class Profile {
-      [[@OneToOne]](fetch = LAZY,
+      [[@OneToOne]](fetch = LAZY,⤶
           optional = false)
       @JoinColumn(name = "member_id")
       Member member;
@@ -206,7 +206,7 @@ codes:
     create table profile (
       id bigint generated always
          as identity primary key,
-      [[member_id bigint not null]]
+      [[member_id bigint not null]]⤶
          [[references member(id)]],
       bio text
     );

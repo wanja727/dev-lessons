@@ -61,11 +61,11 @@ codes:
     }
 
     @Component
-    class SmsNoticeSender
+    class SmsNoticeSender⤶
         implements NoticeSender { ... }
 
     @Component
-    class MailNoticeSender
+    class MailNoticeSender⤶
         implements NoticeSender { ... }
 
     @Service
@@ -80,8 +80,8 @@ codes:
       private final CoffeeMenuRepository menu;
       private final NoticeSender sender;
 
-      public [[CoffeeService(]]
-          [[CoffeeMenuRepository menu,]]
+      public [[CoffeeService(]]⤷
+          [[CoffeeMenuRepository menu,]]⤶
           [[NoticeSender sender)]] {
         this.menu = menu;
         this.sender = sender;
@@ -95,8 +95,8 @@ codes:
 
     @Service
     class CoffeeService {
-      CoffeeService(
-          CoffeeMenuRepository menu,
+      CoffeeService(⤷
+          CoffeeMenuRepository menu,⤶
           NoticeSender sender) {}
     }
 
@@ -104,7 +104,7 @@ codes:
     class CoffeeMenuRepository {}
 
     @Component
-    class SmsNoticeSender
+    class SmsNoticeSender⤶
         implements NoticeSender {}
   field: |-
     @Service
@@ -113,17 +113,17 @@ codes:
       private NoticeSender sender;
     }
   fake: |-
-    NoticeSender fake = (to, msg) ->
+    NoticeSender fake = (to, msg) ->⤶
         "가짜:" + to + ":" + msg;
-    CoffeeService service = new CoffeeService(
+    CoffeeService service = new CoffeeService(⤷
         new CoffeeMenuRepository(), fake);
 
     service.order("kim", "latte");
     // "가짜:kim:latte 5000원 주문 완료"
   fakeCtor: |-
-    NoticeSender fake = (to, msg) ->
+    NoticeSender fake = (to, msg) ->⤶
         "가짜:" + to + ":" + msg;
-    CoffeeService service = new CoffeeService(
+    CoffeeService service = new CoffeeService(⤷
         new CoffeeMenuRepository(), [[fake]]);
 
     service.order("kim", "latte");
@@ -131,18 +131,18 @@ codes:
   primary: |-
     @Component
     [[@Primary]]
-    class SmsNoticeSender
+    class SmsNoticeSender⤶
         implements NoticeSender { ... }
   qualifier: |-
-    CoffeeService(
-        [[@Qualifier("mailNoticeSender")]]
+    CoffeeService(⤷
+        [[@Qualifier("mailNoticeSender")]]⤶
         NoticeSender sender) { ... }
   list: |-
     @Service
     class NoticeService {
       private final List<NoticeSender> all;
 
-      NoticeService(
+      NoticeService(⤷
           [[List<NoticeSender> all]]) {
         this.all = all;
       }
@@ -178,7 +178,7 @@ codes:
       }
 
       boolean expired(Coupon c) {
-        return c.until().isBefore(
+        return c.until().isBefore(⤷
             LocalDate.now(clock));
       }
     }

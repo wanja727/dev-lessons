@@ -49,24 +49,24 @@ covers:
     where: '다루지 않음: 스프링 이벤트(S13)'
 codes:
   predict: |-
-    producer.send(new ProducerRecord<>(
-        "order-completed", "order-1",
+    producer.send(new ProducerRecord<>(⤷
+        "order-completed", "order-1",⤶
         "created"));
-    producer.send(new ProducerRecord<>(
-        "order-completed", "order-1",
+    producer.send(new ProducerRecord<>(⤷
+        "order-completed", "order-1",⤶
         "paid"));
-    producer.send(new ProducerRecord<>(
-        "order-completed", "order-1",
+    producer.send(new ProducerRecord<>(⤷
+        "order-completed", "order-1",⤶
         "shipped"));
   predictKey: |-
-    producer.send(new ProducerRecord<>(
-        "order-completed", [["order-1"]],
+    producer.send(new ProducerRecord<>(⤷
+        "order-completed", [["order-1"]],⤶
         "created"));
-    producer.send(new ProducerRecord<>(
-        "order-completed", "order-1",
+    producer.send(new ProducerRecord<>(⤷
+        "order-completed", "order-1",⤶
         "paid"));
-    producer.send(new ProducerRecord<>(
-        "order-completed", "order-1",
+    producer.send(new ProducerRecord<>(⤷
+        "order-completed", "order-1",⤶
         "shipped"));
   direct: |-
     @Transactional
@@ -80,7 +80,7 @@ codes:
   queued: |-
     OrderResponse complete(long orderId) {
       Order o = orders.complete(orderId);
-      [[kafka.send("order-completed",]]
+      [[kafka.send("order-completed",]]⤶
           [[str(o.getId()), toJson(o));]]
       return OrderResponse.from(o);
     }
@@ -93,7 +93,7 @@ codes:
     ...
   consume: |-
     while (true) {
-      var records = consumer.poll(
+      var records = consumer.poll(⤷
           Duration.ofMillis(500));
       for (var r : records) {
         [[earnPoint(r.value())]];
@@ -112,17 +112,17 @@ codes:
     }
     earnPoint(orderId, amount);
   listener: |-
-    @KafkaListener(
-        topics = "order-completed",
+    @KafkaListener(⤷
+        topics = "order-completed",⤶
         groupId = "point")
     void on(OrderCompleted e) {
-      pointService.earn(e.orderId(),
+      pointService.earn(e.orderId(),⤶
           e.amount());
     }
   template: |-
     kafkaTemplate.send("order-completed",
         String.valueOf(order.getId()),
-        new OrderCompleted(order.getId(),
+        new OrderCompleted(order.getId(),⤶
             order.getAmount()));
   config: |-
     spring:
@@ -134,13 +134,13 @@ codes:
           group-id: point
           auto-offset-reset: earliest
   idempotentListener: |-
-    @KafkaListener(topics = "order-completed",
+    @KafkaListener(topics = "order-completed",⤶
         groupId = "point")
     @Transactional
     void on(OrderCompleted e) {
       [[processed.save(new Processed(]]
           [[e.eventId()));]] // 유니크
-      pointService.earn(e.orderId(),
+      pointService.earn(e.orderId(),⤶
           e.amount());
     }
 links:

@@ -114,7 +114,7 @@ codes:
     WORKDIR /app
     [[COPY . .]]
     RUN ./gradlew bootJar
-    ENTRYPOINT ["java", "-jar",
+    ENTRYPOINT ["java", "-jar",⤶
         "build/libs/app.jar"]
   cacheRun: |-
     # 의존성을 먼저 복사한 Dockerfile

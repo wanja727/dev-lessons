@@ -62,11 +62,11 @@ codes:
                 new Order(2, 3000),
                 new Order(3, 5000),
                 new Order(4, 3000)));
-    orders.sort(Comparator.comparingInt(
+    orders.sort(Comparator.comparingInt(⤷
         Order::amount));
     // id 순서는?
   predictSort: |-
-    orders.sort(Comparator.[[comparingInt]](
+    orders.sort(Comparator.[[comparingInt]](⤷
         Order::amount));
   bubble: |-
     for (int i = 0; i < n - 1; i++) {
@@ -109,10 +109,10 @@ codes:
     // 이미 정렬된 1,000개를 세며 정렬
     sorted.sort(countingComparator);
   comparable: |-
-    record Order(long id, int amount)
+    record Order(long id, int amount)⤶
         implements [[Comparable<Order>]] {
       public int compareTo(Order o) {
-        return Integer.compare(
+        return Integer.compare(⤷
             amount, o.amount);
       }
     }
@@ -129,31 +129,31 @@ codes:
   secondOnly: |-
     orders.sort(Comparator
         .comparingInt(Order::amount)
-        .thenComparing(Order::createdAt,
+        .thenComparing(Order::createdAt,⤶
             [[Comparator.reverseOrder()]]));
   nulls: |-
     products.sort(Comparator.comparing(
         Product::price,
-        [[Comparator.nullsLast(]]
+        [[Comparator.nullsLast(]]⤷
             Comparator.naturalOrder())));
   subtract: |-
-    Comparator<Order> byAmount =
+    Comparator<Order> byAmount =⤶
         (a, b) -> [[a.amount() - b.amount()]];
   subtractFixed: |-
-    Comparator<Order> byAmount =
-        Comparator.[[comparingInt]](
+    Comparator<Order> byAmount =⤶
+        Comparator.[[comparingInt]](⤷
             Order::amount);
   subtractRun: |-
     // 금액 2000000000, -500000000, 1000
     orders.sort(bySubtract);
     orders.sort(byCompare);
   repository: |-
-    List<Order> findByStatus(
+    List<Order> findByStatus(⤷
         OrderStatus status, Sort sort);
 
-    repository.findByStatus(PAID,
-        Sort.by(desc("amount"),
-                asc("createdAt"),
+    repository.findByStatus(PAID,⤶
+        Sort.by(desc("amount"),⤶
+                asc("createdAt"),⤶
                 [[asc("id")]]));
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/sorting/SortingTest.java

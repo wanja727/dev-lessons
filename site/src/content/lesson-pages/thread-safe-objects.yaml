@@ -47,28 +47,28 @@ covers:
     where: '실무에서는. 빈의 스코프는 빈의 생명주기와 스코프(S3)'
 codes:
   predict: |-
-    static ThreadLocal<String> user =
+    static ThreadLocal<String> user =⤶
         new ThreadLocal<>();
 
-    var pool = Executors
+    var pool = Executors⤷
         .newSingleThreadExecutor();
     pool.submit(() -> user.set("kim"));
-    pool.submit(() -> System.out.println(
+    pool.submit(() -> System.out.println(⤷
         user.get()));
   predictFirst: |-
-    static ThreadLocal<String> user =
+    static ThreadLocal<String> user =⤶
         new ThreadLocal<>();
 
-    var pool = Executors
+    var pool = Executors⤷
         .newSingleThreadExecutor();
     pool.submit(() -> [[user.set("kim")]]);
-    pool.submit(() -> System.out.println(
+    pool.submit(() -> System.out.println(⤷
         user.get()));
   price: |-
-    record Price(long amount,
+    record Price(long amount,⤶
                  String currency) {}
 
-    volatile Price price =
+    volatile Price price =⤶
         new Price(10000, "KRW");
 
     // 바꿀 때는 새 객체로
@@ -84,7 +84,7 @@ codes:
       }
     }
   threadLocal: |-
-    static ThreadLocal<String> user =
+    static ThreadLocal<String> user =⤶
         new ThreadLocal<>();
 
     try {
@@ -94,12 +94,12 @@ codes:
       [[user.remove()]];
     }
   hashMap: |-
-    Map<Integer, Integer> views =
+    Map<Integer, Integer> views =⤶
         new HashMap<>();
     // 스레드 8개가 서로 다른 키 1만 개씩
     views.put(key, 1);
   merge: |-
-    Map<Long, Integer> views =
+    Map<Long, Integer> views =⤶
         new ConcurrentHashMap<>();
 
     // 틀림: 두 연산 사이에 끼어든다
@@ -109,7 +109,7 @@ codes:
     // 맞음: 한 번에
     views.[[merge(id, 1, Integer::sum)]];
   interceptorBad: |-
-    class LoginInterceptor
+    class LoginInterceptor⤶
         implements HandlerInterceptor {
       public boolean preHandle(...) {
         CURRENT.set(findUser(req));
@@ -127,11 +127,11 @@ codes:
   cache: |-
     @Service
     class ExchangeRateService {
-      private final Map<String, Rate> cache =
+      private final Map<String, Rate> cache =⤶
           new ConcurrentHashMap<>();
 
       Rate rate(String code) {
-        return cache.[[computeIfAbsent]](
+        return cache.[[computeIfAbsent]](⤷
             code, this::fetch);
       }
     }

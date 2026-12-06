@@ -61,7 +61,7 @@ links:
 codes:
   predict: |-
     @Bean
-    SecurityFilterChain api(HttpSecurity http)
+    SecurityFilterChain api(HttpSecurity http)⤶
         throws Exception {
       http.authorizeHttpRequests(a -> a
           .requestMatchers("/products/**")
@@ -83,7 +83,7 @@ codes:
         [[.anyRequest().authenticated())]]
   chainBean: |-
     @Bean
-    [[SecurityFilterChain]] api(HttpSecurity http)
+    [[SecurityFilterChain]] api(HttpSecurity http)⤶
         throws Exception {
       http.authorizeHttpRequests(a -> a
           .requestMatchers("/products/**")
@@ -96,38 +96,38 @@ codes:
     }
   principal: |-
     @GetMapping("/orders")
-    List<Order> myOrders(
-        [[@AuthenticationPrincipal]]
+    List<Order> myOrders(⤷
+        [[@AuthenticationPrincipal]]⤶
         UserDetails user) {
-      return orders.findByUser(
+      return orders.findByUser(⤷
           user.getUsername());
     }
   session: |-
     http
-      .authorizeHttpRequests(a -> a
+      .authorizeHttpRequests(a -> a⤷
           .anyRequest().authenticated())
       [[.formLogin(Customizer.withDefaults());]]
   stateless: |-
     http
       [[.csrf(c -> c.disable())]]
-      .sessionManagement(s -> s
-          .sessionCreationPolicy(
+      .sessionManagement(s -> s⤷
+          .sessionCreationPolicy(⤷
               [[SessionCreationPolicy.STATELESS]]))
-      .addFilterBefore(new TokenFilter(),
-          UsernamePasswordAuthenticationFilter
+      .addFilterBefore(new TokenFilter(),⤶
+          UsernamePasswordAuthenticationFilter⤷
               .class);
   tokenFilter: |-
     protected void doFilterInternal(
         HttpServletRequest req,
         HttpServletResponse res,
         FilterChain chain) ... {
-      String h = req.getHeader(
+      String h = req.getHeader(⤷
           "Authorization");
-      if (h != null
+      if (h != null⤶
           && h.startsWith("Bearer ")) {
-        Authentication a =
+        Authentication a =⤶
             tokens.verify(h.substring(7));
-        [[SecurityContextHolder.getContext()]]
+        [[SecurityContextHolder.getContext()]]⤷
             [[.setAuthentication(a);]]
       }
       chain.doFilter(req, res);
@@ -135,20 +135,20 @@ codes:
   encoder: |-
     @Bean
     PasswordEncoder passwordEncoder() {
-      return PasswordEncoderFactories
+      return PasswordEncoderFactories⤷
           .createDelegatingPasswordEncoder();
     }
   signUp: |-
-    public void join(String email,
+    public void join(String email,⤶
         String rawPassword) {
-      members.save(new Member(email,
+      members.save(new Member(email,⤶
           [[encoder.encode(rawPassword)]]));
     }
   withMockUser: |-
     @Test
     [[@WithMockUser(roles = "ADMIN")]]
     void adminCanSeeStats() throws Exception {
-      mvc.perform(get("/admin/stats"))
+      mvc.perform(get("/admin/stats"))⤷
           .andExpect(status().isOk());
     }
 predict:

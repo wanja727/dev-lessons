@@ -55,7 +55,7 @@ codes:
   graph: |-
     record Edge(String to, int minutes) {}
 
-    Map<String, List<Edge>> graph =
+    Map<String, List<Edge>> graph =⤶
         Map.of("A", List.of(
                    new Edge("B", 4),
                    new Edge("C", 1)),
@@ -116,14 +116,14 @@ codes:
   service: |-
     @Service
     class DeliveryRouteService {
-      private final Map<String, List<Edge>>
+      private final Map<String, List<Edge>>⤶
           graph;
 
       DeliveryRouteService(RouteRepository r) {
         this.graph = toGraph(r.findAll());
       }
 
-      int fastestMinutes(String from,
+      int fastestMinutes(String from,⤶
                          String to) {
         return dijkstra(graph, from).get(to);
       }

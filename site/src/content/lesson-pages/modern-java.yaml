@@ -61,24 +61,24 @@ covers:
     where: '다루지 않음: 단일 책임과 개방 폐쇄 원칙(O3)'
 codes:
   sealed: |-
-    sealed interface PaymentResult
+    sealed interface PaymentResult⤶
         [[permits Approved, Declined, Failed]] {}
 
-    record Approved(String txId, long amount)
+    record Approved(String txId, long amount)⤶
         implements PaymentResult {}
-    record Declined(String reason)
+    record Declined(String reason)⤶
         implements PaymentResult {}
-    record Failed(Exception cause)
+    record Failed(Exception cause)⤶
         implements PaymentResult {}
   sealedRecord: |-
-    sealed interface PaymentResult
+    sealed interface PaymentResult⤶
         permits Approved, Declined, Failed {}
 
-    [[record Approved]](String txId, long amount)
+    [[record Approved]](String txId, long amount)⤶
         implements PaymentResult {}
-    record Declined(String reason)
+    record Declined(String reason)⤶
         implements PaymentResult {}
-    record Failed(Exception cause)
+    record Failed(Exception cause)⤶
         implements PaymentResult {}
   chain: |-
     String message(PaymentResult r) {
@@ -93,9 +93,9 @@ codes:
   switchType: |-
     String message(PaymentResult r) {
       return switch (r) {
-        case Approved a ->
+        case Approved a ->⤶
             "승인 " + a.txId();
-        case Declined d ->
+        case Declined d ->⤶
             "거절 " + d.reason();
         case Failed f -> "오류";
       };
@@ -108,17 +108,17 @@ codes:
             "고액 승인 " + txId;
         case Approved(String txId, long amount)
             -> "승인 " + txId;
-        case Declined(String reason) ->
+        case Declined(String reason) ->⤶
             "거절 " + reason;
         case Failed(Exception cause) -> "오류";
       };
     }
   added: |-
-    sealed interface PaymentResult
+    sealed interface PaymentResult⤶
         permits Approved, Declined, Failed,
             [[Pending]] {}
 
-    record Pending(String txId)
+    record Pending(String txId)⤶
         implements PaymentResult {}
   predictRun: |-
     // Pending을 permits에 더하고
@@ -127,10 +127,10 @@ codes:
     // 컴파일한다
   refunded: |-
     // permits는 그대로
-    record Refunded(long amount)
+    record Refunded(long amount)⤶
         implements PaymentResult {}
   shape: |-
-    sealed class Shape
+    sealed class Shape⤶
         permits Circle, Square {}
 
     class Circle extends Shape {}
@@ -173,11 +173,11 @@ codes:
       print(x + y);
     }
 
-    case Order(Member(String name),
+    case Order(Member(String name),⤶
                Money(long amount)) ->
         name + "님 " + amount + "원";
   underscore: |-
-    case Approved(var txId, [[_]]) ->
+    case Approved(var txId, [[_]]) ->⤶
         "승인 " + txId;
   withDefault: |-
     return switch (r) {
@@ -186,12 +186,12 @@ codes:
       [[default]] -> "오류";
     };
   overriding: |-
-    sealed interface PaymentResult
+    sealed interface PaymentResult⤶
         permits Approved, Declined, Failed {
       String message();
     }
 
-    record Approved(String txId, long amount)
+    record Approved(String txId, long amount)⤶
         implements PaymentResult {
       public String message() {
         return "승인 " + txId;
@@ -202,13 +202,13 @@ codes:
     ResponseEntity<?> pay(...) {
       PaymentResult result = service.pay(...);
       return switch (result) {
-        case Approved a ->
+        case Approved a ->⤶
             ResponseEntity.ok(view(a));
-        case Declined d ->
-            ResponseEntity.status(402)
+        case Declined d ->⤶
+            ResponseEntity.status(402)⤷
                 .body(error(d.reason()));
-        case Failed f ->
-            ResponseEntity.status(502)
+        case Failed f ->⤶
+            ResponseEntity.status(502)⤷
                 .body(error("결제사 오류"));
       };
     }
@@ -221,7 +221,7 @@ codes:
     String json = """
         {"id": 1,
          "status": "PAID"}""";
-    Stream.of("a", "b")
+    Stream.of("a", "b")⤷
         .map(String::toUpperCase).toList();
     order.member().name().length();
 links:

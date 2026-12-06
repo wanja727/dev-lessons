@@ -130,7 +130,7 @@ codes:
     join team t on t.id = m.team_id
     [[limit 20]]
   repoGraph: |-
-    interface TeamRepository
+    interface TeamRepository⤶
         extends JpaRepository<Team, Long> {
 
       [[@EntityGraph(attributePaths = "members")]]
@@ -156,10 +156,10 @@ codes:
           .getStatistics();
       stats.clear();
 
-      teamRepository.findAllBy()
+      teamRepository.findAllBy()⤷
           .forEach(t -> t.getMembers().size());
 
-      assertThat(stats
+      assertThat(stats⤷
           .[[getPrepareStatementCount()]])
           .isEqualTo(1);
     }

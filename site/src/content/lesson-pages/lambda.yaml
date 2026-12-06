@@ -55,12 +55,12 @@ covers:
 codes:
   predict: |-
     int total = 0;
-    orders.forEach(o ->
+    orders.forEach(o ->⤶
         total += o.getPrice());
     System.out.println(total);
   three: |-
     // 1. 클래스로 구현
-    class ExpensiveFilter
+    class ExpensiveFilter⤶
         implements Predicate<Order> {
       public boolean test(Order o) {
         return o.getPrice() >= 10000;
@@ -75,7 +75,7 @@ codes:
     };
 
     // 3. 람다
-    Predicate<Order> p3 =
+    Predicate<Order> p3 =⤶
         [[o -> o.getPrice() >= 10000]];
   threeRun: |-
     // 금액이 5000과 15000인 주문으로
@@ -97,16 +97,16 @@ codes:
     s.get();
   captureOk: |-
     int min = 10000;
-    Predicate<Order> p =
+    Predicate<Order> p =⤶
         o -> o.getPrice() >= [[min]];
   captureRun: |-
     // 각 조각을 C 클래스의 인스턴스
     // 메서드 안에 넣어 컴파일한다
   refs: |-
-    Function<String, Integer> a =
+    Function<String, Integer> a =⤶
         Integer::parseInt;
     Supplier<Integer> b = name::length;
-    Function<Order, Integer> c =
+    Function<Order, Integer> c =⤶
         Order::getPrice;
     Supplier<List<Order>> d = ArrayList::new;
   sortRun: |-
@@ -115,20 +115,20 @@ codes:
         .comparing(Order::getPrice)
         .reversed());
   template: |-
-    transactionTemplate.execute(
+    transactionTemplate.execute(⤷
         [[status -> orderRepository.save(order)]]);
   rowMapper: |-
     List<OrderRow> rows = jdbcTemplate.query(
         "select id, price from orders",
-        [[(rs, rowNum) -> new OrderRow(]]
-            rs.getLong("id"),
+        [[(rs, rowNum) -> new OrderRow(]]⤷
+            rs.getLong("id"),⤶
             rs.getInt("price")));
   jdbcRun: |-
     // 행 3개가 든 테이블에서 위 쿼리를 돌리고
     // 람다가 불린 횟수를 센다
   runner: |-
     @Bean
-    ApplicationRunner warmUp(
+    ApplicationRunner warmUp(⤷
         CacheService cache) {
       return [[args -> cache.loadAll()]];
     }
@@ -139,7 +139,7 @@ codes:
         .thenComparing(Order::getId));
   accumulateBad: |-
     int[] total = {0};
-    orders.forEach(o ->
+    orders.forEach(o ->⤶
         total[0] += o.getPrice());
   accumulateFixed: |-
     int total = orders.stream()

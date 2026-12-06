@@ -71,11 +71,11 @@ codes:
     int right = 2 * i + 2;
     int parent = (i - 1) / 2;
   task: |-
-    record Task(String name,
+    record Task(String name,⤶
                 LocalTime deadline) {}
 
-    Queue<Task> tasks = new PriorityQueue<>(
-        Comparator.comparing(
+    Queue<Task> tasks = new PriorityQueue<>(⤷
+        Comparator.comparing(⤷
             [[Task::deadline]]));
   offerCode: |-
     a[size] = x;
@@ -93,14 +93,14 @@ codes:
       System.out.print(pq.poll() + " ");
     }
   reverse: |-
-    Queue<Integer> scores = new PriorityQueue<>(
+    Queue<Integer> scores = new PriorityQueue<>(⤷
         [[Comparator.reverseOrder()]]);
   tie: |-
-    record Task(String name,
-                LocalTime deadline,
+    record Task(String name,⤶
+                LocalTime deadline,⤶
                 long seq) {}
 
-    Comparator.comparing(Task::deadline)
+    Comparator.comparing(Task::deadline)⤷
         [[.thenComparingLong(Task::seq)]]
   topK: |-
     Queue<Integer> top = new PriorityQueue<>();
@@ -117,7 +117,7 @@ codes:
     }
 
     Queue<Job> jobs = new PriorityQueue<>(
-        Comparator.comparingInt(
+        Comparator.comparingInt(⤷
             (Job j) -> j.priority));
     // ... a(5), b(3), c(8)을 넣은 뒤
     [[c.priority = 1]];

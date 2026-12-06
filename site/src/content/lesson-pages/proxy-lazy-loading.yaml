@@ -55,11 +55,11 @@ links:
   entityGraph: https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html#jpa.entity-graph
 codes:
   findRun: |-
-    Player player =
+    Player player =⤶
         em.find(Player.class, id);
     player.getTeam().getClass();
   stepsRun: |-
-    Team ref =
+    Team ref =⤶
         em.getReference(Team.class, id);
     ref.getId();
     ref.getName();
@@ -82,19 +82,19 @@ codes:
     @JoinColumn(name = "team_id")
     private Team team;
   refSave: |-
-    Team team = teamRepository
+    Team team = teamRepository⤷
         .[[getReferenceById(teamId)]];
-    playerRepository.save(
+    playerRepository.save(⤷
         new Player("park", team));
   equalsFixed: |-
     @Override
     public boolean equals(Object o) {
-      return [[o instanceof Team t]]
+      return [[o instanceof Team t]]⤶
           && id != null
           && id.equals(t.getId());
     }
   predict: |-
-    Player player = tx.execute(s ->
+    Player player = tx.execute(s ->⤶
         em.find(Player.class, id));
 
     Long teamId =
@@ -124,20 +124,20 @@ codes:
         """)
     Optional<Player> findWithTeam(Long id);
   dto: |-
-    public record PlayerView(
+    public record PlayerView(⤷
         String name, String teamName) {}
 
     @Transactional(readOnly = true)
     public PlayerView find(Long id) {
-      Player p = players
+      Player p = players⤷
           .findById(id).orElseThrow();
-      return new PlayerView(p.getName(),
+      return new PlayerView(p.getName(),⤶
           p.getTeam().getName());
     }
   equalsBad: |-
     @Override
     public boolean equals(Object o) {
-      if (o == null
+      if (o == null⤶
           || [[getClass() != o.getClass()]]) {
         return false;
       }

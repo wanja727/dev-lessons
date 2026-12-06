@@ -66,20 +66,20 @@ codes:
       product_name text,
       product_price int,
       qty int,
-      primary key
+      primary key⤶
         (order_id, product_name)
     );
   split: |-
     member(id, email, name)
     product(id, name, price)
     orders(id, member_id)
-    order_item(order_id, product_id,
+    order_item(order_id, product_id,⤶
                qty, unit_price)
   splitMoved: |-
     [[member(id, email, name)]]
     [[product(id, name, price)]]
     orders(id, member_id)
-    order_item(order_id, product_id,
+    order_item(order_id, product_id,⤶
                qty, unit_price)
   tags: |-
     -- 태그를 쉼표로 이어 한 칸에
@@ -117,7 +117,7 @@ codes:
         거쳐 정해진다
   fixedTag: |-
     create table post_tag (
-      post_id bigint
+      post_id bigint⤶
         references post(id),
       tag text,
       primary key (post_id, tag)
@@ -127,7 +127,7 @@ codes:
     insert into comment(post_id, body)
     values (1, '좋아요');
     update post
-       set comment_count =
+       set comment_count =⤶
            comment_count + 1
      where id = 1;
   totalBad: |-

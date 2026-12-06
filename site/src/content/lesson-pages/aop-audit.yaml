@@ -64,11 +64,11 @@ codes:
     public class LimitService {
 
       @Audited("CHANGE_LIMIT")
-      public void changeLimit(
+      public void changeLimit(⤷
           long id, int limit) { ... }
 
       @Audited("CHANGE_LIMIT")
-      public final void changeLimitFinal(
+      public final void changeLimitFinal(⤷
           long id, int limit) { ... }
     }
     // 두 메서드를 밖에서 한 번씩 부른다
@@ -78,7 +78,7 @@ codes:
     class AuditAspect {
 
       [[@Around("@annotation(audited)")]]
-      Object audit(ProceedingJoinPoint jp,
+      Object audit(ProceedingJoinPoint jp,⤶
           Audited audited) throws Throwable {
         String who = CurrentActor.get();
         try {
@@ -98,11 +98,11 @@ codes:
       String value();
     }
   proxy: |-
-    class LimitService$$SpringCGLIB$$0
+    class LimitService$$SpringCGLIB$$0⤶
         extends LimitService {
 
       @Override
-      public void changeLimit(
+      public void changeLimit(⤷
           long id, int limit) {
         // AuditAspect.audit(...) 실행
         // 그 안의 proceed()가
@@ -110,7 +110,7 @@ codes:
       }
     }
   aspectProceed: |-
-    Object audit(ProceedingJoinPoint jp,
+    Object audit(ProceedingJoinPoint jp,⤶
         Audited audited) throws Throwable {
       String who = CurrentActor.get();
       try {
@@ -129,11 +129,11 @@ codes:
       [[throw e;]]
     }
   proxyOverride: |-
-    class LimitService$$SpringCGLIB$$0
+    class LimitService$$SpringCGLIB$$0⤶
         [[extends LimitService]] {
 
       [[@Override]]
-      public void changeLimit(
+      public void changeLimit(⤷
           long id, int limit) {
         // AuditAspect.audit(...) 실행
         // 그 안의 proceed()가
@@ -149,7 +149,7 @@ codes:
       }
 
       @Audited("CHANGE_LIMIT")
-      public void changeLimit(
+      public void changeLimit(⤷
           long id, int limit) { ... }
     }
   split: |-
@@ -179,7 +179,7 @@ codes:
     class TimingAspect { ... }
   swallow: |-
     @Around("@annotation(audited)")
-    Object audit(ProceedingJoinPoint jp,
+    Object audit(ProceedingJoinPoint jp,⤶
         Audited audited) {
       try {
         return jp.proceed();

@@ -80,7 +80,7 @@ codes:
       }
     }
   listener: |-
-    class WelcomeMail
+    class WelcomeMail⤶
         implements SignupListener {
       public void on(SignedUp e) {
         mail.welcome(e.email());
@@ -100,7 +100,7 @@ codes:
           ApplicationEventPublisher events;
 
       void signup(String email) {
-        events.publishEvent(
+        events.publishEvent(⤷
             new SignedUp(email));
       }
     }
@@ -131,7 +131,7 @@ codes:
       }
     }
   referral: |-
-    class ReferralPoint
+    class ReferralPoint⤶
         implements SignupListener {
       public void on(SignedUp e) {
         points.give(e.email(), 1000);

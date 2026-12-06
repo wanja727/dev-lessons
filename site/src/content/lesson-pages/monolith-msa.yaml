@@ -94,7 +94,7 @@ codes:
       ...
     }
   restClient: |-
-    SimpleClientHttpRequestFactory f =
+    SimpleClientHttpRequestFactory f =⤶
         new SimpleClientHttpRequestFactory();
     f.[[setConnectTimeout]](1_000);
     f.[[setReadTimeout]](500);
@@ -103,7 +103,7 @@ codes:
         .requestFactory(f)
         .build();
   timeoutRun: |-
-    RestClient plain =
+    RestClient plain =⤶
         RestClient.create(base);
     plain.post()...;   // 2초 늦는 서버
 

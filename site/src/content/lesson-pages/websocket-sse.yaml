@@ -38,10 +38,10 @@ codes:
       Thread.sleep(100);
     }
   sseController: |-
-    @GetMapping(value = "/orders/1/events",
+    @GetMapping(value = "/orders/1/events",⤶
         produces = [[TEXT_EVENT_STREAM_VALUE]])
     SseEmitter events() {
-      SseEmitter emitter =
+      SseEmitter emitter =⤶
           new SseEmitter([[10_000L]]);
       orderEvents.subscribe(e ->
           emitter.send(SseEmitter.event()
@@ -51,10 +51,10 @@ codes:
       return emitter;
     }
   sseControllerSend: |-
-    @GetMapping(value = "/orders/1/events",
+    @GetMapping(value = "/orders/1/events",⤶
         produces = TEXT_EVENT_STREAM_VALUE)
     SseEmitter events() {
-      SseEmitter emitter =
+      SseEmitter emitter =⤶
           new SseEmitter(10_000L);
       orderEvents.subscribe(e ->
           emitter.[[send]](SseEmitter.event()
@@ -67,7 +67,7 @@ codes:
     GET /orders/1/events HTTP/1.1
     Accept: text/event-stream
   eventSource: |-
-    const es = new EventSource(
+    const es = new EventSource(⤷
         "/orders/1/events");
     es.addEventListener("status", e => {
       show(e.data);
@@ -82,26 +82,26 @@ codes:
   wsClient: |-
     WebSocket ws = HttpClient.newHttpClient()
         .newWebSocketBuilder()
-        .buildAsync(URI.create(
-          "ws://localhost:8080/ws/orders"),
+        .buildAsync(URI.create(⤷
+          "ws://localhost:8080/ws/orders"),⤶
           listener)
         .join();
     ws.sendText("배송지 바꿔 주세요", true);
   wsBrowser: |-
-    const ws = new WebSocket(
+    const ws = new WebSocket(⤷
         "wss://shop.com/ws/orders");
     ws.onmessage = e => show(e.data);
     ws.send("배송지 바꿔 주세요");
   timeoutMistake: |-
-    SseEmitter emitter =
+    SseEmitter emitter =⤶
         new SseEmitter([[500L]]);
     // 첫 이벤트는 3초 뒤에 보낸다
   timeoutFixed: |-
     // 30분 동안 열어 두고
-    SseEmitter emitter = new SseEmitter(
+    SseEmitter emitter = new SseEmitter(⤷
         Duration.ofMinutes(30).toMillis());
     // 20초마다 주석 한 줄로 살아 있음을 알린다
-    emitter.send(SseEmitter.event()
+    emitter.send(SseEmitter.event()⤷
         .comment("keep-alive"));
   wsGradle: |-
     implementation 'org.springframework.boot:⤷

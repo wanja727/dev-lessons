@@ -54,17 +54,17 @@ links:
   bean: https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html
 codes:
   ctor: |-
-    Order order = new Order(member,
+    Order order = new Order(member,⤶
         items, 0, null, false);
   staticFactory: |-
     class Order {
       private Order(...) {...}
 
-      static Order create(Member m,
+      static Order create(Member m,⤶
                           List<Item> items) {
-        int total = items.stream()
+        int total = items.stream()⤷
             .mapToInt(Item::price).sum();
-        return new Order(m, items, total,
+        return new Order(m, items, total,⤶
             Status.CREATED);
       }
     }
@@ -77,7 +77,7 @@ codes:
   listOf: |-
     List<String> one = List.of("a");
     List<String> two = List.of("a", "b");
-    System.out.println(
+    System.out.println(⤷
         one.getClass().getSimpleName());
   simpleFactory: |-
     class NotifierFactory {
@@ -98,7 +98,7 @@ codes:
           Notifier createNotifier();
     }
 
-    class SmsAlertService
+    class SmsAlertService⤶
         extends AlertService {
       protected Notifier createNotifier() {
         return new AligoSmsNotifier();
@@ -109,30 +109,30 @@ codes:
     class Order {
       [[private]] Order(...) {...}
 
-      static Order [[create]](Member m,
+      static Order [[create]](Member m,⤶
                           List<Item> items) {
-        int total = items.stream()
+        int total = items.stream()⤷
             .mapToInt(Item::price).sum();
-        return new Order(m, items, total,
+        return new Order(m, items, total,⤶
             Status.CREATED);
       }
     }
   useFactory: |-
     // 서비스 일곱 곳
-    Notifier n =
+    Notifier n =⤶
         NotifierFactory.of(Channel.SMS);
   beanMethod: |-
     @Configuration
     class PaymentConfig {
       @Bean
-      TossClient tossClient(
+      TossClient tossClient(⤷
           @Value("${toss.key}") String key) {
         return new TossClient(key);
       }
     }
   optionalBad: |-
-    Optional<String> name =
-        Optional.of(repository
+    Optional<String> name =⤶
+        Optional.of(repository⤷
             .findName(id));
   simpleFactoryNew: |-
     class NotifierFactory {

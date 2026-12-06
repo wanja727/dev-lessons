@@ -70,10 +70,10 @@ codes:
     }
   partialSql: |-
     update payment
-    set canceled_amount =
+    set canceled_amount =⤶
         canceled_amount + :cancel
     where order_id = :orderId
-      and [[canceled_amount + :cancel]]
+      and [[canceled_amount + :cancel]]⤶
           [[<= amount]]
   transitionSql: |-
     update payment
@@ -97,7 +97,7 @@ codes:
     // total == 1.0 ?
   appCancel: |-
     Payment p = payments.find(orderId);
-    if (p.getCanceled() + cancel
+    if (p.getCanceled() + cancel⤶
         > p.getAmount()) {
       throw new OverCancel();
     }

@@ -78,17 +78,17 @@ codes:
   props: |-
     @ConfigurationProperties("payment.pg")
     [[@Validated]]
-    public record PgProperties(
-        [[@NotBlank]] String url,
-        Duration timeout,
+    public record PgProperties(⤷
+        [[@NotBlank]] String url,⤶
+        Duration timeout,⤶
         String secret) {
     }
   propsTimeout: |-
     @ConfigurationProperties("payment.pg")
     @Validated
-    public record PgProperties(
-        @NotBlank String url,
-        [[Duration timeout]],
+    public record PgProperties(⤷
+        @NotBlank String url,⤶
+        [[Duration timeout]],⤶
         String secret) {
     }
   enable: |-

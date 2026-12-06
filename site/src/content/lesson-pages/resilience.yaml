@@ -66,38 +66,38 @@ codes:
         .[[timeout]](Duration.ofMillis(300))
         .POST(body).build();
   retryNoKey: |-
-    Retry retry = Retry.of("pg",
-        RetryConfig.custom()
+    Retry retry = Retry.of("pg",⤶
+        RetryConfig.custom()⤷
             .maxAttempts(2).build());
-    retry.executeSupplier(
+    retry.executeSupplier(⤷
         () -> pay(timeout200ms, [[null]]));
   retryKey: |-
-    String key = UUID.randomUUID()
+    String key = UUID.randomUUID()⤷
         .toString();
-    retry.executeSupplier(
+    retry.executeSupplier(⤷
         () -> pay(timeout200ms, [[key]]));
   backoff: |-
     RetryConfig.custom()
         .maxAttempts(4)
         .intervalFunction(IntervalFunction
-            .[[ofExponentialBackoff]](
+            .[[ofExponentialBackoff]](⤷
                 Duration.ofMillis(100), 2))
         .build();
   jitter: |-
     IntervalFunction
-        .[[ofExponentialRandomBackoff]](
+        .[[ofExponentialRandomBackoff]](⤷
             Duration.ofMillis(100), 2, 0.5)
   circuit: |-
     CircuitBreakerConfig.custom()
         .slidingWindowSize(10)
         .failureRateThreshold(50)
-        .waitDurationInOpenState(
+        .waitDurationInOpenState(⤷
             Duration.ofMillis(500))
         .permittedNumberOfCalls⤷
     InHalfOpenState(2)
         .build();
   fallback: |-
-    @CircuitBreaker(name = "pg",
+    @CircuitBreaker(name = "pg",⤶
         fallbackMethod = "pending")
     @Retry(name = "pg")
     public PayResult approve(Order o) {

@@ -50,7 +50,7 @@ links:
 codes:
   connRun: |-
     @GetMapping("/connections")
-    int connections(
+    int connections(⤷
         @PathVariable Long id) {
       service.findPlayer(id);
       // 서비스가 끝난 직후, 사용 중인 커넥션
@@ -58,7 +58,7 @@ codes:
     }
   renameOnly: |-
     @PostMapping("/players/{id}/rename")
-    String rename(@PathVariable Long id,
+    String rename(@PathVariable Long id,⤶
         @RequestParam String name) {
       service.findPlayer(id).rename(name);
       return "ok";
@@ -66,33 +66,33 @@ codes:
   ctrlDto: |-
     @GetMapping("/players/{id}/team-name")
     String teamName(@PathVariable Long id) {
-      return service.findView(id)
+      return service.findView(id)⤷
           .teamName();
     }
   predict: |-
     @GetMapping("/players/{id}/team-name")
     String teamName(@PathVariable Long id) {
-      Player player =
+      Player player =⤶
           service.findPlayer(id);
       return player.getTeam().getName();
     }
   service: |-
     @Transactional
     public Player findPlayer(Long id) {
-      return players
+      return players⤷
           .findById(id).orElseThrow();
     }
   slow: |-
     @GetMapping("/players/{id}")
     PlayerView show(@PathVariable Long id) {
       Player p = service.findPlayer(id);
-      String photo =
+      String photo =⤶
           photoApi.fetch(p.getName());
       return new PlayerView(p, photo);
     }
   rename: |-
     @PostMapping("/players/{id}/preview")
-    String preview(@PathVariable Long id,
+    String preview(@PathVariable Long id,⤶
         @RequestParam String name) {
       Player p = service.findPlayer(id);
       p.rename(name); // 화면에만 보이려고
@@ -106,17 +106,17 @@ codes:
   dto: |-
     @Transactional(readOnly = true)
     public PlayerView findView(Long id) {
-      Player p = players
+      Player p = players⤷
           .findById(id).orElseThrow();
-      return new PlayerView(p.getName(),
+      return new PlayerView(p.getName(),⤶
           p.getTeam().getName());
     }
   dtoRead: |-
     @Transactional(readOnly = true)
     public PlayerView findView(Long id) {
-      Player p = players
+      Player p = players⤷
           .findById(id).orElseThrow();
-      return new PlayerView(p.getName(),
+      return new PlayerView(p.getName(),⤶
           [[p.getTeam().getName()]]);
     }
 predict:

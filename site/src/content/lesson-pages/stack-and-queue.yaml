@@ -85,7 +85,7 @@ codes:
     d.pop();   d.remove();
     d.offer(null);
   queueOnly: |-
-    [[Queue]]<Order> waiting =
+    [[Queue]]<Order> waiting =⤶
         new ArrayDeque<>();
     waiting.offer(order);
     Order next = waiting.poll();
@@ -120,7 +120,7 @@ codes:
     // 뒤로 가기
     System.out.println(history.pop());
   executor: |-
-    ExecutorService pool =
+    ExecutorService pool =⤶
         Executors.[[newFixedThreadPool(4)]];
     pool.submit(() -> sendMail(order));
 links:

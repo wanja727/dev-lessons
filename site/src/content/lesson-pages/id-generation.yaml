@@ -44,7 +44,7 @@ links:
 codes:
   identity: |-
     @Id
-    @GeneratedValue(
+    @GeneratedValue(⤷
         strategy = GenerationType.IDENTITY)
     private Long id;
   allocRun: |-
@@ -70,10 +70,10 @@ codes:
       em.persist(new OrderLog("A"));
       s.setRollbackOnly();
     });
-    tx.executeWithoutResult(s ->
+    tx.executeWithoutResult(s ->⤶
         em.persist(new OrderLog("B")));
   sequenceSql: |-
-    create sequence order_log_seq
+    create sequence order_log_seq⤶
         start with 1 [[increment by 50]];
   predict: |-
     // IDENTITY 전략인 OrderLog
@@ -84,25 +84,25 @@ codes:
     em.flush();
   seq: |-
     @Id
-    @GeneratedValue(
-        strategy = GenerationType.SEQUENCE,
+    @GeneratedValue(⤷
+        strategy = GenerationType.SEQUENCE,⤶
         generator = "log_seq")
-    @SequenceGenerator(name = "log_seq",
-        sequenceName = "log_seq",
+    @SequenceGenerator(name = "log_seq",⤶
+        sequenceName = "log_seq",⤶
         allocationSize = 50)
     private Long id;
   identityMark: |-
     @Id
-    @GeneratedValue(
+    @GeneratedValue(⤷
         strategy = GenerationType.[[IDENTITY]])
     private Long id;
   seqMark: |-
     @Id
-    @GeneratedValue(
-        strategy = GenerationType.[[SEQUENCE]],
+    @GeneratedValue(⤷
+        strategy = GenerationType.[[SEQUENCE]],⤶
         generator = "log_seq")
-    @SequenceGenerator(name = "log_seq",
-        sequenceName = "log_seq",
+    @SequenceGenerator(name = "log_seq",⤶
+        sequenceName = "log_seq",⤶
         allocationSize = 50)
     private Long id;
 predict:

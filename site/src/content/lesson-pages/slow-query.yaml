@@ -61,7 +61,7 @@ codes:
      order by created_at desc
      limit 5;
   fixIndex: |-
-    create index
+    create index⤶
         orders_member_created
         on orders (member_id,
                    created_at);
@@ -83,7 +83,7 @@ codes:
         org.hibernate.orm.jdbc.bind: trace
   safeExplain: |-
     begin;
-    explain analyze
+    explain analyze⤶
       update orders
          set status = 'CANCELED'
        where id = 1;

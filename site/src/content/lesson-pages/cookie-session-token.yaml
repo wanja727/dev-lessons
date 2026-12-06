@@ -98,9 +98,9 @@ codes:
     Authorization: Bearer (받은 토큰)
   springController: |-
     @PostMapping("/login")
-    String login(@RequestParam String user,
+    String login(@RequestParam String user,⤶
         HttpServletRequest request) {
-      HttpSession session =
+      HttpSession session =⤶
           [[request.getSession()]];
       session.setAttribute("user", user);
       return user + " 로그인";
@@ -108,10 +108,10 @@ codes:
 
     @GetMapping("/me")
     ResponseEntity<String> me(
-        [[@SessionAttribute]](name = "user",
+        [[@SessionAttribute]](name = "user",⤶
             required = false) String user) {
       if (user == null) {
-        return ResponseEntity.status(401)
+        return ResponseEntity.status(401)⤷
             .body("로그인 필요");
       }
       return ResponseEntity.ok(user + "의 정보");
@@ -137,14 +137,14 @@ codes:
     // 로그인하지 않아도 부르는 주소
     @GetMapping("/cart/count")
     String cartCount([[HttpSession session]]) {
-      Object user =
+      Object user =⤶
           session.getAttribute("user");
       return user == null ? "0" : "3";
     }
   springFixed: |-
     @GetMapping("/cart/count")
-    String cartCount(
-        [[@SessionAttribute]](name = "user",
+    String cartCount(⤷
+        [[@SessionAttribute]](name = "user",⤶
             required = false) String user) {
       return user == null ? "0" : "3";
     }
@@ -168,13 +168,13 @@ codes:
           [[timeout: 30m]]
   jwtSecurity: |-
     @Bean
-    SecurityFilterChain api(HttpSecurity http)
+    SecurityFilterChain api(HttpSecurity http)⤶
         throws Exception {
       http
         .sessionManagement(s -> s
-          .sessionCreationPolicy(
+          .sessionCreationPolicy(⤷
             [[SessionCreationPolicy.STATELESS]]))
-        .oauth2ResourceServer(o -> o
+        .oauth2ResourceServer(o -> o⤷
           .jwt(Customizer.withDefaults()));
       return http.build();
     }

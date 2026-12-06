@@ -61,7 +61,7 @@ codes:
   html: |-
     <html>
       <head>
-        <link rel="stylesheet"
+        <link rel="stylesheet"⤶
               href="[[/app.css]]">
         <script src="[[/app.js]]"></script>
       </head>
@@ -70,14 +70,14 @@ codes:
       </body>
     </html>
   reuseRun: |-
-    HttpClient client =
+    HttpClient client =⤶
         HttpClient.newHttpClient();
     // 서버는 요청을 보낸 쪽의
     // 포트 번호를 돌려준다
     client.send(get("/port"), ofString());
     client.send(get("/port"), ofString());
   restClient: |-
-    var factory =
+    var factory =⤶
         new JdkClientHttpRequestFactory(
             HttpClient.newBuilder()
                 .[[connectTimeout]](ofSeconds(1))
@@ -91,7 +91,7 @@ codes:
   timeoutRun: |-
     // /slow는 3초 뒤에 답한다
     // 읽기 시간 제한은 1초
-    client.get().uri("/slow")
+    client.get().uri("/slow")⤷
         .retrieve().body(String.class);
   errorsRun: |-
     new Socket("shop.invalid", 80);

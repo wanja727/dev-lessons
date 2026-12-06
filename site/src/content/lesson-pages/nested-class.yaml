@@ -130,7 +130,7 @@ codes:
       }
     }
 
-    static List<Runnable> watchers =
+    static List<Runnable> watchers =⤶
         new ArrayList<>();
 
     Order order = new Order();
@@ -140,7 +140,7 @@ codes:
     class Order {
       byte[] data = new byte[10_000_000];
 
-      [[static]] class Watcher
+      [[static]] class Watcher⤶
           implements Runnable {
         private final int size;
         Watcher(int size) {
@@ -150,7 +150,7 @@ codes:
       }
     }
 
-    watchers.add(
+    watchers.add(⤷
         new Order.Watcher(order.data.length));
     order = null;
   listenerRun: |-
@@ -201,7 +201,7 @@ codes:
       [[static]] class Line { ... }
     }
   doubleBrace: |-
-    Map<String, Integer> m =
+    Map<String, Integer> m =⤶
         new HashMap<String, Integer>() [[{{]]
           put("A", 1);
         }};

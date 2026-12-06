@@ -58,7 +58,7 @@ codes:
     };
     // 스레드 10개가 call을 동시에 실행한다
   lock: |-
-    private final ReentrantLock lock =
+    private final ReentrantLock lock =⤶
         new ReentrantLock();
 
     void refreshToken() {
@@ -100,7 +100,7 @@ codes:
   springLimiter: |-
     @Service
     class PaymentClient {
-      private final Semaphore permits =
+      private final Semaphore permits =⤶
           new Semaphore(3);
 
       Receipt pay(Order o) throws Exception {

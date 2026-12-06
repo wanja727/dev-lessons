@@ -42,14 +42,14 @@ codes:
   predict: |-
     // 커넥션 2개짜리 풀
     // 스레드 6개가 동시에 한 번씩
-    jdbc.queryForObject(
+    jdbc.queryForObject(⤷
         "select pg_sleep(0.2)", ...);
     // 모두 끝나는 데 얼마나 걸릴까?
   borrow: |-
     @Transactional
     public Order find(Long id) {
       // 트랜잭션이 시작될 때 커넥션을 빌린다
-      return orders.findById(id)
+      return orders.findById(id)⤷
           .orElseThrow();
       // 커밋하고 커넥션을 반납한다
     }
@@ -61,7 +61,7 @@ codes:
       [[audit.write(...)]];
     }
 
-    @Transactional(propagation =
+    @Transactional(propagation =⤶
         [[REQUIRES_NEW]])
     public void write(...) {
       // 커넥션을 1개 더 빌린다
@@ -83,7 +83,7 @@ codes:
         hikari:
           [[maximum-pool-size: 200]]
   formula: |-
-    커넥션 수 = (DB 코어 수 × 2)
+    커넥션 수 = (DB 코어 수 × 2)⤶
              + 디스크 수
     예: 코어 4개, SSD 1개 → 9개
   servers: |-

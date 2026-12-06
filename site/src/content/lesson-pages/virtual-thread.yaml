@@ -49,20 +49,20 @@ codes:
     // 1. 플랫폼 스레드 100개 풀
     var a = Executors.newFixedThreadPool(100);
     // 2. 작업마다 가상 스레드
-    var b = Executors
+    var b = Executors⤷
         .newVirtualThreadPerTaskExecutor();
     // 각각 작업 2000개를 넣고 기다린다
   create: |-
-    Thread vt = Thread.ofVirtual()
+    Thread vt = Thread.ofVirtual()⤷
         .start(() -> work());
 
-    try (var ex = Executors
+    try (var ex = Executors⤷
         .newVirtualThreadPerTaskExecutor()) {
       ex.submit(() -> callApi());
     }
   carrier: |-
-    Thread.ofVirtual().start(() ->
-      System.out.println(
+    Thread.ofVirtual().start(() ->⤶
+      System.out.println(⤷
           Thread.currentThread()));
     // VirtualThread[#31]/runnable@
     //   ForkJoinPool-1-worker-1

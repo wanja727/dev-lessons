@@ -104,9 +104,9 @@ codes:
   byComparator: |-
     orders.sort(byAmount);
 
-    Collections.binarySearch(
+    Collections.binarySearch(⤷
         orders, key, [[byId]]);
-    Collections.binarySearch(
+    Collections.binarySearch(⤷
         orders, key, [[byAmount]]);
   buggy: |-
     int low = 0;
@@ -129,22 +129,22 @@ codes:
     (low + high) >>> 1
     low + (high - low) / 2
   unsorted: |-
-    List<String> codes = new ArrayList<>(
+    List<String> codes = new ArrayList<>(⤷
         List.of("C10", "A20", "B30"));
-    int i = Collections.binarySearch(
+    int i = Collections.binarySearch(⤷
         codes, "C10");
   insert: |-
-    int i = Collections.binarySearch(
+    int i = Collections.binarySearch(⤷
         codes, code);
     if (i < 0) {
       codes.add([[-(i + 1)]], code);
     }
   floor: |-
     TreeMap<Integer, Integer> fee =
-        new TreeMap<>(Map.of(
-            0, 3000, 10_000, 2500,
+        new TreeMap<>(Map.of(⤷
+            0, 3000, 10_000, 2500,⤶
             30_000, 1000, 50_000, 0));
-    int f = fee.[[floorEntry]](27_000)
+    int f = fee.[[floorEntry]](27_000)⤷
         .getValue();
   answerRange: |-
     long low = 1, high = 1_000_000;

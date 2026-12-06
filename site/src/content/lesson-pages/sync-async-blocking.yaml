@@ -44,7 +44,7 @@ covers:
     where: '다루지 않음: 사용자 모드와 커널 모드(C11)'
 codes:
   predict: |-
-    var pool = Executors
+    var pool = Executors⤷
         .newFixedThreadPool(10);
     // 배송 API: 200ms 기다린 뒤 답한다
     for (int i = 0; i < 100; i++)
@@ -55,14 +55,14 @@ codes:
     Delivery d = deliveryApi();
     show(d);
   takePoll: |-
-    BlockingQueue<String> q =
+    BlockingQueue<String> q =⤶
         new LinkedBlockingQueue<>();
 
     q.[[take()]];  // 값이 올 때까지 멈춤
     q.[[poll()]];  // 없으면 바로 null
   syncNonBlocking: |-
     // 동기 논블로킹
-    Future<Delivery> f =
+    Future<Delivery> f =⤶
         pool.submit(() -> deliveryApi());
     while (![[f.isDone()]]) {
       doOtherWork();
@@ -70,23 +70,23 @@ codes:
     show(f.get());
   asyncNonBlocking: |-
     // 비동기 논블로킹
-    deliveryApiAsync()
+    deliveryApiAsync()⤷
         .[[thenAccept]](d -> show(d));
     // 바로 다음 줄로 간다
   asyncBlocking: |-
     // 비동기 블로킹
-    deliveryApiAsync()
+    deliveryApiAsync()⤷
         .[[join()]];
   callback: |-
-    var timer = Executors
+    var timer = Executors⤷
         .newSingleThreadScheduledExecutor();
 
     // 200ms 뒤에 "답이 왔다"고 알려 준다
-    CompletableFuture<String>
+    CompletableFuture<String>⤶
         deliveryApiAsync() {
       var cf = new CompletableFuture<String>();
-      timer.schedule(
-          () -> cf.complete("배송 중"),
+      timer.schedule(⤷
+          () -> cf.complete("배송 중"),⤶
           200, MILLISECONDS);
       return cf;
     }
@@ -98,7 +98,7 @@ codes:
     }
   webflux: |-
     @GetMapping("/orders/{id}")
-    Mono<OrderView> order(
+    Mono<OrderView> order(⤷
         @PathVariable long id) {
       return webClient.get()
           .uri("/orders/{id}", id)

@@ -49,9 +49,9 @@ codes:
     VmSize: ?
     VmRSS:  ?
   readStatus: |-
-    for (String line : Files.readAllLines(
+    for (String line : Files.readAllLines(⤷
         Path.of("/proc/self/status")))
-      if (line.startsWith("VmSize")
+      if (line.startsWith("VmSize")⤶
           || line.startsWith("VmRSS"))
         System.out.println(line);
   preTouch: |-

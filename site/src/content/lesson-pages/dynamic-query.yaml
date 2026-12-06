@@ -49,22 +49,22 @@ codes:
     // where p.name = 'x' or '1'='1'
   specs: |-
     Specification<Product> spec =
-        Specification.allOf(
-            nameIs(name),
-            priceAtLeast(minPrice),
+        Specification.allOf(⤷
+            nameIs(name),⤶
+            priceAtLeast(minPrice),⤶
             categoryIs(category));
-    List<Product> result =
+    List<Product> result =⤶
         repository.findAll(spec);
   repo: |-
-    public interface ProductRepository
+    public interface ProductRepository⤶
         extends JpaRepository<Product, Long>,
             [[JpaSpecificationExecutor]]<Product> {
     }
   querydsl: |-
     List<Product> result = query
         .selectFrom(product)
-        .where(nameEq(name),
-            priceGoe(minPrice),
+        .where(nameEq(name),⤶
+            priceGoe(minPrice),⤶
             categoryEq(category))
         .fetch();
 
@@ -86,7 +86,7 @@ codes:
     }
   factory: |-
     @Bean
-    JPAQueryFactory jpaQueryFactory(
+    JPAQueryFactory jpaQueryFactory(⤷
         EntityManager em) {
       return new JPAQueryFactory(em);
     }
@@ -111,14 +111,14 @@ codes:
         + " where p.name = '" [[+ name +]] "'";
   specsName: |-
     Specification<Product> spec =
-        Specification.allOf(
-            [[nameIs(name)]],
-            priceAtLeast(minPrice),
+        Specification.allOf(⤷
+            [[nameIs(name)]],⤶
+            priceAtLeast(minPrice),⤶
             categoryIs(category));
-    List<Product> result =
+    List<Product> result =⤶
         repository.findAll(spec);
   spec: |-
-    static Specification<Product> nameIs(
+    static Specification<Product> nameIs(⤷
         String name) {
       return (root, q, cb) -> name == null
           ? null

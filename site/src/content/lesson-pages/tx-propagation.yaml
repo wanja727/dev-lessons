@@ -72,42 +72,42 @@ codes:
     }
   requiresNew: |-
     // PointService
-    @Transactional(propagation =
+    @Transactional(propagation =⤶
         [[Propagation.REQUIRES_NEW]])
     public void add(long userId, int n) {
       ...
     }
   audit: |-
     // AuditService
-    @Transactional(propagation =
+    @Transactional(propagation =⤶
         Propagation.REQUIRES_NEW)
-    public void record(String action,
+    public void record(String action,⤶
         String result) {
       audits.save(new Audit(action, result));
     }
   auditNew: |-
     // AuditService
-    @Transactional(propagation =
+    @Transactional(propagation =⤶
         [[Propagation.REQUIRES_NEW]])
-    public void record(String action,
+    public void record(String action,⤶
         String result) {
       audits.save(new Audit(action, result));
     }
   checked: |-
     @Transactional
-    public void importFile(Path file)
+    public void importFile(Path file)⤶
         throws [[IOException]] {
       rows.save(new Row("header"));
       Files.readAllLines(file);
     }
   rollbackFor: |-
-    @Transactional(
+    @Transactional(⤷
         [[rollbackFor = Exception.class]])
-    public void importFile(Path file)
+    public void importFile(Path file)⤶
         throws IOException { ... }
   swallow: |-
     @Transactional
-    public void transfer(long from,
+    public void transfer(long from,⤶
         long to, int n) {
       accounts.withdraw(from, n);
       try {
@@ -127,7 +127,7 @@ codes:
       history.save(new Issue(userId));
       try {
         [[coupons.save(new Coupon("WELCOME"));]]
-      } catch (
+      } catch (⤷
           DataIntegrityViolationException e) {
         // 이미 있으면 넘어간다
       }

@@ -57,7 +57,7 @@ codes:
     $ pgrep -f '^java Server.java$'
   hook: |-
     Runtime.getRuntime().addShutdownHook(
-        new Thread(() -> Files.writeString(
+        new Thread(() -> Files.writeString(⤷
             hookFile, "정리 완료")));
   killRun: |-
     java Server.java &

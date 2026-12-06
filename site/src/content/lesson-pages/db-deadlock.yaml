@@ -55,13 +55,13 @@ codes:
     -- A: kim → lee 100원
     -- B: lee → kim 100원
 
-    A: update account set balance =
+    A: update account set balance =⤶
          balance - 100 where id = 1;
-    B: update account set balance =
+    B: update account set balance =⤶
          balance - 100 where id = 2;
-    A: update account set balance =
+    A: update account set balance =⤶
          balance + 100 where id = 2;
-    B: update account set balance =
+    B: update account set balance =⤶
          balance + 100 where id = 1;
   ordered: |-
     -- 작은 id부터 잠근다
@@ -70,7 +70,7 @@ codes:
      [[order by id for update]];
   java: |-
     @Transactional
-    public void transfer(
+    public void transfer(⤷
         long from, long to, int n) {
       long first = Math.min(from, to);
       long second = Math.max(from, to);
@@ -82,7 +82,7 @@ codes:
   retry: |-
     for (int i = 1; ; i++) {
       try {
-        txTemplate.executeWithoutResult(
+        txTemplate.executeWithoutResult(⤷
             s -> transfer(from, to, n));
         return;
       } catch (PessimisticLocking⤷

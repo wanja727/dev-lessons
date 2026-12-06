@@ -47,7 +47,7 @@ covers:
 codes:
   predict: |-
     // 회원 n명이 든 리스트에서 찾는다
-    boolean exists(List<Member> members,
+    boolean exists(List<Member> members,⤶
                    String email) {
       for (Member m : members) {
         if (m.email().equals(email)) {
@@ -57,7 +57,7 @@ codes:
       return false;
     }
   predictLoop: |-
-    boolean exists(List<Member> members,
+    boolean exists(List<Member> members,⤶
                    String email) {
       [[for (Member m : members)]] {
         if (m.email().[[equals]](email)) {
@@ -67,7 +67,7 @@ codes:
       return false;
     }
   predictFor: |-
-    boolean exists(List<Member> members,
+    boolean exists(List<Member> members,⤶
                    String email) {
       [[for (Member m : members)]] {
         if (m.email().equals(email)) {
@@ -77,7 +77,7 @@ codes:
       return false;
     }
   predictReturn: |-
-    boolean exists(List<Member> members,
+    boolean exists(List<Member> members,⤶
                    String email) {
       for (Member m : members) {
         if (m.email().equals(email)) {
@@ -133,17 +133,17 @@ codes:
     }
   matchFast: |-
     Map<Long, Member> byId = members.stream()
-        .collect(Collectors.toMap(
+        .collect(Collectors.toMap(⤷
             Member::id, m -> m));
     for (Order o : orders) {
       Member m = [[byId.get(o.memberId())]];
       o.setMemberName(m.name());
     }
   toMapMerge: |-
-    Map<String, Member> byEmail =
+    Map<String, Member> byEmail =⤶
         members.stream()
-            .collect(Collectors.toMap(
-                Member::email, m -> m,
+            .collect(Collectors.toMap(⤷
+                Member::email, m -> m,⤶
                 [[(a, b) -> a]]));
   matchRun: |-
     // 주문 10,000건, 회원 1,000명으로

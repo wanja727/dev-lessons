@@ -51,7 +51,7 @@ codes:
     -- (아직 커밋하지 않음)
 
     -- 연결 2: 열 추가
-    alter table member
+    alter table member⤶
       add column phone text;
 
     -- 연결 3: 평범한 조회
@@ -63,18 +63,18 @@ codes:
   v2: |-
     -- V2__add_member_phone.sql
     set lock_timeout = '3s';
-    alter table member
+    alter table member⤶
       add column phone text;
   notValid: |-
-    alter table member
+    alter table member⤶
       add constraint phone_not_blank
       check (phone <> '') [[not valid]];
 
     -- 나중에, 쓰기를 막지 않고 확인
-    alter table member
+    alter table member⤶
       [[validate constraint]] phone_not_blank;
   concurrently: |-
-    create index [[concurrently]]
+    create index [[concurrently]]⤶
         member_phone on member (phone);
   expand: |-
     배포 1  phone_number 열을 더한다
@@ -83,9 +83,9 @@ codes:
     배포 3  새 앱: phone_number만 읽는다
     배포 4  phone 열을 지운다
   gradle: |-
-    implementation(
+    implementation(⤷
       "org.flywaydb:flyway-core")
-    implementation(
+    implementation(⤷
       "org.flywaydb:flyway-database-postgresql")
   yml: |-
     spring:

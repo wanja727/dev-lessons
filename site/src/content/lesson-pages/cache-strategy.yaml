@@ -56,7 +56,7 @@ codes:
       String c = redis.get("price:" + id);
       if (c != null) return parse(c);
       long p = loadFromDb(id);
-      redis.set("price:" + id, str(p),
+      redis.set("price:" + id, str(p),⤶
           px(60_000));
       return p;
     }
@@ -70,7 +70,7 @@ codes:
       String c = redis.get("price:" + id);
       [[if (c != null) return parse(c);]]
       long p = [[loadFromDb(id)]];
-      redis.set("price:" + id, str(p),
+      redis.set("price:" + id, str(p),⤶
           px(60_000));
       return p;
     }
@@ -99,9 +99,9 @@ codes:
     가격         몇 분
     실시간 순위  몇 초
   singleFlight: |-
-    CompletableFuture<Long> mine =
+    CompletableFuture<Long> mine =⤶
         new CompletableFuture<>();
-    var running =
+    var running =⤶
         inFlight.putIfAbsent(id, mine);
     if (running != null) {
       return [[running.join()]];
@@ -114,12 +114,12 @@ codes:
         + [[random.nextLong(300_000)]];
     redis.set(key, value, px(ttl));
   cacheable: |-
-    @Cacheable(cacheNames = "price",
+    @Cacheable(cacheNames = "price",⤶
         key = "#id")
     public long price(long id) {
       return loadFromDb(id);
     }
-    @CacheEvict(cacheNames = "price",
+    @CacheEvict(cacheNames = "price",⤶
         key = "#id")
     public void change(long id, long p) {
       updateDb(id, p);

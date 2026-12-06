@@ -46,15 +46,15 @@ codes:
   dirty: |-
     @Transactional
     public void raiseOneByOne() {
-      repository.findAll().forEach(p ->
-          p.changePrice(
+      repository.findAll().forEach(p ->⤶
+          p.changePrice(⤷
               p.getPrice() * 11 / 10));
     }
   staleRun: |-
-    Product pen = repository
+    Product pen = repository⤷
         .findById(1L).orElseThrow();
     repository.raiseAll();
-    Product again = repository
+    Product again = repository⤷
         .findById(1L).orElseThrow();
   clearRepo: |-
     @Modifying([[clearAutomatically = true]])
@@ -64,7 +64,7 @@ codes:
         """)
     int raiseAll();
   pendingRun: |-
-    Product pen = repository
+    Product pen = repository⤷
         .findById(1L).orElseThrow();
     pen.rename("새 펜");
     repository.raiseAll(); // clear 포함
@@ -85,7 +85,7 @@ codes:
   predict: |-
     @Transactional
     public int raise() {
-      Product pen = repository
+      Product pen = repository⤷
           .findById(1L).orElseThrow();
       repository.raiseAll(); // 10% 인상
       return pen.getPrice();

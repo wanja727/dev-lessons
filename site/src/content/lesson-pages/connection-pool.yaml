@@ -95,17 +95,17 @@ codes:
       select(c, "select pg_backend_pid()");
     }
     // ② 풀에서 빌리기
-    try (Connection c =
+    try (Connection c =⤶
         pool.getConnection()) {
       select(c, "select pg_backend_pid()");
     }
   reuseRun: |-
     // 연결 1개짜리 풀
-    try (Connection c =
+    try (Connection c =⤶
         pool.getConnection()) {
       select(c, "select pg_backend_pid()");
     } // close()
-    try (Connection c =
+    try (Connection c =⤶
         pool.getConnection()) {
       select(c, "select pg_backend_pid()");
     }
@@ -126,7 +126,7 @@ codes:
     pool.[[getThreadsAwaitingConnection()]];
   leakBad: |-
     public int countOrders() {
-      Connection c =
+      Connection c =⤶
           dataSource.getConnection();
       [[// close()가 없다]]
       return count(c, "select count(*)"
@@ -134,8 +134,8 @@ codes:
     }
   leakFixed: |-
     public int countOrders() {
-      return jdbcTemplate.queryForObject(
-          "select count(*) from orders",
+      return jdbcTemplate.queryForObject(⤷
+          "select count(*) from orders",⤶
           Integer.class);
     }
 predict:

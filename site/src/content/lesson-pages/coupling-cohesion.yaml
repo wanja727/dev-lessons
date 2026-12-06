@@ -62,7 +62,7 @@ codes:
     int fee = order.total() >= 50000
         ? 0 : 3000;
   cohesive: |-
-    record Order(int total,
+    record Order(int total,⤶
                  boolean isRemote) {
       int shippingFee() {
         int fee = total >= 50000 ? 0 : 3000;
@@ -74,7 +74,7 @@ codes:
     // 주문 화면, 결제, 영수증
     int fee = order.shippingFee();
   chain: |-
-    String zip = order.getMember()
+    String zip = order.getMember()⤷
         .getAddress().getZipCode();
     boolean remote = zip.startsWith("63");
   demeter: |-
@@ -88,7 +88,7 @@ codes:
     }
   # 여기부터는 본문 단계에서 더한 코드다
   chainMark: |-
-    String zip = order.getMember()
+    String zip = order.getMember()⤷
         .getAddress().[[getZipCode()]];
     boolean remote = zip.startsWith("63");
   demeterOrder: |-
@@ -96,7 +96,7 @@ codes:
       private final Member member;
 
       boolean isRemote() {
-        return member.getAddress()
+        return member.getAddress()⤷
             .getZipCode().startsWith("63");
       }
     }
@@ -123,7 +123,7 @@ codes:
 
       void order(long couponId, int total) {
         Coupon c = coupons.find(couponId);
-        if (c.isExpired()
+        if (c.isExpired()⤶
             || total < 10000) {
           throw new IllegalStateException();
         }
@@ -143,7 +143,7 @@ codes:
     // 주문 서비스
     coupons.find(couponId).use(total);
   chainLinks: |-
-    String zip = order.[[getMember()]]
+    String zip = order.[[getMember()]]⤷
         .[[getAddress()]].getZipCode();
     boolean remote = zip.startsWith("63");
   demeterJudge: |-
@@ -151,7 +151,7 @@ codes:
       private final Member member;
 
       [[boolean isRemote()]] {
-        return member.getAddress()
+        return member.getAddress()⤷
             .getZipCode().startsWith("63");
       }
     }
@@ -172,7 +172,7 @@ codes:
     int fee = order.total() >= 50000
         ? 0 : 3000;
   cohesiveCall: |-
-    record Order(int total,
+    record Order(int total,⤶
                  boolean isRemote) {
       int shippingFee() {
         int fee = total >= 50000 ? 0 : 3000;

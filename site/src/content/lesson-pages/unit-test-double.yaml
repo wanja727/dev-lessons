@@ -70,7 +70,7 @@ codes:
       private final MemberRepository repo;
       private final MailSender mail;
 
-      SignupService(MemberRepository repo,
+      SignupService(MemberRepository repo,⤶
           MailSender mail) {
         this.repo = repo;
         this.mail = mail;
@@ -90,7 +90,7 @@ codes:
       private final MemberRepository repo;
       private final MailSender mail;
 
-      SignupService([[MemberRepository repo]],
+      SignupService([[MemberRepository repo]],⤶
           [[MailSender mail]]) {
         this.repo = repo;
         this.mail = mail;
@@ -98,15 +98,15 @@ codes:
       ...
     }
   stubNever: |-
-    when(repo.existsByEmail("a@b.com"))
+    when(repo.existsByEmail("a@b.com"))⤷
         .thenReturn(true);
 
-    assertThatThrownBy(
+    assertThatThrownBy(⤷
         () -> service.signup("a@b.com"))
         .isInstanceOf(DuplicateEmail.class);
     [[verify(mail, never())]].send(any(), any());
   predict: |-
-    MemberRepository repo =
+    MemberRepository repo =⤶
         mock(MemberRepository.class);
     MailSender mail = mock(MailSender.class);
     var service = new SignupService(repo, mail);
@@ -138,7 +138,7 @@ codes:
       private final Clock clock;
 
       boolean expired(Coupon c) {
-        return LocalDateTime.now([[clock]])
+        return LocalDateTime.now([[clock]])⤷
             .isAfter(c.expiresAt());
       }
     }
@@ -150,35 +150,35 @@ codes:
     Thread.sleep(5);
     LocalDateTime.now(clock);
   stub: |-
-    when(repo.existsByEmail("a@b.com"))
+    when(repo.existsByEmail("a@b.com"))⤷
         .[[thenReturn(true)]];
 
-    assertThatThrownBy(
+    assertThatThrownBy(⤷
         () -> service.signup("a@b.com"))
         .isInstanceOf(DuplicateEmail.class);
     verify(mail, never()).send(any(), any());
   mockVerify: |-
     service.signup("a@b.com");
 
-    [[verify(mail)]].send("a@b.com",
+    [[verify(mail)]].send("a@b.com",⤶
         "가입을 환영해요");
   captor: |-
-    var saved = ArgumentCaptor
+    var saved = ArgumentCaptor⤷
         .forClass(Member.class);
     verify(repo).save(saved.capture());
     saved.getValue().email(); // a@b.com
   fake: |-
-    class MemoryMemberRepository
+    class MemoryMemberRepository⤶
         implements MemberRepository {
-      Map<String, Member> store =
+      Map<String, Member> store =⤶
           new HashMap<>();
 
       public boolean existsByEmail(String e) {
         return store.containsKey(e);
       }
-      public Optional<Member> findByEmail(
+      public Optional<Member> findByEmail(⤷
           String e) {
-        return Optional.ofNullable(
+        return Optional.ofNullable(⤷
             store.get(e));
       }
       public Member save(Member m) {
@@ -188,7 +188,7 @@ codes:
     }
   refactored: |-
     Member signup(String email) {
-      if (repo.[[findByEmail(email)]]
+      if (repo.[[findByEmail(email)]]⤷
           .isPresent()) {
         throw new DuplicateEmail(email);
       }
@@ -202,7 +202,7 @@ codes:
     // 페이크: 상태를 검증
     var fake = new MemoryMemberRepository();
     signup("a@b.com");
-    assertThat(fake.findByEmail("a@b.com"))
+    assertThat(fake.findByEmail("a@b.com"))⤷
         .isPresent();
   nested: |-
     @ExtendWith(MockitoExtension.class)
@@ -216,39 +216,39 @@ codes:
       class Duplicate {
         @Test
         void 예외를_던지고_메일은_없다() {
-          given(repo.existsByEmail(any()))
+          given(repo.existsByEmail(any()))⤷
               .willReturn(true);
 
-          assertThatThrownBy(() ->
+          assertThatThrownBy(() ->⤶
               service.signup("a@b.com"))
-            .isInstanceOf(
+            .isInstanceOf(⤷
                 DuplicateEmail.class);
-          then(mail).should(never())
+          then(mail).should(never())⤷
               .send(any(), any());
         }
       }
     }
   param: |-
-    @ParameterizedTest(
+    @ParameterizedTest(⤷
         name = "{0}원이면 배송비 {1}원")
-    @CsvSource({"29999, 3000",
+    @CsvSource({"29999, 3000",⤶
         "30000, 0", "50000, 0"})
     void 배송비_경계값(int price, int fee) {
-      assertThat(ShippingFee.fee(price))
+      assertThat(ShippingFee.fee(price))⤷
           .isEqualTo(fee);
     }
   typo: |-
-    when(repo.existsByEmail([["a@b.co"]]))
+    when(repo.existsByEmail([["a@b.co"]]))⤷
         .thenReturn(true);
 
     service.signup("a@b.com");
   strictRun: |-
     // 엄격한 스텁 (MockitoExtension의 기본)
     // 1. 스텁만 하고 부르지 않음
-    when(repo.findByEmail("a@b.com"))
+    when(repo.findByEmail("a@b.com"))⤷
         .thenReturn(Optional.of(member));
     // 2. 다른 인자로 부름
-    when(repo.existsByEmail("a@b.co"))
+    when(repo.existsByEmail("a@b.co"))⤷
         .thenReturn(true);
     service.signup("a@b.com");
 predict:

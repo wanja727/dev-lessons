@@ -41,13 +41,13 @@ codes:
     Connection: close
   twoTransports: |-
     // 통로 1: TCP 소켓 (IP 주소와 포트)
-    SocketChannel.open([[INET]]).connect(
-        new InetSocketAddress(
+    SocketChannel.open([[INET]]).connect(⤷
+        new InetSocketAddress(⤷
             "127.0.0.1", port));
 
     // 통로 2: 유닉스 도메인 소켓 (파일)
-    SocketChannel.open([[UNIX]]).connect(
-        UnixDomainSocketAddress.of(
+    SocketChannel.open([[UNIX]]).connect(⤷
+        UnixDomainSocketAddress.of(⤷
             "shop.sock"));
 
     // 두 통로에 같은 요청 글을 쓴다

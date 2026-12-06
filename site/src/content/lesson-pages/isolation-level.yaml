@@ -65,7 +65,7 @@ codes:
     A: select balance from account
         where owner = 'kim'; -- ?
   rr: |-
-    A: [[begin isolation level]]
+    A: [[begin isolation level]]⤶
        [[repeatable read;]]
     A: select balance ...; -- 100
     B: update ... set balance = 50;
@@ -83,7 +83,7 @@ codes:
        set balance = [[balance + 50]]
      where owner = 'kim';
   spring: |-
-    @Transactional(isolation =
+    @Transactional(isolation =⤶
         Isolation.REPEATABLE_READ)
     public Report monthlyReport() {
       long total = repo.sumBalance();
@@ -102,7 +102,7 @@ codes:
     for (int i = 1; ; i++) {
       try {
         return reportService.monthly();
-      } catch (
+      } catch (⤷
           CannotAcquireLockException e) {
         if (i == 3) throw e;
       }

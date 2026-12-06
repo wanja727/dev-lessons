@@ -60,7 +60,7 @@ codes:
     INSERT INTO stock(product_id, qty)
     VALUES (:id, :qty)
     [[ON CONFLICT (product_id)]]
-    DO UPDATE SET qty = stock.qty
+    DO UPDATE SET qty = stock.qty⤶
         + EXCLUDED.qty
   predict: |-
     stockRepository.add(1L, 5);
@@ -91,7 +91,7 @@ codes:
       @Bean
       [[@ServiceConnection]]
       PostgreSQLContainer<?> postgres() {
-        return new PostgreSQLContainer<>(
+        return new PostgreSQLContainer<>(⤷
             "postgres:16-alpine");
       }
     }
@@ -101,24 +101,24 @@ codes:
       [[@Bean]]
       @ServiceConnection
       PostgreSQLContainer<?> postgres() {
-        return new PostgreSQLContainer<>(
+        return new PostgreSQLContainer<>(⤷
             "postgres:16-alpine");
       }
     }
   useConfigImport: |-
     @DataJpaTest
-    @AutoConfigureTestDatabase(
+    @AutoConfigureTestDatabase(⤷
         replace = Replace.NONE)
     [[@Import(PostgresContainerConfig.class)]]
     class StockRepositoryTest { ... }
   useConfig: |-
     @DataJpaTest
-    @AutoConfigureTestDatabase(
+    @AutoConfigureTestDatabase(⤷
         replace = Replace.NONE)
     @Import(PostgresContainerConfig.class)
     class StockRepositoryTest { ... }
   portRun: |-
-    var postgres = new PostgreSQLContainer<>(
+    var postgres = new PostgreSQLContainer<>(⤷
         "postgres:16-alpine");
     postgres.start();
     postgres.getJdbcUrl();
@@ -126,25 +126,25 @@ codes:
   dynamic: |-
     @Container
     static PostgreSQLContainer<?> postgres =
-        new PostgreSQLContainer<>(
+        new PostgreSQLContainer<>(⤷
             "postgres:16-alpine");
 
     @DynamicPropertySource
-    static void props(
+    static void props(⤷
         DynamicPropertyRegistry r) {
-      r.add("spring.datasource.url",
+      r.add("spring.datasource.url",⤶
           postgres::getJdbcUrl);
-      r.add("spring.datasource.username",
+      r.add("spring.datasource.username",⤶
           postgres::getUsername);
-      r.add("spring.datasource.password",
+      r.add("spring.datasource.password",⤶
           postgres::getPassword);
     }
   perMethod: |-
     @Testcontainers
     class SlowTest {
       @Container
-      PostgreSQLContainer<?> db =
-          new PostgreSQLContainer<>(
+      PostgreSQLContainer<?> db =⤶
+          new PostgreSQLContainer<>(⤷
               "postgres:16-alpine");
 
       @Test void a() { ... }
@@ -153,13 +153,13 @@ codes:
     }
   shared: |-
     @Container
-    [[static]] PostgreSQLContainer<?> db =
-        new PostgreSQLContainer<>(
+    [[static]] PostgreSQLContainer<?> db =⤶
+        new PostgreSQLContainer<>(⤷
             "postgres:16-alpine");
   singleton: |-
     abstract class ContainerBase {
       static final PostgreSQLContainer<?> DB =
-          new PostgreSQLContainer<>(
+          new PostgreSQLContainer<>(⤷
               "postgres:16-alpine");
 
       static {
@@ -182,14 +182,14 @@ codes:
       jdbc.execute("TRUNCATE stock");
     }
   sqlAnnotation: |-
-    @Sql(scripts = "/truncate.sql",
+    @Sql(scripts = "/truncate.sql",⤶
         executionPhase = AFTER_TEST_METHOD)
   latest: |-
-    new PostgreSQLContainer<>(
+    new PostgreSQLContainer<>(⤷
         "postgres:[[latest]]");
   redis: |-
     @Container
-    static GenericContainer<?> redis =
+    static GenericContainer<?> redis =⤶
         new GenericContainer<>("redis:7")
             .withExposedPorts(6379);
 predict:

@@ -48,14 +48,14 @@ links:
 codes:
   api: |-
     @GetMapping("/products/{id}")
-    String find(@PathVariable Long id)
+    String find(@PathVariable Long id)⤶
         throws InterruptedException {
       Thread.sleep(100); // 외부 재고 API
       return "펜";
     }
   apiSleep: |-
     @GetMapping("/products/{id}")
-    String find(@PathVariable Long id)
+    String find(@PathVariable Long id)⤶
         throws InterruptedException {
       [[Thread.sleep(100)]]; // 외부 재고 API
       return "펜";

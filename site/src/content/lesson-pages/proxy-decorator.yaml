@@ -57,14 +57,14 @@ codes:
       int price(long productId);
     }
 
-    class ApiPriceService
+    class ApiPriceService⤶
         implements PriceService {
       public int price(long productId) {
         // 외부 가격 API를 부른다
       }
     }
   cache: |-
-    class CachingPriceService
+    class CachingPriceService⤶
         implements PriceService {
       private final PriceService target;
       private final Map<Long, Integer>⤶
@@ -75,12 +75,12 @@ codes:
       }
 
       public int price(long productId) {
-        return cache.computeIfAbsent(
+        return cache.computeIfAbsent(⤷
             productId, target::price);
       }
     }
   timing: |-
-    class TimingPriceService
+    class TimingPriceService⤶
         implements PriceService {
       private final PriceService target;
 
@@ -92,12 +92,12 @@ codes:
       }
     }
   stack: |-
-    PriceService a =
-        new TimingPriceService(
+    PriceService a =⤶
+        new TimingPriceService(⤷
             new CachingPriceService(api));
 
-    PriceService b =
-        new CachingPriceService(
+    PriceService b =⤶
+        new CachingPriceService(⤷
             new TimingPriceService(api));
   dynamic: |-
     PriceService proxy = (PriceService)
@@ -107,11 +107,11 @@ codes:
                 PriceService.class },
             (p, method, args) -> {
               log(method.getName());
-              return method.invoke(
+              return method.invoke(⤷
                   api, args);
             });
   selfCall: |-
-    class ApiPriceService
+    class ApiPriceService⤶
         implements PriceService {
       public int price(long id) {...}
 
@@ -125,7 +125,7 @@ codes:
     }
   # 여기부터는 본문 단계에서 더한 코드다
   cacheMark: |-
-    class CachingPriceService
+    class CachingPriceService⤶
         [[implements PriceService]] {
       private final [[PriceService target]];
       private final Map<Long, Integer>⤶
@@ -136,14 +136,14 @@ codes:
       }
 
       public int price(long productId) {
-        return cache.computeIfAbsent(
+        return cache.computeIfAbsent(⤷
             productId, target::price);
       }
     }
   wiring: |-
     // 조립하는 곳
-    PriceService prices =
-        new CachingPriceService(
+    PriceService prices =⤶
+        new CachingPriceService(⤷
             new ApiPriceService());
 
     // 컨트롤러는 그대로
@@ -151,19 +151,19 @@ codes:
       private final PriceService prices;
     }
   io: |-
-    Reader r = new BufferedReader(
+    Reader r = new BufferedReader(⤷
         new InputStreamReader(in));
   springFactory: |-
-    ProxyFactory factory =
+    ProxyFactory factory =⤶
         new ProxyFactory(api);
-    factory.addInterface(
+    factory.addInterface(⤷
         PriceService.class);
     factory.addAdvice(
         (MethodInterceptor) inv -> {
           log(inv.getMethod().getName());
           return inv.proceed();
         });
-    PriceService proxy =
+    PriceService proxy =⤶
         (PriceService) factory.getProxy();
   txSelf: |-
     @Service
@@ -178,11 +178,11 @@ codes:
       public void place(Order o) {...}
     }
   cacheSkip: |-
-    class CachingPriceService
+    class CachingPriceService⤶
         implements PriceService {
       ...
       public int price(long productId) {
-        return cache.computeIfAbsent(
+        return cache.computeIfAbsent(⤷
             productId, [[target::price]]);
       }
     }

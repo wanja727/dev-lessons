@@ -76,15 +76,15 @@ codes:
            '{member,name}', '"kim2"')
      where body->'member'->>'id' = '7';
   springData: |-
-    interface OrderRepository
+    interface OrderRepository⤶
         extends JpaRepository<Order, Long> {
       List<Order> findByMemberId(Long id);
     }
 
-    interface OrderDocRepository
+    interface OrderDocRepository⤶
         extends MongoRepository<OrderDoc,
                                 String> {
-      List<OrderDoc> findByMemberId(
+      List<OrderDoc> findByMemberId(⤷
           Long id);
     }
   kinds: |-

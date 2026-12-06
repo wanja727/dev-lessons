@@ -87,26 +87,26 @@ codes:
     em.flush();
   readOnly: |-
     @Transactional([[readOnly = true]])
-    public void renameInReadOnly(Long id,
+    public void renameInReadOnly(Long id,⤶
         String title) {
-      repository.findById(id).orElseThrow()
+      repository.findById(id).orElseThrow()⤷
           .changeTitle(title);
     }
   predict: |-
     @Transactional
     public void rename(Long id) {
-      Book a = repository
+      Book a = repository⤷
           .findById(id).orElseThrow();
-      Book b = repository
+      Book b = repository⤷
           .findById(id).orElseThrow();
       b.changeTitle("JPA 입문 2판");
     }
   predictChange: |-
     @Transactional
     public void rename(Long id) {
-      Book a = repository
+      Book a = repository⤷
           .findById(id).orElseThrow();
-      Book b = repository
+      Book b = repository⤷
           .findById(id).orElseThrow();
       [[b.changeTitle("JPA 입문 2판")]];
     }
@@ -119,44 +119,44 @@ codes:
   flushOrder: |-
     em.remove(old);
     keep.changeTitle("스프링 핵심 2판");
-    em.persist(
+    em.persist(⤷
         new IsbnBook("978-2", "새 책"));
     em.flush();
   reinsert: |-
     // old의 isbn은 978-1
     em.remove(old);
-    em.persist(
+    em.persist(⤷
         new IsbnBook([["978-1"]], "다시 등록"));
     em.flush();
   reinsertFixed: |-
     em.remove(old);
     [[em.flush();]]
-    em.persist(
+    em.persist(⤷
         new IsbnBook("978-1", "다시 등록"));
     em.flush();
   service: |-
     @Service
     public class BookService {
       @Transactional
-      public void rename(Long id,
+      public void rename(Long id,⤶
           String title) {
-        Book book = repository
+        Book book = repository⤷
             .findById(id).orElseThrow();
         book.changeTitle(title);
       }
     }
   serviceRename: |-
     [[@Transactional]]
-    public void rename(Long id,
+    public void rename(Long id,⤶
         String title) {
-      Book book = repository
+      Book book = repository⤷
           .findById(id).orElseThrow();
       book.changeTitle(title);
     }
   mistake: |-
     // 컨트롤러: 트랜잭션이 없다
     @PatchMapping("/books/{id}")
-    void rename(@PathVariable Long id,
+    void rename(@PathVariable Long id,⤶
         @RequestParam String title) {
       Book book = bookService.find(id);
       book.changeTitle(title);
