@@ -115,6 +115,7 @@ predict:
   answer: answer
   storageKey: utr-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '서버는 요청을 누가 보냈는지 모르고 **글의 형식**만 봐요. 브라우저도 자바 `HttpClient`도 결국 같은 글을 써서 보낼 뿐이라, 소켓에 직접 써서 보낸 요청에도 상품 정보를 답해요.'
 questions:
   - id: q1
     title: 주소(URL)는 무엇을 알려 주나요?

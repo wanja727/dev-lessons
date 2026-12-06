@@ -105,6 +105,7 @@ predict:
   answer: virtual
   storageKey: virtual-thread-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '플랫폼 스레드 100개는 작업을 100개씩 스무 번에 나눠 기다리니, 100ms의 스무 배인 2초쯤 걸려요. 가상 스레드는 2000개가 **함께** 기다려서 0.2초 안팎에 끝나요.'
 questions:
   - id: q1
     title: 가상 스레드는 플랫폼 스레드와 무엇이 다른가요?

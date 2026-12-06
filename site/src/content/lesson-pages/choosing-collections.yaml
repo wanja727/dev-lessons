@@ -178,6 +178,7 @@ predict:
   answer: few
   storageKey: coll-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`HashSet`은 해시 값으로 칸 하나만 보고, 그 칸에 해시 값이 같은 원소가 있을 때만 `equals`를 불러요. 없는 쿠폰을 확인해 보니 0번이었어요. `ArrayList.contains`는 처음부터 끝까지 `equals`로 비교해서 50만 번이에요.'
 questions:
   - id: q1
     title: List, Set, Map 가운데 무엇을 고르나요?

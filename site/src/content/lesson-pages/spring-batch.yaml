@@ -108,6 +108,7 @@ predict:
   answer: c
   storageKey: batch-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`chunk(10, tx)`는 10건이 모일 때마다 writer를 한 번 부르고 커밋해요. 25건이면 10건, 10건, 남은 5건으로 **세 번** 불리고 커밋도 세 번이에요.'
 questions:
   - id: q1
     title: 스프링 배치는 대량 데이터를 어떤 단위로 처리하나요?

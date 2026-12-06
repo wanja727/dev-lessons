@@ -213,6 +213,7 @@ predict:
   answer: move
   storageKey: layered-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '이 메서드에는 HTTP 요청 읽기, 중복 확인 규칙, 저장이 섞여 있어서, 배치가 규칙만 쓰려 해도 `JoinRequest`를 만들어 HTTP 요청인 척해야 해요. 규칙을 HTTP를 모르는 클래스로 옮기면 컨트롤러와 배치가 같은 규칙을 불러요. 그 클래스가 **서비스**예요.'
 questions:
   - id: q1
     title: 왜 코드를 컨트롤러, 서비스, 리포지토리로 나누나요?

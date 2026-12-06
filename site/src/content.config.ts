@@ -94,6 +94,8 @@ const fullPage = z.object({
     answer: text,
     storageKey: text,
     wrong: text,
+    // 보기를 고른 자리에서 바로 보여 주는 해설. 학습 앱 Retrievo가 쓴다 (docs/lesson-data-format.md "예측의 해설")
+    explain: text,
   }),
   questions: z.array(z.object({
     id: questionId,

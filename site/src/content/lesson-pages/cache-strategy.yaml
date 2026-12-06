@@ -176,6 +176,7 @@ predict:
   answer: '10000'
   storageKey: cache-strategy-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`update`는 DB만 바꾸고 캐시의 `price:1`을 그대로 둬요. 다음 `get(1)`은 캐시에서 값을 찾으니 DB를 보지 않아요. 캐시가 만료되는 60초 동안 옛 가격 10000이 나가요.'
 questions:
   - id: q1
     title: 캐시는 무엇을 빠르게 하고, cache-aside는 어떻게 동작하나요?

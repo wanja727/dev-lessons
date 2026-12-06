@@ -149,6 +149,7 @@ predict:
   answer: b
   storageKey: ac-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`spring.jackson` 설정 값은 스프링 부트의 자동 설정이 읽어서 **자기가 만드는** `ObjectMapper`에 넣어요. 내 `ObjectMapper` 빈이 있으면 자동 설정은 물러나서 빈은 하나뿐이에요. `new ObjectMapper()`로 만든 객체는 그 값을 몰라서 키가 `orderId` 그대로 나와요.'
 questions:
   - id: q1
     title: 스프링 부트에서는 의존성만 넣었는데 왜 빈이 생기나요?

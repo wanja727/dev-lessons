@@ -137,6 +137,7 @@ predict:
   answer: bad
   storageKey: hb-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'HTTP/1.1은 요청에 `Host`를 꼭 적도록 정했고, 없으면 서버가 400으로 답해야 해요. IP 주소 하나에 사이트가 여럿 떠 있을 수 있어서, 서버는 `Host`로 어느 사이트로 온 요청인지 알아야 해요. 그래서 경로를 보기도 전에 거절해요.'
 questions:
   - id: q1
     title: HTTP 요청과 응답은 어떻게 생겼나요?

@@ -150,6 +150,7 @@ predict:
   answer: c
   storageKey: tprop-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '기본 설정에서 `add`는 `place`의 트랜잭션에 합류해요. 예외가 `add` 밖으로 나가는 순간 그 트랜잭션 전체에 **롤백만 가능**하다는 표시가 남아요. `place`가 예외를 잡아도 표시는 남아서, 커밋하려다 롤백하고 `UnexpectedRollbackException`을 던져요.'
 questions:
   - id: q1
     title: '@Transactional 메서드가 다른 @Transactional 메서드를 부르면 트랜잭션은 몇 개인가요?'

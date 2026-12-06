@@ -128,6 +128,7 @@ predict:
   answer: old
   storageKey: replication-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '복제본이 밀려 있는 동안에는 준호2로 바꾼 변경이 아직 복제본에 닿지 않았어요. 그래서 원본은 준호2인데 복제본은 옛 값인 준호를 줘요. 복제가 따라잡은 뒤에야 준호2가 보여요.'
 questions:
   - id: q1
     title: '복제는 무엇을 늘리고, 무엇은 늘리지 못하나요?'

@@ -141,6 +141,7 @@ predict:
   answer: seq
   storageKey: idx-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '인덱스로 찾으면 행마다 테이블의 다른 자리를 오가야 해요. 99%가 맞아 **거의 다 읽을 거면 처음부터 차례로 읽는 편이 싸다**고 PostgreSQL이 판단해요. 1%뿐인 `CANCELED`를 찾을 때는 인덱스를 써요.'
 questions:
   - id: q1
     title: 인덱스는 조회를 어떻게 빠르게 하나요?

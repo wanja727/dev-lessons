@@ -154,6 +154,7 @@ predict:
   answer: b
   storageKey: mf-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스프링은 메서드를 부르기 전에 인자 `long id`부터 채워요. `"abc"`를 `long`으로 바꾸지 못해 그 자리에서 멈추니, 컨트롤러는 불리지 않고 **400**이에요. `/orders/{id}` 경로는 있으니 404가 아니에요.'
 questions:
   - id: q1
     title: 요청은 어떻게 컨트롤러 메서드를 찾아가나요?

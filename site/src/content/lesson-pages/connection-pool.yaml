@@ -153,6 +153,7 @@ predict:
   answer: wait
   storageKey: cp-predict
   wrong: 예측은 "{label}"였어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '풀은 최대 크기를 넘겨 연결을 더 만들지 않아요. 세 번째 요청은 `getConnection()`에서 멈춰 연결이 반납되기를 기다려요. 그동안 누군가 반납하면 바로 받고, 정해진 시간 안에 받지 못하면 예외로 실패해요.'
 questions:
   - id: q1
     title: 커넥션은 무엇이고, 왜 매번 새로 만들면 안 되나요?

@@ -119,6 +119,7 @@ predict:
   answer: hundreds
   storageKey: page-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`offset 999980`은 앞의 99만 9980행을 건너뛰지 않고 읽은 뒤 버려요. 인덱스는 값으로 찾는 구조라서 몇 번째 행인지는 처음부터 세어야 하거든요. 1페이지는 **20행**, 끝 페이지는 **100만 행**을 읽어요.'
 questions:
   - id: q1
     title: OFFSET 페이지네이션은 어떻게 동작하나요?

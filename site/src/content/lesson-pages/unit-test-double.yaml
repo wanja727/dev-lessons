@@ -263,6 +263,7 @@ predict:
   answer: 'null'
   storageKey: utd-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'Mockito의 목은 답을 정하지 않은 메서드에서 **기본값**을 돌려줘요. 객체는 null, boolean은 false, 숫자는 0이에요. 목으로 만든 저장소의 `save`가 null을 돌려주니 `m`도 null이고, 예외는 나지 않아요.'
 questions:
   - id: q1
     title: 단위 테스트는 무엇을 확인하나요?

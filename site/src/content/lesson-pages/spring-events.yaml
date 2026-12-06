@@ -113,6 +113,7 @@ predict:
   answer: b
   storageKey: ev-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`@EventListener`는 이벤트를 낸 스레드에서 바로 불리는 메서드 호출이에요. 메일의 예외가 `publishEvent`를 거쳐 `join`까지 올라가고, `@Transactional`이 런타임 예외를 보고 가입까지 **롤백**해요.'
 questions:
   - id: q1
     title: 스프링 이벤트는 언제, 어느 스레드에서 리스너를 부르나요?

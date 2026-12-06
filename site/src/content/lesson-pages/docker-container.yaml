@@ -175,6 +175,7 @@ predict:
   answer: quarter
   storageKey: docker-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'JVM은 컨테이너의 메모리 한도를 자기가 쓸 수 있는 메모리로 봐요. `-Xmx`가 없으면 그 **4분의 1**을 힙 최대 크기로 잡아서 512MB의 4분의 1인 128MB예요. JVM이 한도를 읽는 것은 자바 10부터예요(자바 8은 8u191부터).'
 questions:
   - id: q1
     title: 컨테이너는 가상 머신과 무엇이 다른가요?

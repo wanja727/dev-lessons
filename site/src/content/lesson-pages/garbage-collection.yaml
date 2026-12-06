@@ -184,6 +184,7 @@ predict:
   answer: can
   storageKey: gc-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '가비지 컬렉터는 객체를 몇 개가 가리키는지 세지 않고, 지역 변수 같은 출발점에서 참조를 따라가 닿는지만 봐요. `a`와 `b`가 null이 되면 두 객체로 가는 길이 없어서, 서로를 가리켜도 둘 다 치울 대상이에요.'
 questions:
   - id: q1
     title: 가비지 컬렉터는 어떤 객체를 치우나요?

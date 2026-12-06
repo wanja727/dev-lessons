@@ -151,6 +151,7 @@ predict:
   answer: '1'
   storageKey: inherit-predict
   wrong: 예측은 "{label}"였어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'SINGLE_TABLE은 부모와 자식의 모든 필드를 **한 테이블**에 담는 전략이에요. 카드인지 계좌 이체인지는 `dtype` 컬럼으로 나눠요. 그래서 엔티티 클래스가 셋이어도 테이블은 하나예요.'
 questions:
   - id: q1
     title: 상속을 테이블로 옮기는 방법은 무엇이 있나요?

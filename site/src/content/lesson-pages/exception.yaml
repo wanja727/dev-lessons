@@ -219,6 +219,7 @@ predict:
   answer: c
   storageKey: exc-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`try (...)` 괄호 안에 선언한 자원은 `catch`와 `finally`보다 먼저 닫혀요. 닫는 순서는 나중에 연 것부터라 B, A예요. 그 뒤에 `catch`, 마지막에 `finally`가 실행돼요.'
 questions:
   - id: q1
     title: 예외에는 어떤 종류가 있고, 체크 예외와 언체크 예외는 무엇이 다른가요?

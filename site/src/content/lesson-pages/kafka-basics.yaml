@@ -165,6 +165,7 @@ predict:
   answer: ordered
   storageKey: kafka-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '카프카는 키의 해시로 파티션을 정해서, 같은 키 `order-1`의 메시지는 늘 **같은 파티션**에 가요. 한 파티션 안에서는 덧붙인 순서가 곧 읽는 순서라, 파티션이 3개여도 보낸 순서대로 읽혀요.'
 questions:
   - id: q1
     title: 왜 일을 메시지 큐로 떼어 놓나요?

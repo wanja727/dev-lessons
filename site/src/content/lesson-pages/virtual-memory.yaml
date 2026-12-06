@@ -81,6 +81,7 @@ predict:
   answer: apart
   storageKey: virtual-memory-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'VmSize는 **예약한 주소 공간** 전체라, 힙 512MB에 스레드 스택, 코드 캐시, 라이브러리의 예약까지 들어 있어요. VmRSS는 지금 물리 메모리에 올라온 페이지의 합이에요. 운영체제는 페이지를 처음 읽거나 쓸 때에야 물리 메모리를 붙이니, 힙을 거의 쓰지 않으면 512MB보다 훨씬 작아요.'
 questions:
   - id: q1
     title: 프로세스마다 주소 공간이 따로인 이유는 무엇인가요?

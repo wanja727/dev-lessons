@@ -204,6 +204,7 @@ predict:
   answer: two
   storageKey: imm-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '생성자의 `this.items = items`는 리스트를 복사하지 않고 참조만 복사해요. 필드와 바깥의 `cart`가 **같은 리스트**를 가리키니, `cart.add("마우스")`가 주문 안의 리스트도 바꿔요. `final`은 변수에 다시 대입하는 것만 막아요.'
 questions:
   - id: q1
     title: 불변 객체는 무엇이고 왜 쓰나요?

@@ -208,6 +208,7 @@ predict:
   answer: smsObject
   storageKey: poly-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '어느 `send`를 부를지는 컴파일할 때 변수의 타입으로 정해요. `n`의 타입 `Notifier`에는 `send(Object)`뿐이라, 인자가 `String`이어도 `send(Object)`로 정해져요. 실행할 때는 실제 객체 `SmsNotifier`가 오버라이딩한 `send(Object)`가 돌아요.'
 questions:
   - id: q1
     title: '부모 타입의 변수에 자식 객체를 담으면 그 변수로 어떤 메서드를 부를 수 있나요?'

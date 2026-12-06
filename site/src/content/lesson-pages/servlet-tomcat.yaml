@@ -145,6 +145,7 @@ predict:
   answer: b
   storageKey: st-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스레드가 2개라 첫째와 둘째가 먼저 1초 동안 처리돼요. 셋째는 에러 없이 기다리다가, 앞의 하나가 끝나 스레드를 돌려주는 약 1초 뒤에 들어가 1초를 더 써요.'
 questions:
   - id: q1
     title: 서블릿 컨테이너는 무슨 일을 하나요?

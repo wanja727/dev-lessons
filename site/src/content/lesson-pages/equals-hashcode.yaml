@@ -310,6 +310,7 @@ predict:
   answer: tf
   storageKey: eqh-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`ArrayList`는 `equals`만 불러서 이메일이 같은 `b`를 찾아요. `HashSet`은 `hashCode`가 같은 객체에만 `equals`를 부르는데, `hashCode`는 고쳐 쓰지 않아 `a`와 `b`의 값이 달라서 찾지 못해요.'
 questions:
   - id: q1
     title: 값이 같은 두 객체를 같다고 판정하게 하려면 어떻게 하나요?

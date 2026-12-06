@@ -123,6 +123,7 @@ predict:
   answer: orphan
   storageKey: payment-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '타임아웃은 실패가 아니라 **결과를 모르는 상태**예요. 우리는 200ms에 기다리기를 그만두고 FAILED로 저장했지만, PG는 승인을 끝냈어요. 고객은 결제 실패라고 안내받았는데 카드 한도는 잡혀 있어요.'
 questions:
   - id: q1
     title: 카드 결제는 어떤 단계를 거치나요?

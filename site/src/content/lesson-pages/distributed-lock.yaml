@@ -114,6 +114,7 @@ predict:
   answer: '1'
   storageKey: distlock-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`SET ... NX`는 키가 없을 때만 넣고, Redis는 명령을 하나씩 실행해요. 그래서 서버 3대가 같은 순간에 보내도 하나만 성공하고, 락을 얻은 그 서버만 정산해서 정산은 한 번만 돌아요.'
 questions:
   - id: q1
     title: 서버가 여러 대면 왜 분산 락이 필요하고, Redis로 어떻게 거나요?

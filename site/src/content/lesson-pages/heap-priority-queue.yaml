@@ -158,6 +158,7 @@ predict:
   answer: heap
   storageKey: heap-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`println(pq)`는 안쪽 배열을 칸 순서대로 보여 주는데, 이 배열은 **가장 작은 값이 첫 칸**이라는 것만 지키고 나머지는 정렬하지 않아요. 그래서 1만 맨 앞이고, `poll`은 가장 작은 1을 꺼내요.'
 questions:
   - id: q1
     title: 우선순위 큐는 가장 작은 것을 어떻게 바로 꺼내나요?

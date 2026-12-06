@@ -140,6 +140,7 @@ predict:
   answer: three
   storageKey: mutex-semaphore-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`acquire()`는 허가가 남아 있으면 하나 줄이고 들어가고, 0이면 누가 `release()`로 돌려줄 때까지 기다려요. 허가가 3개뿐이니 스레드가 10개여도 결제 API를 부르는 중인 스레드는 **3개**까지예요.'
 questions:
   - id: q1
     title: 뮤텍스는 무엇이고 자바에서는 무엇으로 쓰나요?

@@ -155,6 +155,7 @@ predict:
   answer: two
   storageKey: proxy-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '지연 로딩인 팀 자리에는 진짜 팀 대신 id만 아는 **프록시**가 들어 있어요. ①은 id라서 SELECT 없이 답해요. ②의 이름은 DB에서 가져와야 하는데, 트랜잭션이 끝나며 영속성 컨텍스트가 닫혀서 가져올 수 없어요.'
 questions:
   - id: q1
     title: 지연 로딩이면 연관 필드에는 무엇이 들어 있나요?

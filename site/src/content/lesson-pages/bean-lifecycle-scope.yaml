@@ -209,6 +209,7 @@ predict:
   answer: c
   storageKey: bl-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '싱글톤 빈은 하나라서 두 스레드가 같은 `count` 필드를 함께 써요. `count++`는 읽고, 1을 더하고, 쓰는 세 걸음이라, 두 스레드가 같은 값을 읽으면 두 번 올려도 한 번만 올라요. 몇 번이 사라질지는 돌릴 때마다 달라요.'
 questions:
   - id: q1
     title: 스프링 빈은 어떤 순서로 만들어지고 사라지나요?

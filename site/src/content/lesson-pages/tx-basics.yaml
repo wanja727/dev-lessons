@@ -147,6 +147,7 @@ predict:
   answer: half
   storageKey: txb-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '아무 설정 없이 보내면 DB는 **문장 하나가 끝날 때마다 바로 확정**해요. lee에게 100을 더한 첫 문장은 둘째 문장을 보내기 전에 이미 확정됐고, 실패한 둘째 문장만 반영되지 않아요. 그래서 kim은 50 그대로인데 lee는 100이 돼요.'
 questions:
   - id: q1
     title: 트랜잭션은 무엇이고 왜 필요한가요?

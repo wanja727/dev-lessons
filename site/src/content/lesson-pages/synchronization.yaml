@@ -150,6 +150,7 @@ predict:
   answer: less
   storageKey: sync-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`count++`는 읽고, 고치고, 쓰는 세 동작이에요. `volatile`은 최신 값을 읽게 해 줄 뿐 이 셋을 한 덩어리로 묶지 않아요. 두 스레드가 같은 값을 읽고 각자 1을 더해 쓰면 하나가 사라져요.'
 questions:
   - id: q1
     title: 경쟁 상태는 무엇이고 어떤 코드에서 생기나요?

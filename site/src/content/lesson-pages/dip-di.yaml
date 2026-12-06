@@ -212,6 +212,7 @@ predict:
   answer: cannot
   storageKey: dip-di-predict
   wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
+  explain: '가입 서비스가 필드에서 `new SmtpMailSender()`로 객체를 직접 만들어서, 테스트가 이 객체를 다른 것으로 바꿀 길이 없어요. 테스트가 `signup`을 부르면 진짜 발송 코드가 돌아요.'
 questions:
   - id: q1
     title: 구현 클래스를 안에서 직접 만들면 어떤 문제가 생기나요?

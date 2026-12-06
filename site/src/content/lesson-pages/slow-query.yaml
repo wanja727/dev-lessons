@@ -99,6 +99,7 @@ predict:
   answer: far
   storageKey: slow-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '플래너는 통계로 행 수를 어림해요. 통계가 빈 테이블 때 것이라 CANCELED가 얼마나 드문지 몰라서, 실제 100건을 **수천 건**으로 어림해요. 그래서 대량으로 넣거나 지운 뒤에는 `analyze`를 해요.'
 questions:
   - id: q1
     title: 느린 쿼리는 어떻게 찾나요?

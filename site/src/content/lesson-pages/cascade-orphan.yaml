@@ -107,6 +107,7 @@ predict:
   answer: '0'
   storageKey: cascade-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'JPA는 엔티티를 **하나씩 따로** 저장해요. cascade를 적지 않으면 주문을 저장해도 목록 안의 상품은 함께 저장되지 않아요. 주문만 INSERT되고 예외도 없어서 놓치기 쉬워요.'
 questions:
   - id: q1
     title: 부모 엔티티만 저장하면 자식 엔티티는 어떻게 되나요?

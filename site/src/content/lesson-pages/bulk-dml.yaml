@@ -140,6 +140,7 @@ predict:
   answer: zero
   storageKey: bulk-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '한 트랜잭션이라 끝에서 오류가 나면 앞서 바꾼 것까지 **전부 롤백**돼요. 그래서 바뀐 주문은 0건이에요. 몇 분 걸린 작업이었다면 그 몇 분을 처음부터 다시 해야 해요.'
 questions:
   - id: q1
     title: 많은 행을 한 번에 고치면 무엇이 위험한가요?

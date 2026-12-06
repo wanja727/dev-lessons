@@ -179,6 +179,7 @@ predict:
   answer: soe
   storageKey: jvm-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '메서드를 부를 때마다 스택에 프레임이 하나씩 쌓이는데, `dive`는 어느 호출도 끝나지 않아 계속 쌓이기만 해요. 스택의 크기에는 **한도**가 있어서, 그것을 넘는 순간 JVM이 `StackOverflowError`를 던져요.'
 questions:
   - id: q1
     title: JVM은 메모리를 어떤 영역으로 나눠 쓰나요?

@@ -164,6 +164,7 @@ predict:
   answer: c
   storageKey: sec-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '아이디와 비밀번호가 맞아서 누구인지 확인하는 **인증**은 통과했어요. 하지만 `/admin/**`은 `ADMIN` 역할만 허락하는데 kim은 USER라서, 해도 되는지 정하는 **인가**에서 막혀 403이에요. 401은 인증부터 실패했을 때예요.'
 questions:
   - id: q1
     title: 인증과 인가는 무엇이 다른가요?

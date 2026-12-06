@@ -158,6 +158,7 @@ predict:
   answer: tf
   storageKey: wrap-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`Long`은 참조형이라 `==`가 **같은 객체인지**를 봐요. `Long a = 127L`은 `Long.valueOf(127L)` 호출인데, -128부터 127까지는 미리 만들어 둔 객체를 줘서 `a`와 `b`가 같은 객체예요. 128은 부를 때마다 새 객체를 만들어서 값이 같아도 false예요.'
 questions:
   - id: q1
     title: 'int가 있는데 Integer는 왜 있나요?'

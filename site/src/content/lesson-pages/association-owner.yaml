@@ -166,6 +166,7 @@ predict:
   answer: 'null'
   storageKey: assoc-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`mappedBy`가 붙은 `Team.members`는 `Member.team`이 관리하는 관계를 비추기만 해서, 여기에 넣어도 JPA가 외래 키를 바꾸지 않아요. 이 코드는 `Member.team`을 채우지 않았으니 `team_id`는 **null**이에요. 멤버는 저장되지만 팀과 이어지지 않아요.'
 questions:
   - id: q1
     title: 객체의 참조와 테이블의 외래 키는 무엇이 다른가요?

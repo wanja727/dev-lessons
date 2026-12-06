@@ -144,6 +144,7 @@ predict:
   answer: reject
   storageKey: oauth-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '인가 코드는 **한 번만** 쓸 수 있어서, 이미 쓴 코드로 온 토큰 요청은 `invalid_grant`로 거절해요. 코드가 두 번 쓰였다면 누군가 훔쳐 먼저 썼다는 신호일 수 있어서, RFC 6749는 그 코드로 준 토큰도 취소하는 것이 좋다고 적어요.'
 questions:
   - id: q1
     title: OAuth 2.0은 비밀번호 없이 무엇을 어떻게 넘기나요?

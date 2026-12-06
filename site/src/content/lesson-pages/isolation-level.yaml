@@ -119,6 +119,7 @@ predict:
   answer: '50'
   storageKey: iso-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'PostgreSQL의 기본 격리 수준인 READ COMMITTED는 **문장을 실행하는 순간까지 커밋된 값**을 봐요. A의 두 번째 SELECT가 시작할 때 B는 이미 커밋했으니, 같은 트랜잭션 안이어도 50이 보여요.'
 questions:
   - id: q1
     title: '격리가 약할 때 동시에 도는 트랜잭션 사이에 생기는 이상 현상 세 가지는 무엇인가요?'

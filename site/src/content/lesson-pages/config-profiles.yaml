@@ -152,6 +152,7 @@ predict:
   answer: d
   storageKey: cp-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '같은 키가 여러 곳에 있으면 **밖에서 넣는 값일수록** 이겨요. 실행 인자, 환경 변수, 프로파일 파일, 기본 파일 순서라서, 네 곳에 다 있으면 `--payment.pg.url`로 넣은 실행 인자의 값을 읽어요.'
 questions:
   - id: q1
     title: 스프링 부트는 설정 값을 어디서 읽나요?

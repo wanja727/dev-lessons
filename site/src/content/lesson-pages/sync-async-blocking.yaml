@@ -128,6 +128,7 @@ predict:
   answer: two
   storageKey: sync-async-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스레드 하나는 200ms를 기다리는 동안 다른 호출을 맡지 못해요. 스레드 10개가 한 번에 10건씩 열 번 처리하니, 200ms씩 열 번으로 **2초쯤**이에요. 0.2초에 끝내려면 스레드가 100개 필요해요.'
 questions:
   - id: q1
     title: 동기와 비동기는 무엇이 다른가요?

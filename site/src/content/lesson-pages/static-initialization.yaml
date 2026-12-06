@@ -169,6 +169,7 @@ predict:
   answer: b
   storageKey: sti-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`static` 블록은 클래스마다 한 번이라 첫 `new`에서만 1과 4가 나와요. 필드와 생성자는 객체마다 한 번이라 2, 3, 5, 6은 `new`마다 나와요. 어느 쪽이든 부모인 `Coupon`이 먼저예요.'
 questions:
   - id: q1
     title: 'static이 붙은 것은 붙지 않은 것과 무엇이 다른가요?'

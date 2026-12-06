@@ -141,6 +141,7 @@ predict:
   answer: '32'
   storageKey: ht-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`HashMap`은 원소 수가 배열 길이의 0.75배를 넘으면 배열을 두 배로 늘려요. 길이 16이면 16 × 0.75 = **12**라서, 13번째 키를 넣을 때 32가 돼요.'
 questions:
   - id: q1
     title: HashMap은 키로 값을 어떻게 한 번에 찾나요?

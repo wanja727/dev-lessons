@@ -244,6 +244,7 @@ predict:
   answer: anon-order
   storageKey: nested-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '익명 클래스는 이름만 없는 진짜 클래스라서 `this`가 **익명 클래스의 객체**이고, `this.name`은 자기 필드인 "익명"이에요. 람다는 클래스가 아니라서 `this`가 바깥 `Order` 객체 그대로이고, `this.name`은 "주문"이에요.'
 questions:
   - id: q1
     title: 클래스 안에 클래스를 선언하는 방법에는 무엇이 있나요?

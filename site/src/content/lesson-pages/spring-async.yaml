@@ -119,6 +119,7 @@ predict:
   answer: b
   storageKey: async-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`@Async`가 붙은 메서드는 부른 스레드에서 돌지 않아요. 스프링이 호출을 가로채 스레드 풀에 작업으로 맡기고 바로 돌아와요. `send`는 스프링 부트가 자동 설정한 실행기의 스레드인 `task-1`에서 돌아요.'
 questions:
   - id: q1
     title: '@Async를 붙이면 메서드는 어디서 도나요?'

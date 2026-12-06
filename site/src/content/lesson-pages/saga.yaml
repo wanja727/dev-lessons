@@ -135,6 +135,7 @@ predict:
   answer: compensated
   storageKey: saga-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '사가는 한 단계가 실패하면 끝난 단계를 **역순으로 되돌려요**. 결제를 먼저 환불하고 주문을 취소해요. 행을 지우지 않고 반대 거래를 하나 더 남겨서, 나중에 무슨 일이 있었는지 알 수 있어요.'
 questions:
   - id: q1
     title: 여러 서비스에 걸친 일을 2PC로 묶지 않는 이유는 무엇인가요?

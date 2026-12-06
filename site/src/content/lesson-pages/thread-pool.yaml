@@ -140,6 +140,7 @@ predict:
   answer: reject
   storageKey: thread-pool-predict-v2
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '풀은 core가 차면 스레드를 늘리기 전에 **큐부터** 채워요. 작업 1과 2는 스레드로, 3과 4는 큐로 가고, 큐가 찬 뒤에야 5와 6이 새 스레드를 받아 max인 4개가 돼요. 일곱째는 스레드에도 큐에도 자리가 없어 거절돼요.'
 questions:
   - id: q1
     title: 스레드를 매번 만들지 않고 스레드 풀을 쓰는 이유는 무엇인가요?

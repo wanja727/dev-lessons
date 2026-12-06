@@ -125,6 +125,7 @@ predict:
   answer: connected
   storageKey: tu-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '서버의 OS는 `accept()`와 상관없이 연결 맺기를 끝내고, 그 연결을 **대기열**에 쌓아 둬요. `accept()`는 거기서 하나를 꺼낼 뿐이에요. 그래서 `accept()` 전에 보낸 바이트도 OS가 받아 뒀다가 나중에 꺼낸 소켓에서 읽혀요.'
 questions:
   - id: q1
     title: TCP는 연결을 어떻게 맺나요?

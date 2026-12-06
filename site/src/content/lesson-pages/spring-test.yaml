@@ -193,6 +193,7 @@ predict:
   answer: pass
   storageKey: st-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '테스트의 `@Transactional`이 트랜잭션을 먼저 열어서, `service.find`는 새로 열지 않고 거기에 합류해요. `find`가 끝나도 트랜잭션이 테스트가 끝날 때까지 열려 있어 지연 로딩이 성공해요. 운영에서는 실패하는 코드가 테스트에서는 통과해요.'
 questions:
   - id: q1
     title: '@SpringBootTest는 무엇을 띄우나요?'

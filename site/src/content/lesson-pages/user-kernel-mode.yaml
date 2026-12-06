@@ -95,6 +95,7 @@ predict:
   answer: faster
   storageKey: user-kernel-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '다른 것은 운영체제의 커널에 읽기를 **부탁하는 횟수**예요. 한 바이트씩 읽으면 1MB에 100만 번 남짓 부탁해요. `BufferedInputStream`은 8KB씩 한 번에 받아 두고 메모리에서 나눠 줘서 130번쯤으로 줄어요.'
 questions:
   - id: q1
     title: CPU는 왜 사용자 모드와 커널 모드를 나누나요?

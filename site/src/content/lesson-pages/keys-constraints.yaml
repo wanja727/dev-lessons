@@ -171,6 +171,7 @@ predict:
   answer: two
   storageKey: kc-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '세는 것과 넣는 것은 따로 실행되는 두 문장이에요. 첫 요청이 넣기 전에 둘째 요청이 세면 **둘 다 0**을 보고, 둘 다 넣어서 회원이 2명 생겨요. UNIQUE가 있었다면 넣는 순간 DB가 검사해서 한쪽이 실패해요.'
 questions:
   - id: q1
     title: 기본 키는 무엇이고, 왜 의미 없는 번호를 쓰나요?

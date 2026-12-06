@@ -199,6 +199,7 @@ predict:
   answer: b
   storageKey: tp-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`@Transactional`은 스프링이 빈을 감싼 프록시를 거쳐 불러야 걸려요. `this.addPoint`는 프록시를 거치지 않아서 **트랜잭션이 열리지 않아요**. 주문은 `save`로 저장되지만, 커밋이 없으니 커밋할 때 나가는 변경 감지의 UPDATE도 없어요.'
 questions:
   - id: q1
     title: '@Transactional을 붙이면 누가 트랜잭션을 여닫나요?'

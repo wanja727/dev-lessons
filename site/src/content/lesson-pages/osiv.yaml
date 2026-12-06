@@ -131,6 +131,7 @@ predict:
   answer: ok
   storageKey: osiv-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스프링 부트는 OSIV라는 설정이 기본으로 켜져 있어서, 영속성 컨텍스트를 응답이 끝날 때까지 열어 둬요. 서비스의 트랜잭션은 끝났어도 컨트롤러에서 팀을 지연 로딩할 수 있어서 팀 이름을 돌려줘요.'
 questions:
   - id: q1
     title: OSIV는 무엇을 요청 끝까지 열어 두나요?

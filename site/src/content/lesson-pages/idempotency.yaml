@@ -187,6 +187,7 @@ predict:
   answer: two
   storageKey: idempotency-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '두 요청 모두 조회할 때는 결제가 아직 없어요. 둘 다 "없음"을 보고 저장으로 넘어가서 2건이 저장돼요. 확인과 저장 사이에 틈이 있어서, `@Transactional`을 붙여도 막지 못해요.'
 questions:
   - id: q1
     title: 같은 요청은 왜 두 번 오나요?

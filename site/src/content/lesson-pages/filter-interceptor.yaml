@@ -194,6 +194,7 @@ predict:
   answer: b
   storageKey: fi-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '필터는 경로가 있든 없든 모든 요청에 걸려서 "필터 앞"과 "필터 뒤"가 남아요. 인터셉터는 스프링이 부를 컨트롤러 메서드를 찾은 뒤에 불리는데, `/no-such-path`에는 찾을 메서드가 없어요.'
 questions:
   - id: q1
     title: 필터와 인터셉터는 어디에서 실행되나요?

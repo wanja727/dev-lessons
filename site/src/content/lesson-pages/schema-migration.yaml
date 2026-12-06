@@ -106,6 +106,7 @@ predict:
   answer: wait
   storageKey: mig-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'ALTER는 테이블의 가장 강한 락이 필요해서, 읽기 락을 쥔 연결 1이 끝나길 기다려요. 락은 **들어온 순서로 줄을 서요.** 연결 3의 조회는 연결 1과는 함께 읽을 수 있지만, 앞에서 기다리는 ALTER를 앞지르지 못해요.'
 questions:
   - id: q1
     title: 마이그레이션 도구는 무엇을 해 주나요?

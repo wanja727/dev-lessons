@@ -225,6 +225,7 @@ predict:
   answer: ok
   storageKey: tr-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '외래 키는 가리키는 회원이 있는지만 봐요. 그 회원을 가리키는 행이 몇 개인지는 보지 않아서 둘째 프로필도 들어가요. 회원 하나에 프로필 하나로 막으려면 `member_id`에 **UNIQUE**를 더해야 해요.'
 questions:
   - id: q1
     title: 요구사항에서 테이블과 관계를 어떻게 찾나요?

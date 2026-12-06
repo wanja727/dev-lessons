@@ -143,6 +143,7 @@ predict:
   answer: stuck
   storageKey: deadlock-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스레드 1이 `a`의 락을 잡은 사이에 스레드 2가 `b`의 락을 잡으면, 1은 `b`를, 2는 `a`를 기다려요. 서로 상대가 풀기를 기다리니 둘 다 멈춰요. 두 스레드가 거의 같은 순간에 첫 락을 잡아야 생겨서, 대부분은 지나가고 가끔 멈춰요.'
 questions:
   - id: q1
     title: 데드락은 어떻게 생기나요?

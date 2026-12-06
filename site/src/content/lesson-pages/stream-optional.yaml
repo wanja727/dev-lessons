@@ -203,6 +203,7 @@ predict:
   answer: nothing
   storageKey: str-opt-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '이 코드에는 결과를 꺼내는 **최종 연산**이 없어요. `filter`와 `map`은 람다를 등록만 하고, 끝에 `toList()` 같은 최종 연산이 붙어야 람다가 실행돼요. 그래서 한 줄도 출력되지 않아요.'
 questions:
   - id: q1
     title: 스트림은 어떻게 이루어지나요?

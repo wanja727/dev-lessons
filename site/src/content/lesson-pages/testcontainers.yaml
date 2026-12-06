@@ -204,6 +204,7 @@ predict:
   answer: error
   storageKey: tc-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'H2는 `ON CONFLICT` 앞에서 **문법 오류**를 내며 쿼리를 실행하지도 못해요. PostgreSQL에서는 5 + 3으로 수량 8이 되지만, H2는 PostgreSQL 문법을 흉내 내는 호환 모드에서도 이 문법을 받지 않아요.'
 questions:
   - id: q1
     title: 왜 H2 대신 진짜 DB로 테스트하나요?

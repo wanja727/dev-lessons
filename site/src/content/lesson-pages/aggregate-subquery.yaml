@@ -149,6 +149,7 @@ predict:
   answer: '0'
   storageKey: agg-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`not in` 목록에 NULL이 하나라도 있으면 `id <> NULL`도 함께 따지게 돼요. 이 비교는 참도 거짓도 아닌 NULL이라, 어떤 회원도 조건을 통과하지 못해 **0명**이에요.'
 questions:
   - id: q1
     title: GROUP BY는 행을 어떻게 묶고 무엇을 돌려주나요?

@@ -159,6 +159,7 @@ predict:
   answer: kim
   storageKey: thread-safe-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '둘째 작업은 첫 작업과 **같은 스레드**에서 돌아요. 풀의 스레드는 작업이 끝나도 살아서 다음 작업을 받고, 첫 작업이 값을 지우지 않았으니 "kim"이 그대로 읽혀요. 첫 작업이 `finally`에서 `remove()`를 부르면 null이에요.'
 questions:
   - id: q1
     title: 불변 객체는 왜 여러 스레드가 함께 써도 안전한가요?

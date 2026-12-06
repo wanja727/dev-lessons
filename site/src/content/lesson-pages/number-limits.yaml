@@ -187,6 +187,7 @@ predict:
   answer: negative
   storageKey: num-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`int`는 32비트에 들어가는 만큼만 담고 넘친 부분은 버려요. 그래서 가장 큰 값에 1을 더하면 **가장 작은 값** -2147483648로 돌아가요. 자바는 이때 예외도 경고도 내지 않아요.'
 questions:
   - id: q1
     title: 정수 계산의 결과가 타입의 범위를 넘으면 어떻게 되나요?

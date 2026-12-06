@@ -111,6 +111,7 @@ predict:
   answer: '600'
   storageKey: pool-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스레드가 6개여도 **커넥션 수만큼만** 동시에 DB를 써요. 커넥션 2개로 쿼리를 2개씩 세 번에 나눠 실행하니, 200ms씩 세 번이라 600ms쯤 걸려요.'
 questions:
   - id: q1
     title: 요청 스레드와 커넥션 풀은 어떻게 맞물리나요?

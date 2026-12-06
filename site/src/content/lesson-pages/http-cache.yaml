@@ -141,6 +141,7 @@ predict:
   answer: notmodified
   storageKey: cache-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`If-None-Match`에 실은 `"v3"`가 서버의 지금 `ETag`와 같으면 바뀌지 않았다는 뜻이에요. 서버는 본문을 다시 보내지 않고 **304**로 답하고, 클라이언트는 가지고 있던 응답을 그대로 써요.'
 questions:
   - id: q1
     title: HTTP 캐시는 무엇을 언제 다시 쓰나요?

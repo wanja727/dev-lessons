@@ -151,6 +151,7 @@ predict:
   answer: tft
   storageKey: str-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '따옴표로 직접 쓴 같은 문자열은 JVM이 객체 하나만 두어서 `a == b`는 true예요. `new`는 언제나 새 객체를 만드니 `a == c`는 false예요. `equals`는 글자가 같으면 true예요.'
 questions:
   - id: q1
     title: 'String이 불변이라는 것은 무슨 뜻이고, 왜 그렇게 만들었나요?'

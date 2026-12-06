@@ -110,6 +110,7 @@ predict:
   answer: '1000'
   storageKey: bulk-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'UPDATE 한 번으로 모두 바꾸는 연산은 영속성 컨텍스트를 거치지 않고 **DB만** 바꿔요. 먼저 조회해 둔 `pen` 객체는 아무도 고치지 않아서, DB의 펜은 1100인데 `pen.getPrice()`는 1000이에요.'
 questions:
   - id: q1
     title: 벌크 연산은 변경 감지와 무엇이 다른가요?

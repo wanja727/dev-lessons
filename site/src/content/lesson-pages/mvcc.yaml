@@ -105,6 +105,7 @@ predict:
   answer: old
   storageKey: mvcc-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'PostgreSQL은 행을 고칠 때 덮어쓰지 않고 **새 버전**을 만들고, 옛 버전을 남겨 둬요. 커밋되기 전의 새 버전은 다른 트랜잭션에게 보이지 않으니, B는 남아 있는 옛 값 100을 기다리지 않고 읽어요. 같은 행을 잠그거나 고치려는 쪽만 기다려요.'
 questions:
   - id: q1
     title: MVCC에서는 쓰는 중인 행을 읽는데 왜 기다리지 않나요?

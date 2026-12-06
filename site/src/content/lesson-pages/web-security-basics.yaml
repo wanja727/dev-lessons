@@ -174,6 +174,7 @@ predict:
   answer: admin
   storageKey: sec-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '입력에 든 따옴표가 이메일 문자열을 닫고, 그 뒤의 `--`가 나머지를 **주석**으로 만들어요. 비밀번호 조건이 통째로 사라져서, 비밀번호를 몰라도 admin 한 행이 나와요. 입력이 값이 아니라 SQL의 일부가 된 거예요.'
 questions:
   - id: q1
     title: XSS는 어떻게 일어나고 어떻게 막나요?

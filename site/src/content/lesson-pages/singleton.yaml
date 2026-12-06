@@ -183,6 +183,7 @@ predict:
   answer: maybe
   storageKey: singleton-predict
   wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
+  explain: '`instance == null` 확인과 대입 사이에 틈이 있어요. 한 스레드가 0.1초 걸리는 생성자를 실행하는 동안 다른 스레드도 같은 확인을 통과하면 객체를 하나 더 만들어요. 생성자가 느릴수록 그러기 쉬워요.'
 questions:
   - id: q1
     title: 싱글톤은 어떻게 만드나요?

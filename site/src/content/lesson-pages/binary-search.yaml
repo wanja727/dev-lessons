@@ -176,6 +176,7 @@ predict:
   answer: twenty
   storageKey: bs-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '이진 탐색은 비교 한 번마다 남은 범위를 절반으로 줄여요. 100만 개를 절반씩 줄이면 스무 번 만에 1보다 작아져요. 2를 스무 번 곱하면 104만 8576이라서예요. 범위가 비면 그 값은 배열에 없는 거예요.'
 questions:
   - id: q1
     title: 이진 탐색은 어떻게 찾을 범위를 줄이나요?

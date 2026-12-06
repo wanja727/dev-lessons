@@ -157,6 +157,7 @@ predict:
   answer: '4'
   storageKey: join-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'INNER JOIN은 `on` 조건이 참인 쌍만 남겨요. 주문이 없는 choi와 `member_id`가 NULL인 주문 5는 짝이 없어서 오류 없이 빠져요. 남은 주문 4건이 회원과 짝지어져 4행이에요.'
 questions:
   - id: q1
     title: INNER JOIN은 어떤 행을 돌려주나요?

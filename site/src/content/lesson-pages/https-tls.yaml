@@ -150,6 +150,7 @@ predict:
   answer: http
   storageKey: tls-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'HTTP는 요청을 글 그대로 보내서 중계기의 기록에 `s3cret!`이 그대로 남아요. HTTPS는 같은 요청을 암호화해서 보내니, 중계기에는 읽을 수 없는 바이트만 지나가요.'
 questions:
   - id: q1
     title: HTTP는 무엇이 위험하고, HTTPS는 무엇을 지키나요?

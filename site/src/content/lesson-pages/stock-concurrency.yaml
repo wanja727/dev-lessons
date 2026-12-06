@@ -175,6 +175,7 @@ predict:
   answer: more
   storageKey: stock-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '재고를 읽는 것과 줄인 값을 쓰는 것 사이에 다른 주문이 같은 재고를 읽을 수 있어요. 1켤레 남았을 때 두 주문이 모두 1을 읽으면 둘 다 품절 확인을 통과해요. 그래서 재고 50켤레보다 많이 팔려요.'
 questions:
   - id: q1
     title: 재고를 확인하고 줄였는데 왜 재고보다 많이 팔리나요?

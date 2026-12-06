@@ -180,6 +180,7 @@ predict:
   answer: '11'
   storageKey: n1-predict
   wrong: 예측은 {value}번이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '팀 목록을 가져오는 쿼리 1번에, 팀마다 멤버를 가져오는 쿼리가 1번씩 더 나가요. 멤버는 `team.getMembers()`를 처음 쓰는 순간에 그 팀 것만 조회하기 때문이에요. 팀이 10개라 1 + 10 = 11번이에요.'
 questions:
   - id: q1
     title: N+1 문제는 무엇이고 왜 생기나요?

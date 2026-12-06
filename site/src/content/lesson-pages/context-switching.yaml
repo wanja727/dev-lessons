@@ -101,6 +101,7 @@ predict:
   answer: same
   storageKey: context-switch-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '코어가 4개라 한 순간에 실행되는 스레드도 4개뿐이에요. 계산만 하는 작업은 스레드를 64개로 늘려도 나머지가 번갈아 돌며 전환 비용만 더해서, 걸리는 시간이 거의 같아요.'
 questions:
   - id: q1
     title: 코어보다 스레드가 많으면 어떻게 모두 실행되나요?

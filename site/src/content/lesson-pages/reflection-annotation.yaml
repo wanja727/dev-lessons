@@ -229,6 +229,7 @@ predict:
   answer: 'false'
   storageKey: reflection-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '어노테이션을 선언할 때 `@Retention`을 적지 않으면 기본값이 `CLASS`예요. 클래스 파일에는 남지만 JVM이 실행 중에는 알려 주지 않아서, 오류도 경고도 없이 false가 나와요. 실행 중에 읽으려면 `RUNTIME`으로 선언해요.'
 questions:
   - id: q1
     title: 리플렉션은 무엇인가요?

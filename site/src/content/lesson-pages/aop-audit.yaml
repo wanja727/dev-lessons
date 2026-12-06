@@ -208,6 +208,7 @@ predict:
   answer: b
   storageKey: aop-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스프링 부트는 기본으로 `LimitService`를 상속한 하위 클래스를 만들고, 오버라이딩한 메서드 안에서 감사 로그를 남겨요. `final` 메서드는 오버라이딩할 수 없어서 원래 메서드만 돌아요. 그래서 `changeLimit`의 **1줄**만 남고, 에러도 경고도 없어요.'
 questions:
   - id: q1
     title: AOP는 어떻게 서비스 코드를 고치지 않고 기능을 더하나요?

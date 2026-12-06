@@ -268,6 +268,7 @@ predict:
   answer: three
   storageKey: mtm-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '기본 키도 UNIQUE도 없으면 같은 짝 (1, 1)이 두 행으로 들어가도 DB가 막지 않아요. `count(*)`는 행을 세니 kim의 두 행과 lee의 한 행을 더해 **3**이 나와요. 사람은 2명인데 3명으로 세어져요.'
 questions:
   - id: q1
     title: 매핑 테이블에 같은 쌍이 두 번 들어가면 무슨 일이 생기나요?

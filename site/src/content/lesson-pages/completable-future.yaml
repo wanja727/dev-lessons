@@ -157,6 +157,7 @@ predict:
   answer: fast
   storageKey: completable-future-predict-v2
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '`submit`은 작업이 끝나길 기다리지 않고 바로 돌아와서, 세 호출이 스레드 3개에서 **동시에** 돌아요. `o.get()`이 300ms쯤 기다리는 동안 다른 둘도 끝나서 `d.get()`과 `c.get()`은 바로 돌아와요.'
 questions:
   - id: q1
     title: '`Future`로는 다른 스레드에 맡긴 일의 결과를 어떻게 받나요?'

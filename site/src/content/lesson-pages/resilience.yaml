@@ -160,6 +160,7 @@ predict:
   answer: three
   storageKey: resilience-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '결제 10건이 스레드 10개를 모두 붙잡고 PG 응답을 3초 동안 기다려요. 상품 조회는 PG를 부르지 않아도 빈 스레드가 생길 때까지 줄을 서야 해서 3초 가까이 기다려요.'
 questions:
   - id: q1
     title: 다른 서버를 부를 때 왜 타임아웃이 꼭 필요한가요?

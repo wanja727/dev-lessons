@@ -310,6 +310,7 @@ predict:
   answer: n2
   storageKey: srp-ocp-predict
   wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
+  explain: '할인율과 영수증 문구는 둘 다 `OrderService`의 `pay()` 안에 적혀 있어서, 어느 쪽이 바뀌어도 이 클래스를 고쳐야 해요. 메일 서버에 접속하는 코드는 `MailSender` 안에 있으니, 주소가 바뀌어도 `OrderService`는 그대로예요.'
 questions:
   - id: q1
     title: 단일 책임 원칙은 무엇인가요?

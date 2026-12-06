@@ -201,6 +201,7 @@ predict:
   answer: c2
   storageKey: proxy-decorator-predict
   wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
+  explain: '캐시는 상품마다 처음 한 번만 진짜 API에 넘기고, 다음부터는 담아 둔 가격으로 답해요. id 1에서 한 번, id 2에서 한 번이라 진짜 API는 모두 두 번 불려요.'
 questions:
   - id: q1
     title: 같은 인터페이스로 감싼다는 것은 무엇이고, 무엇이 좋은가요?

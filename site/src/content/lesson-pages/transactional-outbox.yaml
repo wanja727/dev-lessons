@@ -141,6 +141,7 @@ predict:
   answer: ghost
   storageKey: outbox-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: 'DB와 브로커는 **서로 다른 시스템**이라 `@Transactional` 하나로 함께 롤백할 수 없어요. 주문은 롤백돼 0행이지만, 이미 브로커에 보낸 메시지는 되돌릴 수 없어 1개가 남아요. 받는 쪽은 없는 주문의 메시지를 받게 돼요.'
 questions:
   - id: q1
     title: DB 저장과 메시지 발행은 왜 어긋나나요?

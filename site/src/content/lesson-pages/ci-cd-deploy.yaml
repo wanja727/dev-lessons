@@ -178,6 +178,7 @@ predict:
   answer: paid
   storageKey: cicd-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '스프링 부트는 3.4부터 **우아한 종료**가 기본으로 켜져 있어요. 끄기 시작하면 새 요청은 받지 않고, 처리 중인 요청은 끝날 때까지 기다렸다가 꺼져요. 그래서 이 결제는 3초를 채우고 "paid"를 받아요.'
 questions:
   - id: q1
     title: CI는 무엇을 자동으로 확인하나요?

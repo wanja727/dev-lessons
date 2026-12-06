@@ -148,6 +148,7 @@ predict:
   answer: ba
   storageKey: redis-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
+  explain: '점수가 같은 멤버는 **이름의 사전 순서**로 놓여서 alice가 bob보다 앞이에요. 그런데 `ZREVRANGE`는 그 순서를 거꾸로 읽으니 bob이 먼저 나와요.'
 questions:
   - id: q1
     title: Redis는 무엇이고 어떤 자료구조를 쓰나요?
