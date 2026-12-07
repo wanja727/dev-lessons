@@ -109,7 +109,12 @@ codes:
           "https://*.shop.com")
       .allowCredentials(true);
   securityCors: |-
-    http.[[cors]](Customizer.withDefaults());
+    @Bean
+    SecurityFilterChain chain(⤷
+        HttpSecurity http) throws Exception {
+      http.[[cors]](Customizer.withDefaults());
+      return http.build();
+    }
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/cors/CorsTest.java
   fetch: https://fetch.spec.whatwg.org/#http-cors-protocol
@@ -119,7 +124,7 @@ links:
   securityCors: https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html
 predict:
   title: CORS 에러가 나면 요청은 처리됐을까요?
-  text: 'CORS 설정이 하나도 없는 스프링 서버에, 다른 출처(`https://evil.com`)의 페이지가 주문을 만드는 아래 POST(폼 형식)를 보냈어요. 브라우저 콘솔에는 CORS 에러가 떴어요. 서버에 주문이 만들어졌을까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: 'CORS 설정이 하나도 없는 스프링 서버에, 다른 출처(`https://evil.com`)의 페이지가 주문을 만드는 아래 POST(폼 형식)를 보냈어요. 폼 형식은 웹 페이지의 입력 양식(폼)에 적은 내용을 `이름=값`으로 보내는 형식이에요. 브라우저 콘솔에는 CORS 에러가 떴어요. 서버에 주문이 만들어졌을까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
   code: simplePost
   label: 내 예측
   options:
@@ -141,7 +146,7 @@ questions:
       sub: '출처는 스킴, 호스트, 포트 세 가지이고 하나라도 다르면 다른 출처예요. 막는 것은 브라우저라서, 서버끼리의 요청이나 Postman에는 이 규칙이 없어요.'
     says:
       - '출처는 스킴, 호스트, 포트다. `https://shop.com`과 `https://api.shop.com`은 호스트가, `http://localhost:3000`과 `http://localhost:8080`은 포트가 달라 다른 출처다'
-      - 'kim이 은행에 로그인한 채 악성 사이트를 열었다고 하자. 악성 사이트의 자바스크립트가 은행 API를 부르면 브라우저는 은행 쿠키를 자동으로 싣는다(N7). 응답을 읽을 수 있다면 kim의 계좌 정보가 악성 사이트로 간다. 같은 출처 정책이 이 읽기를 막는다'
+      - 'kim이 은행에 로그인한 채 악성 사이트를 열었다고 하자. 악성 사이트의 자바스크립트가 쿠키를 싣게 켠 `fetch`(질문 4)로 은행 API를 부르면 브라우저는 은행 쿠키를 싣는다(N7). 응답을 읽을 수 있다면 kim의 계좌 정보가 악성 사이트로 간다. 같은 출처 정책이 이 읽기를 막는다'
       - '규칙을 지키는 것은 브라우저다. 서버가 막는 것이 아니다. Postman, curl, 스프링 서버의 RestClient는 브라우저가 아니라 막지 않는다. "Postman에서는 되는데" 하는 이유다'
       - '이미지, 스크립트, 폼 전송은 예전부터 다른 출처로 보낼 수 있었다. 막는 것은 주로 자바스크립트(`fetch`)가 응답을 읽는 일이다'
     widget:
@@ -151,7 +156,7 @@ questions:
       - '본문의 예시: `https://shop.com`의 페이지에서 `https://api.shop.com`으로 보내는 요청은 같은 출처인가 (다르다. 호스트가 다르다)'
       - '옮긴 상황: 스프링 서버가 RestClient로 다른 회사의 API를 부를 때 CORS 설정이 없어서 막히는가 (막히지 않는다. CORS는 브라우저의 규칙이다)'
     body:
-      - p: '**출처**(origin)는 주소의 앞부분 세 가지, **스킴, 호스트, 포트**예요. 셋이 모두 같아야 같은 출처예요. 경로는 상관없어요.'
+      - p: '**출처**(origin)는 주소의 앞부분 세 가지, **스킴, 호스트, 포트**예요. `https://shop.com:443/page`에서 `https`가 스킴, `shop.com`이 호스트, `443`이 포트이고 `/page`는 경로예요. 셋이 모두 같아야 같은 출처예요. 경로는 상관없어요. 호스트는 글자가 모두 같아야 해서, `api.shop.com`처럼 앞에 이름이 붙으면 다른 호스트예요.'
       - p: '`https://shop.com/page`와 비교해 같은 출처인지 골라 보세요. 포트를 적지 않으면 스킴의 기본 포트(https는 443)예요.'
       - widget:
           kind: classify
@@ -163,7 +168,8 @@ questions:
             - {text: '`https://shop.com:8443/page`', answer: 2, explain: '포트가 달라요(443과 8443).'}
             - {text: '`https://shop.com:443/other`', answer: 1, explain: 'https의 기본 포트가 443이라 같아요.'}
       - h3: 왜 막나요
-      - p: 'kim이 은행 사이트에 로그인해 둔 채 다른 탭에서 악성 사이트를 열었다고 해 볼게요. 악성 사이트의 자바스크립트가 `fetch("https://bank.com/my/accounts")`를 불러요. 브라우저는 bank.com으로 가는 요청에 **bank.com의 쿠키를 자동으로 실어요**(쿠키, 세션, 토큰 레슨). 은행 서버는 kim의 요청으로 알고 계좌 정보를 돌려줘요.'
+      - p: '웹 페이지에는 자바스크립트 코드가 들어 있고 브라우저가 그 코드를 돌려요. 이 코드는 `fetch`로 다른 서버에 요청을 보낼 수 있어요.'
+      - p: 'kim이 은행 사이트에 로그인해 둔 채 다른 탭에서 악성 사이트를 열었다고 해 볼게요. 악성 사이트의 자바스크립트가 쿠키를 함께 보내게 켠 `fetch("https://bank.com/my/accounts")`를 불러요(켜는 법은 질문 4에서 봐요). 브라우저는 bank.com으로 가는 이 요청에 **저장해 둔 bank.com의 쿠키를 실어요**(쿠키, 세션, 토큰 레슨). 은행 서버는 kim의 요청으로 알고 계좌 정보를 돌려줘요.'
       - p: '이 응답을 악성 사이트의 자바스크립트가 읽을 수 있다면 kim의 계좌 정보가 그대로 넘어가요. 그래서 브라우저는 **다른 출처에서 받은 응답을 자바스크립트가 읽지 못하게** 막아요. 이것이 **같은 출처 정책**이에요.'
       - h3: 막는 것은 브라우저예요
       - p: '이 규칙은 브라우저가 지켜요. 서버가 막는 것이 아니에요. Postman, curl, 그리고 스프링 서버가 `RestClient`로 다른 서버를 부를 때는 브라우저가 아니니 이 규칙이 없어요. "Postman에서는 되는데 브라우저에서는 CORS 에러가 나요"의 답이 이거예요. Postman에는 지킬 사용자의 쿠키가 없어요.'
@@ -182,7 +188,7 @@ questions:
     title: CORS는 무엇을 어떻게 허락하나요?
     conclusion:
       lead: '서버가 응답에 `Access-Control-Allow-Origin` 헤더로 "이 출처는 읽어도 된다"고 적어 주면, 브라우저가 그 출처의 자바스크립트에 응답을 넘겨줘요.'
-      sub: 'CORS는 응답을 읽는 것을 허락하는 규칙이지, 요청을 막는 장치가 아니에요. 허락하지 않아도 단순 요청은 서버까지 가서 처리될 수 있어요.'
+      sub: 'CORS는 응답을 읽는 것을 허락하는 규칙이지, 요청을 막는 장치가 아니에요. 허락하지 않아도 폼 POST 같은 단순 요청(질문 3)은 서버까지 가서 처리될 수 있어요.'
     says:
       - '브라우저는 다른 출처로 가는 요청에 `Origin` 헤더를 붙인다(코드 request). 서버는 그 출처를 허락하면 응답에 `Access-Control-Allow-Origin`을 적는다(코드 allowed). 브라우저는 이 헤더가 요청의 출처와 맞으면 응답을 넘기고, 없거나 다르면 CORS 에러를 낸다'
       - 'CORS 설정이 없는 스프링 서버에 Origin을 붙인 GET을 보내면 200과 본문이 오지만 Allow-Origin 헤더가 없다. 설정한 서버는 헤더가 있다. 두 응답을 실제 출력으로 보인다. 응답은 서버를 떠났고, 막는 일은 브라우저가 한다'
@@ -209,7 +215,7 @@ questions:
           label: 두 서버의 응답 보기
           source: CorsTest.allowOriginHeader
           code: request
-      - p: '눈여겨볼 곳은 **설정이 없는 서버도 200과 본문을 돌려줬다**는 거예요. 응답은 이미 서버를 떠나 브라우저에 도착했어요. 브라우저가 Allow-Origin이 없는 것을 보고 자바스크립트에 넘기지 않을 뿐이에요. 허락한 서버의 응답에는 `Vary: Origin`도 붙어 있어요. 출처마다 응답 헤더가 다르니 캐시가 섞이지 않게 하라는 표시예요.'
+      - p: '눈여겨볼 곳은 **설정이 없는 서버도 200과 본문을 돌려줬다**는 거예요. 응답은 이미 서버를 떠나 브라우저에 도착했어요. 브라우저가 Allow-Origin이 없는 것을 보고 자바스크립트에 넘기지 않을 뿐이에요. CORS를 설정한 서버의 응답에는 `Vary: Origin`도 붙어 있어요. 출처마다 응답 헤더가 다르니 캐시가 섞이지 않게 하라는 표시예요. 출력의 `access-control-allow-credentials`는 질문 4에서 봐요. `vary`의 나머지 두 값은 질문 3에서 볼 사전 요청의 헤더 이름이에요.'
       - h3: CORS 에러가 나도 요청은 처리됐을 수 있어요
       - p: '처음 예측한 요청이에요. evil.com의 페이지가 폼 형식으로 주문 POST를 보냈어요. 이런 요청은 질문 3에서 볼 사전 요청 없이 바로 가요. 예전부터 폼으로 보낼 수 있던 요청이라서예요.'
       - ci:
@@ -218,7 +224,7 @@ questions:
           source: CorsTest.simplePostIsProcessed
           code: simplePost
       - p: '**만들어졌다**가 정답이에요. {{predict-result}} CORS 설정이 없는 서버는 요청을 처리해 주문을 만들었어요. 브라우저는 응답을 evil.com에 넘기지 않았지만, 주문은 이미 생겼어요.'
-      - p: '스프링은 한 가지를 더 해요. CORS를 설정한 경로에서는 **허락하지 않은 Origin이 붙은 요청을 403으로 거절**해요(둘째 결과). 그래도 이것을 다른 사이트가 보내는 요청을 막는 장치로 믿으면 안 돼요. Origin 헤더가 없는 요청이나 설정하지 않은 경로는 그대로 처리되기 때문이에요. 다른 사이트가 사용자의 브라우저로 상태를 바꾸는 요청을 보내게 하는 공격을 **CSRF**라고 하고, 웹 보안 기초 레슨에서 제대로 막아요.'
+      - p: '스프링은 한 가지를 더 해요. CORS를 설정한 경로에서는 **허락하지 않은 Origin이 붙은 요청을 403으로 거절**해요(둘째 결과). 둘째 결과의 주문 수 1은 첫 서버에서 만들어진 1건이에요. 테스트가 두 서버의 주문을 한곳에서 세서, 둘째 서버는 한 건도 만들지 않았다는 뜻이에요. 그래도 이것을 다른 사이트가 보내는 요청을 막는 장치로 믿으면 안 돼요. Origin 헤더가 없는 요청이나 설정하지 않은 경로는 그대로 처리되기 때문이에요. 다른 사이트가 사용자의 브라우저로 상태를 바꾸는 요청을 보내게 하는 공격을 **CSRF**라고 하고, 웹 보안 기초 레슨에서 제대로 막아요.'
       - quiz:
           q: 'CORS 설정이 하나도 없는 서버가 회원 탈퇴를 `POST /withdraw`(폼 형식)로 받아요. 악성 사이트가 로그인한 사용자의 브라우저로 이 주소에 폼을 보내면 어떻게 될까요?'
           options:
@@ -255,7 +261,7 @@ questions:
             text: '폼 형식의 Content-Type이에요. 그래서 단순 요청이고, 사전 요청 없이 바로 가요.'
       - p: '그 밖의 요청, 예를 들어 이런 요청은 달라요.'
       - code: fetchPut
-      - p: 'PUT이고 Content-Type이 JSON이에요. CORS를 모르는 옛 서버라면 다른 출처에서 이런 요청이 오리라고 생각하지 못했을 거예요. 그래서 브라우저는 본 요청을 보내기 전에 **"이렇게 보내도 되나요"**를 먼저 물어요. 이것이 **사전 요청**(preflight)이에요. JSON API는 Content-Type 때문에 대부분 사전 요청이 가요. `Authorization` 헤더를 붙여도 그래요.'
+      - p: 'PUT이고 Content-Type이 JSON이에요. CORS를 모르는 옛 서버라면 다른 출처에서 이런 요청이 오리라고 생각하지 못했을 거예요. 그래서 브라우저는 본 요청을 보내기 전에 **"이렇게 보내도 되나요"**를 먼저 물어요. 이것이 **사전 요청**(preflight)이에요. CORS를 모르는 서버는 허락한다는 헤더로 답하지 못하니, 브라우저는 본 요청을 보내지 않아요. JSON API는 Content-Type 때문에 대부분 사전 요청이 가요. `Authorization` 헤더를 붙여도 그래요.'
       - code: preflight
         notes:
           - mark: PUT
@@ -264,6 +270,7 @@ questions:
           - mark: content-type
             as: code
             text: 본 요청에 붙일 헤더 가운데 단순하지 않은 것이에요.
+      - p: '사전 요청에는 쿠키나 `Authorization` 같은 인증 정보가 실리지 않아요.'
       - p: 한 단계씩 넘겨 보세요. 시나리오를 바꿔 허락하지 않는 서버도 보세요.
       - widget:
           kind: timeline
@@ -284,6 +291,7 @@ questions:
                     OPTIONS /products/7
                     Origin: https://shop.com
                     [[Access-Control-Request-Method: PUT]]
+                    Access-Control-Request-Headers: content-type
                   note: 브라우저가 알아서 보내요. 페이지의 코드에는 보이지 않아요.
               - event:
                   dir: left
@@ -292,20 +300,23 @@ questions:
                     HTTP/1.1 200
                     Access-Control-Allow-Origin: https://shop.com
                     [[Access-Control-Allow-Methods: GET,POST,PUT,DELETE]]
+                    Access-Control-Allow-Headers: content-type
                     Access-Control-Max-Age: 1800
-                  note: PUT을 허락해요. 브라우저는 이 답을 1800초 동안 기억해요.
+                  note: PUT과 content-type 헤더를 허락해요. 브라우저는 이 답을 1800초 동안 기억해요.
               - event:
                   dir: right
                   title: 본 요청
                   text: |
                     PUT /products/7
                     Content-Type: application/json
+                  note: 사전 요청이 통과해서 이제 본 요청을 보내요.
               - event:
                   dir: left
                   title: 응답
                   text: |
                     HTTP/1.1 200
                     Access-Control-Allow-Origin: https://shop.com
+                  note: 본 요청의 응답에도 Allow-Origin이 붙어 있어요.
                 verdict: 사전 요청이 통과해야 본 요청이 가요. 응답에도 Allow-Origin이 있어야 자바스크립트가 읽어요.
             deny:
               - event:
@@ -315,6 +326,8 @@ questions:
                     OPTIONS /products/7
                     Origin: https://shop.com
                     Access-Control-Request-Method: PUT
+                    Access-Control-Request-Headers: content-type
+                  note: 허락하는 서버에 보낸 것과 같은 사전 요청이에요.
               - event:
                   dir: left
                   title: 거절
@@ -329,7 +342,7 @@ questions:
           label: 세 사전 요청의 응답 보기
           source: CorsTest.preflight
           code: preflight
-      - p: '허락한 출처에는 쓸 수 있는 메서드와 헤더, 기억할 시간이 왔어요. 허락하지 않은 출처에는 403이에요. **CORS 설정이 없는 스프링 서버도 사전 요청에 403**으로 답해요. 어느 쪽이든 브라우저는 본 PUT을 보내지 않아서, 서버의 데이터는 바뀌지 않아요.'
+      - p: '허락한 출처에는 쓸 수 있는 메서드(`Access-Control-Allow-Methods`)와 헤더(`Access-Control-Allow-Headers`), 기억할 시간이 왔어요. 허락하지 않은 출처에는 403이에요. **CORS 설정이 없는 스프링 서버도 사전 요청에 403**으로 답해요. 질문 2에서 이 서버가 GET과 폼 POST를 그대로 처리한 것과 달라요. 사전 요청은 허락을 묻는 요청인데, 허락하는 설정이 없어서 스프링이 거절해요. 어느 쪽이든 브라우저는 본 PUT을 보내지 않아서, 서버의 데이터는 바뀌지 않아요.'
       - p: '사전 요청은 요청마다 왕복 하나를 더해요. 그래서 `Access-Control-Max-Age`로 브라우저가 답을 기억하게 해요. 위 응답의 1800이면 30분 동안 같은 요청에 사전 요청을 다시 보내지 않아요. 브라우저마다 기억할 수 있는 최대 시간이 따로 있어요.'
       - quiz:
           q: '프론트엔드가 `fetch`로 JSON 본문을 담은 `DELETE /products/7`을 다른 출처의 API에 보내요. 서버가 사전 요청에 403으로 답했어요. 본 요청 DELETE는 어떻게 될까요?'
@@ -412,11 +425,11 @@ practice:
           as: code
           text: '패턴에 맞는 출처를 받아 응답에는 그 출처를 그대로 적어요.'
     - h3: 스프링 시큐리티를 쓴다면
-    - p: '스프링 시큐리티는 요청이 컨트롤러에 닿기 전에 필터에서 인증을 확인해요. 사전 요청에는 쿠키도 `Authorization`도 없어서, 시큐리티가 401로 먼저 막으면 브라우저는 CORS 에러를 봐요. 시큐리티에도 같은 CORS 설정을 쓰라고 알려요.'
+    - p: '스프링 시큐리티는 요청이 컨트롤러에 닿기 전에 필터에서 인증을 확인해요. 질문 3에서 본 대로 사전 요청에는 쿠키도 `Authorization`도 없어서, 시큐리티가 401로 먼저 막으면 브라우저는 CORS 에러를 봐요. 시큐리티에도 같은 CORS 설정을 쓰라고 알려요. 아래 코드의 `http`는 시큐리티 설정 메서드가 받는 `HttpSecurity`예요.'
     - code: securityCors
     - muted: '이 설정은 스프링 시큐리티를 프로젝트에 더해야 해서 테스트가 아니라 [스프링 시큐리티 문서의 CORS](link:securityCors)를 근거로 적었어요.'
     - h3: CORS를 아예 피하는 방법
-    - p: '개발할 때는 프론트엔드 개발 서버(Vite, webpack)의 **프록시**로 `/api`를 스프링 서버로 넘기면, 브라우저가 보기에는 같은 출처라 CORS가 필요 없어요. 운영에서도 `shop.com/api`처럼 같은 도메인의 경로로 API를 두면 같아요.'
+    - p: '개발할 때는 프론트엔드 개발 서버(Vite, webpack)의 **프록시**로 `/api`를 스프링 서버로 넘기면, 브라우저가 보기에는 같은 출처라 CORS가 필요 없어요. 브라우저는 3000번 개발 서버에만 요청하고, 개발 서버가 대신 8080번 스프링 서버를 불러요. 서버끼리의 요청이라 CORS 규칙이 없어요. 운영에서도 `shop.com/api`처럼 같은 도메인의 경로로 API를 두면 같아요.'
     - muted: '근거: [스프링 문서의 CORS](link:springCors), [Fetch 명세의 CORS 프로토콜](link:fetch). 응답 헤더는 테스트로 확인했어요.'
 interview:
   question: CORS가 무엇이고 왜 필요한지, 사전 요청과 함께 설명해 주세요

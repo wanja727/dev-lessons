@@ -82,6 +82,13 @@ codes:
     update account
        set balance = [[balance + 50]]
      where owner = 'kim';
+  atomicOrder: |-
+    A: update ... set balance = balance + 50;
+    B: update ... set balance = balance + 30;
+       -- A의 커밋을 기다려요
+    A: commit;
+       -- B가 150에 30을 더해요
+    B: commit;  -- 결과 180
   spring: |-
     @Transactional(isolation =⤶
         Isolation.REPEATABLE_READ)
@@ -101,7 +108,8 @@ codes:
   retry: |-
     for (int i = 1; ; i++) {
       try {
-        return reportService.monthly();
+        accountService.addBalance("kim", 10);
+        return;
       } catch (⤷
           CannotAcquireLockException e) {
         if (i == 3) throw e;
@@ -169,14 +177,14 @@ questions:
                 duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '999', mark: bad}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '100'}]}]
               - log: 'B: rollback'
                 duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '999', mark: bad}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '100'}]}]
-                verdict: 'A는 한 번도 커밋된 적 없는 999로 일했어요.'
+                verdict: 'A는 한 번도 커밋된 적 없는 999로 일했어요. 표준이 허용하는 가상의 모습이에요. PostgreSQL에서는 생기지 않아요.'
             nonrepeat:
               - log: 'A: select 잔액 → 100'
                 duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '100'}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '100'}]}]
-              - log: 'B: update 잔액 = 50, commit'
-                duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '100'}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '50', mark: changed}]}]
-              - log: 'A: select 잔액 → 50'
-                duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '100'}, {k: 둘째 읽기, v: '50', mark: bad}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '50'}]}]
+              - log: 'B: update 잔액 = 70, commit'
+                duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '100'}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '70', mark: changed}]}]
+              - log: 'A: select 잔액 → 70'
+                duo: [{label: A가 본 값, rows: [{k: 첫 읽기, v: '100'}, {k: 둘째 읽기, v: '70', mark: bad}]}, {label: DB에 커밋된 값, rows: [{k: kim 잔액, v: '70'}]}]
                 verdict: '한 트랜잭션 안에서 같은 행의 값이 바뀌어 보였어요.'
             phantom:
               - log: 'A: count(1000원 넘는 쿠폰) → 1'
@@ -199,7 +207,7 @@ questions:
   - id: q2
     title: 격리 수준 네 가지는 각각 무엇을 막나요?
     conclusion:
-      lead: 'SQL 표준은 READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE 순으로 이상 현상을 하나씩 더 막아요.'
+      lead: 'SQL 표준에서 READ UNCOMMITTED는 아무것도 막지 않고, 그 뒤 READ COMMITTED, REPEATABLE READ, SERIALIZABLE이 Dirty Read, Non-Repeatable Read, Phantom Read를 하나씩 더 막아요.'
       sub: '하지만 실제 DB는 표준보다 더 막기도 해요. PostgreSQL은 Dirty Read를 어느 수준에서도 허용하지 않고, REPEATABLE READ에서 Phantom Read까지 막아요.'
     says:
       - '표준의 표: READ UNCOMMITTED는 셋 다 허용, READ COMMITTED는 Dirty만 막음, REPEATABLE READ는 Phantom만 허용, SERIALIZABLE은 셋 다 막음'
@@ -250,7 +258,7 @@ questions:
           answer: 3
           explain: '표준의 REPEATABLE READ는 Dirty Read와 Non-Repeatable Read를 막고 Phantom Read는 허용해요. PostgreSQL은 이것까지 막아요.'
       - next: '그러면 아무것도 지정하지 않았을 때, 우리 코드는 어느 수준에서 돌고 무엇이 보일까요?'
-    recall: 'SQL 표준은 READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE 순으로 Dirty Read, Non-Repeatable Read, Phantom Read를 하나씩 더 막아요. 표준은 최소한이라 실제 DB는 더 막기도 해요. PostgreSQL은 Dirty Read를 어느 수준에서도 허용하지 않고, REPEATABLE READ에서 Phantom Read까지 막아요.'
+    recall: 'SQL 표준에서 READ UNCOMMITTED는 아무것도 막지 않고, 그 뒤 READ COMMITTED, REPEATABLE READ, SERIALIZABLE이 Dirty Read, Non-Repeatable Read, Phantom Read를 하나씩 더 막아요. 표준은 최소한이라 실제 DB는 더 막기도 해요. PostgreSQL은 Dirty Read를 어느 수준에서도 허용하지 않고, REPEATABLE READ에서 Phantom Read까지 막아요.'
   - id: q3
     title: 기본값인 READ COMMITTED에서는 무엇이 보이나요?
     conclusion:
@@ -264,7 +272,7 @@ questions:
       - 'MySQL InnoDB의 기본은 REPEATABLE READ다. 같은 스프링 코드를 다른 DB에서 돌리면 보이는 값이 다를 수 있다(MySQL 문서 근거)'
     asks:
       - '본문의 예시: READ COMMITTED에서 A가 쿠폰 수를 센 뒤 B가 쿠폰을 넣고 커밋했다. A가 같은 트랜잭션에서 다시 세면 (하나 늘어난 수. Phantom Read)'
-      - '옮긴 상황: 월말 보고서가 한 트랜잭션에서 "전체 잔액 합계"를 구한 뒤 "계좌별 잔액 목록"을 읽는다. READ COMMITTED에서 그 사이 이체가 커밋되면 생길 수 있는 일은 (목록의 합이 먼저 구한 합계와 다르다)'
+      - '옮긴 상황: 월말 보고서가 한 트랜잭션에서 "전체 잔액 합계"를 구한 뒤 "계좌별 잔액 목록"을 읽는다. READ COMMITTED에서 그 사이 입금이 커밋되면 생길 수 있는 일은 (목록의 합이 먼저 구한 합계와 다르다)'
     body:
       - p: 'PostgreSQL의 기본 격리 수준은 **READ COMMITTED**예요(예전 테스트 [IsolationLevelTest](link:oldTest)가 `show default_transaction_isolation`으로 확인해요). 처음 예측의 코드를 실제로 돌렸어요.'
       - ci:
@@ -273,7 +281,7 @@ questions:
           source: IsolationLessonTest.readCommittedVsRepeatableRead
           code: predict
       - p: '답은 **50**이에요. {{predict-result}} READ COMMITTED는 **문장을 실행하는 순간까지 커밋된 값**을 봐요. A의 두 번째 SELECT가 시작할 때 B는 이미 커밋했으니 50이 보여요. 같은 트랜잭션 안에서 같은 행의 값이 바뀌었어요. Non-Repeatable Read예요. 질문 2에서 본 것처럼 Phantom Read도 생겨요.'
-      - p: '대부분의 요청은 이것으로 충분해요. 문장 하나 안에서는 일관된 값을 보고, 커밋된 최신 값을 읽어요. 문제는 **한 트랜잭션에서 여러 번 읽고, 그 값들이 서로 맞아야 할 때**예요. 월말 정산이 합계를 먼저 구하고 목록을 나중에 읽는 사이에 이체가 커밋되면, 목록의 합이 합계와 달라져요.'
+      - p: '대부분의 요청은 이것으로 충분해요. 문장 하나 안에서는 일관된 값을 보고, 커밋된 최신 값을 읽어요. 문제는 **한 트랜잭션에서 여러 번 읽고, 그 값들이 서로 맞아야 할 때**예요. 월말 정산이 합계를 먼저 구하고 목록을 나중에 읽는 사이에 입금이 커밋되면, 목록의 합이 합계와 달라져요.'
       - callout: '**MySQL(InnoDB)의 기본은 REPEATABLE READ예요.** 같은 스프링 코드라도 DB를 바꾸면 보이는 값이 달라질 수 있어요([MySQL 문서](link:mysql)).'
       - quiz:
           q: 'READ COMMITTED에서 A가 쿠폰 수를 센 뒤 B가 조건에 맞는 쿠폰을 넣고 커밋했어요. A가 같은 트랜잭션에서 다시 세면?'
@@ -338,7 +346,7 @@ questions:
     title: 갱신 손실은 격리 수준으로 막히나요?
     conclusion:
       lead: 'READ COMMITTED에서 "읽고, 앱에서 계산하고, 쓰기"를 하면 두 수정 가운데 하나가 사라져요. 격리 수준의 기본값은 이것을 막지 않아요.'
-      sub: '`balance = balance + 50`처럼 계산을 UPDATE 안에서 하면 READ COMMITTED에서도 맞아요. 앱에서 계산해야 하면 락(D10)을 써요.'
+      sub: 'PostgreSQL의 REPEATABLE READ로 올리면 나중에 쓰는 쪽이 40001로 실패해서 막히지만, 다시 시도해야 해요. `balance = balance + 50`처럼 계산을 UPDATE 안에서 하면 READ COMMITTED에서도 맞아요. 앱에서 계산해야 하면 락(D10)을 써요.'
     says:
       - '코드 lostUpdate: A와 B가 둘 다 100을 읽고, A는 +50으로 150을, B는 +30으로 130을 쓴다. 결과는 180이 아니라 130이다. A의 수정이 사라졌다. 실제 출력을 보인다'
       - '코드 atomic처럼 계산을 UPDATE 안에서 하면 B의 UPDATE는 A가 잡은 행 락 때문에 A의 커밋을 기다린다. A가 커밋하면 B는 그 행을 다시 읽어 최신 값에 더한다. 결과 180이다. 실제 출력을 보인다'
@@ -362,7 +370,11 @@ questions:
             as: code
             text: 'DB가 행의 지금 값에서 더해요. 앱이 읽은 값을 쓰지 않아요.'
       - p: 'UPDATE는 고친 행을 커밋까지 잠가요. 그래서 B의 UPDATE는 **A가 커밋할 때까지 기다렸다가**, 커밋된 최신 값(150)을 다시 읽어 30을 더해요. 결과는 **180**이에요. 위 결과에서 B가 기다린 시간이 보여요. 이렇게 읽기와 계산과 쓰기를 한 문장으로 하는 것을 **원자적 UPDATE**라고 해요.'
-      - p: '같은 원자적 UPDATE도 REPEATABLE READ에서는 A가 커밋한 뒤 B가 40001로 실패해요(질문 4와 같은 이유). 다시 시도해야 해요.'
+      - p: '문장 순서로 보면 이래요.'
+      - code: atomicOrder
+      - p: '첫째 방법에서는 이 잠금이 도움이 되지 않아요. B가 쓸 값 130을 앱이 이미 100으로 계산해 뒀기 때문이에요. 기다렸다가 써도 130을 써요.'
+      - p: '그러면 격리 수준을 올리면 갱신 손실이 막힐까요? PostgreSQL에서는 막혀요. 첫째 방법을 A와 B 둘 다 REPEATABLE READ로 열어 돌리면, A가 커밋한 뒤 B의 UPDATE가 40001로 실패하고 잔액은 **150**으로 남아요(예전 테스트 [IsolationLevelTest](link:oldTest)가 확인해요). A의 +50은 지켜지지만, 대가로 B는 트랜잭션을 처음부터 다시 시도해야 해요.'
+      - p: '같은 원자적 UPDATE도 REPEATABLE READ에서는 A가 커밋한 뒤 B가 40001로 실패해요. B의 스냅샷 뒤에 A가 그 행을 고치고 커밋했기 때문이에요. 다시 시도해야 해요.'
       - p: '계산을 앱에서 해야 하는 경우도 있어요. 할인 규칙을 적용하거나, 외부 결제 결과로 상태를 바꿀 때예요. 그때는 한 문장으로 바꿀 수 없어서 락을 써요. [낙관적 락과 비관적 락](lesson:locking)에서 다뤄요.'
       - quiz:
           q: '조회수를 `select views` → 자바에서 +1 → `update ... set views = ?`로 올려요. READ COMMITTED에서 동시에 요청 10개가 오면?'
@@ -372,7 +384,7 @@ questions:
             - '오류가 난다'
           answer: 2
           explain: '같은 값을 읽은 요청들이 같은 값을 써서 서로의 +1을 덮어써요. 갱신 손실이에요. `set views = views + 1`로 고쳐요.'
-    recall: 'READ COMMITTED에서 "읽고, 앱에서 계산하고, 쓰기"를 하면 두 수정 가운데 하나가 사라지는 갱신 손실이 생기고, 기본 격리 수준은 이것을 막지 않아요. balance = balance + 50처럼 계산을 UPDATE 안에서 하면 행 락 때문에 뒤 트랜잭션이 기다렸다가 최신 값에 더해서 맞아요. 앱에서 계산해야 하면 락을 써요.'
+    recall: 'READ COMMITTED에서 "읽고, 앱에서 계산하고, 쓰기"를 하면 두 수정 가운데 하나가 사라지는 갱신 손실이 생기고, 기본 격리 수준은 이것을 막지 않아요. PostgreSQL의 REPEATABLE READ로 올리면 나중에 쓰는 쪽이 40001로 실패해서 막히지만, 다시 시도해야 해요. balance = balance + 50처럼 계산을 UPDATE 안에서 하면 행 락 때문에 뒤 트랜잭션이 기다렸다가 최신 값에 더해서 맞아요. 앱에서 계산해야 하면 락을 써요.'
 practice:
   says:
     - '스프링에서는 코드 spring처럼 `@Transactional(isolation = Isolation.REPEATABLE_READ)`로 트랜잭션마다 격리 수준을 정한다. 기본값 `Isolation.DEFAULT`는 DB의 기본값을 쓴다. 테스트로 그 트랜잭션 안에서 `show transaction_isolation`을 읽어 보인다'
@@ -395,7 +407,7 @@ practice:
     - p: '트랜잭션 안에서만 REPEATABLE READ이고, 끝나면 연결이 원래대로 돌아가요. 커넥션 풀의 연결을 빌려 바꿨다가 돌려줄 때 되돌리는 거예요([DB 커넥션과 커넥션 풀](lesson:connection-pool)).'
     - p: '보고서처럼 읽기만 하는 트랜잭션에는 `readOnly = true`를 함께 쓰면 PostgreSQL에 읽기 전용 트랜잭션으로 열려, 실수로 쓰는 문장을 막아요.'
     - h3: '흔한 실수: 격리 수준만 올리고 다시 시도는 없음'
-    - p: '격리 수준을 REPEATABLE READ로 올리고 끝내면, 동시에 같은 행을 고치는 요청이 있을 때 사용자가 오류 화면을 봐요. 스프링은 40001을 `CannotAcquireLockException`으로 바꿔 던져요. 트랜잭션 **바깥**에서 잡아 처음부터 다시 실행해요. 트랜잭션 안에서 잡으면 이미 실패한 트랜잭션이라 소용이 없어요.'
+    - p: '격리 수준을 REPEATABLE READ로 올리고 끝내면, 동시에 같은 행을 고치는 요청이 있을 때 사용자가 오류 화면을 봐요. 스프링은 40001을 `CannotAcquireLockException`으로 바꿔 던져요. 트랜잭션 **바깥**에서 잡아 처음부터 다시 실행해요. 트랜잭션 안에서 잡으면 이미 실패한 트랜잭션이라 소용이 없어요. 위의 보고서는 읽기만 해서 40001이 나지 않아요. 아래는 REPEATABLE READ로 잔액을 고치는 메서드 `addBalance`를 다시 시도하는 코드예요.'
     - code: retry
       notes:
         - mark: CannotAcquireLockException

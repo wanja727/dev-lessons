@@ -37,10 +37,10 @@ coreQuestions:
       - "타입 인자를 지우는 것을 {타입 소거|type erasure|소거|타입 이레이저|이레이저}라고 해요"
       - "실행 중에 `List<String>`과 `List<Long>`은 {구별|구분|분간}되지 않아요"
   - key: q3
-    text: "List<Integer>는 왜 List<Number>에 넣을 수 없나요?"
-    answer: "넣을 수 있다면 `List<Number>` 변수로 그 리스트에 `Double`을 넣을 수 있게 되어 `List<Integer>`가 깨지기 때문입니다. 그래서 `Integer`가 `Number`의 자식이어도 컴파일러가 대입을 막습니다."
+    text: "List<Integer>는 왜 List<Number>에 대입할 수 없나요?"
+    answer: "대입할 수 있다면 `List<Number>` 변수로 그 리스트에 `Double`을 넣을 수 있게 되어 `List<Integer>`가 깨지기 때문입니다. 그래서 `Integer`가 `Number`의 자식이어도 컴파일러가 대입을 막습니다."
     points:
-      - "넣을 수 있다면 `List<Number>` 변수로 그 리스트에 `Integer`가 아닌 것(예: `Double`)을 넣을 수 있게 되기 때문이에요 (`List<Integer>`가 깨져요)"
+      - "대입할 수 있다면 `List<Number>` 변수로 그 리스트에 `Integer`가 아닌 것(예: `Double`)을 넣을 수 있게 되기 때문이에요 (`List<Integer>`가 깨져요)"
     blanks:
       - "대입되면 `List<Number>` 변수로 {`Double`|Double|더블|실수|Long|롱|Float|플로트|다른 숫자|다른 타입|다른 수}도 넣을 수 있어요 (그 리스트에 넣게 되어 `List<Integer>`가 깨져요)"
       - "`Integer`가 `Number`의 자식이어도 {컴파일러|javac|컴파일|자바 컴파일러}가 대입을 막아요"
@@ -246,7 +246,7 @@ questions:
     type: multiple_choice
     status: reviewed
     difficulty: 2
-    body: 'void addDefaults(List<? super Long> ids) { ids.add(0L); }에 List<Number>와 List<Integer>를 각각 넘기면 어떻게 될까요?'
+    body: 'Long도 Number의 자식이에요. void addDefaults(List<? super Long> ids) { ids.add(0L); }에 List<Number>와 List<Integer>를 각각 넘기면 어떻게 될까요?'
     choices:
       - 둘 다 된다
       - List<Number>는 되고 List<Integer>는 컴파일 오류
@@ -254,7 +254,7 @@ questions:
       - 둘 다 컴파일 오류
     answer: "2"
     explanation: |-
-      **List<Number>만 돼요.** ? super Long은 Long의 부모 타입의 리스트이고, Integer는 Long의 부모가 아니에요.
+      **List<Number>는 되고 List<Integer>는 컴파일 오류예요.** ? super Long은 Long의 부모 타입의 리스트예요. Number는 Long의 부모지만 Integer는 Long의 부모가 아니에요.
 
       - Long의 부모 타입 리스트에는 Long을 넣는 것이 언제나 안전해요
       - 넣기만 하는 매개변수에 super를 써요
