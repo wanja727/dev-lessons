@@ -167,7 +167,7 @@ questions:
       **받지 않아요.** 이 레슨의 테스트에서 커밋 뒤 리스너의 예외는 join을 부른 쪽으로 오지 않았어요. 공식 문서 기준으로 로그에만 남아요. 그래서 실패를 아무도 모를 수 있어요.
 
       - 리스너 안에서 실패를 잡아 기록하고 다시 보낼 작업을 둬요
-    source: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
   - key: sev-coupon-new
     concept: core
     coreQuestion: q3
@@ -187,7 +187,7 @@ questions:
       - 메서드에 @Transactional(기본 REQUIRED)만 붙여도 같아요. 커밋이 끝난 트랜잭션에 합류해요
 
       - @EventListener로 바꾸면 쿠폰 실패가 가입까지 롤백시켜요
-    source: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
   # ── 전체 ──
   - key: sev-interview
     concept: core

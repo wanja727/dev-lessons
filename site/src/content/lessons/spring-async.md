@@ -10,7 +10,7 @@ verifiedBy:
   - verification/src/test/java/lab/devlessons/springasync/SpringAsyncTest.java
 sources:
   - https://docs.spring.io/spring-framework/reference/integration/scheduling.html
-  - https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+  - https://docs.spring.io/spring-boot/3.5/reference/features/task-execution-and-scheduling.html
 updated: 2026-11-26
 ---
 

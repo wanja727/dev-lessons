@@ -11,7 +11,7 @@ verifiedBy:
 sources:
   - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
   - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
-  - https://docs.spring.io/spring-boot/reference/io/validation.html
+  - https://docs.spring.io/spring-boot/3.5/reference/io/validation.html
   - https://www.rfc-editor.org/rfc/rfc9457
 updated: 2026-11-25
 ---

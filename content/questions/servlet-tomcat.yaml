@@ -111,7 +111,7 @@ questions:
 
       - 스레드 이름은 http-nio-포트-exec-번호 꼴이에요
       - 스레드는 요청마다 만들지 않고 풀에서 빌려 쓰고 돌려줘요
-    source: https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+    source: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
   - key: st-threadlocal
     concept: core
     coreQuestion: q2
@@ -149,7 +149,7 @@ questions:
       **약 2초예요.** 스레드 두 개가 앞의 두 요청을 1초 동안 처리하고, 나머지 두 요청은 기다렸다가 풀린 스레드에서 다음 1초 동안 처리돼요.
 
       - 기다리는 요청은 에러가 나지 않아요. 연결은 이미 받아 둔 상태예요
-    source: https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+    source: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
   - key: st-slow-api
     concept: core
     coreQuestion: q3
@@ -168,7 +168,7 @@ questions:
 
       - 기다리기만 해도 스레드는 쓰이고 있는 거예요
       - 그 뒤로 들어온 요청은 빨리 끝날 일이어도 줄을 서요
-    source: https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+    source: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
   - key: st-read-timeout
     concept: core
     coreQuestion: q3

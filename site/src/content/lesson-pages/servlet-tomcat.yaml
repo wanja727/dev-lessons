@@ -13,7 +13,7 @@ assume: '자바 21, 스프링 부트 3.5(내장 톰캣 10.1). HTTP 요청이 메
 example: '주문 조회 API `GET /orders/{id}` 하나를 띄운 스프링 부트 앱. 요청마다 처리하는 스레드의 이름을 응답에 담아 보고, 톰캣의 스레드 수를 2로 줄여 느린 요청 세 개를 함께 보내 봐요.'
 intro:
   - '스프링 부트 앱 안에서 요청을 받아 내 코드까지 넘겨 주는 톰캣과, 톰캣이 부르는 자바 객체인 서블릿을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '외부 결제 API가 느려진 날, 결제와 상관없는 상품 조회까지 응답이 멈춰요. 서버의 CPU는 한가한데 요청이 줄을 서 있어요. 요청을 처리하는 스레드가 모두 결제 API의 응답을 기다리느라 묶여 있어서예요.'
+  - '외부 결제 API가 느려진 날, 결제와 상관없는 상품 조회까지 느려져요. 상품 조회는 결제 API를 부르지도 않고, 서버의 CPU는 한가한데도요.'
   - '스프링 부트 앱은 안에 톰캣이라는 서블릿 컨테이너를 품고 있어요. 네트워크 연결을 받고, HTTP를 읽고, 요청마다 스레드를 하나 내주는 일은 톰캣이 하고, 스프링은 그 위에서 컨트롤러를 불러요. 컨트롤러 코드가 어느 스레드에서 도는지 알면 세 가지가 이해돼요. 스레드 수를 왜 설정하는지, 느린 호출에 왜 기다리는 시간의 한도(타임아웃)를 두는지, 트랜잭션과 로그인 정보가 어떻게 요청을 따라다니는지예요.'
   - '이 레슨에서는 작은 앱을 띄워 요청마다 스레드 이름을 찍어 보고, 톰캣의 스레드 수를 줄였을 때 세 번째 요청이 기다리는 시간을 재요.'
 covers:
@@ -44,10 +44,10 @@ covers:
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/servlettomcat/ServletTomcatTest.java
   servletSpec: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0
-  bootProps: https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+  bootProps: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
   dispatcher: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html
-  virtual: https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.virtual-threads
-  securityContext: https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+  virtual: https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.virtual-threads
+  securityContext: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/architecture.html
   restClients: https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
   tomcatHttp: https://tomcat.apache.org/tomcat-10.1-doc/config/http.html
 codes:
@@ -368,7 +368,7 @@ questions:
 practice:
   title: 스프링 부트에서는 이렇게 다뤄요
   says:
-    - '스레드와 연결 설정은 `application.yml`의 `server.tomcat` 아래에 둔다(코드 yml). 각 칸이 무엇인지 한 줄씩: `threads.max`(요청 처리 스레드 최대 수), `threads.min-spare`(늘 살려 두는 수), `max-connections`(받아 두는 연결 수), `accept-count`(그것도 넘칠 때 운영체제 대기열), `connection-timeout`(연결 뒤 요청을 기다리는 시간). 근거는 스프링 부트 공식 문서의 서버 설정 목록이다. `connection-timeout`의 기본값은 그 목록에 비어 있다. 톰캣 문서 기준 톰캣의 기본값은 60초이고, 배포판의 `server.xml`이 20초로 정한다. 내장 톰캣이 실제로 쓰는 값은 두 문서에 없어 적지 않고, 직접 적어 두라고 한다'
+    - '스레드와 연결 설정은 `application.yml`의 `server.tomcat` 아래에 둔다(코드 yml). 각 칸이 무엇인지 한 줄씩: `threads.max`(요청 처리 스레드 최대 수), `threads.min-spare`(늘 살려 두는 수), `max-connections`(받아 두는 연결 수), `accept-count`(그것도 넘칠 때 운영체제 대기열), `connection-timeout`(연결 뒤 요청을 기다리는 시간). 근거는 스프링 부트 공식 문서의 서버 설정 목록이다. `connection-timeout`의 기본값은 그 목록에 비어 있다. 톰캣 문서 기준 톰캣의 기본값은 60초이고, 배포판의 `server.xml`이 20초로 정한다. 내장 톰캣이 실제로 쓰는 값은 두 문서에 없어서, 앱을 띄워 커넥터에서 읽은 값(적지 않으면 60000ms, `20s`로 적으면 20000ms)을 보인다. 값이 중요하면 직접 적어 두라고 한다'
     - '흔한 실수: 외부 API를 타임아웃 없이 부른다. 자바의 `HttpClient`와 스프링의 `RestClient`는 따로 정하지 않으면 응답을 오래(읽기는 끝없이) 기다린다. 상대가 느려지면 톰캣 스레드가 모두 묶인다. 고친 코드: `RestClient`에 연결 타임아웃과 읽기 타임아웃을 준다. 느린 서버를 흉내 내 타임아웃이 난 시간을 테스트로 남긴다'
     - '스레드를 늘리면 해결될까. 스레드는 늘어날수록 메모리를 쓰고 DB 커넥션을 놓고 다툰다. 크기를 정하는 법은 심화 레슨(스레드 풀과 커넥션 풀 크기)이 맡는다고 적는다'
     - '스프링 부트 3.2부터 `spring.threads.virtual.enabled=true`로 톰캣이 요청마다 가상 스레드를 쓰게 할 수 있다고 한 줄 적고 C12로 넘긴다. 공식 문서 근거'
@@ -382,10 +382,15 @@ practice:
           - ['`threads.min-spare`', '요청이 없어도 늘 살려 두는 최소 스레드 수', '10']
           - ['`max-connections`', '톰캣이 한 번에 받아 두는 연결의 최대 수', '8192']
           - ['`accept-count`', '`max-connections`를 넘는 연결을 운영체제가 줄 세우는 수', '100']
-          - ['`connection-timeout`', '클라이언트가 연결을 맺은 뒤 요청을 보내 오기를 톰캣이 기다리는 시간', '목록에 없음(아래)']
+          - ['`connection-timeout`', '클라이언트가 연결을 맺은 뒤 요청을 보내 오기를 톰캣이 기다리는 시간', '목록에 없음. 실제로는 60초(아래)']
     - muted: '근거: [스프링 부트의 설정 목록](link:bootProps). 값은 스프링 부트 3.5의 문서에서 옮겼어요.'
     - p: '`connection-timeout`은 톰캣이 클라이언트를 기다리는 시간이에요. 바로 아래에서 볼, 내 앱이 외부 API의 응답을 기다리는 타임아웃과는 다른 설정이에요.'
-    - p: '이 설정의 기본값은 스프링 부트 설정 목록에 비어 있어요. 톰캣 공식 문서 기준으로 톰캣 자체의 기본값은 60초예요. 다만 톰캣을 따로 설치할 때 함께 오는 설정 파일(`server.xml`)은 이 값을 20초로 정해 둬요. 스프링 부트의 내장 톰캣이 어느 값을 쓰는지는 두 문서에 적혀 있지 않아요. 값이 중요하면 위 코드처럼 직접 적어 두세요. 근거: [톰캣 커넥터 문서](link:tomcatHttp).'
+    - p: '이 설정의 기본값은 스프링 부트 설정 목록에 비어 있어요. 톰캣 공식 문서 기준으로 톰캣 자체의 기본값은 60초이고, 톰캣을 따로 설치할 때 함께 오는 설정 파일(`server.xml`)은 이 값을 20초로 정해 둬요([톰캣 커넥터 문서](link:tomcatHttp)). 스프링 부트의 내장 톰캣이 어느 쪽을 쓰는지는 두 문서에 적혀 있지 않아요. 그래서 스프링 부트 3.5로 앱을 띄워 톰캣의 커넥터(연결을 받는 부분)에서 값을 직접 읽었어요.'
+    - ci:
+        key: connection-timeout
+        label: 실제 값 보기
+        source: ServletTomcatTest.defaultConnectionTimeout
+    - p: '적지 않으면 톰캣 자체의 기본값인 60초(60000ms)를 써요. 적으면 적은 값을 따라요. 따로 설치한 톰캣에 익숙하면 20초로 알기 쉬우니, 값이 중요하면 위 코드처럼 직접 적어 두세요.'
     - h3: '흔한 실수: 외부 API를 타임아웃 없이 부름'
     - code: noTimeout
     - p: '`RestClient.create`로 만든 이 클라이언트에는 내가 정한 타임아웃이 없어요. 얼마나 기다릴지는 안에서 쓰는 HTTP 라이브러리의 기본값에 맡겨지고, 응답이 올 때까지 계속 기다리게 될 수도 있어요. 결제 서버가 멈추면 이 코드를 부른 톰캣 스레드도 함께 멈춰요. 질문 3에서 본 대로 결국 모든 요청이 줄을 서요.'
@@ -439,12 +444,15 @@ claims:
   - claim: '읽기 타임아웃 1초를 준 `RestClient`는 3초 걸리는 서버를 부를 때 약 1초에 예외를 던진다'
     how: '같은 앱에 느린 엔드포인트를 두고 부른다'
     test: ServletTomcatTest.readTimeoutReleasesThread
+  - claim: '`server.tomcat.connection-timeout`을 적지 않으면 스프링 부트 3.5의 내장 톰캣 커넥터는 `connectionTimeout` 60000ms를 쓴다. `20s`로 적으면 20000ms다'
+    how: '`server.tomcat.*`을 적용하는 자동 설정까지 켠 작은 앱을 띄우고 `TomcatWebServer`의 커넥터에서 `connectionTimeout`을 읽는다'
+    test: ServletTomcatTest.defaultConnectionTimeout
 sources:
   - '서블릿의 생명주기(init, service, destroy)와 하나의 인스턴스를 여러 스레드가 쓴다는 것: Jakarta Servlet 6.0 명세 2장 https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0'
-  - '`server.tomcat.*` 설정과 기본값: 스프링 부트 공통 설정 목록 https://docs.spring.io/spring-boot/appendix/application-properties/index.html'
+  - '`server.tomcat.*` 설정과 기본값: 스프링 부트 공통 설정 목록 https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html'
   - '`DispatcherServlet`이 앞단 서블릿이라는 것: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html'
-  - '가상 스레드 설정: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.virtual-threads'
-  - '`ThreadLocal`에 둔 로그인 정보는 요청이 끝난 뒤 지워야 안전하고 스프링 시큐리티가 항상 지운다는 것, 인자로 넘기지 않아도 같은 스레드에서 꺼낼 수 있다는 것: 스프링 시큐리티 문서 https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html'
+  - '가상 스레드 설정: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.virtual-threads'
+  - '`ThreadLocal`에 둔 로그인 정보는 요청이 끝난 뒤 지워야 안전하고 스프링 시큐리티가 항상 지운다는 것, 인자로 넘기지 않아도 같은 스레드에서 꺼낼 수 있다는 것: 스프링 시큐리티 문서 https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/architecture.html'
   - '`RestClient`가 HTTP 라이브러리를 요청 팩토리로 끼워 쓴다는 것: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/integration/rest-clients.html'
   - '`@Async` 메서드가 다른 스레드(TaskExecutor)에서 돈다는 것: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/integration/scheduling.html'
   - '톰캣이 요청 처리 스레드를 `maxThreads`까지 먼저 늘리고 그다음에 연결을 받아 둔 채 기다리게 한다는 것(Introduction), acceptor 스레드가 새 연결을 받는다는 것(`acceptorThreadPriority`), `acceptCount`의 대기열이 차면 거절되거나 시간이 다 된다는 것, `connectionTimeout`의 기본값 60초와 배포판 `server.xml`의 20초: 톰캣 10.1 HTTP 커넥터 문서 https://tomcat.apache.org/tomcat-10.1-doc/config/http.html'

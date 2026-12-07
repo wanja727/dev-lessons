@@ -54,7 +54,7 @@ links:
   qualifiers: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html
   autowired: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
   scanning: https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
-  structuring: https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html
+  structuring: https://docs.spring.io/spring-boot/3.5/reference/using/structuring-your-code.html
   boot26: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.6-Release-Notes
 codes:
   predict: |-
@@ -381,7 +381,7 @@ questions:
                 - {label: 앱, rows: [{k: 시작, v: 성공, mark: changed}]}
                 - {label: 들어간 것, rows: [{k: all, v: 'SmsNoticeSender, MailNoticeSender', mark: changed}]}
               verdict: '하나를 고르지 않고 후보를 모두 받아요. 알림을 문자와 메일로 모두 보낼 때 써요.'
-      - p: '네 경우를 실제로 띄운 결과예요. 검증 코드에서는 `@Primary`를 붙인 문자 발송기를 `PrimarySmsSender`라는 이름으로 따로 뒀어요. `SmsNoticeSender`를 물려받은 클래스라서, 출력의 `PrimarySmsSender`는 위에서 고른 "문자 쪽"이에요.'
+      - p: '네 경우를 실제로 띄운 결과예요.'
       - ci:
           key: choose
           label: 실제 결과 보기
@@ -538,5 +538,5 @@ sources:
   - 'IoC 컨테이너와 빈, 의존성 주입: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/core/beans/introduction.html'
   - '생성자 주입을 권하는 이유: https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html'
   - '`@Primary`와 `@Qualifier`: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html'
-  - '`@SpringBootApplication`의 스캔 범위와 코드 위치: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html'
+  - '`@SpringBootApplication`의 스캔 범위와 코드 위치: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/using/structuring-your-code.html'
   - '순환 참조를 기본으로 막는 것: 스프링 부트 2.6 릴리스 노트 https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.6-Release-Notes'

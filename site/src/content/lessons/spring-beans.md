@@ -12,7 +12,7 @@ sources:
   - https://docs.spring.io/spring-framework/reference/core/beans/introduction.html
   - https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
   - https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html
-  - https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html
+  - https://docs.spring.io/spring-boot/3.5/reference/using/structuring-your-code.html
 updated: 2026-11-25
 ---
 

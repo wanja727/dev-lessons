@@ -64,7 +64,7 @@ questions:
     answer: "2"
     explanation: |-
       **writer 3번, 커밋 3번이에요.** 청크 크기만큼 읽고 처리해 모은 뒤 한 번에 쓰고 커밋해요. 청크 하나가 트랜잭션 하나예요.
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html
   - key: batch-last-chunk
     concept: core
     coreQuestion: q1
@@ -80,7 +80,7 @@ questions:
     answer: "2"
     explanation: |-
       **11번이고 마지막은 50건이에요.** 100건씩 10번, 남은 50건으로 한 번 더 써요. 커밋도 11번이에요.
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html
   # ── 질문 2 ──
   - key: batch-fail-rows
     concept: core
@@ -97,7 +97,7 @@ questions:
     answer: "2"
     explanation: |-
       **10개예요.** 1~10 청크는 이미 커밋됐고, 17번이 든 11~20 청크는 통째로 롤백돼요.
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html
   - key: batch-restart-from
     concept: core
     coreQuestion: q2
@@ -113,7 +113,7 @@ questions:
     answer: "2"
     explanation: |-
       **3,201번째예요.** 마지막으로 커밋한 청크는 3,101~3,200이고, 리더가 그때 남긴 읽은 개수(3,200)가 메타데이터에 있어요. 같은 파라미터면 같은 JobInstance를 이어 가며 그 다음부터 읽어요.
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/restart.html
   - key: batch-new-params
     concept: core
     coreQuestion: q2
@@ -131,7 +131,7 @@ questions:
       **처음부터 다시 읽어요.** 파라미터가 다르면 새 JobInstance예요. 앞서 커밋된 행이 다시 들어가 중복이 생기거나 기본 키에 걸려요.
 
       - 이어 가려면 원인을 고치고 같은 파라미터로 다시 실행해요
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/restart.html
   # ── 질문 3 ──
   - key: batch-skip
     concept: core
@@ -158,7 +158,7 @@ questions:
     answer: "1"
     explanation: |-
       **22건이 저장되고 Job은 성공해요.** 3건은 skipLimit 5 안이라 건너뛰고 나머지를 저장해요. 건너뛴 수는 메타데이터에 남아요.
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/configuring-skip.html
   - key: batch-completed
     concept: core
     coreQuestion: q3
@@ -176,7 +176,7 @@ questions:
       **실행되지 않아요.** 같은 Job, 같은 파라미터의 JobInstance가 이미 완료됐으면 다시 실행할 수 없어요. 이중 정산을 막아 줘요.
 
       - 그래서 매일 도는 Job은 날짜를 파라미터로 넣어 날마다 새 Instance를 만들어요
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/restart.html
   # ── 전체 ──
   - key: batch-interview
     concept: core
@@ -197,4 +197,4 @@ questions:
       - 실패하면 실패한 청크만 롤백된다고 말했다
       - 메타데이터(JobRepository)로 같은 파라미터의 재시작이 이어 간다고 말했다
       - skip이나 완료된 JobInstance의 재실행 제한을 말했다
-    source: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
+    source: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html

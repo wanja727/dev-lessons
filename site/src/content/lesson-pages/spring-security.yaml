@@ -49,18 +49,18 @@ covers:
     where: '다루지 않음: 웹 보안 기초(N10)'
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/springsecurity/SpringSecurityLessonTest.java
-  architecture: https://docs.spring.io/spring-security/reference/servlet/architecture.html
-  authorize: https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
-  authArch: https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
-  persistence: https://docs.spring.io/spring-security/reference/servlet/authentication/persistence.html
-  csrf: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
-  password: https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html
-  jwt: https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html
-  testing: https://docs.spring.io/spring-security/reference/servlet/test/method.html
+  architecture: https://docs.spring.io/spring-security/reference/6.5/servlet/architecture.html
+  authorize: https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html
+  authArch: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/architecture.html
+  persistence: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/persistence.html
+  csrf: https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html
+  password: https://docs.spring.io/spring-security/reference/6.5/features/authentication/password-storage.html
+  jwt: https://docs.spring.io/spring-security/reference/6.5/servlet/oauth2/resource-server/jwt.html
+  testing: https://docs.spring.io/spring-security/reference/6.5/servlet/test/method.html
   rfc: https://www.rfc-editor.org/rfc/rfc9110
-  anonymous: https://docs.spring.io/spring-security/reference/servlet/authentication/anonymous.html
-  basic: https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html
-  dao: https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/dao-authentication-provider.html
+  anonymous: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/anonymous.html
+  basic: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/passwords/basic.html
+  dao: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/passwords/dao-authentication-provider.html
 codes:
   predict: |-
     @Bean
@@ -545,10 +545,10 @@ claims:
     how: '`PasswordEncoderFactories.createDelegatingPasswordEncoder()`'
     test: SpringSecurityLessonTest.passwordEncoder
 sources:
-  - '스프링 시큐리티의 서블릿 구조(필터 체인): https://docs.spring.io/spring-security/reference/servlet/architecture.html'
-  - '인가 규칙 `authorizeHttpRequests`: https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html'
-  - '`SecurityContextHolder`와 인증 저장: https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html , https://docs.spring.io/spring-security/reference/servlet/authentication/persistence.html'
-  - 'CSRF: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html'
-  - '비밀번호 저장: https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html'
-  - 'JWT 리소스 서버: https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html'
+  - '스프링 시큐리티의 서블릿 구조(필터 체인): https://docs.spring.io/spring-security/reference/6.5/servlet/architecture.html'
+  - '인가 규칙 `authorizeHttpRequests`: https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html'
+  - '`SecurityContextHolder`와 인증 저장: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/architecture.html , https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/persistence.html'
+  - 'CSRF: https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html'
+  - '비밀번호 저장: https://docs.spring.io/spring-security/reference/6.5/features/authentication/password-storage.html'
+  - 'JWT 리소스 서버: https://docs.spring.io/spring-security/reference/6.5/servlet/oauth2/resource-server/jwt.html'
   - '401과 403의 뜻: RFC 9110 15.5.2, 15.5.4 https://www.rfc-editor.org/rfc/rfc9110'

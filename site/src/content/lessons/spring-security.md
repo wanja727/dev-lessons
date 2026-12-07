@@ -9,9 +9,9 @@ page: spring-security
 verifiedBy:
   - verification/src/test/java/lab/devlessons/springsecurity/SpringSecurityLessonTest.java
 sources:
-  - https://docs.spring.io/spring-security/reference/servlet/architecture.html
-  - https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
-  - https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
+  - https://docs.spring.io/spring-security/reference/6.5/servlet/architecture.html
+  - https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html
+  - https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html
 updated: 2026-11-25
 ---
 

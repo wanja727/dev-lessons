@@ -9,9 +9,9 @@ page: spring-boot-auto-config
 verifiedBy:
   - verification/src/test/java/lab/devlessons/autoconfig/AutoConfigTest.java
 sources:
-  - https://docs.spring.io/spring-boot/reference/using/auto-configuration.html
-  - https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
-  - https://docs.spring.io/spring-boot/how-to/spring-mvc.html
+  - https://docs.spring.io/spring-boot/3.5/reference/using/auto-configuration.html
+  - https://docs.spring.io/spring-boot/3.5/reference/features/developing-auto-configuration.html
+  - https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
 updated: 2026-11-25
 ---
 

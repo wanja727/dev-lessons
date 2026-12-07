@@ -12,7 +12,7 @@ assume: '자바 21, 스프링 부트 3.5. 자동 설정의 빈이 `spring.*` 설
 example: '결제 대행사(PG) 연동 설정 `payment.pg.url`, `payment.pg.timeout`, `payment.pg.secret`. 로컬에서는 테스트 서버, 운영에서는 실제 서버를 쓰고, 비밀 키는 파일이 아니라 환경 변수로 넣는다.'
 intro:
   - '스프링 부트가 설정 값을 어디서 읽는지, 같은 값이 여러 곳에 있으면 무엇을 고르는지, 그리고 로컬과 운영의 설정을 나누는 프로파일을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '로컬에서는 잘 되던 결제가 운영에 올리자 결제 대행사(PG)의 테스트 서버로 나가요. `application.yml`에 운영 주소를 적은 줄이 있는데도요. 알고 보니 서버를 띄우는 스크립트의 실행 인자에 예전 주소가 남아 있었어요.'
+  - '로컬에서는 잘 되던 결제가 운영에 올리자 결제 대행사(PG)의 테스트 서버로 나가요. 결제 주소는 `application.yml`에도, 운영용 설정 파일에도, 서버의 환경 변수에도, 서버를 띄우는 스크립트에도 적혀 있어요. 그 가운데 어느 값이 쓰였는지 아무도 바로 대답하지 못해요.'
   - '스프링 부트는 설정 값을 파일, 환경 변수, 실행 인자 등 여러 곳에서 모아요. 같은 이름이 여러 곳에 있으면 정해진 순서로 하나가 이겨요. 환경마다 다른 값은 프로파일로 나누고, 비밀번호 같은 값은 저장소에 넣지 않고 밖에서 넣어요. 이 순서를 모르면 "분명히 바꿨는데 안 바뀌는" 설정을 붙잡고 하루를 보내요.'
   - '이 레슨에서는 같은 키를 파일, 프로파일 파일, 환경 변수, 실행 인자에 다르게 적고 무엇이 이기는지 확인해요. 설정을 record로 받아 잘못된 값이면 앱이 뜨지 않는 것까지 봐요.'
 covers:
@@ -48,9 +48,9 @@ covers:
     where: '다루지 않음: 테스트와 운영 과정(T5)'
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/configprofiles/ConfigProfilesTest.java
-  external: https://docs.spring.io/spring-boot/reference/features/external-config.html
-  profiles: https://docs.spring.io/spring-boot/reference/features/profiles.html
-  metadata: https://docs.spring.io/spring-boot/specification/configuration-metadata/annotation-processor.html
+  external: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
+  profiles: https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html
+  metadata: https://docs.spring.io/spring-boot/3.5/specification/configuration-metadata/annotation-processor.html
 codes:
   predict: |-
     # application.yml
@@ -232,7 +232,7 @@ questions:
               duo:
                 - {label: 최종 값, rows: [{k: payment.pg.url, v: arg.example.com, mark: changed}]}
                 - {label: 출처, text: 실행 인자 --payment.pg.url}
-              verdict: '실행 인자가 가장 먼저예요. 도입부의 사고가 이것이었어요.'
+              verdict: '실행 인자가 가장 먼저예요. 도입부의 사고라면 띄우는 스크립트의 주소부터 봐요.'
             noarg:
               duo:
                 - {label: 최종 값, rows: [{k: payment.pg.url, v: env.example.com, mark: changed}]}
@@ -264,7 +264,7 @@ questions:
       - more:
           summary: '더 알아보기: 지금 쓰이는 값이 어디서 왔는지 찾으려면'
           body:
-            - p: '도입의 사고처럼 "분명히 바꿨는데 안 바뀌는" 값을 만나면, 위 표의 순서대로 앞선 출처부터 같은 키가 있는지 찾아요. 스프링 부트 문서는 값이 왜 그렇게 정해졌는지 알아볼 때 `env`와 `configprops` 엔드포인트가 쓸모 있다고 적어요([근거](link:external)). 둘은 스프링 부트의 운영용 기능인 액추에이터에 들어 있어요. 이 레슨에서는 이름만 알아 둬요.'
+            - p: '도입의 사고처럼 어느 출처의 값이 쓰였는지 모르거나 "분명히 바꿨는데 안 바뀌는" 값을 만나면, 위 표의 순서대로 앞선 출처부터 같은 키가 있는지 찾아요. 스프링 부트 문서는 값이 왜 그렇게 정해졌는지 알아볼 때 `env`와 `configprops` 엔드포인트가 쓸모 있다고 적어요([근거](link:external)). 둘은 스프링 부트의 운영용 기능인 액추에이터에 들어 있어요. 이 레슨에서는 이름만 알아 둬요.'
       - h3: 키 하나씩 이겨요
       - p: '실행 인자로 `url`만, 환경 변수로 `timeout`만 주고 띄웠어요. 파일에는 `url`, `timeout: 2s`, `secret: ${PG_SECRET:none}` 세 값이 있어요. `${PG_SECRET:none}`은 `PG_SECRET`이라는 값이 따로 없으면 `none`을 쓰라는 뜻이에요. 실무 구역에서 다시 봐요.'
       - ci:
@@ -488,6 +488,6 @@ claims:
     how: '파일에 카멜 표기로 적고 읽는다'
     test: ConfigProfilesTest.valueRelaxedBinding
 sources:
-  - '외부 설정과 우선순위, 느슨한 바인딩: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/features/external-config.html'
-  - '프로파일: https://docs.spring.io/spring-boot/reference/features/profiles.html'
-  - '설정 메타데이터와 자동 완성: https://docs.spring.io/spring-boot/specification/configuration-metadata/annotation-processor.html'
+  - '외부 설정과 우선순위, 느슨한 바인딩: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html'
+  - '프로파일: https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html'
+  - '설정 메타데이터와 자동 완성: https://docs.spring.io/spring-boot/3.5/specification/configuration-metadata/annotation-processor.html'

@@ -9,8 +9,8 @@ page: config-profiles
 verifiedBy:
   - verification/src/test/java/lab/devlessons/configprofiles/ConfigProfilesTest.java
 sources:
-  - https://docs.spring.io/spring-boot/reference/features/external-config.html
-  - https://docs.spring.io/spring-boot/reference/features/profiles.html
+  - https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
+  - https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html
 updated: 2026-11-25
 ---
 

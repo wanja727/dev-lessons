@@ -9,7 +9,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lab.devlessons.support.CiOutput;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.After;
@@ -48,7 +50,7 @@ class AopLessonTest {
     }
 
     public static class LimitRepository {
-        final int[] limits = {0, 100, 100};
+        final Map<Long, Integer> limits = new HashMap<>(Map.of(1L, 100, 2L, 100));
     }
 
     /** 레슨의 코드 predict와 self */
@@ -60,33 +62,33 @@ class AopLessonTest {
         }
 
         @Audited("CHANGE_LIMIT")
-        public void changeLimit(int id, int limit) {
+        public void changeLimit(long id, int limit) {
             if (limit < 0) {
                 throw new IllegalArgumentException("한도는 0 이상");
             }
-            repository.limits[id] = limit;
+            repository.limits.put(id, limit);
         }
 
         @Audited("CHANGE_LIMIT")
-        public final String changeLimitFinal(int id, int limit) {
+        public final String changeLimitFinal(long id, int limit) {
             if (repository == null) {
                 return "repository=null (프록시 객체 위에서 돌았다)";
             }
-            repository.limits[id] = limit;
+            repository.limits.put(id, limit);
             return "repository 있음";
         }
 
-        public void resetLimit(int id) {
+        public void resetLimit(long id) {
             this.changeLimit(id, 0);
         }
 
-        public void resetViaPrivate(int id) {
+        public void resetViaPrivate(long id) {
             privateChange(id, 0);
         }
 
         @Audited("CHANGE_LIMIT")
-        private void privateChange(int id, int limit) {
-            repository.limits[id] = limit;
+        private void privateChange(long id, int limit) {
+            repository.limits.put(id, limit);
         }
     }
 
@@ -99,8 +101,8 @@ class AopLessonTest {
         }
 
         @Audited("CHANGE_LIMIT")
-        public void change(int id, int limit) {
-            repository.limits[id] = limit;
+        public void change(long id, int limit) {
+            repository.limits.put(id, limit);
         }
     }
 
@@ -111,7 +113,7 @@ class AopLessonTest {
             this.changer = changer;
         }
 
-        public void resetLimit(int id) {
+        public void resetLimit(long id) {
             changer.change(id, 0);
         }
     }
@@ -249,7 +251,7 @@ class AopLessonTest {
 
             assertThat(LOG).contains("감사 로그: CHANGE_LIMIT SUCCESS");
             assertThat(AopUtils.isCglibProxy(service)).isTrue();
-            assertThat(c.getBean(LimitRepository.class).limits[1]).isEqualTo(500);
+            assertThat(c.getBean(LimitRepository.class).limits.get(1L)).isEqualTo(500);
             CiOutput.record(LESSON, "proxy", "주입된 LimitService의 클래스: " + service.getClass().getSimpleName()
                     + "\n원래 클래스: " + AopUtils.getTargetClass(service).getSimpleName()
                     + "\nchangeLimit(1, 500) 뒤 기록:\n" + String.join("\n", LOG));
@@ -321,13 +323,14 @@ class AopLessonTest {
             c.getBean(SplitLimitService.class).resetLimit(2);
             List<String> split = new ArrayList<>(LOG);
 
-            assertThat(c.getBean(LimitRepository.class).limits[1]).isZero();
+            assertThat(c.getBean(LimitRepository.class).limits.get(1L)).isZero();
             assertThat(self).noneMatch(l -> l.startsWith("감사 로그"));
             assertThat(split).contains("감사 로그: CHANGE_LIMIT SUCCESS");
             CiOutput.record(LESSON, "self", "LimitService.resetLimit → this.changeLimit\n  한도: 0으로 바뀜\n  감사 로그: "
                     + (self.isEmpty() ? "없음" : String.join(", ", self))
                     + "\n\nSplitLimitService.resetLimit → LimitChanger.change (다른 빈)\n  감사 로그: "
-                    + split.stream().filter(l -> l.startsWith("감사 로그")).findFirst().orElse("없음"));
+                    + split.stream().filter(l -> l.startsWith("감사 로그: "))
+                            .map(l -> l.substring("감사 로그: ".length())).findFirst().orElse("없음"));
         }
     }
 

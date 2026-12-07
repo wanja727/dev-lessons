@@ -13,7 +13,7 @@ assume: '자바 21, 스프링 부트 3.5. 인자를 바꾸지 못하면 컨트�
 example: '회원 API. `GET /members/{id}`는 없는 회원이면 404를, `POST /members`는 이메일이 비었거나 나이가 음수면 400을 같은 모양의 JSON으로 돌려준다. 회원 등급은 enum `Grade`다.'
 intro:
   - '컨트롤러에서 예외가 나거나 잘못된 값이 들어왔을 때, 어떤 상태 코드와 어떤 모양의 에러 응답을 돌려줄지 정하는 법을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '프런트엔드 개발자가 물어요. "없는 회원을 조회하면 500이 오고, 이메일이 비면 400인데 응답 모양이 매번 달라요. 어떤 건 `message`, 어떤 건 `error`예요." 서버 로그에는 자바 예외의 긴 줄이 찍혀 있고, 어떤 응답에는 SQL 문장이 그대로 나가 있어요.'
+  - '프런트엔드 개발자가 물어요. "에러 응답의 모양이 API마다 달라요. 어떤 건 `message`, 어떤 건 `error`예요. 화면에 무엇을 띄워야 할지 모르겠어요." 들여다보니 어떤 응답에는 SQL 문장이 그대로 나가 있어요.'
   - '스프링 개발자는 컨트롤러마다 `try-catch`를 쓰지 않아요. 예외는 던지게 두고, `@RestControllerAdvice` 한 곳에서 예외 종류마다 상태 코드와 응답 본문을 정해요. 입력 검증도 어노테이션으로 선언하고, 검증에 걸린 예외를 같은 곳에서 같은 모양으로 바꿔요. 이렇게 해야 API 전체의 에러 응답이 한 모양이 돼요.'
   - '이 레슨에서는 처리하지 않은 예외가 어떤 응답이 되는지 먼저 보고, `@ExceptionHandler`와 검증 어노테이션을 더해 가며 응답이 바뀌는 것을 실제 요청으로 확인해요.'
 covers:
@@ -58,8 +58,8 @@ links:
   handler: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
   problem: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
   rfc: https://www.rfc-editor.org/rfc/rfc9457
-  bootValidation: https://docs.spring.io/spring-boot/reference/io/validation.html
-  bootErrors: https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.error-handling
+  bootValidation: https://docs.spring.io/spring-boot/3.5/reference/io/validation.html
+  bootErrors: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling
   beanValidation: https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0
   advice: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
   mvcValidation: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html
@@ -570,5 +570,5 @@ sources:
   - '`@ExceptionHandler`와 `@ControllerAdvice`: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html'
   - '`ProblemDetail`과 `ResponseEntityExceptionHandler`: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html'
   - 'RFC 9457 Problem Details for HTTP APIs: https://www.rfc-editor.org/rfc/rfc9457'
-  - '검증 스타터와 기본 에러 처리: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/io/validation.html , https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.error-handling'
+  - '검증 스타터와 기본 에러 처리: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/io/validation.html , https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling'
   - '검증 어노테이션의 뜻: Jakarta Bean Validation 3.0 명세 https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0'

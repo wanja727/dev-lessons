@@ -121,7 +121,7 @@ questions:
       **8개예요.** 기본 실행기는 코어 8에 큐가 무제한이라, 코어가 다 차면 나머지는 모두 큐에 들어가고 최대 수까지 늘어날 일이 없어요.
 
       - 몰리면 작업이 메모리에 끝없이 쌓여요
-    source: https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/task-execution-and-scheduling.html
   - key: async-bounded
     concept: core
     coreQuestion: q2
@@ -137,7 +137,7 @@ questions:
     answer: "3"
     explanation: |-
       **14개를 받고 6개는 거절돼요.** 코어 2개가 차면 큐 10개에 넣고, 큐가 차면 최대 4개까지 스레드를 늘려요. 4 + 10 = 14개를 넘으면 부른 쪽에서 TaskRejectedException이 나요.
-    source: https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/task-execution-and-scheduling.html
   # ── 질문 3 ──
   - key: async-void-exception
     concept: core

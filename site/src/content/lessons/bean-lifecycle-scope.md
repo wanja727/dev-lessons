@@ -11,8 +11,9 @@ verifiedBy:
 sources:
   - https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
   - https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
-  - https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html
-updated: 2026-11-25
+  - https://docs.spring.io/spring-boot/3.5/reference/web/graceful-shutdown.html
+  - https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runtime.html
+updated: 2026-12-08
 ---
 
 선수 레슨: 스프링 빈과 의존성 주입.

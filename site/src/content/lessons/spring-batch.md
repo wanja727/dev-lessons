@@ -10,9 +10,9 @@ verifiedBy:
   - verification/src/test/java/lab/devlessons/batch/SpringBatchLessonTest.java
   - verification/src/test/java/lab/devlessons/batch/SpringBatchTest.java
 sources:
-  - https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
-  - https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
-  - https://docs.spring.io/spring-boot/how-to/batch.html
+  - https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html
+  - https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/restart.html
+  - https://docs.spring.io/spring-boot/3.5/how-to/batch.html
 updated: 2026-11-26
 ---
 

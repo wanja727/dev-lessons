@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -41,10 +42,16 @@ class BeanLifecycleTest {
     static final List<String> LOG = Collections.synchronizedList(new ArrayList<>());
 
     // ── 생명주기 ──
+    record Policy(long id, String name) {}
+
     @Repository("couponRepository")
     static class CouponRepository {
         CouponRepository() {
             LOG.add("CouponRepository 생성자");
+        }
+
+        List<Policy> findAll() {
+            return List.of(new Policy(1, "신규 가입 10%"), new Policy(2, "생일 5,000원"));
         }
 
         @PreDestroy
@@ -68,7 +75,7 @@ class BeanLifecycleTest {
         }
 
         @PostConstruct
-        void load() {
+        void init() {
             LOG.add("CouponPolicyCache @PostConstruct repository=" + repository);
         }
 
@@ -78,11 +85,39 @@ class BeanLifecycleTest {
         }
     }
 
-    @Component("failingCache")
-    static class FailingCache {
+    /**
+     * 레슨 질문 2와 실무 구역의 CouponPolicyCache(생성자 주입)와 같다. 스프링 문서의 권고대로 @PostConstruct는 받은 설정을 확인하고
+     * 빈 맵을 준비하기만 한다. 리포지토리(다른 빈)를 불러 맵을 채우는 reload()는 모든 빈이 만들어진 뒤 ApplicationRunner가 부른다
+     */
+    @Component("couponPolicyCache")
+    static class CtorCouponPolicyCache {
+        private final CouponRepository repository;
+        private final int max;
+        private Map<Long, Policy> policies;
+
+        CtorCouponPolicyCache(CouponRepository repository, @Value("${coupon.max}") int max) {
+            this.repository = repository;
+            this.max = max;
+        }
+
         @PostConstruct
-        void load() {
-            throw new IllegalStateException("금칙어 파일이 없어요");
+        void init() {
+            if (max <= 0) {
+                throw new IllegalStateException("coupon.max는 1 이상이어야 해요");
+            }
+            policies = new ConcurrentHashMap<>();
+            LOG.add("CouponPolicyCache @PostConstruct max=" + max + ", 정책 " + policies.size() + "개");
+        }
+
+        void reload() {
+            for (Policy p : repository.findAll()) {
+                policies.put(p.id(), p);
+            }
+            LOG.add("CouponPolicyCache reload() 정책 " + policies.size() + "개");
+        }
+
+        int size() {
+            return policies.size();
         }
     }
 
@@ -219,25 +254,21 @@ class BeanLifecycleTest {
 
     // ── ApplicationRunner ──
     @Configuration(proxyBeanMethods = false)
-    static class RunnerApp {
-        @Component("warmCache")
-        static class WarmCache {
-            @PostConstruct
-            void load() {
-                LOG.add("WarmCache @PostConstruct");
-            }
+    static class RunnerApp {}
+
+    /** 레슨 실무 구역의 코드 runner와 같다. 모든 빈이 만들어진 뒤 캐시를 채운다 */
+    @Component("couponCacheLoader")
+    static class CouponCacheLoader implements ApplicationRunner {
+        private final CtorCouponPolicyCache cache;
+
+        CouponCacheLoader(CtorCouponPolicyCache cache) {
+            this.cache = cache;
         }
 
-        @Component("warmUp")
-        static class WarmUp implements ApplicationRunner {
-            WarmUp() {
-                LOG.add("WarmUp 생성자");
-            }
-
-            @Override
-            public void run(ApplicationArguments args) {
-                LOG.add("WarmUp ApplicationRunner.run");
-            }
+        @Override
+        public void run(ApplicationArguments args) {
+            LOG.add("CouponCacheLoader ApplicationRunner.run");
+            cache.reload();
         }
     }
 
@@ -267,15 +298,21 @@ class BeanLifecycleTest {
     }
 
     @Test
-    @DisplayName("@PostConstruct에서 예외가 나면 컨텍스트가 BeanCreationException으로 뜨지 않는다")
+    @DisplayName("@PostConstruct의 설정 확인에서 예외가 나면 컨텍스트가 BeanCreationException으로 뜨지 않는다")
     void postConstructFailureStopsStartup() {
-        assertThatThrownBy(() -> new AnnotationConfigApplicationContext(FailingCache.class))
+        var ctx = new AnnotationConfigApplicationContext();
+        ctx.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test", Map.of("coupon.max", "0")));
+        ctx.register(CouponRepository.class, CtorCouponPolicyCache.class);
+
+        assertThatThrownBy(ctx::refresh)
                 .isInstanceOf(BeanCreationException.class)
                 .satisfies(e -> {
-                    assertThat(rootCause(e)).isInstanceOf(IllegalStateException.class).hasMessage("금칙어 파일이 없어요");
+                    assertThat(((BeanCreationException) e).getBeanName()).isEqualTo("couponPolicyCache");
+                    assertThat(rootCause(e)).isInstanceOf(IllegalStateException.class)
+                            .hasMessage("coupon.max는 1 이상이어야 해요");
                     CiOutput.record(LESSON, "post-construct-fail", e.getClass().getSimpleName()
-                            + ": Error creating bean with name 'failingCache'\n원인: "
-                            + rootCause(e).getClass().getSimpleName() + ": " + rootCause(e).getMessage());
+                            + ": Error creating bean with name '" + ((BeanCreationException) e).getBeanName()
+                            + "'\n원인: " + rootCause(e).getClass().getSimpleName() + ": " + rootCause(e).getMessage());
                 });
     }
 
@@ -391,15 +428,20 @@ class BeanLifecycleTest {
     }
 
     @Test
-    @DisplayName("모든 @PostConstruct가 끝난 뒤에 ApplicationRunner가 돈다")
+    @DisplayName("모든 @PostConstruct가 끝난 뒤에 ApplicationRunner가 돈다. 캐시는 @PostConstruct에서 비어 있고 runner에서 채워진다")
     void runnerAfterPostConstruct() {
         LOG.clear();
-        try (var app = new SpringApplicationBuilder(RunnerApp.class, RunnerApp.WarmCache.class, RunnerApp.WarmUp.class)
+        try (var app = new SpringApplicationBuilder(
+                        RunnerApp.class, CouponRepository.class, CtorCouponPolicyCache.class, CouponCacheLoader.class)
                 .web(org.springframework.boot.WebApplicationType.NONE)
-                .properties("spring.main.banner-mode=off", "spring.main.log-startup-info=false")
+                .properties("spring.main.banner-mode=off", "spring.main.log-startup-info=false", "coupon.max=50")
                 .run()) {
-            assertThat(LOG.indexOf("WarmUp ApplicationRunner.run")).isGreaterThan(LOG.indexOf("WarmCache @PostConstruct"));
-            assertThat(LOG.get(LOG.size() - 1)).isEqualTo("WarmUp ApplicationRunner.run");
+            assertThat(LOG).containsExactly(
+                    "CouponRepository 생성자",
+                    "CouponPolicyCache @PostConstruct max=50, 정책 0개",
+                    "CouponCacheLoader ApplicationRunner.run",
+                    "CouponPolicyCache reload() 정책 2개");
+            assertThat(app.getBean(CtorCouponPolicyCache.class).size()).isEqualTo(2);
             CiOutput.record(LESSON, "runner", String.join("\n", LOG));
         }
     }

@@ -11,7 +11,7 @@ verifiedBy:
 sources:
   - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html
   - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
-  - https://docs.spring.io/spring-boot/reference/web/servlet.html
+  - https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html
 updated: 2026-11-25
 ---
 

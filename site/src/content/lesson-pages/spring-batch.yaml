@@ -12,10 +12,10 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5(스프링 배치 5.2), PostgreSQL 16. 트랜잭션은 커밋 단위로 함께 성공하고 함께 실패한다는 것(트랜잭션 기초, 트랜잭션 전파와 롤백 규칙 레슨). 대량 데이터를 한 번에 읽지 않고 나눠 읽는다는 것은 알면 좋아요.'
 example: '거래처에서 받은 숫자 25개(실무에서는 주문 수십만 건)를 읽어 검증하고 테이블에 저장하는 가져오기 Job. 청크 크기 10으로 돌리다 17번째에서 실패하고, 다시 시작한다.'
 intro:
-  - '배치 작업은 수십만 건의 데이터를 사용자의 요청과 상관없이 나눠서 처리하는 일이에요. 이 레슨은 그 일을 맡는 도구인 스프링 배치를 다뤄요. 실무에서는 이런 장면으로 만나요.'
-  - '밤마다 거래처 주문 30만 건을 가져오는 작업이 있어요. 한 트랜잭션으로 돌렸더니 29만 번째에서 실패해 전부 롤백되고, 다시 처음부터 돌려야 해요. 건마다 커밋했더니 이번에는 너무 느리고, 실패한 곳에서 이어 가려면 어디까지 했는지 직접 적어 둬야 해요.'
-  - '스프링 배치는 이 일을 세 가지로 덜어 줘요. 일을 읽기, 처리, 쓰기 세 부분으로 나눠요. 정한 개수(청크)마다 커밋해요. 어디까지 커밋했는지 메타데이터 테이블(스프링 배치가 실행 기록을 적어 두는 테이블)에 남겨, 다시 실행하면 마지막으로 커밋한 곳 다음부터 이어 가요. 정산, 집계, 데이터 이관처럼 사용자의 요청과 상관없이 도는 일을 맡는 백엔드 개발자가 써요.'
-  - '이 레슨에서는 청크 크기 10으로 25건을 돌려 쓰기가 몇 번 불리는지 세고, 중간에 실패시킨 뒤 같은 파라미터(Job을 실행할 때 넘기는 값)로 다시 시작해 어디부터 읽는지 확인해요.'
+  - '배치 작업은 수십만 건의 데이터를 사용자의 요청과 상관없이 처리하는 일이에요. 이 레슨은 그 일을 맡는 도구인 스프링 배치를 다뤄요. 실무에서는 이런 장면으로 만나요.'
+  - '밤마다 거래처 주문 30만 건을 가져오는 작업이 있어요. 어느 날 형식이 틀린 주문 한 건 때문에 29만 번째에서 작업이 멈췄어요. 다시 돌리면 처음부터 읽는지, 이미 넣은 주문이 두 번 들어가는지 아무도 장담하지 못해요.'
+  - '스프링 배치는 이런 일을 덜어 줘요. 개발자는 일을 읽기, 처리, 쓰기 세 부분으로 나눠 코드를 쓰고, 트랜잭션과 실행 기록은 스프링 배치가 맡아요. 어디까지 했는지는 메타데이터 테이블(스프링 배치가 실행 기록을 적어 두는 테이블)에 남겨요. 잘못된 데이터를 만나면 멈출지 건너뛸지도 개발자가 정해요. 정산, 집계, 데이터 이관처럼 사용자의 요청과 상관없이 도는 일을 맡는 백엔드 개발자가 써요.'
+  - '이 레슨에서는 작은 작업을 돌려 쓰기 부분이 몇 번, 몇 건씩 불리는지 세요. 중간에 실패시킨 뒤 같은 파라미터(Job을 실행할 때 넘기는 값)로 다시 시작해 어디부터 읽는지 확인하고, 잘못된 데이터를 건너뛰는 설정도 돌려 봐요.'
 covers:
   - topic: 'Job, Step, 청크 지향 처리: `ItemReader`, `ItemProcessor`, `ItemWriter`'
     where: '질문 1'
@@ -39,13 +39,14 @@ links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/batch/SpringBatchLessonTest.java
   oldTest: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/batch/SpringBatchTest.java
   job: https://github.com/wanja727/dev-lessons/blob/main/verification/src/main/java/lab/devlessons/batch/ImportJobConfig.java
-  chunk: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
-  restart: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
+  chunk: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html
+  restart: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/restart.html
   skip: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/configuring-skip.html
   retry: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/retry-logic.html
-  domain: https://docs.spring.io/spring-batch/reference/domain.html
-  schema: https://docs.spring.io/spring-batch/reference/schema-appendix.html
-  bootBatch: https://docs.spring.io/spring-boot/how-to/batch.html
+  domain: https://docs.spring.io/spring-batch/reference/5.2/domain.html
+  schema: https://docs.spring.io/spring-batch/reference/5.2/schema-appendix.html
+  bootBatch: https://docs.spring.io/spring-boot/3.5/how-to/batch.html
+  bootBatchInit: https://docs.spring.io/spring-boot/3.5/how-to/data-initialization.html#howto.data-initialization.batch
 codes:
   predict: |-
     @Bean
@@ -276,7 +277,7 @@ practice:
   body:
     - h3: 설정과 띄우기
     - code: yml
-    - p: '`spring.batch.job.enabled`의 기본값은 `true`예요. 그대로 두면 앱이 뜰 때 모든 Job을 한 번씩 돌려요. 보통은 `false`로 두고 스케줄러(cron, `@Scheduled`, 사내 배치 스케줄러)가 날짜 파라미터를 붙여 원하는 Job을 띄워요. `initialize-schema`는 메타데이터 테이블을 만들지 정해요([근거](link:bootBatch)).'
+    - p: '`spring.batch.job.enabled`의 기본값은 `true`예요. 그대로 두면 앱이 뜰 때 Job을 돌려요. 스프링 부트 3.5 문서 기준으로, Job 빈이 하나면 그 Job을 돌리고 여럿이면 `spring.batch.job.name`으로 돌릴 Job 하나를 정해야 해요. 보통은 `false`로 두고 스케줄러(cron, `@Scheduled`, 사내 배치 스케줄러)가 날짜 파라미터를 붙여 원하는 Job을 띄워요. 이 내용의 근거는 [스프링 부트의 배치 문서](link:bootBatch)예요. `initialize-schema`는 메타데이터 테이블을 만들지 정해요([근거](link:bootBatchInit)).'
     - h3: 청크 크기 고르기
     - p: '크게 잡을수록 커밋이 적어 빠르지만, 실패할 때 다시 하는 양과 한 번에 메모리에 드는 양이 커져요. 100~1,000 사이에서 실제 데이터로 재 보고 골라요. 리더는 전체를 한 번에 읽지 않고 페이지나 커서로 나눠 읽는 것(`JdbcPagingItemReader`, `JdbcCursorItemReader`)을 써요.'
     - h3: '흔한 실수: 실패한 Job을 새 파라미터로 다시 돌림'
@@ -308,5 +309,5 @@ claims:
     how: '메타데이터 테이블을 조회한다'
     test: 'batch/SpringBatchLessonTest#failAndRestart'
 sources:
-  - '스프링 배치 문서(청크 지향 처리, 재시작): https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html'
-  - '스프링 부트의 배치 설정: https://docs.spring.io/spring-boot/how-to/batch.html'
+  - '스프링 배치 문서(청크 지향 처리, 재시작): https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing.html'
+  - '스프링 부트의 배치 설정: https://docs.spring.io/spring-boot/3.5/how-to/batch.html'

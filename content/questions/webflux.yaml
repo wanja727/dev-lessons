@@ -159,7 +159,7 @@ questions:
       **약 5초예요.** 이벤트 루프 2개가 각각 1초씩 멈추며 2개씩 처리해요. 그동안 그 스레드가 맡은 다른 요청도 모두 멈춰요.
 
       - subscribeOn(Schedulers.boundedElastic())으로 옮기면 약 1초였어요
-    source: https://projectreactor.io/docs/core/release/reference/coreFeatures/schedulers.html
+    source: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
   - key: flux-jpa
     concept: core
     coreQuestion: q3
@@ -177,7 +177,7 @@ questions:
       **이벤트 루프가 멈춰요.** JPA와 JDBC는 블로킹 API예요. Mono.just는 이미 있는 값을 담기만 하고, 자바는 인자부터 계산해요. 그래서 조회는 Mono가 만들어지기 전에 이벤트 루프 스레드에서 실행돼요.
 
       - 블로킹 호출은 Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())으로 옮기거나, R2DBC를 쓰거나, MVC를 써요
-    source: https://projectreactor.io/docs/core/release/reference/coreFeatures/schedulers.html
+    source: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
   # ── 질문 4 ──
   - key: flux-choose-shop
     concept: core
@@ -229,7 +229,7 @@ questions:
     answer: "2"
     explanation: |-
       **MVC로 떠요.** 두 스타터가 함께 있으면 스프링 부트는 서블릿 앱으로 띄워요. WebClient만 쓰려고 웹플럭스 스타터를 넣는 일이 흔해서예요.
-    source: https://docs.spring.io/spring-boot/reference/web/reactive.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/web/reactive.html
   # ── 전체 ──
   - key: flux-interview
     concept: core

@@ -13,8 +13,8 @@ example: '컨트롤러가 주문을 JSON으로 돌려주는 작은 앱. 어디�
 intro:
   - '의존성 한 줄만 넣어도 스프링 부트가 필요한 빈을 알아서 만들어 주는 기능, 자동 설정을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '`build.gradle`에 `spring-boot-starter-web` 한 줄을 넣었을 뿐인데 톰캣이 뜨고, 컨트롤러가 돌려준 객체가 JSON이 돼요. `spring-boot-starter-data-jpa`를 넣으면 DB 연결 설정을 적으라는 에러가 나요. 내가 만들지 않은 빈들이 어디서 왔는지 모르면, 동작을 바꾸고 싶을 때 어디를 고쳐야 할지 몰라요.'
-  - '스프링 부트는 라이브러리마다 "이런 조건이면 이런 빈을 만든다"는 설정 클래스를 미리 들고 있어요. 이것을 자동 설정이라고 해요. 스프링 개발자는 대부분 자동 설정이 만든 빈을 그대로 쓰고, 필요한 곳만 설정 값이나 내 빈으로 바꿔요. 어디까지가 자동 설정의 일이고 어디부터가 내 일인지 알아야 해요. 모르면 적어 둔 설정 값이 무시되거나, 하나만 바꾸려다 자동 설정 전체를 꺼 버려요.'
-  - '이 레슨에서는 작은 앱을 띄워 자동 설정이 만든 빈을 세고, 조건이 맞지 않아 빠진 설정의 이유를 보고서로 읽고, 내 빈을 만들었을 때 자동 설정이 물러나는 것을 확인해요.'
+  - '스프링 부트는 라이브러리마다 "이런 조건이면 이런 빈을 만든다"는 설정 클래스를 미리 들고 있어요. 이것을 자동 설정이라고 해요. 스프링 개발자는 대부분 자동 설정이 만든 빈을 그대로 쓰고, 필요한 곳만 설정 값이나 내 빈으로 바꿔요. 어디까지가 자동 설정의 일이고 어디부터가 내 일인지 알아야 해요. 모르면 하나만 바꾸려다 자동 설정 전체를 꺼 버리기도 해요.'
+  - '이 레슨에서는 작은 앱을 띄워 자동 설정이 만든 빈을 세고, 조건이 맞지 않아 빠진 설정의 이유를 보고서로 읽어요. 자동 설정이 만드는 빈을 내가 직접 만들면 응답이 어떻게 나오는지도 돌려 봐요.'
 covers:
   - topic: '`@SpringBootApplication`은 `@SpringBootConfiguration`, `@EnableAutoConfiguration`, `@ComponentScan` 셋을 합친 것이다'
     where: '질문 1'
@@ -46,10 +46,10 @@ covers:
     where: '질문 1의 더 알아보기에 목록 파일에 한 줄 더하면 된다는 것만 적는다'
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/autoconfig/AutoConfigTest.java
-  autoConfig: https://docs.spring.io/spring-boot/reference/using/auto-configuration.html
-  developing: https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
+  autoConfig: https://docs.spring.io/spring-boot/3.5/reference/using/auto-configuration.html
+  developing: https://docs.spring.io/spring-boot/3.5/reference/features/developing-auto-configuration.html
   jackson: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html#howto.spring-mvc.customize-jackson-objectmapper
-  conditions: https://docs.spring.io/spring-boot/api/rest/actuator/conditions.html
+  conditions: https://docs.spring.io/spring-boot/3.5/api/rest/actuator/conditions.html
 codes:
   predict: |-
     record OrderSummary(long orderId,⤶
@@ -466,7 +466,7 @@ claims:
     how: '`spring.datasource.url`이 없는 작은 앱을 띄운다. 예외 자체의 메시지는 "Failed to determine a suitable driver class"이고, 설계서에 적은 문장은 스프링 부트가 시작 로그에 찍는 실패 분석이라 로그를 잡아 확인했다'
     test: AutoConfigTest.dataSourceWithoutUrlFails
 sources:
-  - '자동 설정의 원리와 조건, 내 빈이 이기는 것: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/using/auto-configuration.html'
-  - '자동 설정 만들기와 목록 파일: https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html'
+  - '자동 설정의 원리와 조건, 내 빈이 이기는 것: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/using/auto-configuration.html'
+  - '자동 설정 만들기와 목록 파일: https://docs.spring.io/spring-boot/3.5/reference/features/developing-auto-configuration.html'
   - '`spring.jackson.*`과 커스터마이저: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html#howto.spring-mvc.customize-jackson-objectmapper'
-  - '액추에이터 conditions 엔드포인트: https://docs.spring.io/spring-boot/api/rest/actuator/conditions.html'
+  - '액추에이터 conditions 엔드포인트: https://docs.spring.io/spring-boot/3.5/api/rest/actuator/conditions.html'

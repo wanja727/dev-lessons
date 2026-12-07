@@ -49,7 +49,7 @@ links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/mvcflow/MvcFlowTest.java
   special: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html
   arguments: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/arguments.html
-  converters: https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html
+  converters: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/message-converters.adoc
   bootJson: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
   patterns: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
   requestBody: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
@@ -407,7 +407,7 @@ practice:
         key: entity
         label: 실제 결과 보기
         source: MvcFlowTest.entityAsRequestBody
-    - p: '엔티티로 받으면 잭슨이 세터가 있는 모든 필드를 채워서, 클라이언트가 정한 `id`와 `PAID` 상태가 그대로 들어가요. 결제하지 않은 주문을 결제된 것으로 만들 수 있어요. 요청 record에는 `menu`와 `quantity`만 있어서 나머지는 들어갈 자리가 없어요. 요청마다 받을 것만 가진 record를 둬요.'
+    - p: '엔티티로 받으면 잭슨이 세터가 있는 모든 필드를 채워서, 클라이언트가 정한 `id`와 `PAID` 상태가 그대로 들어가요. 질문 3에서 본 새 주문은 `CREATED` 상태로 시작하는데, 이렇게 받으면 결제하지 않은 주문을 결제된 것으로 만들 수 있어요. 요청 record에는 `menu`와 `quantity`만 있어서 나머지는 들어갈 자리가 없어요. 요청마다 받을 것만 가진 record를 둬요.'
     - h3: 응답 코드로 멈춘 단계 찾기
     - table:
         head: [응답, 멈춘 단계, 볼 곳]

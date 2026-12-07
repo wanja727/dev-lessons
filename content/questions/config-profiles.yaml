@@ -74,7 +74,7 @@ questions:
       **PAYMENT_PG_TIMEOUT이에요.** 대부분의 운영체제에서 환경 변수 이름에는 점을 쓸 수 없어서 점을 밑줄로 바꾸고 대문자로 적어요. 스프링이 payment.pg.timeout으로 맞춰 읽어요.
 
       - 이름의 모양이 달라도 같은 키로 읽어 주는 것을 느슨한 바인딩이라고 해요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   - key: cp-same-jar
     concept: core
     coreQuestion: q1
@@ -92,7 +92,7 @@ questions:
       **서버마다 환경 변수를 다르게 넣어요.** 스프링 부트는 환경 변수도 설정 값으로 읽어 Environment에 모으고, 코드는 출처를 모른 채 키 이름으로 꺼내요.
 
       - 실행 인자 --spring.datasource.url=...로 넣어도 돼요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   # ── 질문 2 ──
   - key: cp-no-arg
     concept: core
@@ -112,7 +112,7 @@ questions:
 
       - 순서는 실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일이에요
       - 실행 인자로 주었다면 그 값이 이겼을 거예요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   - key: cp-per-key
     concept: core
     coreQuestion: q2
@@ -130,7 +130,7 @@ questions:
       **9090, INFO예요.** 이기는 규칙은 키마다 따로 적용돼요. 포트는 실행 인자가 이기고, 로그 레벨은 실행 인자에 없으니 파일 값이 남아요.
 
       - 그래서 파일에 기본값을 두고 필요한 것만 밖에서 덮어써요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   # ── 질문 3 ──
   - key: cp-profile-file
     concept: core
@@ -149,7 +149,7 @@ questions:
       **테스트 주소예요.** application-prod.yml은 spring.profiles.active=prod일 때만 읽어요.
 
       - 운영 서버에서는 보통 환경 변수 SPRING_PROFILES_ACTIVE=prod로 켜요
-    source: https://docs.spring.io/spring-boot/reference/features/profiles.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html
   - key: cp-profile-bean
     concept: core
     coreQuestion: q3
@@ -179,7 +179,7 @@ questions:
       **LogMailSender예요.** prod가 켜지지 않았으니 @Profile("prod") 빈은 만들지 않고, @Profile("!prod") 빈만 만들어요.
 
       - 둘 가운데 하나만 빈이 되어 같은 타입이 둘이 되지 않아요
-    source: https://docs.spring.io/spring-boot/reference/features/profiles.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html
   # ── 질문 4 ──
   - key: cp-duration-fail
     concept: core
@@ -199,7 +199,7 @@ questions:
 
       - 2s처럼 적으면 Duration 2초로 바뀌어요
       - 잘못된 설정을 요청 처리 중이 아니라 시작할 때 알 수 있어요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   - key: cp-value-relaxed
     concept: core
     coreQuestion: q4
@@ -218,7 +218,7 @@ questions:
 
       - 스프링 부트 문서도 @Value에는 이 모양으로 적으라고 권해요
       - 맞춰 주는 것은 이름의 모양뿐이에요. 글자가 틀린 이름은 맞춰 주지 않아요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   - key: cp-value-typo
     concept: core
     coreQuestion: q4
@@ -240,7 +240,7 @@ questions:
 
       - 기본값이 없었다면 "Could not resolve placeholder"로 시작할 때 실패해 바로 알았을 거예요
       - 설정 묶음을 @ConfigurationProperties record로 받으면 코드에서 키 이름을 글자로 적지 않아 이런 실수가 줄어요
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   # ── 전체 ──
   - key: cp-interview
     concept: core
@@ -261,4 +261,4 @@ questions:
       - 실행 인자와 환경 변수가 파일을 이긴다는 순서를 말했다
       - 프로파일로 환경마다 다른 파일이나 빈을 고른다고 말했다
       - '@ConfigurationProperties나 비밀 값을 밖에서 넣는 것을 말했다'
-    source: https://docs.spring.io/spring-boot/reference/features/external-config.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html

@@ -115,9 +115,15 @@ class SpringBeansLessonTest {
     }
 
     // ── 고르는 규칙 ──
-    @Component("primarySmsSender")
-    @Primary
-    static class PrimarySmsSender extends SmsNoticeSender {
+    /**
+     * 레슨의 코드 primary처럼 문자 발송기에 @Primary를 붙인 모양. 위의 SmsNoticeSender는 다른 테스트가 @Primary 없이 쓰므로,
+     * 출력에 레슨과 같은 클래스 이름이 나오도록 같은 이름의 클래스를 이 안에 따로 둔다
+     */
+    static class WithPrimary {
+        @Component("smsNoticeSender")
+        @Primary
+        static class SmsNoticeSender extends SpringBeansLessonTest.SmsNoticeSender {
+        }
     }
 
     @Service
@@ -273,16 +279,16 @@ class SpringBeansLessonTest {
     @Test
     @DisplayName("@Primary, @Qualifier, 매개변수 이름, List로 받으면 들어가는 빈이 정해진다. @Qualifier가 @Primary보다 먼저다")
     void choosingRules() {
-        try (var ctx = context(CoffeeService.class, CoffeeMenuRepository.class, PrimarySmsSender.class,
+        try (var ctx = context(CoffeeService.class, CoffeeMenuRepository.class, WithPrimary.SmsNoticeSender.class,
                 MailNoticeSender.class, QualifiedCoffeeService.class, AllSendersService.class)) {
-            assertThat(ctx.getBean(CoffeeService.class).sender()).isInstanceOf(PrimarySmsSender.class);
+            assertThat(ctx.getBean(CoffeeService.class).sender()).isInstanceOf(WithPrimary.SmsNoticeSender.class);
             assertThat(ctx.getBean(QualifiedCoffeeService.class).sender).isInstanceOf(MailNoticeSender.class);
             assertThat(ctx.getBean(AllSendersService.class).senders).hasSize(2);
         }
         try (var ctx = context(NamedCoffeeService.class, SmsNoticeSender.class, MailNoticeSender.class)) {
             assertThat(ctx.getBean(NamedCoffeeService.class).sender).isInstanceOf(MailNoticeSender.class);
         }
-        try (var ctx = context(CoffeeService.class, CoffeeMenuRepository.class, PrimarySmsSender.class,
+        try (var ctx = context(CoffeeService.class, CoffeeMenuRepository.class, WithPrimary.SmsNoticeSender.class,
                 MailNoticeSender.class, QualifiedCoffeeService.class, AllSendersService.class)) {
             String out = "아무 표시 없음 → 앱이 뜨지 않음 (NoUniqueBeanDefinitionException)\n"
                     + "@Primary를 문자 쪽에 → " + ctx.getBean(CoffeeService.class).sender().getClass().getSimpleName() + "\n"

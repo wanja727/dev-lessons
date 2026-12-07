@@ -32,7 +32,7 @@ class MvcFlowTest {
 
     private static final String LESSON = "spring-mvc-flow";
 
-    public enum OrderStatus { PAID, CANCELED }
+    public enum OrderStatus { CREATED, PAID, CANCELED }
 
     public record Order(long id, String menu, int quantity, OrderStatus status) {
     }
@@ -45,7 +45,7 @@ class MvcFlowTest {
         private Long id;
         private String menu;
         private int quantity;
-        private OrderStatus status = OrderStatus.CANCELED;
+        private OrderStatus status = OrderStatus.CREATED;
 
         public Long getId() { return id; }
         public void setId(Long id) { this.id = id; }
@@ -76,7 +76,7 @@ class MvcFlowTest {
 
         @PostMapping
         ResponseEntity<Order> create(@RequestBody CreateOrder req) {
-            Order o = new Order(42, req.menu(), req.quantity(), OrderStatus.PAID);
+            Order o = new Order(42, req.menu(), req.quantity(), OrderStatus.CREATED);
             return ResponseEntity.created(URI.create("/orders/" + o.id())).body(o);
         }
 
@@ -237,6 +237,7 @@ class MvcFlowTest {
 
         assertThat(res.statusCode()).isEqualTo(201);
         assertThat(res.headers().firstValue("Location").orElse("")).isEqualTo("/orders/42");
+        assertThat(res.body()).contains("\"status\":\"CREATED\"");
         CiOutput.record(LESSON, "created", "POST /orders\n→ " + res.statusCode() + "\nLocation: "
                 + res.headers().firstValue("Location").orElse("") + "\n" + res.body());
     }

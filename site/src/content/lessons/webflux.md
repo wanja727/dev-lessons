@@ -10,8 +10,8 @@ verifiedBy:
   - verification/src/test/java/lab/devlessons/webflux/WebFluxLessonTest.java
 sources:
   - https://docs.spring.io/spring-framework/reference/web/webflux.html
-  - https://docs.spring.io/spring-boot/reference/web/reactive.html
-  - https://projectreactor.io/docs/core/release/reference/coreFeatures/schedulers.html
+  - https://docs.spring.io/spring-boot/3.5/reference/web/reactive.html
+  - https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
 updated: 2026-11-26
 ---
 

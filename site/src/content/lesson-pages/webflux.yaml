@@ -13,9 +13,9 @@ assume: '자바 21, 스프링 부트 3.5(리액터 3.7, 네티). 스프링 MVC�
 example: '상품 API `GET /products?id=`가 외부 재고 서버(1초 걸림)를 부른다. 같은 일을 스프링 MVC와 웹플럭스로 만들어, 스레드를 2개로 줄이고 요청을 동시에 보낸다.'
 intro:
   - '요청마다 스레드를 하나씩 쓰는 스프링 MVC와 달리, 적은 스레드로 많은 요청을 처리하는 스프링 웹플럭스를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '외부 API를 기다리는 요청이 많아 톰캣 스레드 200개가 모두 묶이는 일이 잦아요. 스레드를 늘리자니 메모리가 아깝고, 누군가 "웹플럭스로 바꾸면 된다"고 해요. 바꿨더니 이번에는 JDBC 호출 하나에 서버 전체가 느려져요.'
-  - '웹플럭스는 요청마다 스레드를 쓰지 않고, 적은 이벤트 루프 스레드가 기다리는 동안 다른 요청을 처리하는 방식이에요. 기다림이 많은 일에는 강해요. 하지만 블로킹 코드가 하나라도 있으면 그것을 부른 이벤트 루프 스레드가 멈추고, 그 스레드가 맡은 요청도 모두 멈춰요. 언제 맞고 언제 맞지 않는지 알아야 고를 수 있어요.'
-  - '이 레슨에서는 같은 일을 두 방식으로 만들어 요청을 처리한 스레드 이름과 걸린 시간을 비교하고, 웹플럭스에 블로킹 호출을 넣었을 때 무슨 일이 생기는지 봐요.'
+  - '새 서비스를 웹플럭스로 만들었어요. 로그에 찍힌 스레드 이름부터 톰캣과 달라요. 그러다 외부 서버로 주문 내역을 보내는 코드를 분명히 불렀는데, 그 서버에는 요청이 한 번도 오지 않아요.'
+  - '웹플럭스는 요청마다 스레드를 내주지 않아요. CPU 수만큼의 적은 **이벤트 루프** 스레드가 모든 요청을 맡아요. 그래서 컨트롤러가 돌려주는 타입도, 외부를 부르는 클라이언트도 MVC와 달라요. 스프링 개발자는 서비스가 하는 일을 보고 MVC와 웹플럭스 가운데 하나를 골라요. 어떤 일에 맞고 어떤 코드를 넣으면 안 되는지 알아야 고를 수 있어요.'
+  - '이 레슨에서는 외부 호출이 언제 실행되는지 세어 보고, 같은 일을 두 방식으로 만들어 요청을 처리한 스레드 이름과 걸린 시간을 비교해요. 웹플럭스에 블로킹 호출을 넣었을 때 무슨 일이 생기는지도 봐요.'
 covers:
   - topic: '웹플럭스는 네티 위에서 적은 수의 이벤트 루프 스레드로 요청을 처리한다. 기다리는 동안 스레드를 놓아준다'
     where: '질문 1'
@@ -41,8 +41,8 @@ links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/webflux/WebFluxLessonTest.java
   webflux: https://docs.spring.io/spring-framework/reference/web/webflux.html
   concurrency: https://docs.spring.io/spring-framework/reference/web/webflux/new-framework.html
-  bootReactive: https://docs.spring.io/spring-boot/reference/web/reactive.html
-  schedulers: https://projectreactor.io/docs/core/release/reference/coreFeatures/schedulers.html
+  bootReactive: https://docs.spring.io/spring-boot/3.5/reference/web/reactive.html
+  schedulers: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
 codes:
   predict: |-
     @GetMapping("/products")
@@ -395,5 +395,5 @@ claims:
     test: WebFluxLessonTest.mvcWinsWhenBothPresent
 sources:
   - '스프링 웹플럭스: https://docs.spring.io/spring-framework/reference/web/webflux.html'
-  - '스프링 부트의 웹 앱 종류 결정: https://docs.spring.io/spring-boot/reference/web/reactive.html'
-  - '리액터 스케줄러: https://projectreactor.io/docs/core/release/reference/coreFeatures/schedulers.html'
+  - '스프링 부트의 웹 앱 종류 결정: https://docs.spring.io/spring-boot/3.5/reference/web/reactive.html'
+  - '리액터 스케줄러: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html'

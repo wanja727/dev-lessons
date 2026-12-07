@@ -29,10 +29,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import lab.devlessons.support.CiOutput;
 import lab.devlessons.support.MiniWeb;
+import org.apache.catalina.connector.Connector;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.web.embedded.EmbeddedWebServerFactoryCustomizerAutoConfiguration;
+import org.springframework.boot.web.embedded.tomcat.TomcatWebServer;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -268,6 +270,32 @@ class ServletTomcatTest {
                     "서버 응답: 3초 걸림\n읽기 타임아웃: 1초\n"
                             + "예외까지 걸린 시간: %.1f초\n예외: ResourceAccessException", ms / 1000.0));
         }
+    }
+
+    @Test
+    @DisplayName("server.tomcat.connection-timeout을 적지 않으면 내장 톰캣의 커넥터는 connectionTimeout 60000ms(60초)를 쓴다")
+    void defaultConnectionTimeout() {
+        // server.tomcat.* 설정을 넣는 자동 설정(TomcatSettings)까지 켜서 보통의 스프링 부트 앱과 같게 띄우고, 값은 적지 않는다
+        Object timeout;
+        try (MiniWeb web = MiniWeb.start(OrderController.class, TomcatSettings.class)) {
+            timeout = connector(web).getProperty("connectionTimeout");
+        }
+        // 같은 방법으로 읽은 값이 설정을 따르는지: 레슨의 코드 yml처럼 20s를 적으면 20000ms가 된다
+        Object configured;
+        try (MiniWeb web = MiniWeb.startWith(new String[] {"server.tomcat.connection-timeout=20s"},
+                OrderController.class, TomcatSettings.class)) {
+            configured = connector(web).getProperty("connectionTimeout");
+        }
+
+        assertThat(timeout).isEqualTo(60000);
+        assertThat(configured).isEqualTo(20000);
+        CiOutput.record(LESSON, "connection-timeout", "connection-timeout을 적지 않음\n→ 커넥터의 connectionTimeout: "
+                + timeout + "ms\nconnection-timeout: 20s로 적음\n→ 커넥터의 connectionTimeout: " + configured + "ms");
+    }
+
+    private static Connector connector(MiniWeb web) {
+        var ctx = (ServletWebServerApplicationContext) web.context();
+        return ((TomcatWebServer) ctx.getWebServer()).getTomcat().getConnector();
     }
 
     private static HttpRequest get(MiniWeb web, String path) {
