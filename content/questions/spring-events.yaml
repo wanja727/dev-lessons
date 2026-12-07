@@ -37,14 +37,14 @@ coreQuestions:
       - "{커밋|commit} 뒤에 도는 리스너는 실패해도 이벤트를 낸 쪽의 일이 남아요 (`@TransactionalEventListener`예요. 이미 커밋돼서 남아요)"
   - key: q3
     text: "커밋 뒤에 도는 이벤트 리스너에서는 무엇을 조심하나요?"
-    answer: "리스너가 실패해도 이미 커밋된 일은 되돌릴 수 없고 부른 쪽도 모르니, 실패를 따로 기록하고 다시 시도할 방법을 둡니다. 또 이벤트를 낸 트랜잭션은 이미 끝났으니, DB에 쓰려면 새 트랜잭션을 엽니다."
+    answer: "리스너가 실패해도 이미 커밋된 일은 되돌릴 수 없고 부른 쪽도 모르니, 실패를 따로 기록하고 다시 시도할 방법을 둡니다. 또 이벤트를 낸 트랜잭션은 이미 커밋됐으니, DB에 쓰려면 새 트랜잭션을 엽니다."
     points:
       - "리스너가 실패해도 이미 커밋된 일은 되돌릴 수 없어요 (그래서 실패를 따로 챙겨야 해요. 부른 쪽도 예외를 받지 않으니 기록하고 다시 시도해요)"
-      - "리스너에서 DB에 쓰려면 새 트랜잭션을 열어요 (이벤트를 낸 트랜잭션은 이미 끝났어요. `REQUIRES_NEW`)"
+      - "리스너에서 DB에 쓰려면 새 트랜잭션을 열어요 (이벤트를 낸 트랜잭션은 이미 커밋됐어요. `REQUIRES_NEW`)"
     blanks:
       - "리스너가 실패해도 이미 커밋된 일은 {롤백|rollback|취소}할 수 없어요 (부른 쪽도 예외를 받지 않아요)"
       - "리스너의 실패는 따로 {기록|로그|로깅|저장}하고 다시 시도해요"
-      - "리스너에서 DB에 쓰려면 {새 트랜잭션|새로운 트랜잭션|별도 트랜잭션|REQUIRES_NEW|리콰이어스 뉴}을 열어요 (이벤트를 낸 트랜잭션은 이미 끝났어요. `REQUIRES_NEW`)"
+      - "리스너에서 DB에 쓰려면 {새 트랜잭션|새로운 트랜잭션|별도 트랜잭션|REQUIRES_NEW|리콰이어스 뉴}을 열어요 (이벤트를 낸 트랜잭션은 이미 커밋됐어요. `REQUIRES_NEW`)"
 questions:
   # ── 질문 1 ──
   - key: sev-order
@@ -90,7 +90,7 @@ questions:
       - 주문이 커밋된 뒤에 따로 실행된다
     answer: "1"
     explanation: |-
-      **주문과 같은 트랜잭션이에요.** @EventListener는 같은 스레드에서 그 자리에서 불려서, 스레드에 묶인 주문 트랜잭션에 합류해요.
+      **주문과 같은 트랜잭션이에요.** @EventListener는 같은 스레드에서 그 자리에서 불려서, 열려 있는 주문 트랜잭션에 합류해요.
 
       - 주문이 롤백되면 재고 감소도 함께 롤백돼요
     source: https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html
@@ -164,7 +164,7 @@ questions:
       - 컨트롤러가 다시 시도한다
     answer: "2"
     explanation: |-
-      **받지 않아요.** 이 레슨의 테스트에서 커밋 뒤 리스너의 예외는 join을 부른 쪽으로 오지 않았어요. 그래서 실패를 아무도 모를 수 있어요.
+      **받지 않아요.** 이 레슨의 테스트에서 커밋 뒤 리스너의 예외는 join을 부른 쪽으로 오지 않았어요. 공식 문서 기준으로 로그에만 남아요. 그래서 실패를 아무도 모를 수 있어요.
 
       - 리스너 안에서 실패를 잡아 기록하고 다시 보낼 작업을 둬요
     source: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
@@ -182,10 +182,10 @@ questions:
       - 리스너에서 가입 트랜잭션을 다시 연다
     answer: "2"
     explanation: |-
-      **REQUIRES_NEW로 새 트랜잭션을 열어요.** 커밋 뒤에는 가입 트랜잭션이 이미 끝나 있어서, 트랜잭션에 기대는 쓰기는 반영되지 않을 수 있다고 스프링 문서가 경고해요.
+      **REQUIRES_NEW로 새 트랜잭션을 열어요.** 커밋 뒤에는 가입 트랜잭션이 이미 커밋돼 있어서, 이 단계의 쓰기는 커밋되지 않는다고 스프링 문서가 경고해요.
 
       - @EventListener로 바꾸면 쿠폰 실패가 가입까지 롤백시켜요
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+    source: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
   # ── 전체 ──
   - key: sev-interview
     concept: core

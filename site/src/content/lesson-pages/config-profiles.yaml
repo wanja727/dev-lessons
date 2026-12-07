@@ -12,7 +12,7 @@ assume: '자바 21, 스프링 부트 3.5. 자동 설정의 빈이 `spring.*` 설
 example: '결제 대행사(PG) 연동 설정 `payment.pg.url`, `payment.pg.timeout`, `payment.pg.secret`. 로컬에서는 테스트 서버, 운영에서는 실제 서버를 쓰고, 비밀 키는 파일이 아니라 환경 변수로 넣는다.'
 intro:
   - '스프링 부트가 설정 값을 어디서 읽는지, 같은 값이 여러 곳에 있으면 무엇을 고르는지, 그리고 로컬과 운영의 설정을 나누는 프로파일을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '로컬에서는 잘 되던 결제가 운영에 올리자 테스트 PG 서버로 나가요. `application.yml`에 운영 주소를 적은 줄이 있는데도요. 알고 보니 서버를 띄우는 스크립트의 실행 인자에 예전 주소가 남아 있었어요.'
+  - '로컬에서는 잘 되던 결제가 운영에 올리자 결제 대행사(PG)의 테스트 서버로 나가요. `application.yml`에 운영 주소를 적은 줄이 있는데도요. 알고 보니 서버를 띄우는 스크립트의 실행 인자에 예전 주소가 남아 있었어요.'
   - '스프링 부트는 설정 값을 파일, 환경 변수, 실행 인자 등 여러 곳에서 모아요. 같은 이름이 여러 곳에 있으면 정해진 순서로 하나가 이겨요. 환경마다 다른 값은 프로파일로 나누고, 비밀번호 같은 값은 저장소에 넣지 않고 밖에서 넣어요. 이 순서를 모르면 "분명히 바꿨는데 안 바뀌는" 설정을 붙잡고 하루를 보내요.'
   - '이 레슨에서는 같은 키를 파일, 프로파일 파일, 환경 변수, 실행 인자에 다르게 적고 무엇이 이기는지 확인해요. 설정을 record로 받아 잘못된 값이면 앱이 뜨지 않는 것까지 봐요.'
 covers:
@@ -97,10 +97,10 @@ codes:
     public class ShopApplication { ... }
   use: |-
     @Service
-    public class PgClient {
+    public class PayService {
       private final PgProperties props;
 
-      public PgClient(PgProperties props) {
+      public PayService(PgProperties props) {
         this.props = props;
       }
     }
@@ -141,7 +141,7 @@ codes:
     payment.pg.url: http://localhost:9000
 predict:
   title: 결제 요청은 어느 주소로 나갈까요?
-  text: '아래 코드처럼 같은 키 `payment.pg.url`을 네 곳에 다르게 두고 앱을 띄워요. 앱이 읽는 값은 무엇일까요? 답은 질문 2에 나와요.'
+  text: '아래 코드처럼 같은 키 `payment.pg.url`을 네 곳에 다르게 두고 앱을 띄워요. 명령 앞의 `PAYMENT_PG_URL=...`은 환경 변수로, `--payment.pg.url=...`은 실행 인자로 같은 키의 값을 넣은 거예요. `--spring.profiles.active=local`은 `application-local.yml`도 읽게 해요. 앱이 읽는 값은 무엇일까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -152,7 +152,7 @@ predict:
   answer: d
   storageKey: cp-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
-  explain: '같은 키가 여러 곳에 있으면 **밖에서 넣는 값일수록** 이겨요. 실행 인자, 환경 변수, 프로파일 파일, 기본 파일 순서라서, 네 곳에 다 있으면 `--payment.pg.url`로 넣은 실행 인자의 값을 읽어요.'
+  explain: '같은 키가 여러 곳에 있으면 **띄울 때 밖에서 넣는 값일수록** 이겨요. 실행 인자, 환경 변수, 프로파일 파일, 기본 파일 순서라서, 네 곳에 다 있으면 `--payment.pg.url`로 넣은 실행 인자의 값을 읽어요.'
 questions:
   - id: q1
     title: 스프링 부트는 설정 값을 어디서 읽나요?
@@ -169,18 +169,20 @@ questions:
       - '본문의 예시: 환경 변수로 `payment.pg.timeout`을 주려면 이름을 무엇으로 적나 (`PAYMENT_PG_TIMEOUT`)'
       - '옮긴 상황: 같은 jar를 개발 서버와 운영 서버에 올리고 DB 주소만 다르게 하고 싶다. jar를 다시 빌드하지 않고 바꾸는 방법을 하나 고르면 (서버마다 환경 변수 `SPRING_DATASOURCE_URL`이나 실행 인자 `--spring.datasource.url`로 넣는다)'
     body:
-      - p: '[스프링 부트의 자동 설정](lesson:spring-boot-auto-config) 레슨에서 `spring.jackson.*` 값으로 자동 설정을 바꿨어요. 그 값은 `application.yml`에만 적을 수 있는 게 아니에요. 스프링 부트는 다섯 곳에서 설정 값을 읽어요.'
+      - p: '[스프링 부트의 자동 설정](lesson:spring-boot-auto-config) 레슨에서 `spring.jackson.*` 값으로 자동 설정을 바꿨어요. 그 값은 `application.yml`에만 적을 수 있는 게 아니에요. 스프링 부트는 다섯 곳에서 설정 값을 읽어요. 아래에 나오는 jar는 앱을 빌드해서 나온 실행 파일 하나예요. `application.yml`도 그 안에 함께 들어가요.'
       - code: sources
-      - p: '**환경 변수**는 운영체제가 프로그램을 띄울 때 함께 넘기는 이름과 값이에요. 서버의 실행 스크립트, 도커, 쿠버네티스가 모두 이 방법으로 앱에 값을 넘겨요. **시스템 속성**은 `java -D`로 JVM에 넘기는 값, **실행 인자**는 `java -jar` 뒤에 `--`로 붙이는 값이에요.'
+      - p: '**환경 변수**는 운영체제가 프로그램을 띄울 때 함께 넘기는 이름과 값이에요. 서버의 실행 스크립트, 도커, 쿠버네티스가 모두 이 방법으로 앱에 값을 넘겨요. 리눅스 셸에서는 예측의 명령처럼 명령 앞에 `이름=값`을 적어 넘길 수 있어요. **시스템 속성**은 `java -D`로 JVM에 넘기는 값, **실행 인자**는 `java -jar` 뒤에 `--`로 붙이는 값이에요.'
       - h3: 모두 Environment 하나로 모여요
-      - p: '스프링은 이 값들을 **`Environment`** 하나에 출처별로 쌓아 둬요. 출처 하나를 `PropertySource`라고 해요. 작은 앱을 띄우고 쌓인 순서대로 출처의 이름을 출력했어요. 테스트는 설정 파일 이름을 `s5shop`으로 바꿔 썼어요. 보통 앱에서는 `application.yml`, `application-local.yml` 자리예요.'
+      - p: '스프링은 이 값들을 **`Environment`** 하나에 출처별로 쌓아 둬요. 출처 하나를 `PropertySource`라고 해요. 작은 검증용 앱을 띄우고 쌓인 순서대로 출처의 이름을 출력했어요. 이 앱은 설정 파일 이름이 `s5shop`이에요. `s5shop.yml`은 `application.yml`, `s5shop-local.yml`은 `application-local.yml`과 같은 자리로 읽으면 돼요.'
       - ci:
           key: sources
           label: 실제 출처 목록 보기
           source: ConfigProfilesTest.propertySourceOrder
-      - p: '`@Value`, `@ConfigurationProperties`, 자동 설정은 모두 이 `Environment`에서 **키 이름으로** 값을 꺼내요. 값이 파일에서 왔는지 환경 변수에서 왔는지 몰라요. 그래서 코드를 고치지 않고 띄우는 방법만 바꿔 값을 바꿀 수 있어요. 같은 jar를 개발 서버와 운영 서버에 그대로 올리는 것이 이 덕분이에요.'
+      - p: '`commandLineArgs`가 실행 인자, `systemProperties`가 시스템 속성, `systemEnvironment`가 환경 변수예요. 그 아래 두 줄이 프로파일 파일과 기본 파일이에요. 맨 아래 `applicationInfo`는 우리가 넣은 값이 아니라서 여기서는 넘어가요.'
+      - p: '`@Value`, `@ConfigurationProperties`, 자동 설정은 모두 이 `Environment`에서 **키 이름으로** 값을 꺼내요. 값을 꺼내는 쪽은 그 값이 파일에서 왔는지 환경 변수에서 왔는지 몰라요. 그래서 코드를 고치지 않고 띄우는 방법만 바꿔 값을 바꿀 수 있어요. 같은 jar를 개발 서버와 운영 서버에 그대로 올리는 것이 이 덕분이에요.'
       - h3: 환경 변수 이름은 대문자와 밑줄로
-      - p: '환경 변수 이름에는 점을 쓸 수 없어요. 그래서 `payment.pg.url`은 `PAYMENT_PG_URL`로 적어요. 점은 밑줄로, 하이픈은 지우고, 모두 대문자로. 스프링이 거꾸로 맞춰 읽어 줘요. 이것을 **느슨한 바인딩**이라고 해요([근거](link:external)).'
+      - p: '대부분의 운영체제에서 환경 변수 이름에는 점을 쓸 수 없어요. 그래서 `payment.pg.url`은 `PAYMENT_PG_URL`로 적어요. 점은 밑줄로 바꾸고, 하이픈은 지우고, 모두 대문자로 적어요. 스프링은 `PAYMENT_PG_URL`을 보고 `payment.pg.url`의 값으로 알아봐요.'
+      - p: '이렇게 이름의 모양(대문자, 밑줄, 하이픈)이 달라도 같은 키로 읽어 주는 것을 **느슨한 바인딩**이라고 해요([근거](link:external)). 맞춰 주는 것은 모양뿐이에요. 글자가 틀린 이름은 맞춰 주지 않아요.'
       - quiz:
           q: '`payment.pg.timeout`을 환경 변수로 넣으려면 이름을 어떻게 적을까요?'
           options:
@@ -189,18 +191,18 @@ questions:
             - '`PaymentPgTimeout`'
           answer: 2
           explain: '점은 밑줄로 바꾸고 대문자로 적어요. 스프링이 `payment.pg.timeout`으로 맞춰 읽어요.'
-      - next: '다섯 곳에 같은 키가 있으면 어느 값이 쓰일까요?'
+      - next: '여러 곳에 같은 키가 있으면 어느 값이 쓰일까요?'
     recall: '스프링 부트는 jar 안의 application.yml, 프로파일 파일, 환경 변수, 시스템 속성(-D), 실행 인자(--)에서 설정 값을 읽어 Environment 하나에 출처(PropertySource)별로 쌓아요. @Value, @ConfigurationProperties, 자동 설정은 출처를 모른 채 키 이름으로 꺼내요. 환경 변수는 점을 밑줄로 바꾼 대문자(PAYMENT_PG_URL)로 적으면 맞춰 읽어요.'
   - id: q2
     title: 같은 설정 키가 여러 곳에 있으면 무엇이 이기나요?
     conclusion:
       lead: '실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일 순서로 앞의 것이 이겨요.'
-      sub: '밖에서 넣는 값일수록 이겨요. 이기는 곳에 없는 키는 아래쪽 값이 그대로 쓰여서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어써요.'
+      sub: '띄울 때 밖에서 넣는 값일수록 이겨요. 앞선 곳에 없는 키는 뒤 순서의 값이 그대로 쓰여서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어써요.'
     says:
       - '코드 predict를 띄운다. 값은 `arg.example.com`이다. 예측의 답을 밝힌다. 실행 인자를 빼면 환경 변수, 그것도 빼면 local 파일, 그것도 빼면 기본 파일 값이 나오는 것을 차례로 보인다'
       - '순서를 표로: 1 실행 인자, 2 시스템 속성, 3 환경 변수, 4 jar 밖의 프로파일 파일, 5 jar 안의 프로파일 파일, 6 jar 밖의 `application.yml`, 7 jar 안의 `application.yml`. 스프링 부트 문서의 전체 목록은 더 길고 이 레슨은 자주 쓰는 것만 적는다고 밝힌다'
       - '이기는 규칙은 키 하나씩 적용된다. 실행 인자로 `url`만 주면 `timeout`은 파일 값이 그대로 남는다. 통째로 바뀌지 않는다'
-      - '왜 이 순서인가. jar 안의 파일은 빌드할 때 굳는 기본값이고, 밖에서 넣는 값은 띄우는 곳마다 다를 수 있는 값이다. 가까운 쪽이 이긴다'
+      - '왜 이 순서인가. jar 안의 파일은 빌드할 때 굳는 기본값이고, 밖에서 넣는 값은 띄우는 곳마다 다를 수 있는 값이다. 띄울 때 넣은 값이 빌드할 때 넣은 값을 이긴다'
     widget:
       kind: toggle
       note: '값을 넣는 곳 네 개의 조합을 고르는 버튼을 둔다. 고른 조합마다 `payment.pg.url`의 최종 값과 그 값이 어디서 왔는지를 보인다'
@@ -214,7 +216,7 @@ questions:
           label: 실제 결과 보기
           source: ConfigProfilesTest.precedence
           code: predict
-      - p: '네 곳에 다 있으면 **실행 인자**가 이겨요. {{predict-result}} 하나씩 빼면 환경 변수, 프로파일 파일, 기본 파일 순으로 내려가요. 직접 골라 보세요.'
+      - p: '네 곳에 다 있으면 **실행 인자**가 이겨요. {{predict-result}} 하나씩 빼면 환경 변수, 프로파일 파일, 기본 파일 순으로 내려가요. 시스템 속성은 이 실험에 넣지 않았어요. 자리는 질문 1의 출처 목록에서 본 대로 실행 인자와 환경 변수 사이예요. 직접 골라 보세요.'
       - widget:
           kind: toggle
           layout: [selector, duo, verdict]
@@ -222,9 +224,9 @@ questions:
             label: 값을 넣은 곳
             options:
               - {value: all, label: 네 곳 모두}
-              - {value: noarg, label: 실행 인자 뺌}
-              - {value: profile, label: 파일과 프로파일만}
-              - {value: base, label: 기본 파일만}
+              - {value: noarg, label: 실행 인자를 빼면}
+              - {value: profile, label: 환경 변수도 빼면}
+              - {value: base, label: 프로파일도 끄면}
           scenes:
             all:
               duo:
@@ -257,14 +259,19 @@ questions:
             - ['5', 'jar 안의 `application-local.yml`']
             - ['6', 'jar 밖의 `application.yml`']
             - ['7', 'jar 안의 `application.yml`']
-      - p: '질문 1의 출처 목록이 이 순서로 쌓여 있었죠. 스프링은 위에서부터 찾아 처음 나온 값을 써요. 스프링 부트 문서의 전체 목록은 더 길고, 여기는 자주 쓰는 것만 적었어요([근거](link:external)). jar 안의 파일은 빌드할 때 굳는 기본값이고, 밖에서 넣는 값은 띄우는 곳마다 달라질 수 있는 값이에요. 그래서 가까운 쪽이 이겨요.'
+      - p: '질문 1의 출처 목록이 이 순서로 쌓여 있었죠. 스프링은 위에서부터 찾아 처음 나온 값을 써요. 질문 1의 다섯 곳 가운데 파일 두 가지를 jar 안과 밖으로 나눠서 일곱 줄이에요. 스프링 부트 문서의 전체 목록은 더 길고, 여기는 자주 쓰는 것만 적었어요([근거](link:external)).'
+      - p: '**jar 밖의 파일**은 앱을 띄우는 명령을 실행한 폴더나 그 아래 `config` 폴더에 따로 둔 설정 파일이에요. 스프링 부트 문서 기준으로, 스프링 부트는 그 자리에서도 설정 파일을 찾아요. jar 안의 파일은 빌드할 때 굳는 기본값이고, 밖에서 넣는 값은 띄우는 곳마다 달라질 수 있는 값이에요. 그래서 띄울 때 넣은 값이 빌드할 때 넣은 값을 이겨요.'
+      - more:
+          summary: '더 알아보기: 지금 쓰이는 값이 어디서 왔는지 찾으려면'
+          body:
+            - p: '도입의 사고처럼 "분명히 바꿨는데 안 바뀌는" 값을 만나면, 위 표의 순서대로 앞선 출처부터 같은 키가 있는지 찾아요. 스프링 부트 문서는 값이 왜 그렇게 정해졌는지 알아볼 때 `env`와 `configprops` 엔드포인트가 쓸모 있다고 적어요([근거](link:external)). 둘은 스프링 부트의 운영용 기능인 액추에이터에 들어 있어요. 이 레슨에서는 이름만 알아 둬요.'
       - h3: 키 하나씩 이겨요
-      - p: '실행 인자로 `url`만, 환경 변수로 `timeout`만 주고 띄웠어요.'
+      - p: '실행 인자로 `url`만, 환경 변수로 `timeout`만 주고 띄웠어요. 파일에는 `url`, `timeout: 2s`, `secret: ${PG_SECRET:none}` 세 값이 있어요. `${PG_SECRET:none}`은 `PG_SECRET`이라는 값이 따로 없으면 `none`을 쓰라는 뜻이에요. 실무 구역에서 다시 봐요.'
       - ci:
           key: per-key
           label: 실제 결과 보기
           source: ConfigProfilesTest.perKeyAndRelaxedEnv
-      - p: '`url`은 실행 인자, `timeout`은 환경 변수, `secret`은 파일의 값이에요. 이기는 쪽이 설정을 **통째로** 바꾸는 게 아니라 **키마다** 따로 이겨요. 그래서 파일에 모든 기본값을 두고, 환경마다 다른 것만 밖에서 덮어써요. `PAYMENT_PG_TIMEOUT`이 `timeout`으로 읽힌 것도 질문 1의 느슨한 바인딩이에요.'
+      - p: '`url`은 실행 인자, `timeout`은 환경 변수, `secret`은 파일의 값이에요. `PT5S`는 자바가 5초짜리 `Duration`(시간의 길이를 담는 타입)을 출력하는 모양이에요. 이기는 쪽이 설정을 **통째로** 바꾸는 게 아니라 **키마다** 따로 이겨요. 그래서 파일에 모든 기본값을 두고, 환경마다 다른 것만 밖에서 덮어써요. `PAYMENT_PG_TIMEOUT`이 `timeout`으로 읽힌 것도 질문 1의 느슨한 바인딩이에요.'
       - quiz:
           q: '`application.yml`에 `server.port: 8080`, `logging.level.root: INFO`가 있고 `java -jar app.jar --server.port=9090`으로 띄웠어요. 포트와 로그 레벨은?'
           options:
@@ -274,11 +281,11 @@ questions:
           answer: 2
           explain: '키마다 따로 이겨요. 포트는 실행 인자가 이기고, 로그 레벨은 실행 인자에 없으니 파일 값이 남아요.'
       - next: '로컬과 운영의 값을 파일로 나눠 두고 싶어요. 프로파일 파일은 언제 읽힐까요?'
-    recall: '같은 키는 실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 application.yml 순서로 앞의 것이 이기고, jar 밖의 파일이 jar 안의 파일을 이겨요. 밖에서 넣는 값일수록 이겨요. 규칙은 키마다 따로 적용돼서, 이기는 곳에 없는 키는 아래쪽 값이 남아요.'
+    recall: '같은 키는 실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 application.yml 순서로 앞의 것이 이기고, jar 밖의 파일이 jar 안의 파일을 이겨요. 띄울 때 밖에서 넣는 값일수록 이겨요. 규칙은 키마다 따로 적용돼서, 앞선 곳에 없는 키는 뒤 순서의 값이 남아요.'
   - id: q3
     title: 환경마다 다른 설정은 어떻게 나누나요?
     conclusion:
-      lead: '프로파일로 나눠요. `spring.profiles.active=local`로 켜면 `application-local.yml`이 기본 파일 위에 덮어써져요.'
+      lead: '프로파일로 나눠요. `spring.profiles.active=local`로 켜면 `application-local.yml`의 값이 기본 파일의 같은 키를 덮어써요.'
       sub: '`@Profile("local")`이 붙은 빈은 그 프로파일이 켜졌을 때만 만들어져서, 환경마다 다른 구현을 넣을 수도 있어요.'
     says:
       - '`application.yml`에 모든 환경의 공통 값을, `application-local.yml`과 `application-prod.yml`에 다른 값만 둔다. 프로파일을 켜지 않으면 기본 파일만 읽는다'
@@ -287,7 +294,7 @@ questions:
       - '프로파일 파일 안의 값이 기본 파일 값을 이기는 것은 키 하나씩이다. 질문 2와 같은 규칙이다'
       - '더 알아보기: `spring.profiles.active=local,debug`처럼 여럿을 켜면 둘 다 읽고 같은 키는 나중에 적은 쪽이 이긴다. 한 파일 안에서 `---`로 문서를 나누고 `spring.config.activate.on-profile`로 프로파일마다 값을 둘 수도 있다'
     asks:
-      - '본문의 예시: `application-prod.yml`에만 `payment.pg.url`이 있고 프로파일을 켜지 않고 띄웠다. 앱은 prod 값을 읽나 (읽지 않는다. 프로파일 파일은 그 프로파일이 켜졌을 때만 읽는다)'
+      - '본문의 예시: `application.yml`에는 테스트 주소, `application-prod.yml`에는 운영 주소가 있고 프로파일을 켜지 않고 띄웠다. 앱은 어느 주소를 쓰나 (테스트 주소. 프로파일 파일은 그 프로파일이 켜졌을 때만 읽는다)'
       - '옮긴 상황: 메일 발송 빈이 둘이다. `@Profile("prod")`가 붙은 `SmtpMailSender`와 `@Profile("!prod")`가 붙은 `LogMailSender`. 프로파일 없이 띄우면 어느 것이 빈이 되나 (`LogMailSender`)'
     body:
       - p: '로컬에서는 테스트 PG 서버, 운영에서는 실제 서버를 써요. 이런 "환경마다 다른 값"을 나누는 방법이 **프로파일**이에요.'
@@ -296,8 +303,9 @@ questions:
           - mark: '${PG_SECRET}'
             as: code
             text: '비밀 키는 파일에 적지 않고 환경 변수에서 가져와요. 실무 구역에서 다시 봐요.'
-      - p: '`application.yml`에는 모든 환경의 공통 값을, `application-local.yml`에는 로컬에서 다른 값만 둬요. `spring.profiles.active=local`로 켜면 local 파일을 더 읽어 기본 파일 위에 덮어써요. 켜지 않으면 기본 파일만 읽어요. 질문 2의 결과 셋째, 넷째 줄이 그것이었어요.'
+      - p: '`application.yml`에는 모든 환경의 공통 값을, `application-local.yml`에는 로컬에서 다른 값만 둬요. `spring.profiles.active=local`로 켜면 local 파일을 더 읽어 기본 파일 위에 덮어써요. 켜지 않으면 기본 파일만 읽어요. 질문 2에서 프로파일을 켰을 때 `localhost:9000`이던 값이, 끄자 `pg.example.com`으로 돌아간 것이 그것이었어요.'
       - p: '프로파일을 켜는 `spring.profiles.active`도 설정 값이라 질문 2의 순서를 따라요. 운영 서버에서는 보통 환경 변수 `SPRING_PROFILES_ACTIVE=prod`로 켜요.'
+      - p: '`spring.profiles.active`를 `application.yml`에 적어 둘 수도 있어요. 그러면 실행 인자나 환경 변수로 준 값이 그것을 이겨요. 다만 `application-local.yml` 같은 프로파일 파일 안에는 적을 수 없어요([근거](link:profiles)).'
       - h3: 빈도 프로파일로 고를 수 있어요
       - code: profile
         notes:
@@ -315,19 +323,19 @@ questions:
       - more:
           summary: '더 알아보기: 프로파일을 여럿 켜거나 한 파일에 나누려면'
           body:
-            - p: '`spring.profiles.active=local,debug`처럼 쉼표로 여럿을 켜면 두 파일을 모두 읽고, 같은 키는 나중에 적은 쪽이 이겨요. 파일을 나누지 않고 한 파일 안에서 `---`로 문서를 나눌 수도 있어요.'
+            - p: '`spring.profiles.active=local,debug`처럼 쉼표로 여럿을 켜면 두 파일을 모두 읽어요. 같은 키가 두 파일에 다 있으면 뒤에 적은 프로파일이 이겨요. `local,debug`라면 `application-debug.yml`의 값이에요([근거](link:external)). 파일을 나누지 않고 한 파일 안에서 `---`로 문서를 나눌 수도 있어요.'
             - code: multiDoc
             - p: '`spring.config.activate.on-profile`이 붙은 문서는 그 프로파일이 켜졌을 때만 적용돼요([근거](link:profiles)).'
       - quiz:
-          q: '`application-prod.yml`에만 `payment.pg.url`이 있고, 프로파일을 켜지 않고 띄웠어요. 앱은 prod 파일의 값을 읽을까요?'
+          q: '`application.yml`에는 `payment.pg.url`이 테스트 주소로, `application-prod.yml`에는 운영 주소로 적혀 있어요. 프로파일을 켜지 않고 띄우면 앱은 어느 주소를 쓸까요?'
           options:
-            - 읽는다
-            - 읽지 않는다
+            - 운영 주소
+            - 테스트 주소
             - 앱이 뜨지 않는다
           answer: 2
-          explain: '프로파일 파일은 그 프로파일이 켜졌을 때만 읽어요. 켜지 않으면 기본 파일만 읽어요.'
+          explain: '프로파일 파일은 그 프로파일이 켜졌을 때만 읽어요. 켜지 않으면 기본 파일만 읽어서 테스트 주소를 써요.'
       - next: '값을 어디서 읽는지는 알았어요. 코드에서는 이 값을 어떻게 받아야 실수가 적을까요?'
-    recall: '환경마다 다른 값은 프로파일로 나눠요. application.yml에 공통 값, application-local.yml 같은 프로파일 파일에 다른 값만 두고 spring.profiles.active로 켜면 그 파일이 기본 파일 위에 키마다 덮어써져요. 켜는 값도 설정 값이라 환경 변수 SPRING_PROFILES_ACTIVE로 켤 수 있어요. @Profile("local") 빈은 그 프로파일일 때만, @Profile("!local")은 아닐 때만 만들어져요.'
+    recall: '환경마다 다른 값은 프로파일로 나눠요. application.yml에 공통 값, application-local.yml 같은 프로파일 파일에 다른 값만 두고 spring.profiles.active로 켜면 그 파일의 값이 기본 파일의 같은 키를 덮어써요. 켜는 값도 설정 값이라 환경 변수 SPRING_PROFILES_ACTIVE로 켤 수 있어요. @Profile("local") 빈은 그 프로파일일 때만, @Profile("!local")은 아닐 때만 만들어져요.'
   - id: q4
     title: 설정 값을 코드에서 안전하게 받으려면 어떻게 하나요?
     conclusion:
@@ -359,14 +367,19 @@ questions:
             as: anno
             text: '`@ConfigurationProperties`가 붙은 클래스를 찾아 빈으로 만들어요.'
       - code: use
-      - p: '`payment.pg` 아래 값이 이름대로 record의 필드에 들어가요. `timeout: 2s`는 `Duration` 2초로 바뀌어요. 다른 빈은 이 record를 생성자로 받아 써요. record라서 한 번 만든 뒤 바뀌지 않아요. 실행 중에 누군가 설정 객체를 고쳐 다른 코드가 놀라는 일이 없어요([불변 객체](lesson:immutable-object)).'
+      - p: '`payment.pg`처럼 키의 앞부분을 **접두사**라고 해요. 접두사 `payment.pg` 아래 값이 이름대로 record의 필드에 들어가요. `timeout: 2s`는 `Duration` 2초로 바뀌어요. 다른 빈은 이 record를 생성자로 받아 써요. record라서 한 번 만든 뒤 바뀌지 않아요. 실행 중에 누군가 설정 객체를 고쳐 다른 코드가 놀라는 일이 없어요([불변 객체](lesson:immutable-object)).'
       - h3: 틀린 값이면 앱이 뜨지 않아요
-      - p: '바꿀 수 없는 값과 빈 값을 넣고 띄웠어요.'
+      - p: '`Duration`으로 바꿀 수 없는 값(`2초`)과 빈 `url`을 넣고 띄웠어요.'
       - ci:
           key: fail-fast
           label: 실제 결과 보기
           source: ConfigProfilesTest.configurationPropertiesFailFast
       - p: '`2초`는 `Duration`으로 바꿀 수 없어 뜨지 않고, 빈 `url`은 `@NotBlank`에 걸려 뜨지 않아요. 잘못된 설정으로 요청을 받다가 실패하는 것보다, 시작할 때 어느 키가 틀렸는지 알려 주는 편이 나아요.'
+      - more:
+          summary: '더 알아보기: 파일에서 키 이름을 틀리게 적으면'
+          body:
+            - p: '파일에 `timeout`을 `timout`으로 잘못 적으면 어떻게 될까요? 이 레슨의 테스트로 돌려 본 것은 아니고 스프링 부트 문서 기준이에요. record는 모르는 키 `timout`을 그냥 지나치고, 값을 받지 못한 `timeout` 칸은 `null`로 채워요([근거](link:external)). 타입이 틀린 값과 달리 뜰 때 걸리지 않아요.'
+            - p: '그래서 꼭 있어야 하는 칸에는 `url`의 `@NotBlank`처럼 검증을 붙여요. 문서의 예는 `@NotNull`을 써요. 그러면 값이 빠졌을 때 앱이 뜨지 않아요.'
       - h3: '@Value는 키 이름 실수를 숨기기도 해요'
       - code: value
         notes:
@@ -378,7 +391,7 @@ questions:
           label: 실제 결과 보기
           source: ConfigProfilesTest.valueTypo
       - p: '기본값 `3s`가 있으면 앱은 아무 말 없이 뜨고, 파일에 적은 2초 대신 늘 3초를 써요. 기본값이 없으면 시작할 때 "Could not resolve placeholder"로 실패해서 바로 알아요. 기본값은 편하지만 실수를 숨겨요.'
-      - p: '`@Value`도 느슨한 바인딩을 해요. `@Value("${mail.retry-count:3}")`는 파일의 `mail.retryCount: 5`를 읽어 5가 됐어요. 스프링 부트 문서는 `@Value`에 키를 쓸 때 소문자와 하이픈 모양으로 적으라고 권해요([근거](link:external)).'
+      - p: '`@Value`도 이름의 모양은 맞춰 읽어요. 질문 1의 느슨한 바인딩이에요. `@Value("${mail.retry-count:3}")`로 받고 파일에는 `mail.retryCount: 5`라고 적었더니 5가 됐어요. 하이픈과 대문자는 모양의 차이라 같은 키로 봐요. 위의 `timout`은 글자가 빠진 다른 이름이라 맞춰 주지 않아요. 스프링 부트 문서는 `@Value`에 키를 쓸 때 소문자와 하이픈 모양으로 적으라고 권해요([근거](link:external)).'
       - table:
           head: [받는 법, 언제]
           rows:
@@ -413,11 +426,11 @@ practice:
         - mark: '${PG_SECRET}'
           as: code
           text: '파일에는 자리만 두고, 값은 서버의 환경 변수 `PG_SECRET`에서 와요.'
-    - p: '`${PG_SECRET}`은 "환경에서 `PG_SECRET`을 찾아 이 자리에 넣어라"는 자리 표시자예요. 환경 변수도 질문 1의 출처 가운데 하나라서 이렇게 가져올 수 있어요. `${PG_SECRET:none}`처럼 기본값을 붙일 수도 있지만, 비밀 값에 기본값을 두면 넣는 것을 잊어도 앱이 떠요.'
+    - p: '`${PG_SECRET}`은 "`Environment`에서 `PG_SECRET`이라는 이름의 값을 찾아 이 자리에 넣어라"는 자리 표시자예요. 환경 변수 `PG_SECRET`도 질문 1에서 본 대로 `Environment`에 들어 있어서 찾아져요. `${PG_SECRET:none}`처럼 기본값을 붙일 수도 있지만, 비밀 값에 기본값을 두면 넣는 것을 잊어도 앱이 떠요.'
     - h3: '흔한 실수: 운영 비밀번호를 파일에 적어 저장소에 올림'
-    - p: '`application-prod.yml`에 `spring.datasource.password: 실제비밀번호`를 적고 커밋해요. 저장소를 볼 수 있는 모든 사람, 빌드된 jar, CI 로그에 비밀번호가 남아요. 커밋을 지워도 git 기록에 남아요. 고치는 법은 위의 자리 표시자와 환경 변수예요. 이 부분은 테스트가 아니라 스프링 부트 문서의 외부 설정 장이 근거예요([근거](link:external)). `.env` 같은 비밀 파일은 `.gitignore`에 넣어요.'
+    - p: '`application-prod.yml`에 `spring.datasource.password: 실제비밀번호`를 적고 커밋해요. 저장소를 볼 수 있는 모든 사람, 빌드된 jar, CI 로그에 비밀번호가 남아요. 커밋을 지워도 git 기록에 남아요. 고치는 법은 위의 자리 표시자와 환경 변수예요. 자리 표시자는 직접 돌려 본 결과가 아니라 스프링 부트 문서의 외부 설정 장을 근거로 적었어요([근거](link:external)). 로컬에서 환경 변수를 `.env` 같은 파일에 모아 둔다면 그 파일도 `.gitignore`에 넣어 저장소에 올리지 않아요.'
     - h3: '흔한 실수 2: 기본값이 숨긴 오타'
-    - p: '질문 4의 `@Value("${payment.pg.timout:3s}")`예요. 설정을 몇 번 바꿔도 반영되지 않아 한참을 헤매요. 설정 묶음은 `@ConfigurationProperties` record로 받으면 이름이 필드에 묶여 있어 이런 오타가 줄어요. `spring-boot-configuration-processor`를 넣으면 IDE가 설정 파일에서 키를 자동 완성해 줘서 파일 쪽 오타도 줄어요([근거](link:metadata)).'
+    - p: '질문 4의 `@Value("${payment.pg.timout:3s}")`예요. 설정을 몇 번 바꿔도 반영되지 않아 한참을 헤매요. 설정 묶음을 `@ConfigurationProperties` record로 받으면 코드에서 키 이름을 글자로 적지 않아요. 이름이 필드에 묶여 있어 코드 쪽의 이런 오타가 줄어요. `spring-boot-configuration-processor`를 넣으면 IDE가 설정 파일에서 키를 자동 완성해 줘서 파일 쪽 오타도 줄어요([근거](link:metadata)).'
     - code: value
       again: true
       notes:
@@ -429,7 +442,7 @@ practice:
       notes:
         - mark: Duration timeout
           as: code
-          text: '고친 코드예요. 키 이름이 필드 이름에 묶여 있어서 이런 오타가 줄어요.'
+          text: '고친 코드예요. 키 이름을 글자로 적지 않고 필드 이름으로 받아서 코드 쪽의 오타가 줄어요.'
     - muted: '실행 중에 설정을 바꾸고 싶어지면 Spring Cloud Config 같은 설정 서버를 써요. 이 과정에서는 다루지 않아요. 컨테이너와 쿠버네티스에서 환경 변수를 넣는 법은 테스트와 운영 과정에서 다뤄요.'
 interview:
   question: 스프링 부트에서 설정 값은 어떻게 읽히고, 환경마다 다른 값은 어떻게 다루나요?

@@ -128,7 +128,7 @@ questions:
     type: multiple_choice
     status: reviewed
     difficulty: 2
-    body: 'spring.task.execution.pool의 core-size: 2, max-size: 4, queue-capacity: 10으로 바꾸고, 끝나지 않는 @Async 작업 20개를 차례로 넣었어요. 몇 개를 받고, 나머지는 어떻게 될까요?'
+    body: 'spring.task.execution.pool의 core-size: 2, max-size: 4, queue-capacity: 10으로 바꾸고, 끝나지 않고 멈춰 있는 @Async 작업 20개를 차례로 넣었어요. 몇 개를 받고, 나머지는 어떻게 될까요?'
     choices:
       - 20개 모두 받는다
       - 12개를 받고 8개는 기다린다

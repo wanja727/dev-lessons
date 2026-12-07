@@ -168,7 +168,7 @@ questions:
 
       - @ConditionalOnMissingBean 덕분에 빈이 둘이 되지 않아 앱은 떠요
       - 내 new ObjectMapper()는 날짜 모듈도 없어서 LocalDate가 든 응답은 500이 나요
-    source: https://docs.spring.io/spring-boot/how-to/spring-mvc.html
+    source: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
   - key: ac-datasource-bean
     concept: core
     coreQuestion: q3
@@ -206,7 +206,7 @@ questions:
       **설정 값을 적어요.** 내 빈을 만들지 않으면 자동 설정의 ObjectMapper가 이 값을 읽고, 날짜 모듈 같은 다른 설정도 그대로 남아요.
 
       - 내 ObjectMapper 빈은 자동 설정을 물러나게 해서 날짜 모듈까지 사라지게 해요
-    source: https://docs.spring.io/spring-boot/how-to/spring-mvc.html
+    source: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
   - key: ac-customizer
     concept: core
     coreQuestion: q4
@@ -224,7 +224,7 @@ questions:
       **커스터마이저 빈을 만들어요.** 자동 설정은 물러나지 않고, ObjectMapper를 만들 때 내 커스터마이저를 함께 적용해요.
 
       - 그래서 ObjectMapper 빈은 여전히 자동 설정의 jacksonObjectMapper예요
-    source: https://docs.spring.io/spring-boot/how-to/spring-mvc.html
+    source: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
   - key: ac-jpa-no-url
     concept: core
     coreQuestion: q4

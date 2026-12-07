@@ -109,7 +109,7 @@ questions:
       - 둘 다 불려 나중 것이 이긴다
     answer: "2"
     explanation: |-
-      **404예요.** 핸들러가 여럿이면 던진 예외와 상속 거리로 가장 가까운 타입의 것이 골라져요.
+      **404예요.** 핸들러가 여럿이면 던진 예외와 가장 가까운 타입의 것이 골라져요. 가깝다는 것은 부모 클래스로 올라가는 단계가 적다는 뜻이에요.
 
       - 그래서 Exception 핸들러를 마지막 그물로 함께 둘 수 있어요
     source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
@@ -154,7 +154,7 @@ questions:
       - 500
     answer: "2"
     explanation: |-
-      **400이고 컨트롤러는 불리지 않아요.** @Valid가 붙은 인자를 바꾼 뒤 검증하고, 걸리면 MethodArgumentNotValidException을 던져요. @NotBlank는 공백만 있는 문자열도 막아요.
+      **400이고 컨트롤러는 불리지 않아요.** 스프링은 요청 본문을 @Valid가 붙은 인자의 객체로 바꾼 뒤 그 객체를 검증하고, 걸리면 MethodArgumentNotValidException을 던져요. @NotBlank는 공백만 있는 문자열도 막아요.
     source: https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0
   - key: ev-not-null-empty
     concept: core

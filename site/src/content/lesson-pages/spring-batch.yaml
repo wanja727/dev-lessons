@@ -12,10 +12,10 @@ prerequisites:
 assume: '자바 21, 스프링 부트 3.5(스프링 배치 5.2), PostgreSQL 16. 트랜잭션은 커밋 단위로 함께 성공하고 함께 실패한다는 것(트랜잭션 기초, 트랜잭션 전파와 롤백 규칙 레슨). 대량 데이터를 한 번에 읽지 않고 나눠 읽는다는 것은 알면 좋아요.'
 example: '거래처에서 받은 숫자 25개(실무에서는 주문 수십만 건)를 읽어 검증하고 테이블에 저장하는 가져오기 Job. 청크 크기 10으로 돌리다 17번째에서 실패하고, 다시 시작한다.'
 intro:
-  - '수십만 건의 데이터를 사용자의 요청과 상관없이 나눠서 처리하는 배치 작업과, 그 일을 맡는 도구인 스프링 배치를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
+  - '배치 작업은 수십만 건의 데이터를 사용자의 요청과 상관없이 나눠서 처리하는 일이에요. 이 레슨은 그 일을 맡는 도구인 스프링 배치를 다뤄요. 실무에서는 이런 장면으로 만나요.'
   - '밤마다 거래처 주문 30만 건을 가져오는 작업이 있어요. 한 트랜잭션으로 돌렸더니 29만 번째에서 실패해 전부 롤백되고, 다시 처음부터 돌려야 해요. 건마다 커밋했더니 이번에는 너무 느리고, 실패한 곳에서 이어 가려면 어디까지 했는지 직접 적어 둬야 해요.'
-  - '스프링 배치는 대량 처리를 읽기, 처리, 쓰기로 나누고, 정한 개수(청크)마다 커밋하며, 어디까지 커밋했는지 메타데이터 테이블에 남겨 실패한 곳부터 다시 시작하게 해 주는 도구예요. 정산, 집계, 데이터 이관처럼 사용자의 요청과 상관없이 도는 일을 맡는 백엔드 개발자가 써요.'
-  - '이 레슨에서는 청크 크기 10으로 25건을 돌려 쓰기가 몇 번 불리는지 세고, 중간에 실패시킨 뒤 같은 파라미터로 다시 시작해 어디부터 읽는지 확인해요.'
+  - '스프링 배치는 이 일을 세 가지로 덜어 줘요. 일을 읽기, 처리, 쓰기 세 부분으로 나눠요. 정한 개수(청크)마다 커밋해요. 어디까지 커밋했는지 메타데이터 테이블(스프링 배치가 실행 기록을 적어 두는 테이블)에 남겨, 다시 실행하면 마지막으로 커밋한 곳 다음부터 이어 가요. 정산, 집계, 데이터 이관처럼 사용자의 요청과 상관없이 도는 일을 맡는 백엔드 개발자가 써요.'
+  - '이 레슨에서는 청크 크기 10으로 25건을 돌려 쓰기가 몇 번 불리는지 세고, 중간에 실패시킨 뒤 같은 파라미터(Job을 실행할 때 넘기는 값)로 다시 시작해 어디부터 읽는지 확인해요.'
 covers:
   - topic: 'Job, Step, 청크 지향 처리: `ItemReader`, `ItemProcessor`, `ItemWriter`'
     where: '질문 1'
@@ -41,7 +41,9 @@ links:
   job: https://github.com/wanja727/dev-lessons/blob/main/verification/src/main/java/lab/devlessons/batch/ImportJobConfig.java
   chunk: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing.html
   restart: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/restart.html
-  skip: https://docs.spring.io/spring-batch/reference/step/chunk-oriented-processing/configuring-skip.html
+  skip: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/configuring-skip.html
+  retry: https://docs.spring.io/spring-batch/reference/5.2/step/chunk-oriented-processing/retry-logic.html
+  domain: https://docs.spring.io/spring-batch/reference/domain.html
   schema: https://docs.spring.io/spring-batch/reference/schema-appendix.html
   bootBatch: https://docs.spring.io/spring-boot/how-to/batch.html
 codes:
@@ -49,7 +51,7 @@ codes:
     @Bean
     Step importStep(JobRepository repo,⤶
         PlatformTransactionManager tx) {
-      return new StepBuilder("import", repo)
+      return new StepBuilder("importStep", repo)
           .<Integer, Integer>chunk(10, tx)
           .reader(reader())
           .processor(processor())
@@ -97,7 +99,7 @@ codes:
           initialize-schema: always
 predict:
   title: writer는 몇 번 불릴까요?
-  text: '아래 코드의 Step이 25건을 처리해요. writer는 몇 번, 몇 건씩 불릴까요? 답은 질문 1에 나와요.'
+  text: '아래 코드의 Step(배치 작업의 한 단계)이 25건을 처리해요. writer는 처리한 항목을 저장하는 부분이에요. writer는 몇 번, 몇 건씩 불릴까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -128,27 +130,29 @@ questions:
     body:
       - p: '스프링 배치에서 일 하나는 **Job**이고, Job은 단계(**Step**) 하나 이상으로 이루어져요. 대량 처리를 하는 Step은 세 부분으로 나눠요.'
       - ul:
-          - '**`ItemReader`:** 한 건씩 읽어요(파일 한 줄, DB 한 행).'
-          - '**`ItemProcessor`:** 한 건씩 검증하고 바꿔요.'
-          - '**`ItemWriter`:** 모인 여러 건을 한 번에 써요.'
+          - '**`ItemReader`(리더):** 한 건씩 읽어요(파일 한 줄, DB 한 행). 더 읽을 것이 없으면 `null`을 돌려줘요.'
+          - '**`ItemProcessor`(프로세서):** 한 건씩 검증하고 바꿔요.'
+          - '**`ItemWriter`(writer):** 모인 여러 건을 한 번에 써요.'
+      - p: '코드로는 이렇게 써요. 아래 Step은 예측에서 본 그 Step이에요. `reader()`, `processor()`, `writer()` 자리에 예제의 리더(`numberReader`)와 검증, 저장 코드가 들어가 있어요.'
       - code: job
       - code: step
         notes:
           - mark: 'chunk(10, tx)'
             as: code
             text: '10건을 읽고 처리해 모은 뒤 한 번에 쓰고, 그 10건을 한 트랜잭션으로 커밋해요.'
-      - p: '이 "모아서 쓰고 커밋하는 단위"가 **청크**예요([근거](link:chunk)). 한 단계씩 따라가 보세요.'
+      - p: '이 "모아서 쓰고 커밋하는 단위"가 **청크**예요([근거](link:chunk)).'
+      - p: '청크 안의 순서도 정해져 있어요. 리더를 불러 청크 크기만큼 **먼저 다 읽어요**. 그다음 읽은 것을 프로세서에 한 건씩 넘기고, 그 결과를 writer에 한 번에 넘겨요. 한 건을 읽자마자 처리하는 것이 아니에요. 리더가 `null`을 돌려주면 그때까지 읽은 것이 마지막 청크가 돼요. 한 단계씩 따라가 보세요.'
       - widget:
           kind: steps
           layout: [log, buttons, verdict]
           initial: {}
           scenarios:
             default:
-              - log: '트랜잭션 시작 → 1~10 읽기, 처리'
+              - log: '트랜잭션 시작 → 1~10을 다 읽고, 한 건씩 처리'
               - log: 'writer(1~10) → 커밋 #1'
-              - log: '트랜잭션 시작 → 11~20 읽기, 처리'
+              - log: '트랜잭션 시작 → 11~20을 다 읽고, 한 건씩 처리'
               - log: 'writer(11~20) → 커밋 #2'
-              - log: '트랜잭션 시작 → 21~25 읽기, 26번째에서 더 없음'
+              - log: '트랜잭션 시작 → 21~25 읽기, 26번째는 null(더 없음). 5건을 한 건씩 처리'
               - log: 'writer(21~25) → 커밋 #3. Step 완료'
                 verdict: '청크 하나가 트랜잭션 하나예요. 25건이 커밋 세 번으로 끝나요.'
       - p: '예측의 Step을 실제로 돌렸어요.'
@@ -167,12 +171,12 @@ questions:
           answer: 2
           explain: '100건씩 10번, 남은 50건으로 한 번 더 불려요. 커밋도 11번이에요.'
       - next: '청크마다 커밋한다면, 중간에 실패했을 때는 무엇이 남고 어디부터 다시 할까요?'
-    recall: '스프링 배치의 Job은 Step으로 이루어지고, 청크 지향 Step은 ItemReader로 한 건씩 읽고 ItemProcessor로 처리해 청크 크기만큼 모은 뒤 ItemWriter로 한 번에 쓰고 커밋해요. 청크 하나가 트랜잭션 하나라서, 청크 10에 25건이면 writer는 10, 10, 5건으로 세 번, 커밋도 세 번이에요.'
+    recall: '스프링 배치의 Job은 Step으로 이루어지고, 청크 지향 Step은 ItemReader로 청크 크기만큼 먼저 읽고, ItemProcessor로 한 건씩 처리한 뒤, ItemWriter로 한 번에 쓰고 커밋해요. 청크 하나가 트랜잭션 하나라서, 청크 10에 25건이면 writer는 10, 10, 5건으로 세 번, 커밋도 세 번이에요.'
   - id: q2
     title: 스프링 배치는 중간에 실패하면 어디부터 다시 하나요?
     conclusion:
       lead: '실패한 청크만 롤백되고, 같은 파라미터로 다시 실행하면 마지막으로 커밋한 청크 다음부터 읽어요.'
-      sub: '`JobRepository`가 메타데이터 테이블에 어디까지 커밋했는지 남겨 두기 때문이에요.'
+      sub: '실행 기록을 맡는 `JobRepository`가 메타데이터 테이블에 어디까지 커밋했는지 남겨 두기 때문이에요.'
     says:
       - '17번째에서 실패시키면 1~10은 남고 11~20은 롤백된다'
       - '같은 파라미터로 다시 실행하면 11번부터 읽어 15건만 처리하고 중복 없이 25건이 된다'
@@ -181,23 +185,26 @@ questions:
       - '본문의 예시: 청크 10으로 돌다 17번째에서 실패하면 DB에 남는 행은 몇 건인가 (10건)'
       - '옮긴 상황: 청크 100, 3,250번째에서 실패한 뒤 같은 파라미터로 다시 실행하면 몇 번째부터 읽나 (3,201번째)'
     body:
-      - p: '17번째 항목을 처리할 때 실패하게 하고 돌린 뒤, 원인을 고치고 **같은 파라미터**로 다시 돌렸어요.'
+      - p: 'Job 파라미터는 Job을 실행할 때 함께 넘기는 값이에요. 이 예제는 실행을 가리키는 문자열 하나(`run`)를 넘겨요. 스프링 배치는 Job 이름과 파라미터가 같은 실행을 한 묶음으로 보고, 이 묶음을 `JobInstance`라고 불러요.'
+      - p: '프로세서가 17을 받으면 예외를 던지게 해 두고 돌렸어요. 17번째 항목에서 실패해요. 그다음 예외를 던지지 않게 고치고(원인을 고친 셈이에요) **같은 파라미터**로 다시 돌렸어요.'
       - ci:
           key: restart
           label: 실제 결과 보기
           source: SpringBatchLessonTest.failAndRestart
       - h3: 실패한 청크만 롤백돼요
-      - p: '첫 청크(1~10)는 이미 커밋돼서 남았어요. 17번이 든 둘째 청크(11~20)는 통째로 롤백됐어요. 메타데이터 테이블의 `commit_count=1`, `rollback_count=1`이 그 기록이에요. `read_count=20`인 것은 실패한 청크도 20번째까지 읽기는 했기 때문이에요.'
+      - p: '첫 청크(1~10)는 이미 커밋돼서 남았어요. 17번이 든 둘째 청크(11~20)는 통째로 롤백됐어요. 메타데이터 테이블의 `commit_count=1`, `rollback_count=1`이 그 기록이에요. `read_count=20`인 까닭은 청크 크기만큼 먼저 다 읽고 나서 처리하기 때문이에요. 둘째 청크의 11~20을 다 읽은 뒤에 17번을 처리하다 실패했어요. `write_count=10`은 첫 청크에서 쓴 10건이에요.'
       - h3: 다시 실행하면 이어서 해요
-      - p: '스프링 배치는 실행마다 `JobRepository`를 통해 메타데이터 테이블에 상태를 남겨요([근거](link:schema)).'
+      - p: '스프링 배치는 실행마다 `JobRepository`(실행 기록을 읽고 쓰는 객체)를 통해 메타데이터 테이블에 상태를 남겨요([근거](link:schema)).'
       - table:
           head: [테이블, 무엇]
           rows:
             - ['`BATCH_JOB_INSTANCE`', 'Job 이름과 파라미터가 같은 실행의 묶음']
             - ['`BATCH_JOB_EXECUTION`', '실행 한 번의 상태(COMPLETED, FAILED)']
-            - ['`BATCH_STEP_EXECUTION`', 'Step의 읽은 수, 쓴 수, 커밋 수']
+            - ['`BATCH_STEP_EXECUTION`', 'Step의 읽은 수, 쓴 수, 커밋 수, 롤백 수']
             - ['`BATCH_STEP_EXECUTION_CONTEXT`', '리더가 남긴 "커밋까지 읽은 개수"']
-      - p: '같은 파라미터로 다시 실행하면 새 `JobInstance`를 만들지 않고 실패한 그 Instance를 이어 가요. 리더는 마지막 커밋 때 저장해 둔 "읽은 개수"(10)를 꺼내 11번부터 읽어요. 그래서 이번에는 15건만 읽었고, 기본 키가 있는 테이블에 중복 없이 25건이 됐어요([근거](link:restart)).'
+      - p: '같은 파라미터로 다시 실행하면 새 `JobInstance`를 만들지 않고 실패한 그 Instance를 이어 가요. 출력의 "같은 JobInstance? true"가 그 뜻이에요([근거](link:restart)).'
+      - p: '이때 리더가 쓰는 수는 `read_count`(20)가 아니에요. 마지막 커밋 때 `BATCH_STEP_EXECUTION_CONTEXT`에 저장해 둔 "커밋까지 읽은 개수"(10)를 꺼내 11번부터 읽어요. 그래서 이번에는 15건만 읽었어요. 1~10이 다시 들어가지 않았으니 테이블은 중복 없이 25건이 됐어요. 이 테이블의 값은 기본 키(같은 값을 두 번 넣을 수 없는 열)라서, 1~10이 다시 들어갔다면 오류가 났을 거예요.'
+      - p: '이렇게 이어 읽으려면 리더가 **재시작을 지원**해야 해요. 읽은 개수를 커밋 때 저장하고, 다시 열릴 때 꺼내 그만큼 건너뛰는 리더예요. 예제의 리더가 그렇게 만들어져 있어요.'
       - quiz:
           q: '청크 크기 100으로 돌다 3,250번째에서 실패했어요. 원인을 고치고 같은 파라미터로 다시 실행하면 몇 번째부터 읽을까요?'
           options:
@@ -211,7 +218,7 @@ questions:
   - id: q3
     title: 스프링 배치에서 잘못된 데이터와 이미 끝난 Job은 어떻게 다루나요?
     conclusion:
-      lead: '잘못된 데이터는 skip으로 건너뛰고, 이미 완료된 Job은 같은 파라미터로 다시 돌릴 수 없어서 날짜 같은 파라미터로 구분해요.'
+      lead: '잘못된 데이터는 skip으로 정한 건수까지 건너뛰어요. 이미 완료된 Job은 같은 파라미터로 다시 돌릴 수 없어서, 날짜 같은 파라미터로 날마다의 실행을 구분해요.'
       sub: '일시적인 오류는 retry로 다시 시도해요.'
     says:
       - 'skip 설정으로 7, 14, 21번을 건너뛰고 22건을 저장하며 Job은 성공한다'
@@ -232,15 +239,25 @@ questions:
           - mark: '.skipLimit(5)'
             as: code
             text: '5건까지만 건너뛰고, 넘으면 Step이 실패해요.'
-      - p: '7의 배수를 잘못된 데이터로 보고 처리할 때 예외를 던지게 했어요. 그리고 이미 끝난 Job을 같은 파라미터로 다시 돌려 봤어요.'
+      - p: '7의 배수를 잘못된 데이터로 보고, 프로세서가 7의 배수를 받으면 `IllegalArgumentException`을 던지게 했어요. 이미 끝난 Job을 같은 파라미터로 다시 돌려 보기도 했어요. 출력의 첫 줄이 다시 돌린 결과이고(아래 "끝난 Job은 다시 돌지 않아요"에서 다뤄요), 그 아래 두 줄이 skip의 결과예요.'
       - ci:
           key: complete-skip
           label: 실제 결과 보기
           source: SpringBatchLessonTest.completedAndSkip
-      - p: '잘못된 3건(7, 14, 21)을 건너뛰고 22건을 저장했어요. Job은 **성공**이에요. 몇 건 때문에 30만 건 작업을 멈추지 않아요. 건너뛴 건수는 메타데이터에 남고, `SkipListener`로 따로 기록해 나중에 손볼 수 있어요. 네트워크처럼 다시 하면 될 수 있는 오류에는 `.retry(...)`와 `.retryLimit(...)`로 다시 시도해요([근거](link:skip)).'
+      - p: '잘못된 3건(7, 14, 21)을 건너뛰고 22건을 저장했어요. Job은 **성공**이에요. 질문 2에서는 처리 중의 예외가 Step을 실패시켰어요. skip으로 지정한 예외는 달라요. 그 항목만 빠지고, 같은 청크에 있던 나머지(7과 함께 있던 1~6, 8~10)는 저장돼요. 몇 건 때문에 30만 건 작업을 멈추지 않아요.'
+      - p: '건너뛸 수 있는 수에는 한도가 있어요. 공식 문서 기준으로, 건너뛴 수가 `skipLimit`에 닿은 뒤에 또 예외가 나면 Step이 실패해요. `skipLimit(5)`면 여섯 번째에서 실패해요([근거](link:skip)). 건너뛴 건수는 메타데이터 테이블에 남아요. 어떤 항목을 건너뛰었는지는 `SkipListener`를 달아 따로 적어 두고 나중에 손봐요.'
+      - p: '네트워크 오류처럼 다시 하면 될 수 있는 오류는 건너뛰지 않고 다시 시도해요. `.retry(...)`와 `.retryLimit(...)`를 써요.'
+      - more:
+          summary: '더 알아보기: retry는 어떻게 설정하나요'
+          body:
+            - p: '공식 문서(스프링 배치 5.2)의 예예요. 이 레슨의 테스트로 돌려 보지는 않았어요. `.faultTolerant()` 아래에 `.retryLimit(3)`과 `.retry(예외.class)`를 달아요. 다시 시도할 예외와, 항목 하나를 몇 번까지 다시 시도할지를 정하는 설정이에요. 문서는 `DeadlockLoserDataAccessException`을 예로 들어요. 다른 프로세스가 잠근 행을 고치려다 나는 예외라서, 기다렸다 다시 하면 성공할 수 있어요. 잘못된 데이터는 몇 번을 다시 해도 같은 예외가 나니 retry가 아니라 skip으로 다뤄요([근거](link:retry)).'
       - h3: 끝난 Job은 다시 돌지 않아요
       - p: '같은 Job, 같은 파라미터의 `JobInstance`가 이미 **완료**됐으면 다시 실행할 수 없어요(`JobInstanceAlreadyCompleteException`). 어제 정산을 실수로 두 번 돌리는 일을 막아 줘요. 그래서 매일 도는 Job은 날짜를 파라미터로 넣어 날마다 새 Instance를 만들어요.'
       - code: params
+      - more:
+          summary: '더 알아보기: 끝난 날짜를 일부러 다시 돌려야 하면'
+          body:
+            - p: '공식 문서 기준으로 `JobInstance`는 Job과 파라미터로 정해져요([근거](link:domain)). 그래서 파라미터가 하나라도 다르면 새 `JobInstance`예요. 끝난 날짜를 일부러 다시 돌려야 하면 날짜에 값을 하나 더 붙여(예: 몇 번째 실행인지) 새 Instance로 돌려요. 새 Instance는 처음부터 다시 읽어요. 앞서 저장한 결과를 먼저 지우거나 덮어쓰게 해 두지 않으면 중복이 생겨요.'
       - quiz:
           q: 'skipLimit 5, 잘못된 데이터(skip 대상 예외) 3건이 섞인 25건을 돌렸어요. 결과는?'
           options:
@@ -259,7 +276,7 @@ practice:
   body:
     - h3: 설정과 띄우기
     - code: yml
-    - p: '`spring.batch.job.enabled`가 기본 `true`면 앱이 뜰 때 모든 Job을 한 번씩 돌려요. 보통은 `false`로 두고 스케줄러(cron, `@Scheduled`, 사내 배치 스케줄러)가 날짜 파라미터를 붙여 원하는 Job을 띄워요. `initialize-schema`는 메타데이터 테이블을 만들지 정해요([근거](link:bootBatch)).'
+    - p: '`spring.batch.job.enabled`의 기본값은 `true`예요. 그대로 두면 앱이 뜰 때 모든 Job을 한 번씩 돌려요. 보통은 `false`로 두고 스케줄러(cron, `@Scheduled`, 사내 배치 스케줄러)가 날짜 파라미터를 붙여 원하는 Job을 띄워요. `initialize-schema`는 메타데이터 테이블을 만들지 정해요([근거](link:bootBatch)).'
     - h3: 청크 크기 고르기
     - p: '크게 잡을수록 커밋이 적어 빠르지만, 실패할 때 다시 하는 양과 한 번에 메모리에 드는 양이 커져요. 100~1,000 사이에서 실제 데이터로 재 보고 골라요. 리더는 전체를 한 번에 읽지 않고 페이지나 커서로 나눠 읽는 것(`JdbcPagingItemReader`, `JdbcCursorItemReader`)을 써요.'
     - h3: '흔한 실수: 실패한 Job을 새 파라미터로 다시 돌림'
@@ -275,7 +292,7 @@ interview:
       text: 청크 크기는 속도와 실패 비용, 메모리 사이에서 재 보고 정하고, 리더는 나눠 읽습니다. 잘못된 데이터는 skip, 일시적 오류는 retry로 다루고, 실패한 Job은 파라미터를 바꾸지 말고 같은 파라미터로 재시작합니다.
     - label: 경험
       text: '(내 프로젝트로 채우기) 예: 한 트랜잭션으로 돌던 주문 가져오기를 청크 500으로 나눠, 실패 때 처음부터 다시 하던 일을 없앴습니다.'
-verified: 이 레슨의 결과는 짐작이 아니라 스프링 배치 5.2와 PostgreSQL 16(Testcontainers)에서 Job을 돌려 받은 값이에요. 주장은 예전 테스트([SpringBatchTest](link:oldTest))가, 실제 출력은 [SpringBatchLessonTest](link:test)가 남겨요.
+verified: 이 레슨의 결과는 짐작이 아니라 스프링 배치 5.2와 PostgreSQL 16(Testcontainers)에서 Job을 돌려 받은 값이에요. 본문의 설명은 [SpringBatchTest](link:oldTest)가 확인하고, 화면의 실제 출력은 [SpringBatchLessonTest](link:test)가 남겨요.
 footer: '근거: 청크 지향 처리는 스프링 배치 문서([링크](link:chunk)), 재시작은 [링크](link:restart), skip은 [링크](link:skip), 메타데이터 테이블은 [링크](link:schema), 스프링 부트의 배치 설정은 [링크](link:bootBatch). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
 claims:
   - claim: '청크 10으로 25건이면 writer는 10, 10, 5건씩 세 번 불리고 커밋도 세 번이다'

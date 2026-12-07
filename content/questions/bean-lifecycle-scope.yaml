@@ -33,7 +33,7 @@ coreQuestions:
     text: "초기화 코드는 생성자가 아니라 왜 @PostConstruct에 두나요?"
     answer: "생성자가 불릴 때는 필드 주입이 아직 끝나지 않았기 때문입니다. `@PostConstruct`는 모든 주입이 끝난 뒤에 불려서, 주입받은 값을 안심하고 쓸 수 있습니다."
     points:
-      - "생성자가 불릴 때는 필드 주입이 아직 끝나지 않았어요 (생성자 안에서는 그 필드가 null이에요)"
+      - "생성자가 불릴 때는 필드 주입이 아직 끝나지 않았어요 (컨테이너는 생성자가 끝난 뒤에 필드를 채워서, 생성자 안에서는 그 필드가 null이에요)"
       - "`@PostConstruct`는 모든 주입이 끝난 뒤에 불려요"
     blanks:
       - "생성자가 불릴 때는 {필드 주입|주입|의존성 주입}이 아직 끝나지 않았어요 (생성자 안에서는 그 필드가 null이에요)"
@@ -74,7 +74,7 @@ questions:
       - '@PostConstruct → 생성자 → @Autowired 필드 주입 → @PreDestroy'
     answer: "2"
     explanation: |-
-      **생성자, 필드 주입, @PostConstruct, @PreDestroy 순서예요.** 객체를 만든 뒤에야 필드에 값을 넣을 수 있고, @PostConstruct는 주입이 모두 끝난 뒤 불려요.
+      **생성자, 필드 주입, @PostConstruct, @PreDestroy 순서예요.** 컨테이너는 객체가 만들어진 뒤에야 필드에 값을 넣을 수 있고, @PostConstruct는 주입이 모두 끝난 뒤 불려요.
 
       - @PreDestroy는 컨테이너가 닫힐 때 불려요
     source: https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html

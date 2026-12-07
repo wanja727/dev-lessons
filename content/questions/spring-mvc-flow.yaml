@@ -25,7 +25,7 @@ coreQuestions:
       - "`DispatcherServlet`이 요청을 받아 맞는 컨트롤러 메서드를 찾아 불러요"
       - "`@GetMapping` 같은 매핑을 읽어 만들어 둔 표에서 찾아요 (앱이 뜰 때 만들어 둬요. 경로와 HTTP 메서드의 표예요. 핸들러 매핑)"
     blanks:
-      - "{`DispatcherServlet`|DispatcherServlet|디스패처 서블릿|디스패처서블릿|프런트 컨트롤러}이 요청을 받아 맞는 메서드를 찾아 불러요"
+      - "{`DispatcherServlet`|DispatcherServlet|디스패처 서블릿|디스패처서블릿|프런트 컨트롤러}이 요청을 받아 맞는 컨트롤러 메서드를 찾아 불러요"
       - "{경로|URL|url|path|패스|유알엘|요청 경로}와 HTTP 메서드의 표에서 찾아요 (앱이 뜰 때 `@GetMapping` 같은 매핑을 읽어 만들어 둬요. 핸들러 매핑)"
   - key: q2
     text: "컨트롤러 메서드의 인자는 누가 어떻게 채우나요?"
@@ -41,9 +41,9 @@ coreQuestions:
     text: "컨트롤러가 반환한 객체는 어떻게 응답 본문이 되나요?"
     answer: "메시지 컨버터가 반환한 객체를 JSON 같은 형식으로 바꿔 응답 본문에 씁니다. 어느 컨버터를 쓸지는 반환 타입과 요청의 `Accept` 헤더로 고릅니다."
     points:
-      - "반환한 객체를 JSON 같은 형식으로 바꿔요 (바꾼 것을 응답 본문에 써요. 메시지 컨버터가 하는 일이에요. 객체는 잭슨이 JSON으로 직렬화해요)"
+      - "반환한 객체를 JSON 같은 형식으로 바꿔요 (바꾼 것을 응답 본문에 써요. 메시지 컨버터가 하는 일이에요. JSON으로 바꾸는 일은 잭슨이 해요)"
     blanks:
-      - "{메시지 컨버터|메세지 컨버터|message converter|HttpMessageConverter|컨버터}가 객체를 JSON 같은 형식으로 바꿔 본문에 써요 (객체는 잭슨이 JSON으로 직렬화해요)"
+      - "{메시지 컨버터|메세지 컨버터|message converter|HttpMessageConverter|컨버터}가 객체를 JSON 같은 형식으로 바꿔 본문에 써요 (JSON으로 바꾸는 일은 잭슨이 해요)"
       - "쓸 컨버터는 반환 타입과 요청의 {`Accept`|Accept|억셉트|액셉트} 헤더로 골라요"
 questions:
   # ── 질문 1 ──
@@ -76,7 +76,7 @@ questions:
     choices:
       - '/members/{id}가 7/orders를 받아 컨트롤러가 불린다'
       - 404. 표에 그 경로가 없다
-      - 405. 메서드가 다르다
+      - 405. HTTP 메서드가 다르다
       - 400. id를 long으로 바꾸지 못한다
     answer: "2"
     explanation: |-
@@ -127,7 +127,7 @@ questions:
       **200이고 age는 0이에요.** JSON에 없는 int 필드는 기본값 0이 되고, 모르는 필드 nickname은 스프링 부트가 잭슨의 실패 설정을 꺼 두어 무시돼요.
 
       - 빠진 값을 막으려면 검증이 필요해요
-    source: https://docs.spring.io/spring-boot/reference/features/json.html
+    source: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
   # ── 질문 3 ──
   - key: mf-string-return
     concept: core
@@ -199,14 +199,14 @@ questions:
     difficulty: 2
     body: 면접에서 "스프링 MVC에서 요청이 컨트롤러에 닿고 응답이 나가기까지를 설명해 주세요"라는 질문을 받았어요. 1분 안에 답해 보세요.
     explanation: |-
-      **DispatcherServlet이 핸들러 매핑으로 메서드를 찾고, 어댑터가 인자를 채워 부르고, 메시지 컨버터가 반환 값을 본문에 써요.**
+      **DispatcherServlet이 핸들러 매핑으로 컨트롤러 메서드를 찾고, 핸들러 어댑터가 인자를 채워 부르고, 메시지 컨버터가 반환 값을 본문에 써요.**
 
-      - **찾기:** 앱이 뜰 때 만든 경로와 메서드의 표에서 찾는다. 없으면 404, 메서드가 다르면 405
+      - **찾기:** 앱이 뜰 때 만든 경로와 HTTP 메서드의 표에서 찾는다. 경로가 없으면 404, HTTP 메서드가 다르면 405
       - **인자:** 리졸버가 경로, 쿼리, 본문에서 꺼내 타입을 바꾼다. 바꾸지 못하면 컨트롤러 전에 400
       - **응답:** 반환 타입과 Accept로 컨버터를 골라 쓴다. 객체는 JSON, String은 글자 그대로, 못 만들면 406
       - **상태 코드:** ResponseEntity로 정한다
     checklist:
-      - DispatcherServlet이 핸들러 매핑으로 부를 메서드를 찾는다고 말했다
+      - DispatcherServlet이 핸들러 매핑으로 부를 컨트롤러 메서드를 찾는다고 말했다
       - 인자 리졸버가 값을 꺼내 타입을 바꾸고, 실패하면 400이라고 말했다
       - 메시지 컨버터가 반환 값을 JSON 등으로 본문에 쓴다고 말했다
       - 404, 405, 400, 406 가운데 둘 이상이 어느 단계에서 나오는지 말했다

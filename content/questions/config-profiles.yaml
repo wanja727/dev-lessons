@@ -29,7 +29,7 @@ coreQuestions:
       - "모든 출처의 값을 {`Environment`|Environment|인바이런먼트|환경} 하나로 모아요"
   - key: q2
     text: "같은 설정 키가 여러 곳에 있으면 무엇이 이기나요?"
-    answer: "실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일 순서로 앞의 것이 이깁니다. 밖에서 넣는 값일수록 이겨서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어쓸 수 있습니다."
+    answer: "실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일 순서로 앞의 것이 이깁니다. 띄울 때 밖에서 넣는 값일수록 이겨서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어쓸 수 있습니다."
     points:
       - "밖에서 넣는 값(실행 인자, 환경 변수)이 설정 파일의 값을 이겨요 (실행 인자, 시스템 속성, 환경 변수, 설정 파일 순서로 앞의 것이 이겨요)"
       - "파일끼리는 프로파일 파일이 기본 `application.yml`을 이겨요"
@@ -39,10 +39,10 @@ coreQuestions:
       - "파일에는 {기본값|기본 값|디폴트|default}을 두고 필요한 것만 밖에서 덮어써요"
   - key: q3
     text: "환경마다 다른 설정은 어떻게 나누나요?"
-    answer: "프로파일로 나눕니다. 환경마다 다른 값만 `application-local.yml` 같은 프로파일 파일에 두고, `spring.profiles.active`로 켜면 그 값이 기본 파일 위에 덮어써집니다."
+    answer: "프로파일로 나눕니다. 환경마다 다른 값만 `application-local.yml` 같은 프로파일 파일에 두고, `spring.profiles.active`로 켜면 그 파일의 값이 기본 파일의 같은 키를 덮어씁니다."
     points:
       - "환경마다 다른 값은 프로파일 파일(`application-local.yml` 같은 파일)에 따로 둬요 (프로파일로 나눠요)"
-      - "프로파일을 켜면 그 파일의 값이 기본 파일 위에 덮어써져요 (`spring.profiles.active`로 켜요)"
+      - "프로파일을 켜면 그 파일의 값이 기본 파일의 같은 키를 덮어써요 (`spring.profiles.active`로 켜요)"
     blanks:
       - "환경마다 다른 값만 {프로파일|profile|프로필} 파일에 따로 둬요 (`application-local.yml` 같은 파일이에요)"
       - "{`spring.profiles.active`|spring.profiles.active|스프링 프로파일즈 액티브}로 켠 파일의 값이 기본 파일을 덮어써요"
@@ -71,9 +71,9 @@ questions:
       - payment-pg-timeout
     answer: "2"
     explanation: |-
-      **PAYMENT_PG_TIMEOUT이에요.** 환경 변수 이름에는 점을 쓰기 어려워서 점을 밑줄로 바꾸고 대문자로 적어요. 스프링이 payment.pg.timeout으로 맞춰 읽어요.
+      **PAYMENT_PG_TIMEOUT이에요.** 대부분의 운영체제에서 환경 변수 이름에는 점을 쓸 수 없어서 점을 밑줄로 바꾸고 대문자로 적어요. 스프링이 payment.pg.timeout으로 맞춰 읽어요.
 
-      - 이것을 느슨한 바인딩이라고 해요
+      - 이름의 모양이 달라도 같은 키로 읽어 주는 것을 느슨한 바인딩이라고 해요
     source: https://docs.spring.io/spring-boot/reference/features/external-config.html
   - key: cp-same-jar
     concept: core
@@ -214,9 +214,10 @@ questions:
       - 앱이 뜨지 않는다
     answer: "2"
     explanation: |-
-      **5예요.** @Value에 소문자와 하이픈 모양(mail.retry-count)으로 적으면 스프링 부트가 retryCount, RETRY_COUNT 같은 다른 표기도 같은 키로 맞춰 읽어요.
+      **5예요.** @Value에 소문자와 하이픈 모양(mail.retry-count)으로 적으면 스프링 부트가 파일의 retryCount 표기와 환경 변수 MAIL_RETRYCOUNT도 같은 키로 맞춰 읽어요.
 
       - 스프링 부트 문서도 @Value에는 이 모양으로 적으라고 권해요
+      - 맞춰 주는 것은 이름의 모양뿐이에요. 글자가 틀린 이름은 맞춰 주지 않아요
     source: https://docs.spring.io/spring-boot/reference/features/external-config.html
   - key: cp-value-typo
     concept: core
@@ -238,7 +239,7 @@ questions:
       **3초예요.** 키 이름을 timout으로 잘못 적어 값을 찾지 못하고, 기본값 3s가 조용히 들어가요.
 
       - 기본값이 없었다면 "Could not resolve placeholder"로 시작할 때 실패해 바로 알았을 거예요
-      - 설정 묶음은 @ConfigurationProperties record로 받으면 이런 실수가 줄어요
+      - 설정 묶음을 @ConfigurationProperties record로 받으면 코드에서 키 이름을 글자로 적지 않아 이런 실수가 줄어요
     source: https://docs.spring.io/spring-boot/reference/features/external-config.html
   # ── 전체 ──
   - key: cp-interview

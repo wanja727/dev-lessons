@@ -16,7 +16,7 @@ example: '계좌의 하루 이체 한도를 바꾸는 `LimitService.changeLimit`
 intro:
   - '기록이나 트랜잭션처럼 여러 메서드에 똑같이 들어가는 기능을, 서비스 코드를 고치지 않고 끼워 넣는 방법인 AOP(Aspect-Oriented Programming)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '보안 감사에서 "관리자가 한도를 바꾼 기록을 모두 남기라"는 요구가 와요. 한도, 등급, 권한을 바꾸는 메서드가 스무 개예요. 메서드마다 기록 코드를 넣으면 본래 일보다 기록 코드가 길어지고, 하나를 빠뜨리면 감사에 걸려요.'
-  - '스프링은 이런 공통 기능을 빈 앞에 프록시를 세워 끼워 넣어요. 이것이 AOP예요. `@Transactional`, `@Cacheable`, `@Async`가 모두 이 방식으로 동작해요. 스프링 개발자가 AOP를 직접 쓸 일은 많지 않지만, 프록시가 언제 걸리고 언제 빠지는지 모르면 이 어노테이션들이 조용히 동작하지 않는 이유를 찾지 못해요.'
+  - '스프링은 이런 공통 기능을 빈 앞에 프록시를 세워 끼워 넣어요. 이것이 AOP예요. `@Transactional`, `@Cacheable`, `@Async`가 모두 이 방식으로 동작해요. 스프링 개발자가 AOP를 직접 쓸 일은 많지 않지만, 프록시가 언제 걸리고 언제 빠지는지 모르면 이 어노테이션들이 에러 없이 무시될 때 그 이유를 찾지 못해요.'
   - '이 레슨에서는 감사 로그 애스펙트를 만들어 주입된 빈이 프록시인지 확인하고, `final` 메서드와 같은 클래스 안의 호출에서 기록이 빠지는 것을 직접 봐요.'
 covers:
   - topic: 'AOP는 여러 메서드에 똑같이 들어가는 일(기록, 트랜잭션, 권한 검사)을 한 곳(애스펙트)에 모으고, 어느 메서드에 걸지는 따로 정하는 방식이다'
@@ -58,6 +58,7 @@ links:
   proxying: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
   ordering: https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html#aop-ataspectj-advice-ordering
   bootProps: https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+  advice: https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html
 codes:
   predict: |-
     @Service
@@ -101,6 +102,9 @@ codes:
     class LimitService$$SpringCGLIB$$0⤶
         extends LimitService {
 
+      // 컨테이너가 만든 원래 객체
+      LimitService target;
+
       @Override
       public void changeLimit(⤷
           long id, int limit) {
@@ -132,6 +136,9 @@ codes:
     class LimitService$$SpringCGLIB$$0⤶
         [[extends LimitService]] {
 
+      // 컨테이너가 만든 원래 객체
+      LimitService target;
+
       [[@Override]]
       public void changeLimit(⤷
           long id, int limit) {
@@ -154,7 +161,7 @@ codes:
     }
   split: |-
     @Service
-    public class LimitService {
+    public class SplitLimitService {
       private final LimitChanger changer;
 
       public void resetLimit(long id) {
@@ -197,7 +204,7 @@ codes:
       * com.shop..*Service.*(..))")
 predict:
   title: 감사 로그는 몇 줄 남을까요?
-  text: '아래 코드의 두 메서드에는 같은 `@Audited`가 붙어 있고, 다른 점은 두 번째 메서드의 `final`뿐이에요. 밖에서 두 메서드를 한 번씩 부르면 감사 로그는 몇 줄 남을까요? 답은 질문 2에 나와요.'
+  text: '`@Audited`는 이 메서드를 부르면 감사 로그를 한 줄 남기라는 표시예요. 아래 코드의 두 메서드에는 같은 `@Audited`가 붙어 있고, 다른 점은 두 번째 메서드의 `final`뿐이에요. 밖에서 두 메서드를 한 번씩 부르면 감사 로그는 몇 줄 남을까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -230,7 +237,7 @@ questions:
       - '본문의 예시: 코드 aspect에서 `jp.proceed()` 줄을 지우면 `changeLimit`을 불렀을 때 한도가 바뀌나 (바뀌지 않는다. 원래 메서드가 불리지 않는다)'
       - '옮긴 상황: `@Timed` 어노테이션과, 걸린 메서드의 실행 시간을 재는 `@Around` 애스펙트를 만들었다. `OrderService.place`에 `@Timed`를 붙이면 `OrderService` 코드에 시간을 재는 코드를 넣어야 하나 (넣지 않는다. 프록시가 애스펙트를 실행한다)'
     body:
-      - p: '감사 로그를 남길 메서드에 붙일 표시부터 만들어요.'
+      - p: '감사 로그를 남길 메서드에 붙일 표시부터 만들어요. 아래 코드의 `@Target`은 메서드에만 붙일 수 있다는 뜻이고, `@Retention`의 `RUNTIME`은 실행 중에도 이 표시를 읽을 수 있다는 뜻이에요.'
       - code: annotation
       - p: '기록하는 코드는 서비스가 아니라 **애스펙트** 한 클래스에 모아요.'
       - code: aspect
@@ -240,7 +247,7 @@ questions:
             text: '공통 기능을 모은 클래스라는 표시예요. 빈으로 등록해야 동작해요.'
           - mark: '@Around("@annotation(audited)")'
             as: anno
-            text: '`@Audited`가 붙은 메서드를 부를 때 이 메서드를 대신 실행하라는 뜻이에요.'
+            text: '`@Audited`가 붙은 메서드를 부를 때 이 메서드를 대신 실행하라는 뜻이에요. 괄호 안의 `audited`는 아래 매개변수의 이름이에요. 그 타입인 `@Audited`가 붙은 메서드를 고르고, 붙어 있던 어노테이션을 그 매개변수로 넘겨줘요.'
           - mark: jp.proceed()
             as: code
             text: '여기서 원래 메서드가 실행돼요. 그 앞뒤가 끼워 넣은 코드예요.'
@@ -264,28 +271,30 @@ questions:
               - log: '결과가 컨트롤러로 돌아감'
                 verdict: '컨트롤러도 서비스도 기록 코드를 모르는데 기록이 남았어요.'
             fail:
-              - log: '컨트롤러 → limitService.changeLimit(1, -1) 호출'
+              - log: '컨트롤러 → limitService.changeLimit(1, -1) 호출. 받은 것은 프록시'
               - log: '프록시: AuditAspect.audit 실행'
               - log: 'jp.proceed() → 원래 메서드가 IllegalArgumentException'
-              - log: 'catch: 감사 로그: CHANGE_LIMIT FAILED'
+              - log: 'catch: 감사 로그: CHANGE_LIMIT FAILED (한도는 0 이상)'
               - log: 'throw e → 컨트롤러가 예외를 받음'
                 verdict: '실패도 기록하고, 예외는 그대로 다시 던져요.'
       - ci:
           key: proxy
           label: 실제 결과 보기
           source: AopLessonTest.auditedAndProxy
-      - p: '주입된 `LimitService`의 클래스 이름이 `LimitService$$SpringCGLIB$$0`이에요. 컨테이너가 원래 객체 대신 **프록시**를 넣은 거예요. 그 프록시가 하는 일을 자바로 풀어 쓰면 이래요.'
+      - p: '주입된 `LimitService`의 클래스 이름이 `LimitService$$SpringCGLIB$$0`이에요(앞의 `AopLessonTest$`는 테스트 클래스 안에 둔 클래스라서 붙었어요). 컨테이너가 원래 객체 대신 **프록시**를 넣은 거예요. `Audit 시작`과 `Audit 끝`은 어드바이스가 시작하고 끝나는 때를 보려고 테스트의 애스펙트에 더한 기록이에요. 질문 4에서 순서를 볼 때 써요.'
+      - p: '객체는 둘이에요. 컨테이너가 만든 원래 객체가 따로 있고, 프록시가 그 객체를 쥐고 있어요. 프록시가 하는 일을 자바로 풀어 쓰면 이래요.'
       - code: proxy
-      - p: '[프록시와 데코레이터 패턴](lesson:proxy-decorator) 레슨에서 손으로 만든 프록시를 스프링이 대신 만들어요. 실패하는 호출의 기록도 봐요.'
+      - p: '`target`이 원래 객체예요. 프록시는 `LimitService`를 상속해서 `LimitService`를 받는 자리에 들어가고, 실제 일은 `target`에게 넘겨요. [프록시와 데코레이터 패턴](lesson:proxy-decorator) 레슨에서 손으로 만든 프록시를 스프링이 대신 만들어요.'
+      - p: '실패하는 호출의 기록도 봐요.'
       - ci:
           key: failure
           label: 실제 결과 보기
           source: AopLessonTest.auditedAndProxy
-      - p: '`proceed()`를 부르지 않으면 원래 메서드는 실행되지 않고, 다른 값을 돌려주면 호출한 쪽은 그 값을 받아요. `@Around`는 강력해서 실수하면 본래 일을 막아요.'
+      - p: '`proceed()`를 부르지 않으면 원래 메서드는 실행되지 않고, 다른 값을 돌려주면 호출한 쪽은 그 값을 받아요. `@Around`는 원래 메서드를 부를지, 무엇을 돌려줄지까지 정해요. 그래서 `proceed()`를 빠뜨리면 본래 일이 실행되지 않아요.'
       - more:
           summary: '더 알아보기: 필터, 인터셉터와 무엇이 다른가요'
           body:
-            - p: '[필터와 인터셉터](lesson:filter-interceptor)는 웹 요청에만 걸려요. AOP는 빈의 메서드 호출에 걸려서, 배치나 메시지 처리에서 부른 서비스에도 걸려요. 메서드에 거는 공통 기능은 AOP예요.'
+            - p: '[필터와 인터셉터](lesson:filter-interceptor)는 웹 요청에만 걸려요. AOP는 빈의 메서드 호출에 걸려서, 배치나 메시지 처리에서 부른 서비스에도 걸려요. 그래서 웹 요청이 아니라 메서드에 걸 공통 기능에는 AOP를 써요.'
       - code: aspectProceed
         again: true
         notes:
@@ -318,7 +327,7 @@ questions:
       - '본문의 예시: `LimitService`의 `@Audited` 메서드를 `private`으로 바꾸고 같은 클래스의 public 메서드에서 부르면 감사 로그가 남나 (남지 않는다)'
       - '옮긴 상황: `@Transactional`을 붙인 `PaymentService.pay`를 `public final`로 선언했다. 스프링 부트 기본 설정에서 이 메서드에 트랜잭션이 열리나 (열리지 않는다. `@Transactional`도 같은 CGLIB 프록시로 동작한다)'
     body:
-      - p: '예측의 두 메서드와, 같은 클래스에서 부르는 `private` 메서드에 모두 `@Audited`를 붙이고 불렀어요.'
+      - p: '예측의 두 메서드를 밖에서 한 번씩 불렀어요. `@Audited`를 붙인 `private` 메서드 `privateChange`도 하나 두고, 같은 클래스의 `public` 메서드를 거쳐 불렀어요. `LimitService`는 한도를 저장하는 `repository`를 생성자로 주입받아요. 결과 아래의 코드에는 예측의 두 메서드만 적었어요.'
       - ci:
           key: final
           label: 실제 결과 보기
@@ -342,9 +351,12 @@ questions:
           - mark: '@Override'
             as: anno
             text: '메서드를 오버라이딩해서 그 안에서 애스펙트를 실행해요.'
-      - p: '[상속과 다형성](lesson:inheritance-polymorphism)에서 본 대로 `final` 메서드와 `private` 메서드는 하위 클래스가 오버라이딩할 수 없어요. 프록시가 그 메서드에 자기 코드를 넣을 방법이 없어요. 그래서 상속받은 원래 메서드가 그대로 돌고 어드바이스는 실행되지 않아요.'
+      - p: '[상속과 다형성](lesson:inheritance-polymorphism)에서 본 대로 `final` 메서드와 `private` 메서드는 하위 클래스가 오버라이딩할 수 없어요. 프록시가 그 메서드에 자기 코드를 넣을 방법이 없어요. 그래서 `final` 메서드는 상속받은 그대로 돌고 어드바이스는 실행되지 않아요.'
+      - p: '`private` 메서드는 한 가지가 더 있어요. 밖에서 부를 수 없어 같은 클래스 안에서만 불리니, 호출이 프록시를 거칠 길이 처음부터 없어요. 같은 클래스 안의 호출은 질문 3에서 봐요.'
       - h3: final 메서드는 더 이상해요
-      - p: '위 결과의 둘째 줄을 보세요. `final` 메서드 안에서 주입받은 `repository`가 **null**이었어요. 오버라이딩되지 않은 `final` 메서드는 원래 객체가 아니라 **프록시 객체 위에서** 돌아요. 프록시 객체는 생성자를 거치지 않고 만들어져서 필드가 비어 있어요. 기록만 빠지는 게 아니라 `NullPointerException`이 나기도 해요.'
+      - p: '위 결과의 둘째 줄을 보세요. `final` 메서드 안에서 주입받은 `repository`가 **null**이었어요. 객체가 둘이라서 생기는 일이에요.'
+      - p: '`changeLimit`은 프록시가 오버라이딩해서 원래 객체(`target`)에게 넘겨요. 그래서 생성자로 `repository`를 받은 원래 객체의 필드를 써요. `final` 메서드에는 넘기는 코드를 넣지 못해요. 그래서 원래 객체가 아니라 **프록시 객체 위에서** 돌고, 프록시 자신의 `repository` 필드를 읽어요.'
+      - p: '그 필드는 비어 있어요. 스프링 공식 문서에 따르면 CGLIB 프록시 객체는 생성자를 부르지 않고 만들어요([근거](link:proxying)). 원래 객체를 만들 때 이미 부른 생성자를 한 번 더 부르지 않으려는 거예요. 그래서 `final` 메서드에서는 기록만 빠지는 게 아니라 `NullPointerException`이 나기도 해요.'
       - h3: final 클래스는 프록시를 만들 수 없어요
       - ci:
           key: final-class
@@ -358,9 +370,9 @@ questions:
                 key: jdk
                 label: 실제 결과 보기
                 source: AopLessonTest.jdkProxy
-            - p: '`proxy-target-class=false`면 인터페이스가 있는 빈은 JDK 동적 프록시가 돼요([리플렉션과 어노테이션](lesson:reflection-annotation)에서 본 `Proxy.newProxyInstance`). 그 객체는 인터페이스만 구현해서 `CouponServiceImpl` 타입이 아니에요. 구현 클래스 타입으로 주입받는 곳이 있으면 앱이 뜨지 않아요. 스프링 부트가 CGLIB을 기본으로 둔 이유예요.'
+            - p: '`proxy-target-class=false`면 인터페이스가 있는 빈은 JDK 동적 프록시가 돼요([프록시와 데코레이터 패턴](lesson:proxy-decorator)에서 본 `Proxy.newProxyInstance`). 그 객체는 인터페이스만 구현해서 `CouponServiceImpl` 타입이 아니에요. 구현 클래스 타입으로 주입받는 곳이 있으면 앱이 뜨지 않아요. 스프링 부트가 CGLIB을 기본으로 둔 이유예요.'
       - quiz:
-          q: '`@Transactional`을 붙인 `PaymentService.pay`를 `public final`로 선언했어요. 스프링 부트 기본 설정에서 트랜잭션이 열릴까요?'
+          q: '`@Transactional`도 프록시가 트랜잭션을 열고 원래 메서드를 부르는 방식으로 동작해요. `@Transactional`을 붙인 `PaymentService.pay`를 `public final`로 선언했어요. 스프링 부트 기본 설정에서 트랜잭션이 열릴까요?'
           options:
             - 열린다
             - 열리지 않는다
@@ -389,7 +401,7 @@ questions:
           - mark: this.changeLimit(id, 0);
             as: code
             text: '`changeLimit`에는 `@Audited`가 붙어 있어요. 같은 클래스 안에서 불러요.'
-      - p: '`resetLimit`을 밖에서 부르고, 같은 일을 다른 빈으로 나눈 코드와 비교했어요.'
+      - p: '`resetLimit`을 밖에서 불렀어요. 그리고 한도를 바꾸는 일을 `LimitChanger`라는 다른 빈으로 나눈 `SplitLimitService`와 비교했어요. 나눈 코드는 아래에서 봐요.'
       - ci:
           key: self
           label: 실제 결과 보기
@@ -407,9 +419,10 @@ questions:
           - mark: changer.change(id, 0);
             as: code
             text: '받은 `changer`는 `LimitChanger`의 프록시예요. 프록시를 거치니 어드바이스가 실행돼요.'
-      - p: '위 결과의 아래쪽처럼 이제 기록돼요. 자기 자신을 주입받거나 `AopContext.currentProxy()`로 프록시를 꺼내 부르는 방법도 있지만, 코드가 프록시를 알게 되어 권하지 않아요. 같은 이유로 `@Transactional`도 내부 호출에서 트랜잭션이 빠져요. [@Transactional 동작 원리](lesson:transactional-proxy) 레슨에서 다시 봐요.'
+      - p: '위 결과의 아래쪽처럼 이제 기록돼요. 자기 자신을 주입받거나 `AopContext.currentProxy()`로 프록시를 꺼내 부르는 방법도 있어요. 하지만 서비스 코드에 프록시를 다루는 줄이 들어가서 권하지 않아요. 공식 문서도 내부 호출이 생기지 않게 코드를 고치는 쪽을 가장 좋은 방법으로 꼽아요([근거](link:proxying)).'
+      - p: '프록시를 거치지 않는 것이 원인이라, `@Transactional`도 내부 호출에서 트랜잭션이 빠져요. [@Transactional 동작 원리](lesson:transactional-proxy) 레슨에서 다시 봐요.'
       - quiz:
-          q: '`NoticeService.sendAll`이 반복문 안에서 `this.send(user)`를 부르고, `send`에만 `@Timed`가 붙어 있어요. 컨트롤러가 `sendAll`을 부르면 `send`의 시간이 기록될까요?'
+          q: '`NoticeService.sendAll`이 반복문 안에서 `this.send(user)`를 부르고, `send`에만 `@Timed`가 붙어 있어요. `@Timed`는 실행 시간을 기록하는 애스펙트가 걸리는 표시예요. 컨트롤러가 `sendAll`을 부르면 `send`의 시간이 기록될까요?'
           options:
             - 기록된다
             - 기록되지 않는다
@@ -422,7 +435,7 @@ questions:
     title: 애스펙트가 여럿이면 어떤 순서로 실행되나요?
     conclusion:
       lead: '`@Order` 값이 작은 애스펙트가 바깥에서 먼저 시작하고, 안쪽 애스펙트가 끝난 뒤 마지막에 끝나요.'
-      sub: '프록시가 어드바이스를 양파 껍질처럼 겹겹이 감싸기 때문이에요. 감사 로그를 트랜잭션 바깥에 둘지 안에 둘지도 이 순서로 정해져요.'
+      sub: '프록시가 어드바이스를 양파 껍질처럼 겹겹이 감싸기 때문이에요. `@Transactional`도 이렇게 겹쳐 걸리는 애스펙트라, 감사 로그가 트랜잭션 바깥인지 안쪽인지도 이 순서로 정해져요.'
     says:
       - '어드바이스 다섯 종류: `@Before`, `@AfterReturning`, `@AfterThrowing`, `@After`, `@Around`. 한 애스펙트에 다섯을 두고 정상과 예외 호출의 기록을 실제 출력으로 보인다'
       - '코드 order처럼 `AuditAspect`(1)와 `TimingAspect`(2)를 둔다. 기록은 Audit 시작, Timing 시작, 메서드, Timing 끝, Audit 끝이다. 실제 출력'
@@ -433,11 +446,7 @@ questions:
       - '옮긴 상황: 같은 메서드에 권한 검사 애스펙트와 캐시 애스펙트가 걸린다. 권한이 없는 사람에게 캐시된 값을 돌려주지 않으려면 어느 쪽의 `@Order` 값이 작아야 하나 (권한 검사. 바깥에서 먼저 막아야 한다)'
       - '실무 구역: 코드 swallow처럼 애스펙트가 예외를 잡고 `null`을 돌려주면 호출한 쪽은 예외를 받나 (받지 않는다. 성공한 줄 안다)'
     body:
-      - p: '`@Around` 말고도 어드바이스는 네 종류가 더 있어요. 한 애스펙트에 다섯을 모두 두고 정상 호출과 예외 호출을 해 봤어요.'
-      - ci:
-          key: kinds
-          label: 실제 기록 보기
-          source: AopLessonTest.adviceKinds
+      - p: '`@Around` 말고도 어드바이스는 네 종류가 더 있어요.'
       - table:
           head: [어드바이스, 언제]
           rows:
@@ -446,6 +455,13 @@ questions:
             - ['`@AfterThrowing`', '예외가 난 뒤']
             - ['`@After`', '어느 쪽이든 끝난 뒤(finally)']
             - ['`@Around`', '앞뒤 모두. `proceed()`로 직접 부른다']
+      - p: '한 애스펙트에 이 다섯을 모두 두고 정상 호출과 예외 호출을 해 봤어요.'
+      - ci:
+          key: kinds
+          label: 실제 기록 보기
+          source: AopLessonTest.adviceKinds
+      - p: '`@Around 뒤`는 `finally`에서 남겨서 예외 때도 찍혔어요. 공식 문서에 따르면 같은 애스펙트 안에서는 `@Around`가 `@Before`보다 먼저 시작하고, `@After`는 `@AfterReturning`이나 `@AfterThrowing`보다 뒤에 실행돼요([근거](link:ordering)). 위 기록과 같아요.'
+      - p: '`@Around`는 원래 메서드를 부를지까지 정해서 실수할 곳이 많아요. 공식 문서는 할 일을 해낼 수 있는 가장 약한 어드바이스를 쓰라고 권해요([근거](link:advice)). 메서드 전에만 할 일이면 `@Before`로 충분해요.'
       - h3: 애스펙트가 여럿이면
       - code: order
         notes:
@@ -457,7 +473,8 @@ questions:
           label: 실제 기록 보기
           source: AopLessonTest.aspectOrder
       - p: '바깥의 Audit가 먼저 시작하고, 안쪽의 Timing이 끝난 뒤에 Audit가 끝나요. 프록시가 어드바이스를 양파 껍질처럼 겹겹이 감싸요([근거](link:ordering)). `@Order`를 주지 않으면 순서가 정해지지 않으니, 순서가 중요하면 꼭 적어요.'
-      - p: '순서가 결과를 바꿔요. 권한 검사와 캐시가 함께 걸리면, 권한 검사가 바깥이어야 권한 없는 사람에게 캐시된 값을 돌려주지 않아요. `@Transactional`도 이 줄에 서는 애스펙트예요. 감사 로그가 트랜잭션 안쪽이면 본 작업이 롤백될 때 기록도 함께 사라져요. 실패한 시도를 남기는 법은 [트랜잭션 전파와 롤백 규칙](lesson:tx-propagation) 레슨에서 다뤄요.'
+      - p: '순서가 결과를 바꿔요. 권한 검사와 캐시가 함께 걸린 메서드를 생각해 봐요. 캐시 애스펙트는 저장해 둔 값이 있으면 `proceed()`를 부르지 않고 그 값을 바로 돌려줘요. 캐시가 바깥이면 안쪽의 권한 검사는 실행되지도 않아요. 그래서 권한 검사가 바깥이어야 권한 없는 사람에게 캐시된 값을 돌려주지 않아요.'
+      - p: '`@Transactional`도 같은 메서드에 겹쳐 걸리는 애스펙트 가운데 하나예요. 롤백은 그 트랜잭션에서 DB에 쓴 것을 모두 취소하는 일이에요. 감사 로그를 DB에 쓰는 애스펙트가 트랜잭션 안쪽이면 기록도 같은 트랜잭션에서 쓰여요. 그래서 본 작업이 롤백될 때 기록도 함께 사라져요. 실패한 시도를 남기는 법은 [트랜잭션 전파와 롤백 규칙](lesson:tx-propagation) 레슨에서 다뤄요.'
       - quiz:
           q: '`@Order(1)` AuditAspect와 `@Order(2)` TimingAspect가 같은 메서드에 걸려요. 메서드가 끝난 뒤 어느 쪽의 끝 기록이 먼저 남을까요?'
           options:
@@ -466,7 +483,7 @@ questions:
             - 동시에
           answer: 2
           explain: '작은 값이 바깥이라 Audit가 Timing을 감싸요. 안쪽의 Timing이 먼저 끝나요.'
-    recall: '어드바이스는 @Before, @AfterReturning(정상 뒤), @AfterThrowing(예외 뒤), @After(어느 쪽이든 뒤), @Around(앞뒤 모두) 다섯 가지예요. 애스펙트가 여럿이면 @Order 값이 작은 것이 바깥에서 먼저 시작하고 마지막에 끝나요. 순서를 적지 않으면 정해지지 않고, @Transactional도 이 줄에 서서 감사 로그가 트랜잭션 안인지 밖인지가 순서로 정해져요.'
+    recall: '어드바이스는 @Before, @AfterReturning(정상 뒤), @AfterThrowing(예외 뒤), @After(어느 쪽이든 뒤), @Around(앞뒤 모두) 다섯 가지예요. 애스펙트가 여럿이면 @Order 값이 작은 것이 바깥에서 먼저 시작하고 마지막에 끝나요. 순서를 적지 않으면 정해지지 않아요. @Transactional도 이렇게 겹쳐 걸리는 애스펙트라, 감사 로그가 트랜잭션 안인지 밖인지가 순서로 정해져요.'
 practice:
   title: 스프링 부트에서는 이렇게 써요
   says:
@@ -476,11 +493,11 @@ practice:
     - '흔한 실수 둘: 애스펙트에서 예외를 잡고 다시 던지지 않는다. 호출한 쪽은 성공으로 알고, 트랜잭션은 커밋된다. 고친 코드: 코드 aspect처럼 기록한 뒤 `throw e`. 다시 던지지 않은 경우를 테스트로 보인다'
   body:
     - h3: 감사 로그에 남길 것
-    - p: '`@Audited("CHANGE_LIMIT")`를 붙이고, 애스펙트가 **누가**(로그인한 사용자), **무엇을**(작업 이름과 대상 id), **변경 전후 값**, **성공 여부**, **시각**을 남겨요. 누가는 요청 스레드에 둔 로그인 정보에서 읽어요([인증과 인가](lesson:spring-security)의 `SecurityContextHolder`). DB에 저장하는 모양은 예전 테스트([AuditAspectTest](link:oldTest))에 있어요.'
+    - p: '`@Audited("CHANGE_LIMIT")`를 붙이고, 애스펙트가 **누가**(로그인한 사용자), **무엇을**(작업 이름과 대상 id), **변경 전후 값**, **성공 여부**, **시각**을 남겨요. 누가는 요청 스레드에 둔 로그인 정보에서 읽어요([인증과 인가](lesson:spring-security)의 `SecurityContextHolder`). 대상 id 같은 메서드의 인자는 `jp.getArgs()`로 꺼내요(공식 문서 기준, [근거](link:advice)). 기록을 DB에 저장하는 예제는 다른 테스트([AuditAspectTest](link:oldTest))에 있어요.'
     - p: '의존성은 `spring-boot-starter-aop` 하나예요. 이 스타터가 AspectJ 라이브러리를 가져오고, 자동 설정이 `@Aspect` 빈을 찾아 프록시를 만들어요. 애스펙트 클래스에는 `@Component`를 함께 붙여 빈으로 등록해요.'
     - h3: '흔한 실수 1: 너무 넓은 포인트컷'
     - code: pointcut
-    - p: '`execution(* com.shop..*(..))`처럼 넓게 쓰면 모든 빈의 모든 메서드, 게터까지 감싸요. 느려지고, 생각지 못한 곳에 기록이 남아요. 걸 곳은 어노테이션으로 표시하는 편이 읽기도 쉬워요.'
+    - p: '포인트컷은 위의 두 식처럼 어노테이션으로도, 클래스 이름의 모양으로도 골라요. 이름으로 고르다가 `execution(* com.shop..*(..))`처럼 `Service`라는 조건까지 빼고 넓게 쓰면 모든 빈의 모든 메서드, 게터까지 감싸요. 느려지고, 생각지 못한 곳에 기록이 남아요. 걸 곳은 어노테이션으로 표시하는 편이 읽기도 쉬워요.'
     - h3: '흔한 실수 2: 애스펙트가 예외를 삼킴'
     - code: swallow
       notes:
@@ -509,7 +526,7 @@ interview:
       text: CGLIB은 오버라이딩이라 final, private 메서드에는 걸리지 않고 final 클래스는 프록시를 만들 수 없습니다. 같은 클래스 안의 this 호출은 프록시를 거치지 않아 빠지므로 다른 빈으로 나눕니다. 애스펙트에서 예외를 삼키면 호출한 쪽과 트랜잭션이 성공으로 압니다.
     - label: 경험
       text: '(내 프로젝트로 채우기) 예: 메서드마다 있던 감사 로그 코드를 @Audited 애스펙트로 모았고, 내부 호출에서 기록이 빠지는 곳을 다른 빈으로 나눠 고쳤습니다.'
-verified: 이 레슨의 기록은 짐작이 아니라 스프링 프레임워크 6.2의 컨테이너에 애스펙트를 등록하고 불러 받은 값이에요. 코드가 바뀔 때마다 테스트([AopLessonTest](link:test))가 다시 돌아요.
+verified: 이 레슨의 기록은 짐작이 아니라 스프링 부트 3.5가 쓰는 스프링 프레임워크 6.2의 컨테이너에 애스펙트를 등록하고 불러 받은 값이에요. 코드가 바뀔 때마다 테스트([AopLessonTest](link:test))가 다시 돌아요.
 footer: '근거: AOP의 개념과 용어는 스프링 프레임워크 문서([링크](link:concepts)), 프록시 방식과 내부 호출은 [링크](link:proxying), 어드바이스 순서는 [링크](link:ordering), `spring.aop.proxy-target-class` 기본값은 스프링 부트 설정 목록([링크](link:bootProps)). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
 claims:
   - claim: '`@Audited` 메서드를 밖에서 부르면 감사 로그가 남고, 주입된 빈은 CGLIB 프록시다. 실패하면 실패 기록을 남기고 예외를 다시 던진다'

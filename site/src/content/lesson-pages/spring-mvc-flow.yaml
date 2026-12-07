@@ -13,9 +13,9 @@ assume: '자바 21, 스프링 부트 3.5. 톰캣이 요청을 `DispatcherServlet
 example: '주문 API `OrderController` 하나. `GET /orders/{id}`, `GET /orders?status=PAID`, `POST /orders`(JSON 본문)를 두고 요청이 메서드에 닿기까지와 반환 값이 응답이 되기까지를 따라간다.'
 intro:
   - '스프링 MVC(Model-View-Controller)가 HTTP 요청을 받아 컨트롤러 메서드를 부르고, 돌려준 객체를 응답으로 바꾸기까지의 흐름을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '컨트롤러에 `@GetMapping("/orders/{id}")`를 쓰고 `/orders/abc`를 부르니 컨트롤러 코드는 한 줄도 돌지 않았는데 400이 와요. 같은 객체를 돌려주는데 어떤 요청에는 JSON이, 어떤 요청에는 406이 와요. 컨트롤러 앞뒤에서 스프링이 하는 일을 모르면 이런 응답이 어디서 왔는지 찾을 수 없어요.'
-  - '스프링 MVC에서 개발자는 메서드 하나에 어노테이션을 붙이고 자바 객체를 받고 돌려줘요. 그 사이의 일, 즉 어느 메서드를 부를지 고르기, 문자열을 `long`과 객체로 바꾸기, 반환 값을 JSON으로 쓰기는 `DispatcherServlet`과 그 협력자들이 해요. 어느 단계가 무엇을 하는지 알면 에러 응답을 보고 어느 단계에서 멈췄는지 알 수 있어요.'
-  - '이 레슨에서는 작은 웹 앱을 띄워 등록된 요청 매핑 목록을 보고, 단계마다 일부러 실패하는 요청을 보내 어느 단계에서 어떤 상태 코드가 나오는지 확인해요.'
+  - '컨트롤러 메서드의 첫 줄에 로그를 넣었는데, 어떤 요청에는 그 로그가 한 줄도 남지 않고 에러 응답만 와요. 같은 객체를 돌려주는데 어떤 요청에는 JSON이, 어떤 요청에는 406이 와요. 컨트롤러 앞뒤에서 스프링이 하는 일을 모르면 이런 응답이 어디서 왔는지 찾을 수 없어요.'
+  - '스프링 MVC에서 개발자는 메서드 하나에 어노테이션을 붙이고 자바 객체를 받고 돌려줘요. 그 사이의 일, 즉 어느 메서드를 부를지 고르기, 문자열을 `long`이나 객체로 바꾸기, 반환 값을 JSON으로 쓰기는 `DispatcherServlet`과 그 협력자들이 해요. 어느 단계가 무엇을 하는지 알면 에러 응답을 보고 어느 단계에서 멈췄는지 알 수 있어요.'
+  - '이 레슨에서는 작은 웹 앱을 띄워 스프링이 만들어 둔 경로의 표를 꺼내 보고, 단계마다 일부러 실패하는 요청을 보내 어느 단계에서 어떤 상태 코드가 나오는지 확인해요.'
 covers:
   - topic: '`DispatcherServlet`이 요청을 받아 핸들러 매핑으로 부를 메서드를 찾고, 핸들러 어댑터로 그 메서드를 부르고, 반환 값을 응답으로 바꾼다'
     where: '질문 1'
@@ -50,7 +50,9 @@ links:
   special: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html
   arguments: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/arguments.html
   converters: https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html
-  bootJson: https://docs.spring.io/spring-boot/reference/features/json.html
+  bootJson: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
+  patterns: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+  requestBody: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
 codes:
   predict: |-
     @RestController
@@ -64,23 +66,23 @@ codes:
     // GET /orders/abc
   controller: |-
     @RestController
-    @RequestMapping("/orders")
+    [[@RequestMapping("/orders")]]
     class OrderController {
 
-      @GetMapping("/{id}")
-      Order find([[@PathVariable]] long id) {
+      [[@GetMapping("/{id}")]]
+      Order find(@PathVariable long id) {
         return orders.find(id);
       }
 
       @GetMapping
       List<Order> list(⤷
-          [[@RequestParam]] OrderStatus status) {
+          @RequestParam OrderStatus status) {
         return orders.findBy(status);
       }
 
       @PostMapping
       Order create(⤷
-          [[@RequestBody]] CreateOrder req) {
+          @RequestBody CreateOrder req) {
         return orders.create(req);
       }
     }
@@ -143,7 +145,7 @@ codes:
         OrderStatus status) { ... }
 predict:
   title: 컨트롤러는 불릴까요?
-  text: '아래 코드의 컨트롤러에 `GET /orders/abc`를 보내요. 메서드는 첫 줄에서 로그를 남겨요. 어떻게 될까요? 답은 질문 2에 나와요.'
+  text: '아래 코드의 컨트롤러에 `GET /orders/abc`를 보내요. `@PathVariable`은 경로의 `{id}` 자리에 온 값을 인자 `id`로 받겠다는 표시예요. 메서드는 첫 줄에서 로그를 남겨요. 어떻게 될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -159,22 +161,22 @@ questions:
   - id: q1
     title: 요청은 어떻게 컨트롤러 메서드를 찾아가나요?
     conclusion:
-      lead: '`DispatcherServlet`이 앱이 뜰 때 만들어 둔 "경로와 메서드의 표"에서 요청에 맞는 메서드를 찾아 불러요.'
+      lead: '`DispatcherServlet`이 앱이 뜰 때 만들어 둔 "경로와 HTTP 메서드의 표"에서 요청에 맞는 컨트롤러 메서드를 찾아 불러요.'
       sub: '표에 경로가 없으면 404, 경로는 있는데 HTTP 메서드가 다르면 405를 돌려주고 컨트롤러는 부르지 않아요.'
     says:
       - '전체 흐름을 한 번 그린다: 톰캣 → `DispatcherServlet` → 핸들러 매핑(어느 메서드?) → 핸들러 어댑터(인자를 채워 부르기) → 컨트롤러 → 반환 값 처리(메시지 컨버터) → 응답'
       - '앱이 뜰 때 `RequestMappingHandlerMapping`이 `@RestController`의 `@GetMapping` 등을 읽어 표를 만든다. 코드 controller의 앱에서 이 표를 꺼내 출력한다. `{GET [/orders/{id}]}` 같은 줄이 나온다. 실제 출력을 보인다'
-      - '요청이 오면 경로, HTTP 메서드, (필요하면) 헤더로 표에서 하나를 고른다. `/orders/{id}`의 `{id}` 자리는 아무 글자나 받는다'
+      - '요청이 오면 경로, HTTP 메서드, (필요하면) 헤더로 표에서 하나를 고른다. `/orders/{id}`의 `{id}` 자리는 `/` 사이의 한 칸에 온 글자를 무엇이든 받는다'
       - '`GET /payments`처럼 표에 없는 경로는 404, `PUT /orders/1`처럼 경로는 있지만 메서드가 다르면 405다. 두 응답을 실제 출력으로 보인다'
       - '핸들러 어댑터는 고른 메서드를 실제로 부르는 역할이다. 인자를 채우는 일과 반환 값을 쓰는 일을 맡은 협력자들을 부른다(질문 2, 3)'
     widget:
       kind: steps
-      note: '`POST /orders` 요청 하나를 단계마다 따라간다: 톰캣이 `DispatcherServlet`에 넘김, 핸들러 매핑이 표에서 `create`를 찾음, 인자 리졸버가 본문 JSON을 `CreateOrder`로 바꿈, 컨트롤러 실행, 메시지 컨버터가 `Order`를 JSON으로 씀, 응답. 선택 버튼으로 `GET /payments`(매핑 단계에서 404), `GET /orders/abc`(인자 단계에서 400) 시나리오를 고르면 멈추는 단계가 바뀐다'
+      note: '`POST /orders` 요청 하나를 단계마다 따라간다: 톰캣이 `DispatcherServlet`에 넘김, 핸들러 매핑이 표에서 `create`를 찾음, 핸들러 어댑터가 인자 리졸버를 불러 본문 JSON을 `CreateOrder`로 바꿈, 핸들러 어댑터가 컨트롤러 실행, 메시지 컨버터가 `Order`를 JSON으로 씀, 응답. 선택 버튼으로 `GET /payments`(매핑 단계에서 404), `GET /orders/abc`(인자 단계에서 400) 시나리오를 고르면 멈추는 단계가 바뀐다'
     asks:
       - '본문의 예시: 코드 controller에 `PUT /orders/1`을 보내면 몇이 오나 (405. 경로는 있고 PUT 메서드가 없다)'
       - '옮긴 상황: 회원 API에 `@GetMapping("/members/{id}")`만 있다. `GET /members/7/orders`를 보내면 몇이 오나 (404. 표에 그 경로가 없다)'
     body:
-      - p: '[서블릿과 톰캣](lesson:servlet-tomcat) 레슨에서 톰캣이 모든 요청을 `DispatcherServlet` 하나에 넘긴다고 했어요. 그 안에서 요청은 이 길을 지나요.'
+      - p: '[서블릿과 톰캣](lesson:servlet-tomcat) 레슨에서 톰캣이 모든 요청을 `DispatcherServlet` 하나에 넘긴다고 했어요. 그 안에서 요청은 이 길을 지나요. 단계마다 낯선 이름이 나와요. 이름은 아래에서 하나씩 설명하니, 지금은 요청이 어디까지 가서 멈추는지만 보세요.'
       - widget:
           kind: steps
           layout: [selector, log, buttons, verdict]
@@ -188,10 +190,10 @@ questions:
             ok:
               - log: '톰캣 → DispatcherServlet에 넘김'
               - log: '핸들러 매핑: 표에서 POST /orders → OrderController.create 찾음'
-              - log: '인자 리졸버: 본문 JSON을 CreateOrder로 바꿈'
-              - log: '핸들러 어댑터: create(req) 실행'
+              - log: '핸들러 어댑터: 인자 리졸버를 불러 본문 JSON을 CreateOrder로 바꿈'
+              - log: '핸들러 어댑터: 채운 인자로 create(req) 실행'
               - log: '메시지 컨버터: 돌려준 Order를 JSON으로 씀'
-              - log: '응답 201'
+              - log: '응답 201 (201로 정하는 법은 질문 3)'
                 verdict: '여섯 단계를 모두 지나 응답이 나가요.'
             nf:
               - log: '톰캣 → DispatcherServlet에 넘김'
@@ -201,17 +203,30 @@ questions:
             bad:
               - log: '톰캣 → DispatcherServlet에 넘김'
               - log: '핸들러 매핑: GET /orders/{id} → OrderController.find 찾음'
-              - log: '인자 리졸버: "abc"를 long으로 바꾸지 못함'
+              - log: '핸들러 어댑터: 인자 리졸버를 불렀지만 "abc"를 long으로 바꾸지 못함'
               - log: '응답 400 (컨트롤러는 불리지 않음)'
-                verdict: '메서드는 찾았지만 인자를 채우는 단계에서 멈췄어요.'
-      - h3: 경로와 메서드의 표
+                verdict: '컨트롤러 메서드는 찾았지만 인자를 채우는 단계에서 멈췄어요.'
+      - h3: 경로와 HTTP 메서드의 표
       - code: controller
-      - p: '앱이 뜰 때 `RequestMappingHandlerMapping`이라는 빈이 모든 `@RestController`의 `@GetMapping`, `@PostMapping`을 읽어 **표**를 만들어요. 이 레슨의 앱에서 그 표를 꺼냈어요.'
+        notes:
+          - mark: '@RequestMapping("/orders")'
+            as: anno
+            text: '클래스에 한 번 적는 공통 경로예요. 이 클래스의 모든 메서드 경로 앞에 붙어요.'
+          - mark: '@GetMapping("/{id}")'
+            as: anno
+            text: '`/orders`와 붙어 `GET /orders/{id}`가 돼요. 경로를 적지 않은 `@GetMapping`과 `@PostMapping`은 `/orders` 그대로예요.'
+      - p: '앱이 뜰 때 `RequestMappingHandlerMapping`이라는 빈이 모든 `@RestController`의 `@GetMapping`, `@PostMapping`을 읽어 **표**를 만들어요. 표의 한 줄은 "이 HTTP 메서드와 이 경로로 온 요청은 이 컨트롤러 메서드가 맡는다"는 뜻이에요. 이 레슨의 앱에서 그 표를 꺼냈어요.'
       - ci:
           key: mappings
           label: 실제 표 보기
           source: MvcFlowTest.mappingTable
-      - p: '요청이 오면 이 표에서 경로와 HTTP 메서드가 맞는 줄을 찾아요. `/orders/{id}`의 `{id}` 자리는 아무 글자나 받아요. 이렇게 부를 메서드를 찾는 역할을 **핸들러 매핑**, 찾은 메서드를 실제로 부르는 역할을 **핸들러 어댑터**라고 해요([근거](link:special)).'
+      - p: '줄마다 왼쪽이 HTTP 메서드와 경로, 오른쪽이 부를 컨트롤러 메서드예요. `ping`, `echo`, `entity`는 뒤의 실험에 쓰는 메서드라 위 코드에는 적지 않았어요.'
+      - p: '요청이 오면 이 표에서 경로와 HTTP 메서드가 맞는 줄을 찾아요. `/orders/{id}`의 `{id}` 자리는 `/` 사이의 한 칸에 온 글자를 무엇이든 받아요. 그래서 `/orders/abc`도 이 줄에 맞아요. 칸이 하나 더 있는 `/orders/7/items`는 맞지 않아요. 공식 문서가 `{id}` 같은 자리는 한 칸만 받는다고 적어요([근거](link:patterns)).'
+      - p: '스프링은 요청을 맡아 처리하는 것을 **핸들러**라고 불러요. 이 레슨에서는 컨트롤러 메서드가 핸들러예요. 그래서 요청에 맞는 컨트롤러 메서드를 찾는 역할을 **핸들러 매핑**, 찾은 메서드를 실제로 부르는 역할을 **핸들러 어댑터**라고 해요([근거](link:special)). `DispatcherServlet`은 이 둘에게 차례로 일을 맡겨요.'
+      - more:
+          summary: '더 알아보기: 표의 두 줄에 다 맞으면'
+          body:
+            - p: '표에 `GET /orders/{id}`와 `GET /orders/new`가 둘 다 있다고 해 봐요. `GET /orders/new`는 두 줄에 다 맞아요. 이때는 더 구체적인 줄을 골라요. 공식 문서 기준으로 `{id}` 같은 변수 자리가 적은 경로가 더 구체적이에요([근거](link:patterns)). 그래서 `/orders/new` 줄의 메서드가 불려요. 이 레슨의 테스트로 확인한 것이 아니라 문서가 근거예요.'
       - h3: 표에서 못 찾으면
       - ci:
           key: 404-405
@@ -226,13 +241,13 @@ questions:
             - '400'
           answer: 2
           explain: '경로 `/members/{id}`는 표에 있지만 DELETE 메서드가 없어요. 경로가 아예 없을 때가 404예요.'
-      - next: '메서드를 찾았어요. 그런데 경로의 `abc`는 문자열인데 메서드는 `long`을 받아요. 누가 바꿔 줄까요?'
-    recall: 'DispatcherServlet은 앱이 뜰 때 RequestMappingHandlerMapping이 @GetMapping 등을 읽어 만든 경로와 메서드의 표에서 요청에 맞는 메서드를 찾고(핸들러 매핑), 핸들러 어댑터로 인자를 채워 불러요. 경로가 표에 없으면 404, 경로는 있지만 HTTP 메서드가 다르면 405이고, 둘 다 컨트롤러는 불리지 않아요.'
+      - next: '컨트롤러 메서드를 찾았어요. 그런데 경로의 `abc`는 문자열인데 메서드는 `long`을 받아요. 누가 바꿔 줄까요?'
+    recall: 'DispatcherServlet은 앱이 뜰 때 RequestMappingHandlerMapping이 @GetMapping 등을 읽어 만든 경로와 HTTP 메서드의 표에서 요청에 맞는 컨트롤러 메서드를 찾고(핸들러 매핑), 핸들러 어댑터로 인자를 채워 불러요. 경로가 표에 없으면 404, 경로는 있지만 HTTP 메서드가 다르면 405이고, 둘 다 컨트롤러는 불리지 않아요.'
   - id: q2
     title: 컨트롤러 메서드의 인자는 누가 어떻게 채우나요?
     conclusion:
       lead: '인자마다 맞는 리졸버가 요청에서 값을 꺼내 인자의 타입으로 바꿔 넣어요. 바꾸지 못하면 컨트롤러를 부르기 전에 400으로 끝나요.'
-      sub: '`@PathVariable`과 `@RequestParam`은 문자열을 `long`, enum으로 바꾸고, `@RequestBody`는 메시지 컨버터(잭슨)가 본문 JSON을 객체로 바꿔요.'
+      sub: '`@PathVariable`과 `@RequestParam`의 값은 문자열을 `long`, enum으로 바꾸고, `@RequestBody`의 본문 JSON은 리졸버가 메시지 컨버터에 맡겨 객체로 바꿔요. 이 컨버터는 JSON 라이브러리 잭슨을 써요.'
     says:
       - '코드 predict를 보낸다. 로그가 남지 않고 400이다. 예측의 답을 밝힌다. 응답 본문에 어떤 단계에서 무엇이 실패했는지 나오는 것을 실제 출력으로 보인다'
       - '인자의 어노테이션마다 리졸버가 있다. `@PathVariable`은 경로의 `{id}` 자리, `@RequestParam`은 쿼리 문자열, `@RequestBody`는 본문, `HttpServletRequest`는 요청 객체 그대로'
@@ -259,28 +274,33 @@ questions:
             - ['`@RequestParam OrderStatus status`', '쿼리 문자열 `?status=PAID`']
             - ['`@RequestBody CreateOrder req`', '요청 본문(JSON)']
             - ['`HttpServletRequest request`', '요청 객체 그대로']
-      - p: '이 꺼내는 일을 하는 것을 **인자 리졸버**라고 해요. 핸들러 어댑터가 메서드를 부르기 전에 인자마다 맞는 리졸버를 불러요([근거](link:arguments)).'
+      - p: '요청에서 값을 꺼내 인자에 넣어 주는 것을 **인자 리졸버**라고 해요. 핸들러 어댑터가 메서드를 부르기 전에 인자마다 맞는 리졸버를 불러요. 어느 리졸버가 맡을지는 인자에 붙은 어노테이션이나 인자의 타입으로 정해져요([근거](link:arguments)). `HttpServletRequest`처럼 어노테이션이 없는 인자는 타입을 보고 정해요.'
+      - p: '어느 값을 꺼낼지는 이름으로 정해요. 인자 이름이 `id`면 경로의 `{id}` 자리, `status`면 쿼리 문자열의 `status` 값을 꺼내요.'
       - h3: 문자열을 타입으로 바꿔요
-      - p: '경로와 쿼리 문자열의 값은 모두 문자열이에요. 리졸버가 인자의 타입에 맞게 바꿔요. `"7"`은 `7L`로, `"PAID"`는 `OrderStatus.PAID`로. enum은 이름이 정확히 같아야 해요.'
+      - p: '경로와 쿼리 문자열의 값은 모두 문자열이에요. 리졸버가 인자의 타입에 맞게 바꿔요. `"7"`은 `7L`로, `"PAID"`는 `OrderStatus.PAID`로 바꿔요. enum은 이름이 대소문자까지 정확히 같아야 해요.'
       - ci:
           key: enum-param
           label: 실제 응답 보기
           source: MvcFlowTest.enumParam
-      - p: '`paid`는 대소문자가 달라 enum으로 바꾸지 못해 400이에요. `status`가 아예 없어도 400이에요. `@RequestParam`은 기본으로 꼭 있어야 하는 값이기 때문이에요.'
+      - p: '`paid`는 대소문자가 달라 enum으로 바꾸지 못해 400이에요. `status`가 아예 없어도 400이에요. `@RequestParam`을 붙인 인자는 따로 정하지 않으면 값이 꼭 있어야 하기 때문이에요.'
       - h3: 본문 JSON은 잭슨이 바꿔요
       - code: request
-      - p: '`@RequestBody`는 본문을 객체로 바꿔요. 이 일은 **메시지 컨버터**가 해요. `Content-Type: application/json`이면 잭슨 컨버터가 JSON을 `CreateOrder`로 바꿔요. JSON에 필드가 빠지거나 모르는 필드가 있으면 어떻게 될까요?'
+      - p: '`@RequestBody`가 붙은 인자는 본문 전체를 객체로 바꿔 받아요. 이 인자의 리졸버는 본문을 직접 바꾸지 않고 **메시지 컨버터**에 맡겨요([근거](link:requestBody)). 메시지 컨버터는 HTTP 본문과 자바 객체를 서로 바꿔 주는 것이에요.'
+      - p: '`Content-Type: application/json`이면 잭슨 컨버터가 JSON을 `CreateOrder`로 바꿔요. 잭슨(Jackson)은 자바 객체와 JSON을 서로 바꿔 주는 라이브러리예요. 스프링 부트가 기본 JSON 라이브러리로 써요. JSON에 필드가 빠지거나 모르는 필드가 있으면 어떻게 될까요?'
       - code: createOrder
+      - p: '받은 객체를 그대로 돌려주는 `POST /orders/echo`에 본문 둘을 보냈어요. 그래서 응답 본문이 곧 컨트롤러가 받은 것이에요.'
       - ci:
           key: body
           label: 실제 결과 보기
           source: MvcFlowTest.requestBodyBinding
       - p: '빠진 `quantity`는 int의 기본값 **0**이에요. 모르는 필드 `coupon`은 조용히 무시돼요. 스프링 부트가 잭슨의 "모르는 필드면 실패" 설정을 꺼 두었기 때문이에요([근거](link:bootJson)). JSON 문법이 틀리면 바꾸는 단계에서 실패해 400이에요.'
+      - p: '빠진 값이 0이 되면 수량 0짜리 주문이 조용히 만들어질 수 있어요. 빠진 값을 막으려면 검증이 필요해요. [예외 처리와 검증](lesson:exception-validation) 레슨에서 다뤄요.'
       - more:
           summary: '더 알아보기: 쿼리 값을 꼭 받지 않으려면'
           body:
             - code: optionalParam
-            - p: '`defaultValue`를 주면 값이 없을 때 그 값이 들어가요. `required = false`면 null이 들어가요. 빈 값이 0이 되는 것이 싫으면 `int` 대신 `Integer`로 받아 null을 구분해요.'
+            - p: '`defaultValue`를 주면 값이 없을 때 그 값이 들어가요. `required = false`면 null이 들어가요.'
+            - p: '본문 JSON 쪽도 비슷해요. 빠진 `quantity`가 0이 되는 것이 싫으면 record의 `int`를 `Integer`로 바꿔요. 그러면 빠진 값은 null로 들어와 0과 구분돼요.'
       - quiz:
           q: '`record SignUp(String email, int age)`를 `@RequestBody`로 받아요. 본문이 `{"email":"a@b.com"}`이면 `age`는?'
           options:
@@ -294,8 +314,8 @@ questions:
   - id: q3
     title: 컨트롤러가 반환한 객체는 어떻게 응답 본문이 되나요?
     conclusion:
-      lead: '메시지 컨버터가 반환 값을 본문에 써요. 어느 컨버터를 쓸지는 반환 타입과 요청의 `Accept` 헤더로 골라요.'
-      sub: '객체는 잭슨이 JSON으로, `String`은 글자 그대로 써요. 요청이 원하는 형식을 만들 수 없으면 406이에요. 상태 코드와 헤더는 `ResponseEntity`로 정해요.'
+      lead: '메시지 컨버터가 반환 값을 본문에 써요. 어느 컨버터를 쓸지는 반환 타입과, 요청이 원하는 형식을 적은 `Accept` 헤더로 골라요.'
+      sub: '객체는 잭슨 컨버터가 JSON으로, `String`은 문자열 컨버터가 글자 그대로 써요. 요청이 원하는 형식으로 쓸 컨버터가 없으면 406이에요.'
     says:
       - '`@RestController`는 `@Controller`와 `@ResponseBody`를 합친 것이다. 모든 메서드의 반환 값을 뷰가 아니라 본문으로 쓴다'
       - '스프링 부트 웹 앱에 등록된 메시지 컨버터 목록을 출력한다. 문자열용, JSON용(잭슨) 등이 순서대로 있다. 실제 출력을 보인다'
@@ -313,14 +333,14 @@ questions:
           key: converters
           label: 실제 목록 보기
           source: MvcFlowTest.messageConverters
-      - p: '반환 값의 타입과 요청이 원하는 형식(`Accept` 헤더)을 보고, 목록에서 쓸 수 있는 첫 컨버터를 골라요([근거](link:converters)).'
+      - p: '컨버터마다 쓸 수 있는 자바 타입과 형식이 정해져 있어요. 공식 문서 기준으로 문자열 컨버터(`StringHttpMessageConverter`)는 `String`을 `text/plain`으로, 잭슨 컨버터(`MappingJackson2HttpMessageConverter`)는 객체를 `application/json`으로 써요([근거](link:converters)). 스프링은 반환 값의 타입과 요청이 원하는 형식(`Accept` 헤더)을 들고, 이 목록에서 그것을 쓸 수 있는 컨버터를 찾아요. 같은 이름이 두 줄씩 있는 것은 이 레슨에서는 신경 쓰지 않아도 돼요.'
       - h3: String과 객체는 다르게 나가요
       - code: text
       - ci:
           key: string-object
           label: 실제 응답 보기
           source: MvcFlowTest.stringVersusObject
-      - p: '`String`은 문자열 컨버터가 `text/plain`으로 **글자 그대로** 써요. JSON 따옴표가 붙지 않아요. `Order` 객체는 잭슨 컨버터가 `application/json`으로 써요. 컨트롤러가 돌려준 것은 자바 객체인데 JSON이 나가는 이유가 이거예요.'
+      - p: '`String`은 문자열 컨버터가 `text/plain`으로 **글자 그대로** 써요. JSON 따옴표가 붙지 않아요. `Order` 객체는 잭슨 컨버터가 `application/json`으로 써요. 컨트롤러가 자바 객체를 돌려줘도 JSON이 나가는 것은 잭슨 컨버터가 그 객체를 JSON으로 쓰기 때문이에요.'
       - h3: 원하는 형식을 만들 수 없으면 406
       - ci:
           key: '406'
@@ -328,6 +348,7 @@ questions:
           source: MvcFlowTest.notAcceptable
       - p: '요청이 XML이나 CSV만 받겠다고 하면, 그 형식으로 `Order`를 쓸 컨버터가 없어서 **406**(Not Acceptable)이에요. 목록에 XML용 컨버터(`Jaxb2RootElementHttpMessageConverter`)가 있지만, 그 컨버터는 `@XmlRootElement`가 붙은 클래스만 써요. `Accept`를 보내지 않거나 `*/*`면 JSON이 나가요.'
       - h3: 상태 코드와 헤더는 ResponseEntity로
+      - p: '질문 1의 코드에서는 `create`가 `Order`를 그대로 돌려주게 줄여 적었어요. 이 레슨의 앱에서 실제로 도는 `create`는 아래처럼 `ResponseEntity`를 돌려줘요. 그래서 `POST /orders`의 응답이 200이 아니라 201이에요.'
       - code: entity
         notes:
           - mark: ResponseEntity
@@ -358,8 +379,8 @@ practice:
     - '흔한 실수: 엔티티를 그대로 `@RequestBody`로 받는다. 클라이언트가 보낸 `id`나 `status` 같은 필드까지 잭슨이 채운다. 고친 코드: 받을 필드만 가진 요청 record를 따로 둔다. JSON에 `"status":"PAID"`를 넣어 보내면 엔티티에는 들어가고 요청 record에는 들어가지 않는 것을 테스트로 보인다'
     - '응답을 보고 어느 단계에서 멈췄는지 고르는 표: 404와 405는 매핑, 400은 인자 바꾸기, 406은 응답 형식 고르기, 500은 대개 컨트롤러 안. 예외를 응답으로 바꾸는 법은 S8로 넘긴다'
   body:
-    - h3: 요청 본문은 받을 것만 가진 record로
-    - p: '질문의 코드처럼 클래스에 공통 경로 `@RequestMapping("/orders")`를 두고, 메서드마다 `@GetMapping`, `@PostMapping`을 붙여요. 요청 본문은 받을 필드만 가진 record(`CreateOrder`)로 받고, 만들 때는 `ResponseEntity.created`로 201을 돌려줘요.'
+    - h3: 컨트롤러의 모양
+    - p: '질문 1의 코드처럼 클래스에 공통 경로 `@RequestMapping("/orders")`를 두고, 메서드마다 `@GetMapping`, `@PostMapping`을 붙여요. 요청 본문은 받을 필드만 가진 record(`CreateOrder`)로 받아요.'
     - code: controllerShape
       again: true
       notes:
@@ -369,6 +390,7 @@ practice:
         - mark: CreateOrder
           as: code
           text: '받을 필드만 가진 요청 record예요.'
+    - p: '새 주문을 만드는 `create`만은 질문 3에서 본 것처럼 `ResponseEntity.created`로 201을 돌려주게 써요.'
     - code: entity
       again: true
       notes:
@@ -392,20 +414,20 @@ practice:
         head: [응답, 멈춘 단계, 볼 곳]
         rows:
           - ['404', '핸들러 매핑. 경로가 표에 없다', '경로 오타, 클래스의 `@RequestMapping`']
-          - ['405', '핸들러 매핑. 메서드가 다르다', '`@GetMapping`인지 `@PostMapping`인지']
-          - ['400', '인자 바꾸기', '타입, enum 이름, 빠진 `@RequestParam`, JSON 문법']
-          - ['406', '응답 형식 고르기', '요청의 `Accept`']
+          - ['405', '핸들러 매핑. HTTP 메서드가 다르다', '`@GetMapping`인지 `@PostMapping`인지']
+          - ['400', '인자 리졸버. 값을 인자의 타입으로 바꾸지 못했다', '타입, enum 이름, 빠진 `@RequestParam`, JSON 문법']
+          - ['406', '메시지 컨버터 고르기. 원하는 형식으로 쓸 컨버터가 없다', '요청의 `Accept`']
           - ['500', '대개 컨트롤러 안', '서버 로그의 예외']
     - p: '500과 예외를 원하는 응답으로 바꾸는 법은 [예외 처리와 검증](lesson:exception-validation) 레슨에서 다뤄요. 요청이 컨트롤러에 닿기 전후에 끼는 필터와 인터셉터는 [필터와 인터셉터](lesson:filter-interceptor) 레슨에서 봐요.'
 interview:
   question: 스프링 MVC에서 요청이 컨트롤러에 닿고 응답이 나가기까지를 설명해 주세요
   model:
     - label: 정의
-      text: 톰캣이 요청을 DispatcherServlet에 넘기면, 핸들러 매핑이 부를 메서드를 찾고, 핸들러 어댑터가 인자를 채워 메서드를 부르고, 반환 값을 메시지 컨버터가 응답 본문에 씁니다.
+      text: 톰캣이 요청을 DispatcherServlet에 넘기면, 핸들러 매핑이 부를 컨트롤러 메서드를 찾고, 핸들러 어댑터가 인자를 채워 메서드를 부르고, 반환 값을 메시지 컨버터가 응답 본문에 씁니다.
     - label: 원리
-      text: 앱이 뜰 때 @GetMapping 등을 읽어 경로와 메서드의 표를 만들고 요청마다 이 표에서 찾습니다. 인자는 리졸버가 경로, 쿼리, 본문에서 꺼내 타입을 바꾸고, 본문 JSON과 반환 객체는 잭슨 컨버터가 바꿉니다. 컨버터는 반환 타입과 Accept 헤더로 고릅니다.
+      text: 앱이 뜰 때 @GetMapping 등을 읽어 경로와 HTTP 메서드의 표를 만들고 요청마다 이 표에서 찾습니다. 인자는 리졸버가 경로, 쿼리, 본문에서 꺼내 타입을 바꾸고, 본문 JSON과 반환 객체는 잭슨 컨버터가 바꿉니다. 컨버터는 반환 타입과 Accept 헤더로 고릅니다.
     - label: 주의할 점
-      text: 경로가 없으면 404, 메서드가 다르면 405, 인자를 바꾸지 못하면 컨트롤러 전에 400, 원하는 형식이 없으면 406입니다. 요청 본문은 엔티티가 아니라 받을 필드만 가진 record로 받습니다.
+      text: 경로가 없으면 404, HTTP 메서드가 다르면 405, 인자를 바꾸지 못하면 컨트롤러 전에 400, 원하는 형식이 없으면 406입니다. 요청 본문은 엔티티가 아니라 받을 필드만 가진 record로 받습니다.
     - label: 경험
       text: '(내 프로젝트로 채우기) 예: enum 쿼리 값의 대소문자가 달라 400이 나던 것을 응답 본문의 메시지로 찾아 고쳤습니다.'
 verified: 이 레슨의 표와 응답은 짐작이 아니라 스프링 부트 3.5의 작은 웹 앱에 요청을 보내 받은 값이에요. 코드가 바뀔 때마다 테스트([MvcFlowTest](link:test))가 다시 돌아요.
@@ -445,4 +467,6 @@ sources:
   - '`DispatcherServlet`과 특별한 빈들(핸들러 매핑, 어댑터): 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html'
   - '메서드 인자와 반환 값: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/arguments.html'
   - '메시지 컨버터: https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html'
-  - '스프링 부트가 잭슨의 모르는 필드 실패를 끄는 것: https://docs.spring.io/spring-boot/reference/features/json.html'
+  - '스프링 부트가 잭슨의 모르는 필드 실패를 끄는 것: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html'
+  - '경로 패턴에서 `{이름}`이 받는 범위와 여러 줄이 맞을 때 고르는 기준: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html'
+  - '`@RequestBody`를 메시지 컨버터로 읽는 것: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html'

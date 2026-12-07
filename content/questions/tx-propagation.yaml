@@ -21,7 +21,7 @@ concepts:
 coreQuestions:
   - key: q1
     text: "@Transactional 메서드가 다른 @Transactional 메서드를 부르면 트랜잭션은 몇 개인가요?"
-    answer: "기본 설정(`REQUIRED`)에서는 하나입니다. 안쪽 메서드는 새로 열지 않고 바깥 트랜잭션에 합류합니다. 그래서 안쪽에서 런타임 예외가 프록시를 지나가면, 바깥에서 잡아도 전체가 롤백됩니다."
+    answer: "기본 설정(`REQUIRED`)에서는 하나입니다. 안쪽 메서드는 새로 열지 않고 바깥 트랜잭션에 합류합니다. 그래서 안쪽에서 난 런타임 예외가 안쪽 메서드의 프록시를 지나가면, 바깥에서 잡아도 전체가 롤백됩니다."
     points:
       - "기본 설정에서는 하나예요 (기본 전파 `REQUIRED`)"
       - "안쪽 메서드는 새로 열지 않고 바깥 트랜잭션에 합류해요"
@@ -29,7 +29,7 @@ coreQuestions:
       - "기본 설정에서는 {하나|한 개|1개|1}예요"
       - "안쪽 메서드는 새로 열지 않고 바깥 트랜잭션에 {합류|참여|join|조인}해요"
       - "기본 전파의 이름은 {`REQUIRED`|REQUIRED|리콰이어드}예요"
-      - "안쪽의 런타임 예외가 프록시를 지나가면 바깥에서 잡아도 {전체|모두|전부}가 롤백돼요"
+      - "안쪽의 런타임 예외가 안쪽 프록시를 지나가면 바깥에서 잡아도 {전체|모두|전부}가 롤백돼요"
   - key: q2
     text: "트랜잭션 안에서 부른 안쪽 메서드만 따로 커밋하거나 롤백하려면 어떻게 하나요?"
     answer: "안쪽 메서드의 전파를 `REQUIRES_NEW`로 줍니다. 그러면 바깥과 별개인 새 트랜잭션이 열려서, 안쪽과 바깥이 따로 커밋되고 롤백됩니다. 대신 커넥션을 하나 더 씁니다."
@@ -91,7 +91,7 @@ questions:
       - 적립만 롤백되고 주문은 커밋된다
     answer: "3"
     explanation: |-
-      **주문이 롤백되고 UnexpectedRollbackException이 나요.** add는 place의 트랜잭션에 합류했고, 예외가 add의 프록시를 지나가며 트랜잭션 전체를 rollback-only로 표시했어요. place가 잡아도 커밋할 수 없어요.
+      **주문이 롤백되고 UnexpectedRollbackException이 나요.** add는 place의 트랜잭션에 합류했고, 예외가 add의 프록시를 지나가며 트랜잭션 전체를 롤백 전용(rollback-only)으로 표시했어요. place가 잡아도 커밋할 수 없어요.
     source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html
   - key: tprop-joined-rollback
     concept: core
@@ -206,7 +206,7 @@ questions:
       **출금이 남아요.** 프록시는 메서드 밖으로 나온 예외만 보고 롤백을 정해요. 안에서 삼키면 실패를 몰라 커밋해요.
 
       - 다시 던지거나 setRollbackOnly()로 표시하면 롤백돼요
-      - accounts가 같은 클래스의 메서드가 아니라 합류한 다른 빈의 @Transactional이라면 결과가 달라요(UnexpectedRollbackException)
+      - accounts의 메서드에 @Transactional이 붙어 있었다면 결과가 달라요. 예외가 그 프록시를 지나가며 롤백 전용 표시를 남겨 UnexpectedRollbackException이 나요
     source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
   - key: tprop-repo-duplicate
     concept: core
@@ -222,7 +222,7 @@ questions:
       - 중복 쿠폰이 저장된다
     answer: "2"
     explanation: |-
-      **UnexpectedRollbackException이 나요.** Spring Data 리포지토리의 save도 @Transactional이라 바깥에 합류하고, 예외가 그 프록시를 지나가며 rollback-only를 표시했어요.
+      **UnexpectedRollbackException이 나요.** Spring Data 리포지토리의 save도 @Transactional이라 바깥에 합류하고, 예외가 그 프록시를 지나가며 롤백 전용을 표시했어요.
 
       - 중복을 미리 확인하거나, 그 저장만 REQUIRES_NEW로 떼어 내요
     source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html
@@ -253,13 +253,13 @@ questions:
     explanation: |-
       **기본은 합류이고, 따로 떼려면 REQUIRES_NEW, 롤백은 런타임 예외와 Error에만 해요.**
 
-      - **REQUIRED:** 합류해서 커넥션과 트랜잭션이 하나. 안쪽 프록시를 지난 예외는 rollback-only를 남겨 바깥이 잡아도 UnexpectedRollbackException
+      - **REQUIRED:** 합류해서 커넥션과 트랜잭션이 하나. 안쪽 프록시를 지난 예외는 롤백 전용(rollback-only) 표시를 남겨 바깥이 잡아도 UnexpectedRollbackException
       - **REQUIRES_NEW:** 새 커넥션으로 따로. 실패 기록에 쓰고, 커넥션을 하나 더 쓴다
       - **롤백 규칙:** 런타임 예외와 Error는 롤백, 체크 예외는 커밋. rollbackFor, noRollbackFor
-      - **예외를 잡으면:** 같은 메서드에서 삼키면 커밋. 다시 던지거나 setRollbackOnly
+      - **예외를 잡으면:** 메서드 안에서 삼키면 커밋. 다시 던지거나 setRollbackOnly
     checklist:
       - 기본 전파 REQUIRED는 바깥 트랜잭션에 합류한다고 말했다
-      - 합류한 안쪽의 예외가 rollback-only를 남겨 바깥이 잡아도 롤백된다고 말했다
+      - 합류한 안쪽의 예외가 롤백 전용(rollback-only) 표시를 남겨 바깥이 잡아도 롤백된다고 말했다
       - REQUIRES_NEW로 안쪽을 따로 커밋하거나 롤백한다고 말했다
       - 체크 예외는 기본으로 커밋하고, 예외를 삼키면 커밋된다고 말했다
     source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html

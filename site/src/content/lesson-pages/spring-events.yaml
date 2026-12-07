@@ -14,7 +14,7 @@ example: '회원 가입 `MemberService.join`이 `MemberJoined` 이벤트를 내�
 intro:
   - '한 서비스가 일을 마쳤다고 알리면 다른 코드가 그 소식을 듣고 후속 일을 하는 방식, 스프링 이벤트를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '가입 서비스에 메일 발송, 쿠폰 발급, 추천인 포인트가 줄줄이 붙었어요. 메일 서버가 잠깐 멈추자 가입까지 실패해요. 반대로 가입이 롤백됐는데 환영 메일은 이미 나간 일도 생겨요.'
-  - '스프링 이벤트는 가입 서비스가 "가입했다"는 사실만 알리고, 후속 일은 각자 듣게 떼어 놓는 장치예요. 그런데 기본 `@EventListener`는 같은 트랜잭션, 같은 스레드에서 돌아서 코드는 떼어 놓았어도 운명은 함께해요. 커밋된 뒤에만 도는 `@TransactionalEventListener`를 알아야 메일이 잘못 나가는 일을 막을 수 있어요.'
+  - '스프링 이벤트는 가입 서비스가 "가입했다"는 사실만 알리고, 후속 일은 각자 듣게 떼어 놓는 장치예요. 소식을 듣는 쪽의 메서드를 리스너라고 불러요. 그런데 기본 리스너인 `@EventListener`는 같은 트랜잭션, 같은 스레드에서 돌아서 코드는 떼어 놓았어도 운명은 함께해요. 커밋된 뒤에만 도는 `@TransactionalEventListener`를 알아야 메일이 잘못 나가는 일을 막을 수 있어요.'
   - '이 레슨에서는 리스너의 실행 시점과 스레드, 리스너 예외가 가입을 롤백시키는지, 커밋 뒤에 도는 리스너의 함정을 DB의 행으로 확인해요.'
 covers:
   - topic: '`ApplicationEventPublisher.publishEvent`로 이벤트를 내고 `@EventListener`로 듣는다. 이벤트는 보통 record'
@@ -44,6 +44,7 @@ links:
   events: https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-events
   txEvents: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
   listenerApi: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
+  syncApi: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html
 codes:
   predict: |-
     @Transactional
@@ -93,6 +94,7 @@ codes:
       coupons.save(new Coupon(email));
     }
 
+    // CouponListener (다른 클래스)
     @TransactionalEventListener
     void giveCoupon(MemberJoined e) {
       couponService.issue(e.email());
@@ -144,7 +146,8 @@ questions:
           key: inline
           label: 실제 기록 보기
           source: SpringEventsTest.plainListenerRunsInline
-      - p: '리스너는 `publishEvent`를 부른 **그 자리에서, 같은 스레드로** 돌아요. "publishEvent 뒤" 기록보다 리스너가 먼저예요. 큐에 넣었다가 나중에 꺼내는 것이 아니라 그냥 메서드 호출이에요. 그래서 리스너는 가입 트랜잭션 **안**에서 돌아요. 리스너가 둘이면 둘 다 그 자리에서 차례로 돌고, 순서는 `@Order`로 정해요.'
+      - p: '괄호 안은 그 줄을 찍은 스레드의 이름(`main`)과, 그때 트랜잭션이 있었는지예요. 리스너는 `publishEvent`를 부른 **그 자리에서, 같은 스레드로** 돌아요. "publishEvent 뒤" 기록보다 리스너가 먼저예요. 큐에 넣었다가 나중에 꺼내는 것이 아니라 그냥 메서드 호출이에요.'
+      - p: '이렇게 부른 쪽이 끝날 때까지 기다리는 방식을 **동기** 호출이라고 해요. 공식 문서도 리스너가 기본으로 이벤트를 동기로 받고, `publishEvent`는 모든 리스너가 끝나야 돌아온다고 적어요([근거](link:events)). 그래서 리스너는 가입 트랜잭션 **안**에서 돌아요. 리스너가 둘이면 둘 다 그 자리에서 차례로 돌고, 순서는 `@Order`로 정해요.'
       - quiz:
           q: '`@Transactional` 주문 서비스가 이벤트를 내고, `@EventListener`가 재고를 줄여요. 재고 감소는 어느 트랜잭션에서 일어날까요?'
           options:
@@ -177,7 +180,7 @@ questions:
           label: 실제 결과 보기
           source: SpringEventsTest.plainListenerFailureRollsBack
           code: predict
-      - p: '**가입까지 롤백됐어요.** {{predict-result}} 리스너는 같은 스레드의 메서드 호출이라, 예외가 `publishEvent`를 거쳐 `join`으로, `join`의 트랜잭션 프록시까지 올라가요. 프록시는 런타임 예외를 보고 롤백해요([트랜잭션 전파와 롤백 규칙](lesson:tx-propagation)). 메일 서버 하나가 가입을 막은 거예요.'
+      - p: '**가입까지 롤백됐어요.** {{predict-result}} 리스너는 같은 스레드의 메서드 호출이라, 예외가 `publishEvent`를 거쳐 `join`으로, `join`의 트랜잭션 프록시까지 올라가요. `IllegalStateException`은 런타임 예외라, 프록시는 이 예외를 보고 롤백해요([트랜잭션 전파와 롤백 규칙](lesson:tx-propagation)). 메일 서버 하나가 가입을 막은 거예요.'
       - h3: 커밋된 뒤에 듣기
       - code: afterCommit
         notes:
@@ -189,12 +192,14 @@ questions:
           key: after-commit
           label: 실제 결과 보기
           source: SpringEventsTest.afterCommitListener
-      - p: '리스너가 "publishEvent 뒤"보다 **나중**에 돌았어요. 가입이 커밋된 다음이에요. 메일이 실패해도 회원은 남았고, `join`을 부른 쪽은 예외를 받지 않았어요. 가입이 롤백될 때는 어떨까요?'
+      - p: '리스너가 "publishEvent 뒤"보다 **나중**에 돌았어요. 가입이 커밋된 다음이에요. 둘째 가입에서는 메일이 실패했는데도 `join`을 부른 쪽은 예외를 받지 않았어요. 회원도 앞의 성공한 가입까지 2명이 다 남았어요.'
+      - p: '같은 스레드인데 왜 예외가 올라오지 않을까요? 커밋 뒤 리스너는 `join`의 코드가 부르는 것이 아니에요. 스프링이 커밋을 마친 뒤의 마무리 단계에서 불러요. 공식 문서 기준으로, 이 단계에서 난 예외는 로그에 남을 뿐 부른 쪽으로 전달되지 않아요([근거](link:syncApi)).'
+      - p: '리스너 줄에 찍힌 "트랜잭션 있음"도 이상해 보여요. 커밋은 이미 끝났어요. 다만 공식 문서 기준으로, 이 시점에는 그 트랜잭션이 쓰던 자원이 아직 살아 있을 수 있어요([근거](link:listenerApi)). 그래서 "있음"으로 찍혔어요. 이것이 왜 함정인지는 질문 3에서 봐요. 그럼 가입이 롤백될 때는 어떨까요?'
       - ci:
           key: rollback
           label: 실제 결과 보기
           source: SpringEventsTest.rolledBackSkipsListener
-      - p: '리스너가 **돌지 않았어요.** 롤백된 가입에 환영 메일이 나가는 일이 없어요. 직접 비교해 보세요.'
+      - p: '리스너가 **돌지 않았어요.** 롤백된 가입에 환영 메일이 나가는 일이 없어요. `@EventListener`였다면 달라요. 리스너가 `publishEvent` 그 자리에서 돌기 때문에(질문 1), 뒤의 검증이 실패하기 전에 메일은 이미 나가요. 두 리스너를 직접 비교해 보세요.'
       - widget:
           kind: compare
           layout: [selector, sides, verdict]
@@ -202,7 +207,7 @@ questions:
             label: 일어난 일
             options:
               - {value: mail, label: 메일 서버 실패}
-              - {value: rollback, label: 가입이 롤백됨}
+              - {value: rollback, label: 이벤트를 낸 뒤 가입이 롤백됨}
           sides:
             - label: '@EventListener'
               items:
@@ -228,7 +233,7 @@ questions:
                   result: [{k: 회원, v: 없음}, {k: 메일, v: 나감, mark: bad}]
                 - marks: [{name: 메일, tag: 안 나감}]
                   result: [{k: 회원, v: 없음}, {k: 메일, v: 안 나감}]
-              verdict: '보통 리스너는 롤백될 가입에도 메일을 먼저 보내요. 커밋 뒤 리스너는 아예 돌지 않아요.'
+              verdict: '@EventListener는 이벤트가 난 그 자리에서 메일을 이미 보냈어요. 그 뒤에 가입이 롤백돼도 나간 메일은 되돌릴 수 없어요. 커밋 뒤 리스너는 아예 돌지 않아요.'
       - more:
           summary: '더 알아보기: 다른 단계와 트랜잭션 밖의 이벤트'
           body:
@@ -253,10 +258,10 @@ questions:
     title: 커밋 뒤에 도는 이벤트 리스너에서는 무엇을 조심하나요?
     conclusion:
       lead: '리스너가 실패해도 이미 커밋된 가입은 되돌릴 수 없고 부른 쪽도 모르니, 실패를 따로 기록하고 다시 시도할 방법을 둬요.'
-      sub: '가입 트랜잭션은 끝난 뒤라 리스너의 쓰기는 그 트랜잭션에 들지 않아요. DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어 분명히 해요.'
+      sub: '가입 트랜잭션은 이미 커밋돼서 리스너의 쓰기는 가입과 함께 커밋되지 않아요. DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어 그 안에서 커밋해요.'
     says:
       - '질문 2의 결과를 다시 짚는다. 메일 실패는 호출한 쪽에 예외로 가지 않았고 가입은 남았다'
-      - '`AFTER_COMMIT` 리스너에서 쿠폰을 저장한다. 이 테스트에서 `JdbcTemplate` insert는 `REQUIRES_NEW` 없이도 남았다. 가입 트랜잭션이 끝난 뒤라 자동 커밋으로 따로 저장된 것이다. 스프링 문서는 이 단계에서 트랜잭션에 기대는 쓰기가 반영되지 않을 수 있다고 경고하고 `REQUIRES_NEW`를 권한다'
+      - '`AFTER_COMMIT` 리스너에서 쿠폰을 저장한다. 이 테스트에서 `JdbcTemplate` insert는 `REQUIRES_NEW` 없이도 남았다. 왜 남았는지는 테스트가 확인하지 않아 본문에 적지 않는다. 스프링 문서(javadoc)는 이 단계의 쓰기가 원래 트랜잭션에 끼어들지만 커밋되지 않는다고 경고하고 `REQUIRES_NEW`를 권한다. 기본 `REQUIRED`가 왜 부족한지도 적는다'
       - '더 알아보기: `@Async`를 붙이면 다른 스레드에서 돈다(S14)'
     asks:
       - '본문의 예시: 커밋 뒤 리스너에서 포인트 적립이 실패했다. 가입은 롤백되나 (되지 않는다. 이미 커밋됐다)'
@@ -265,21 +270,22 @@ questions:
       - h3: 실패는 아무도 모를 수 있어요
       - p: '질문 2의 결과를 다시 보면, 메일이 실패했는데 `join`을 부른 쪽은 **예외를 받지 않았어요.** 가입은 이미 커밋됐으니 되돌릴 수도 없어요. 실패한 메일은 누군가 챙기지 않으면 그냥 사라져요. 커밋 뒤 리스너 안에서 실패를 잡아 기록(실패 테이블, 알림)하고, 다시 보내는 작업을 둬요.'
       - h3: 쓰기는 새 트랜잭션으로
-      - p: '커밋 뒤 리스너가 돌 때 가입 트랜잭션은 이미 커밋됐어요. 리스너 안의 쓰기는 그 트랜잭션에 들어갈 수 없어요. 쿠폰을 두 가지로 저장해 봤어요.'
+      - p: '커밋 뒤 리스너가 돌 때 가입 트랜잭션은 이미 커밋됐어요. 그런데 질문 2의 기록에는 "트랜잭션 있음"이 찍혔어요. 공식 문서는 이 시점을 이렇게 설명해요. 커밋은 끝났지만 그 트랜잭션이 쓰던 자원은 아직 살아 있을 수 있어요. 이때 리스너가 DB에 쓰면 원래 트랜잭션에 끼어들기는 하지만, 그 쓰기는 **커밋되지 않아요**([근거](link:listenerApi)). 커밋할 차례가 이미 지나갔기 때문이에요. 쿠폰을 두 가지로 저장해 봤어요.'
       - ci:
           key: write-after-commit
           label: 실제 결과 보기
           source: SpringEventsTest.writeAfterCommit
-      - p: '이 테스트에서는 둘 다 남았어요. `JdbcTemplate`의 insert는 끝난 트랜잭션 대신 자동 커밋으로 따로 저장됐어요. 하지만 이것에 기대면 안 돼요. JPA처럼 "트랜잭션을 커밋할 때 반영"하는 코드는 커밋할 트랜잭션이 없어 반영되지 않을 수 있다고 스프링 문서가 경고해요([근거](link:txEvents)). 그래서 커밋 뒤에 DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 분명히 열어요.'
+      - p: '이 테스트에서는 둘 다 남았어요. `JdbcTemplate`(SQL을 바로 실행하는 스프링의 도구)으로 넣은 쿠폰은 `REQUIRES_NEW` 없이도 남았어요. 하지만 이것에 기대면 안 돼요. 공식 문서는 이 단계의 쓰기가 커밋되지 않는다고 경고하고, 남는다고 보장하는 곳은 없어요. 그래서 커밋 뒤에 DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어요.'
+      - p: '그냥 `@Transactional`로는 부족해요. 기본 설정(`REQUIRED`)은 트랜잭션이 있으면 새로 열지 않고 합류해요. 스프링에게는 가입 트랜잭션이 아직 "있음"으로 보이니, 커밋이 끝난 그 트랜잭션에 합류할 수 있어요. `REQUIRES_NEW`는 트랜잭션이 있어도 새로 열고 그 안에서 커밋해요. 공식 문서도 이 자리에서 부르는 트랜잭션 작업에는 `REQUIRES_NEW`를 쓰라고 적어요([근거](link:syncApi)).'
       - code: coupon
         notes:
           - mark: Propagation.REQUIRES_NEW
             as: code
-            text: '끝난 가입 트랜잭션과 상관없이 새 트랜잭션에서 저장하고 커밋해요.'
+            text: '이미 커밋된 가입 트랜잭션과 상관없이 새 트랜잭션에서 저장하고 커밋해요.'
       - more:
           summary: '더 알아보기: 리스너를 다른 스레드에서'
           body:
-            - p: '커밋 뒤 리스너도 기본으로는 같은 스레드에서 돌아요. 질문 2의 기록처럼 `join`을 부른 요청이 메일을 기다려요. 리스너에 `@Async`를 함께 붙이면 다른 스레드에서 돌아요. [@Async](lesson:spring-async) 레슨에서 다뤄요.'
+            - p: '커밋 뒤 리스너도 기본으로는 같은 스레드에서 돌아요. 질문 2의 기록에서 리스너 줄에도 `main`이 찍혔어요. 그래서 `join`을 부른 요청은 메일 발송이 끝날 때까지 기다려요. 리스너에 `@Async`를 함께 붙이면 다른 스레드에서 돌아요. [@Async](lesson:spring-async) 레슨에서 다뤄요.'
       - quiz:
           q: '커밋 뒤 리스너에서 포인트 적립이 런타임 예외로 실패했어요. 가입은 어떻게 될까요?'
           options:
@@ -288,7 +294,7 @@ questions:
             - '`UnexpectedRollbackException`이 난다'
           answer: 2
           explain: '`AFTER_COMMIT` 리스너는 가입이 커밋된 뒤에 돌아요. 리스너의 실패는 가입을 되돌리지 못해요.'
-    recall: '커밋 뒤 리스너(@TransactionalEventListener)가 실패하면 이미 커밋된 가입은 되돌릴 수 없고, 부른 쪽도 예외를 받지 않아서 실패를 따로 기록하고 다시 시도할 방법을 둬야 해요. 가입 트랜잭션이 끝난 뒤라 리스너의 쓰기는 그 트랜잭션에 들지 않으니, DB에 쓰는 일은 REQUIRES_NEW로 새 트랜잭션을 열어요. 다른 스레드에서 돌리려면 @Async를 붙여요.'
+    recall: '커밋 뒤 리스너(@TransactionalEventListener)가 실패하면 이미 커밋된 가입은 되돌릴 수 없고, 부른 쪽도 예외를 받지 않아서 실패를 따로 기록하고 다시 시도할 방법을 둬야 해요. 가입 트랜잭션은 이미 커밋돼서 리스너의 쓰기는 가입과 함께 커밋되지 않으니, DB에 쓰는 일은 REQUIRES_NEW로 새 트랜잭션을 열어 그 안에서 커밋해요. 다른 스레드에서 돌리려면 @Async를 붙여요.'
 practice:
   title: 실무에서는 이렇게 써요
   says:
@@ -302,9 +308,9 @@ practice:
         rows:
           - ['가입과 꼭 함께 성공해야 하는 쓰기', '`@EventListener` (또는 그냥 서비스에서 호출)', '같은 트랜잭션이라 함께 롤백된다']
           - ['외부 메일, 알림, 외부 API', '`@TransactionalEventListener`', '롤백된 가입에 나가지 않는다']
-          - ['커밋 뒤의 DB 쓰기(쿠폰)', '`@TransactionalEventListener` + `REQUIRES_NEW`', '끝난 트랜잭션에 기대지 않는다']
+          - ['커밋 뒤의 DB 쓰기(쿠폰)', '`@TransactionalEventListener` + `REQUIRES_NEW`', '새 트랜잭션에서 커밋된다']
     - h3: '흔한 실수: @EventListener로 외부에 알림'
-    - p: '`@EventListener`로 메일을 보내면, 메일 다음 단계에서 가입이 롤백돼도 메일은 이미 나가 있어요(질문 2). 외부로 나가는 일은 `@TransactionalEventListener`로 옮겨요.'
+    - p: '`@EventListener`로 메일을 보내면, 메일을 보낸 뒤에 `join`의 남은 코드가 실패해 가입이 롤백돼도 메일은 이미 나가 있어요. 리스너가 `publishEvent` 그 자리에서 돌기 때문이에요(질문 1). 외부로 나가는 일은 `@TransactionalEventListener`로 옮겨요.'
     - code: listen
       again: true
       notes:
@@ -331,7 +337,7 @@ interview:
     - label: 경험
       text: '(내 프로젝트로 채우기) 예: 롤백된 가입에도 환영 메일이 나가던 것을 @TransactionalEventListener로 옮겨 고쳤습니다.'
 verified: 이 레슨의 결과는 짐작이 아니라 스프링 부트 3.5와 PostgreSQL 16(Testcontainers)에서 돌려 받은 값이에요. 코드가 바뀔 때마다 테스트([SpringEventsTest](link:test))가 다시 돌아요.
-footer: '근거: 애플리케이션 이벤트는 스프링 프레임워크 문서([링크](link:events)), 트랜잭션에 묶인 이벤트와 커밋 뒤 쓰기의 경고는 [링크](link:txEvents), 단계(phase)는 [링크](link:listenerApi). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
+footer: '근거: 애플리케이션 이벤트는 스프링 프레임워크 문서([링크](link:events)), 트랜잭션에 묶인 이벤트는 [링크](link:txEvents), 단계(phase)와 커밋 뒤 쓰기의 경고는 [링크](link:listenerApi), 커밋 뒤 단계의 예외와 `REQUIRES_NEW` 권고는 [링크](link:syncApi). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
 claims:
   - claim: '`@EventListener`는 `publishEvent`를 부른 스레드에서 그 자리에서 돌고 같은 트랜잭션에 있다'
     how: '`@SpringBootTest`와 PostgreSQL 컨테이너. 스레드 이름, `isActualTransactionActive`, 기록 순서'
@@ -345,7 +351,7 @@ claims:
   - claim: '가입이 롤백되면 `@TransactionalEventListener`는 돌지 않는다'
     how: '기록'
     test: SpringEventsTest.rolledBackSkipsListener
-  - claim: '`AFTER_COMMIT` 리스너에서 `JdbcTemplate`으로 쓴 행은 `REQUIRES_NEW` 없이도 남았다(자동 커밋). `REQUIRES_NEW`면 남는다'
+  - claim: '`AFTER_COMMIT` 리스너에서 `JdbcTemplate`으로 쓴 행은 `REQUIRES_NEW` 없이도 남았다(왜 남았는지는 확인하지 않았다). `REQUIRES_NEW`면 남는다'
     how: 'DB의 행. 설계서에서는 "없이 쓰면 반영되지 않는다"로 적었는데 테스트에서 남아서, 본문은 스프링 문서의 경고와 함께 사실대로 적었다'
     test: SpringEventsTest.writeAfterCommit
   - claim: '트랜잭션 밖에서 낸 이벤트는 `@TransactionalEventListener`가 기본으로 듣지 않는다'

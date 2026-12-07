@@ -51,7 +51,7 @@ coreQuestions:
       - "외부 응답을 기다리는 일이 대부분이거나 스트리밍인 서비스는 웹플럭스를 골라요 (예: API 게이트웨이)"
     blanks:
       - "{블로킹|blocking} 라이브러리 중심의 일반 서비스는 MVC를 골라요 (JPA와 JDBC 같은 것이에요)"
-      - "외부 응답 {대기|기다림}가 대부분인 서비스는 웹플럭스를 골라요 (예: API 게이트웨이)"
+      - "외부 응답 {기다림|대기}이 대부분인 서비스는 웹플럭스를 골라요 (예: API 게이트웨이)"
       - "{스트리밍|streaming|스트림} 서비스도 웹플럭스를 골라요"
       - "웹플럭스는 끝까지 {논블로킹|non-blocking|논 블로킹|넌블로킹}이어야 이점이 있어요"
 questions:
@@ -97,7 +97,7 @@ questions:
     explanation: |-
       **나가지 않아요.** Mono는 구독할 때 실행되는 계획이에요. 아무도 구독하지 않으면 요청이 나가지 않아요.
 
-      - 컨트롤러가 돌려준 Mono는 웹플럭스가 구독해요. 직접 만든 Mono는 돌려주거나 이어 붙여야 해요
+      - 컨트롤러가 돌려준 Mono는 웹플럭스가 구독해요. 직접 만든 Mono는 돌려주거나 구독해야 실행돼요
     source: https://docs.spring.io/spring-framework/reference/web/webflux.html
   # ── 질문 2 ──
   - key: flux-mvc-time
@@ -174,7 +174,7 @@ questions:
       - 컴파일 오류가 난다
     answer: "2"
     explanation: |-
-      **이벤트 루프가 멈춰요.** JPA와 JDBC는 블로킹 API라 Mono.just로 감싸도 조회는 이벤트 루프에서 바로 실행돼요.
+      **이벤트 루프가 멈춰요.** JPA와 JDBC는 블로킹 API예요. Mono.just는 이미 있는 값을 담기만 하고, 자바는 인자부터 계산해요. 그래서 조회는 Mono가 만들어지기 전에 이벤트 루프 스레드에서 실행돼요.
 
       - 블로킹 호출은 Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())으로 옮기거나, R2DBC를 쓰거나, MVC를 써요
     source: https://projectreactor.io/docs/core/release/reference/coreFeatures/schedulers.html

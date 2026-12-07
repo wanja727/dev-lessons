@@ -13,7 +13,7 @@ example: '컨트롤러가 주문을 JSON으로 돌려주는 작은 앱. 어디�
 intro:
   - '의존성 한 줄만 넣어도 스프링 부트가 필요한 빈을 알아서 만들어 주는 기능, 자동 설정을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '`build.gradle`에 `spring-boot-starter-web` 한 줄을 넣었을 뿐인데 톰캣이 뜨고, 컨트롤러가 돌려준 객체가 JSON이 돼요. `spring-boot-starter-data-jpa`를 넣으면 DB 연결 설정을 적으라는 에러가 나요. 내가 만들지 않은 빈들이 어디서 왔는지 모르면, 동작을 바꾸고 싶을 때 어디를 고쳐야 할지 몰라요.'
-  - '스프링 부트는 라이브러리마다 "이런 조건이면 이런 빈을 만든다"는 설정 클래스를 미리 들고 있어요. 이것을 자동 설정이라고 해요. 스프링 개발자는 대부분 자동 설정이 만든 빈을 그대로 쓰고, 필요한 곳만 설정 값이나 내 빈으로 바꿔요. 그 경계를 알아야 덮어쓴다고 생각한 설정이 무시되거나, 자동 설정 전체를 꺼 버리는 일을 피해요.'
+  - '스프링 부트는 라이브러리마다 "이런 조건이면 이런 빈을 만든다"는 설정 클래스를 미리 들고 있어요. 이것을 자동 설정이라고 해요. 스프링 개발자는 대부분 자동 설정이 만든 빈을 그대로 쓰고, 필요한 곳만 설정 값이나 내 빈으로 바꿔요. 어디까지가 자동 설정의 일이고 어디부터가 내 일인지 알아야 해요. 모르면 적어 둔 설정 값이 무시되거나, 하나만 바꾸려다 자동 설정 전체를 꺼 버려요.'
   - '이 레슨에서는 작은 앱을 띄워 자동 설정이 만든 빈을 세고, 조건이 맞지 않아 빠진 설정의 이유를 보고서로 읽고, 내 빈을 만들었을 때 자동 설정이 물러나는 것을 확인해요.'
 covers:
   - topic: '`@SpringBootApplication`은 `@SpringBootConfiguration`, `@EnableAutoConfiguration`, `@ComponentScan` 셋을 합친 것이다'
@@ -48,7 +48,7 @@ links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/autoconfig/AutoConfigTest.java
   autoConfig: https://docs.spring.io/spring-boot/reference/using/auto-configuration.html
   developing: https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
-  jackson: https://docs.spring.io/spring-boot/how-to/spring-mvc.html#howto.spring-mvc.customize-jackson-objectmapper
+  jackson: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html#howto.spring-mvc.customize-jackson-objectmapper
   conditions: https://docs.spring.io/spring-boot/api/rest/actuator/conditions.html
 codes:
   predict: |-
@@ -139,7 +139,7 @@ codes:
     debug: true
 predict:
   title: 키는 어떤 모양으로 나올까요?
-  text: '컨트롤러가 `new OrderSummary(1, "latte", 2)`를 돌려줘요. `application.yml`에 `spring.jackson.property-naming-strategy: SNAKE_CASE`를 적고, 아래 코드처럼 내 `ObjectMapper` 빈도 만들었어요. 응답 JSON의 키는 어떻게 나올까요? 답은 질문 3에 나와요.'
+  text: '컨트롤러가 `new OrderSummary(1, "latte", 2)`를 돌려줘요. `ObjectMapper`는 객체를 JSON으로 바꾸는 잭슨(JSON 라이브러리)의 클래스예요. 스프링 부트는 이것을 빈으로 하나 만들어 두고 응답을 JSON으로 바꿀 때 써요. `application.yml`에 JSON의 키를 밑줄 모양으로 바꾸라는 값 `spring.jackson.property-naming-strategy: SNAKE_CASE`를 적고, 아래 코드처럼 내 `ObjectMapper` 빈도 만들었어요. 응답 JSON의 키는 어떻게 나올까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -181,19 +181,19 @@ questions:
       - h3: 스타터는 라이브러리 묶음이에요
       - p: '`spring-boot-starter-web`을 넣으면 스프링 MVC, 내장 톰캣, 잭슨(JSON 라이브러리)이 함께 들어와요. 스타터 jar 안에는 클래스가 거의 없어요. 함께 쓰는 라이브러리를 버전까지 맞춰 한 줄로 가져오는 것이 스타터의 일이에요.'
       - h3: 빈을 만드는 것은 자동 설정 클래스예요
-      - p: '빈을 만드는 코드는 `spring-boot-autoconfigure` jar에 있어요. 이 jar의 `META-INF/spring/...AutoConfiguration.imports` 파일에 자동 설정 클래스 이름이 한 줄에 하나씩 적혀 있고, `@EnableAutoConfiguration`이 이 목록을 읽어요. 이 저장소의 클래스패스에서 세어 봤어요.'
+      - p: '빈을 만드는 코드는 `spring-boot-autoconfigure` jar에 있어요. 이 jar의 `META-INF/spring/...AutoConfiguration.imports` 파일에 자동 설정 클래스 이름이 한 줄에 하나씩 적혀 있고, `@EnableAutoConfiguration`이 이 목록을 읽어요. 이 레슨의 테스트 앱의 클래스패스에서 세어 봤어요. 클래스패스는 앱이 실행될 때 찾아 쓸 수 있는 클래스와 라이브러리가 놓인 곳이에요. Gradle에 의존성을 넣으면 그 라이브러리가 클래스패스에 들어와요.'
       - ci:
           key: imports
           label: 실제 목록 보기
           source: AutoConfigTest.importsFileListsManyClasses
-      - p: '목록에는 Testcontainers의 자동 설정도 섞여 있어요. 그 라이브러리도 자기 jar에 같은 이름의 파일을 두었기 때문이에요. 라이브러리가 자동 설정을 갖고 싶으면 이 파일에 한 줄 더하면 돼요([근거](link:developing)).'
+      - p: '목록에는 Testcontainers의 자동 설정도 섞여 있어요. 그 라이브러리도 자기 jar에 같은 이름의 파일을 두었기 때문이에요. 라이브러리가 자동 설정을 갖고 싶으면 자기 jar에 같은 이름의 파일을 두고 설정 클래스 이름을 한 줄 적으면 돼요([근거](link:developing)).'
       - h3: 컨트롤러 하나에 빈이 백 개 넘게
-      - p: '컨트롤러 하나만 넣은 앱을 자동 설정을 켜고 띄운 뒤 빈을 셌어요. 이 저장소에는 JPA와 배치 스타터도 있어서, DB가 필요한 자동 설정은 꺼 두었어요.'
+      - p: '컨트롤러 하나만 넣은 앱을 자동 설정을 켜고 띄운 뒤 빈을 셌어요. 이 레슨의 테스트 앱에는 JPA와 배치 스타터도 들어 있어서, DB가 필요한 자동 설정은 꺼 두었어요. 끄는 방법은 질문 4에서 봐요.'
       - ci:
           key: bean-count
           label: 실제 결과 보기
           source: AutoConfigTest.autoConfiguredBeansOutnumberMine
-      - p: '내가 넣은 것은 2개(설정 클래스와 컨트롤러)인데 빈은 190개가 넘어요. JSON을 만드는 `jacksonObjectMapper`, 요청을 받는 `dispatcherServlet`, 톰캣을 띄우는 팩토리가 모두 자동 설정이 만든 거예요. 그래서 컨트롤러가 돌려준 객체가 JSON이 돼요.'
+      - p: '내가 넣은 것은 2개(설정 클래스와 컨트롤러)인데 빈은 200개가 넘어요. JSON을 만드는 `jacksonObjectMapper`, 요청을 받는 `dispatcherServlet`, 톰캣을 띄우는 팩토리가 모두 자동 설정이 만든 거예요. 그래서 컨트롤러가 돌려준 객체가 JSON이 돼요.'
       - quiz:
           q: '`spring-boot-starter-data-redis`를 넣으면 Redis 빈이 생겨요. 그 빈을 만드는 코드는 어디에 있을까요?'
           options:
@@ -202,7 +202,7 @@ questions:
             - 내 프로젝트의 `@Configuration`
           answer: 2
           explain: '스타터는 라이브러리를 가져올 뿐이에요. 빈을 만드는 것은 `spring-boot-autoconfigure` 안의 `RedisAutoConfiguration` 같은 자동 설정 클래스예요.'
-      - next: '목록에는 자동 설정이 백오십 개 넘게 있어요. 그런데 Redis를 넣지 않은 앱에는 Redis 빈이 없어요. 무엇이 고를까요?'
+      - next: '목록에는 자동 설정이 백오십 개 넘게 있어요. 그런데 Redis를 넣지 않은 앱에는 Redis 빈이 없어요. 만들 것과 만들지 않을 것은 무엇이 정할까요?'
     recall: '@SpringBootApplication은 @SpringBootConfiguration, @ComponentScan, @EnableAutoConfiguration을 합친 것이에요. @EnableAutoConfiguration이 spring-boot-autoconfigure jar의 AutoConfiguration.imports에 적힌 자동 설정 클래스들을 읽고, 조건이 맞는 것의 빈을 만들어요. 스타터는 라이브러리 묶음일 뿐이고 빈을 만드는 코드는 자동 설정 클래스에 있어요.'
   - id: q2
     title: 자동 설정은 언제 빈을 만들고 언제 만들지 않나요?
@@ -227,6 +227,8 @@ questions:
           - mark: '@ConditionalOnMissingBean'
             as: anno
             text: '`ObjectMapper` 빈이 아직 없을 때만 이 빈을 만들어요.'
+      - p: '코드의 `@Primary`는 조건이 아니니 지금은 넘어가요. 왜 붙었는지는 질문 4의 더 알아보기에 있어요.'
+      - p: '`@ConditionalOnClass`는 `name = "..."`처럼 클래스를 이름 글자로 적기도 해요. 뜻은 같아요([근거](link:developing)).'
       - p: '자동 설정은 "무조건 만든다"가 아니라 "**조건이 맞으면** 만든다"예요. 자주 보는 조건은 셋이에요.'
       - table:
           head: [조건, 언제 맞나, 예]
@@ -234,13 +236,14 @@ questions:
             - ['`@ConditionalOnClass`', '그 클래스가 클래스패스에 있을 때', '잭슨이 있으면 JSON 설정']
             - ['`@ConditionalOnMissingBean`', '같은 타입의 빈이 아직 없을 때', '내 `ObjectMapper`가 없으면 만든다']
             - ['`@ConditionalOnProperty`', '설정 값이 정해진 값일 때', '어떤 기능의 `enabled=false`면 끈다']
+      - p: '공식 문서 기준으로 `@ConditionalOnProperty`는 따로 정하지 않으면 그 설정 값이 있고 `false`가 아닐 때 맞아요. 그래서 이 조건이 붙은 자동 설정은 그 값을 `false`로 적으면 빠져요([근거](link:developing)).'
       - h3: 왜 켜졌고 왜 빠졌는지 보고서로 봐요
       - p: '스프링 부트는 자동 설정마다 조건을 따져 본 결과를 **조건 평가 보고서**로 남겨요. 앱을 띄운 뒤 보고서에서 두 자동 설정의 줄을 꺼냈어요.'
       - ci:
           key: report
           label: 실제 보고서 보기
           source: AutoConfigTest.conditionReport
-      - p: 'Redis 자동 설정은 `RedisOperations` 클래스를 찾지 못해 빠졌어요. 이 앱에 spring-data-redis 라이브러리가 없기 때문이에요. Jackson 자동 설정은 `ObjectMapper` 클래스를 찾아 켜졌어요. "왜 이 빈이 없지?", "왜 이 빈이 생겼지?"가 궁금하면 이 보고서를 봐요. 보는 법은 실무 구역에 있어요.'
+      - p: 'Redis 자동 설정은 `RedisOperations` 클래스를 찾지 못해 빠졌어요. 이 앱에 spring-data-redis 라이브러리가 없기 때문이에요. Jackson 자동 설정은 `ObjectMapper` 클래스를 찾아 켜졌어요. 마지막 줄의 exclusions는 꺼 둔 자동 설정의 목록이에요. 질문 4에서 봐요. "왜 이 빈이 없지?", "왜 이 빈이 생겼지?"가 궁금하면 이 보고서를 봐요. 보는 법은 실무 구역에 있어요.'
       - p: '그래서 같은 스프링 부트 버전이라도 **어떤 라이브러리를 넣었는지, 어떤 빈을 만들었는지, 어떤 값을 적었는지**에 따라 만들어지는 빈이 달라요.'
       - quiz:
           q: '어떤 자동 설정 클래스에 `@ConditionalOnClass(name = "io.lettuce.core.RedisClient")`가 붙어 있어요. 앱에 Lettuce 라이브러리가 없으면?'
@@ -249,14 +252,14 @@ questions:
             - 그 클래스를 통째로 건너뛰어 빈이 하나도 안 만들어진다
             - 앱이 뜨지 않는다
           answer: 2
-          explain: '클래스에 붙은 `@ConditionalOnClass`가 맞지 않으면 그 설정 클래스 전체를 건너뛰어요. 에러도 나지 않아요.'
+          explain: '클래스에 붙은 `@ConditionalOnClass`가 맞지 않으면 그 설정 클래스 전체를 건너뛰어요. 에러도 나지 않아요. `name = "..."`은 클래스를 이름 글자로 적은 꼴이고 뜻은 같아요.'
       - next: '`@ConditionalOnMissingBean`은 "같은 빈이 없을 때"라고 했어요. 그럼 내가 `ObjectMapper`를 직접 만들면 어떻게 될까요?'
     recall: '자동 설정 클래스마다 조건이 붙어 있어서 조건이 맞을 때만 빈을 만들어요. @ConditionalOnClass는 필요한 클래스가 클래스패스에 있을 때, @ConditionalOnMissingBean은 같은 빈이 없을 때, @ConditionalOnProperty는 설정 값이 맞을 때예요. 어느 자동 설정이 왜 켜지고 빠졌는지는 조건 평가 보고서로 봐요.'
   - id: q3
     title: 자동 설정이 만드는 빈을 내가 같은 타입으로 만들면 무엇이 쓰이나요?
     conclusion:
       lead: '내 빈이 쓰여요. 자동 설정은 같은 타입의 빈이 이미 있으면 물러나도록 만들어져 있어서, 빈이 둘이 되지 않아요.'
-      sub: '대신 자동 설정이 그 빈에 해 주던 일(설정 값 적용, 모듈 등록)도 함께 사라져요. 내 빈은 처음부터 내가 다 설정해야 해요.'
+      sub: '대신 자동 설정이 그 빈에 해 주던 일(설정 값 적용, 날짜 타입을 다루는 모듈 등록)도 함께 사라져요. 내 빈은 처음부터 내가 다 설정해야 해요.'
     says:
       - '코드 predict를 띄운다. 앱은 뜨고 `ObjectMapper` 빈은 하나이고 내가 만든 것이다. 앱이 뜨는 이유는 질문 2의 `@ConditionalOnMissingBean`이다'
       - '응답의 키는 `orderId` 그대로다. 예측의 답을 밝힌다. `spring.jackson.property-naming-strategy`는 자동 설정의 `Jackson2ObjectMapperBuilder`가 읽어 자동 설정의 `ObjectMapper`에 넣는 값이다. 내 `new ObjectMapper()`는 그 값을 모른다'
@@ -275,7 +278,7 @@ questions:
           code: predict
       - p: '앱은 떴고 `ObjectMapper` 빈은 내가 만든 하나뿐이에요. 키는 **`orderId` 그대로**예요. {{predict-result}}'
       - h3: 빈이 둘이 되지 않은 이유
-      - p: '질문 2의 `@ConditionalOnMissingBean` 덕분이에요. 자동 설정은 "`ObjectMapper` 빈이 없을 때만" 자기 것을 만들어요. 내 것이 있으니 물러났어요. [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 본 "같은 타입이 둘이면 앱이 뜨지 않는 문제"가 생기지 않아요.'
+      - p: '질문 2의 `@ConditionalOnMissingBean` 덕분이에요. 자동 설정은 "`ObjectMapper` 빈이 없을 때만" 자기 것을 만들어요. 스프링 부트는 내 빈을 모두 등록한 뒤에 자동 설정을 따져요. 그래서 내 것이 있는지 볼 수 있고, 있으니 물러났어요. [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 본 "같은 타입이 둘이면 앱이 뜨지 않는 문제"가 생기지 않아요.'
       - code: jacksonMissing
         again: true
         notes:
@@ -290,18 +293,18 @@ questions:
           key: my-mapper-date
           label: 실제 응답 보기
           source: AutoConfigTest.myObjectMapperWins
-      - p: '500이에요. 자동 설정의 `ObjectMapper`는 자바의 날짜 타입을 다루는 모듈을 등록해 두는데, 내 `new ObjectMapper()`에는 그 모듈이 없어요. 둘로 같은 객체를 써 보면 차이가 보여요.'
+      - p: '500이에요. 자동 설정의 `ObjectMapper`는 자바의 날짜 타입을 다루는 모듈(잭슨에 기능을 더하는 부품)을 등록해 두는데, 내 `new ObjectMapper()`에는 그 모듈이 없어요. 같은 `Order`를 두 `ObjectMapper`로 각각 JSON으로 바꿔 보면 차이가 보여요.'
       - ci:
           key: java-time
           label: 두 ObjectMapper 비교 보기
           source: AutoConfigTest.plainMapperLosesJavaTime
-      - p: '이것이 자동 설정의 기본 모양이에요. `DataSource`, `RestClient.Builder` 같은 대부분의 자동 설정 빈이 "없을 때만 만든다"예요. 내 빈을 만드는 순간 그 빈의 설정은 처음부터 내 몫이 돼요.'
+      - p: '"없을 때만 만든다"가 자동 설정의 기본 모양이에요. `DataSource`, `RestClient.Builder` 같은 대부분의 자동 설정 빈이 이렇게 만들어져요. 내 빈을 만드는 순간 그 빈의 설정은 처음부터 내 몫이 돼요.'
       - more:
           summary: '더 알아보기: 자동 설정은 왜 내 빈보다 나중에 판단하나요'
           body:
-            - p: '스프링 부트는 내 `@Configuration`과 스캔한 빈을 모두 등록한 **뒤에** 자동 설정을 처리해요. 그래야 "내 빈이 있는가"를 정확히 볼 수 있어요. 그래서 스프링 부트 문서는 일반 `@Configuration`에 `@ConditionalOnMissingBean`을 쓰지 말라고 해요. 내 설정끼리는 처리 순서가 정해져 있지 않아 판단이 틀릴 수 있어요([근거](link:autoConfig)).'
+            - p: '스프링 부트는 내 `@Configuration`과 스캔한 빈을 모두 등록한 **뒤에** 자동 설정을 처리해요. 그래야 "내 빈이 있는가"를 정확히 볼 수 있어요. 그래서 스프링 부트 문서는 일반 `@Configuration`에 `@ConditionalOnMissingBean`을 쓰지 말라고 해요. 내 설정끼리는 처리 순서가 정해져 있지 않아 판단이 틀릴 수 있어요([근거](link:developing)).'
       - quiz:
-          q: '내 `@Bean ObjectMapper`를 만들고 `spring.jackson.serialization.indent-output: true`를 적었어요. 응답 JSON이 줄을 바꿔 보기 좋게 나올까요?'
+          q: '앞의 예처럼 `new ObjectMapper()`를 돌려주는 내 `@Bean ObjectMapper`를 만들고 `spring.jackson.serialization.indent-output: true`를 적었어요. 응답 JSON이 줄을 바꿔 보기 좋게 나올까요?'
           options:
             - 나온다
             - 나오지 않는다
@@ -313,7 +316,7 @@ questions:
   - id: q4
     title: 자동 설정의 동작을 바꾸려면 어떻게 하나요?
     conclusion:
-      lead: '먼저 설정 값으로 바꾸고, 값이 없으면 커스터마이저로 조금 고치고, 그래도 안 될 때만 내 빈을 만들어요.'
+      lead: '먼저 설정 값으로 바꾸고, 설정 값으로 바꿀 수 없는 것은 커스터마이저(자동 설정이 만드는 빈을 조금 고쳐 주는 빈)로 고치고, 그래도 안 될 때만 내 빈을 만들어요.'
       sub: '자동 설정 하나가 아예 필요 없으면 `exclude`로 꺼요.'
     says:
       - '설정 값: 코드 yml처럼 `spring.jackson.*`을 적는다. 내 빈을 만들지 않았으니 자동 설정의 `ObjectMapper`가 이 값을 읽는다. 응답 키가 `order_id`로 바뀐 것을 실제 출력으로 보인다'
@@ -329,7 +332,7 @@ questions:
       - '옮긴 상황: 설정 값에 없는 잭슨 기능 하나를 켜고 싶다. 자동 설정의 다른 설정은 모두 유지하고 싶다. 무엇을 만드나 (`Jackson2ObjectMapperBuilderCustomizer` 빈)'
       - '실무 구역: `spring-boot-starter-data-jpa`를 넣고 `spring.datasource.url`을 적지 않은 채 앱을 띄우면 어떻게 되나 (내장 DB가 없으면 `DataSource`를 만들지 못해 앱이 뜨지 않는다)'
     body:
-      - p: '같은 목표(키를 밑줄 모양으로)를 세 가지 방법으로 해 봤어요. 하나씩 골라 보세요.'
+      - p: '키를 밑줄 모양으로 바꾸려고 세 가지를 해 봤어요. 둘은 되고 하나는 안 돼요. 하나씩 골라 보세요. 방법마다의 코드는 위젯 아래에 있어요.'
       - widget:
           kind: toggle
           layout: [selector, duo, verdict]
@@ -353,7 +356,7 @@ questions:
             bean:
               duo:
                 - {label: ObjectMapper 빈, rows: [{k: 이름, v: objectMapper (내 것), mark: changed}]}
-                - {label: 응답, rows: [{k: 키, v: orderId, mark: bad}, {k: 날짜, v: '500 에러', mark: bad}]}
+                - {label: 응답, rows: [{k: 날짜 없는 응답의 키, v: orderId, mark: bad}, {k: 날짜 든 응답, v: '500 에러', mark: bad}]}
               verdict: '자동 설정이 물러나 설정 값도 날짜 모듈도 사라졌어요. 모든 설정을 내가 다시 해야 해요.'
       - h3: 1. 설정 값
       - code: yml
@@ -361,16 +364,23 @@ questions:
           key: property
           label: 실제 응답 보기
           source: AutoConfigTest.propertyChangesAutoMapper
-      - p: '내 빈을 만들지 않았으니 자동 설정의 `ObjectMapper`가 이 값을 읽어요. 키는 밑줄 모양이고 날짜도 그대로예요. 어떤 값이 있는지는 스프링 부트 문서의 설정 목록에서 찾아요. 자동 설정 클래스는 `@ConfigurationProperties` 클래스(`JacksonProperties`)로 `spring.jackson` 아래 값을 받아요.'
+      - p: '내 빈을 만들지 않았으니 자동 설정의 `ObjectMapper`가 이 값을 읽어요. 키는 밑줄 모양이고 날짜도 그대로예요. 어떤 값이 있는지는 스프링 부트 문서의 설정 목록에서 찾아요. `spring.jackson` 아래에 적은 값은 `JacksonProperties`라는 클래스에 담겨 자동 설정으로 넘어가요. 값을 담는 클래스라는 표시로 `@ConfigurationProperties`가 붙어 있어요.'
       - h3: 2. 커스터마이저
       - code: customizer
       - ci:
           key: customizer
           label: 실제 응답 보기
           source: AutoConfigTest.customizerKeepsAutoConfig
-      - p: '설정 목록에 없는 것을 바꿀 때는 커스터마이저 빈을 만들어요. 자동 설정은 `ObjectMapper`를 만들 때 이 빈을 찾아 함께 적용해요. `ObjectMapper` 빈은 여전히 자동 설정의 `jacksonObjectMapper`예요. 물러나지 않으니 다른 설정이 모두 남아요([근거](link:jackson)).'
-      - h3: 3. 내 빈, 4. 끄기
-      - p: '내 빈은 질문 3에서 본 대로 자동 설정이 해 주던 일을 모두 떠맡는 방법이에요. 자동 설정 하나가 아예 필요 없으면 꺼요.'
+      - p: '설정 목록에 없는 것을 바꿀 때는 커스터마이저 빈을 만들어요. 자동 설정은 `ObjectMapper`를 만들 때 이 빈을 찾아 함께 적용해요. 공식 문서 기준으로 스프링 부트도 자기 커스터마이저를 하나 갖고 있고, 내 커스터마이저는 그 앞이나 뒤에 순서를 정해 더할 수 있어요. `ObjectMapper` 빈은 여전히 자동 설정의 `jacksonObjectMapper`예요. 물러나지 않으니 다른 설정이 모두 남아요([근거](link:jackson)).'
+      - h3: 3. 내 빈
+      - p: '내 빈은 질문 3에서 본 대로 자동 설정이 해 주던 일을 모두 떠맡는 방법이에요. 앞의 두 방법으로 안 될 때만 만들어요.'
+      - more:
+          summary: '더 알아보기: 내 빈을 꼭 만들어야 한다면'
+          body:
+            - p: '스프링 부트 3.5 문서 기준이에요. `spring.jackson` 값은 자동 설정이 만든 `Jackson2ObjectMapperBuilder` 빈에 적용되고, 그 빌더로 만든 `ObjectMapper`에는 모두 적용돼요. 그래서 `new ObjectMapper()` 대신 이 빌더를 주입받아 만들면 설정 값을 잃지 않아요. 이 방법은 이 레슨의 테스트로 돌려 보지는 않았어요([근거](link:jackson)).'
+            - p: '문서는 내 `ObjectMapper` 빈에 `@Primary`를 붙이라고도 권해요. 자동 설정의 `ObjectMapper`가 `@Primary`이기 때문이에요. 질문 2의 코드에서 본 그 `@Primary`예요.'
+      - h3: 4. 끄기
+      - p: '자동 설정 하나가 아예 필요 없으면 꺼요.'
       - code: exclude
       - p: '끈 자동 설정은 조건 평가 보고서의 exclusions 목록에 나와요. 이 레슨의 테스트 앱도 DB가 필요한 자동 설정을 이렇게 껐어요.'
       - table:
@@ -394,7 +404,7 @@ practice:
   says:
     - '스타터를 넣으면 그 스타터가 기대하는 설정 값도 따라온다. JPA 스타터를 넣고 DB 주소를 적지 않으면 "Failed to configure a DataSource" 메시지로 뜨지 않는다. 메시지와 고치는 법(주소를 적거나 그 자동 설정을 끈다)을 보인다. 메시지는 테스트로 남긴다'
     - '자동 설정이 왜 그렇게 동작했는지 볼 때: `application.yml`에 `debug: true`를 적거나 `--debug`로 띄우면 시작 로그에 조건 평가 보고서가 나온다. 운영에서는 액추에이터의 `/actuator/conditions`로 본다(스프링 부트 문서 근거)'
-    - '흔한 실수: 날짜 형식 하나를 바꾸려고 `@Bean ObjectMapper`를 새로 만든다. 그 뒤 다른 사람이 `spring.jackson.*` 값을 고쳐도 반영되지 않고, `LocalDateTime` 응답이 깨진다. 고친 코드: 빈을 지우고 설정 값이나 커스터마이저로 바꾼다(질문 3, 4를 가리킨다)'
+    - '흔한 실수: 키 모양 하나를 바꾸려고 `@Bean ObjectMapper`를 새로 만든다. 그 뒤 다른 사람이 `spring.jackson.*` 값을 고쳐도 반영되지 않고, `LocalDate`가 든 응답이 500이 된다. 고친 코드: 빈을 지우고 설정 값이나 커스터마이저로 바꾼다(질문 3, 4를 가리킨다)'
   body:
     - h3: 스타터를 넣으면 필요한 설정도 따라와요
     - p: 'JPA 스타터를 처음 넣고 앱을 띄우면 이런 메시지로 멈춰요. DB 자동 설정을 켜고 DB 주소를 적지 않은 앱을 띄워 시작 로그를 남겼어요.'
@@ -402,18 +412,18 @@ practice:
         key: datasource
         label: 실제 시작 로그 보기
         source: AutoConfigTest.dataSourceWithoutUrlFails
-    - p: 'JPA 스타터가 커넥션 풀 라이브러리를 가져오니 `@ConditionalOnClass`가 맞아 `DataSource` 자동 설정이 켜져요. 그런데 어느 DB에 붙을지 몰라요. 고치는 법은 둘이에요. `spring.datasource.url`, `username`, `password`를 적거나, 정말 DB가 필요 없다면 그 자동 설정을 `exclude`로 꺼요. 설정을 어디에 어떻게 적는지는 [설정과 프로파일](lesson:config-profiles) 레슨에서 다뤄요.'
+    - p: '로그는 앞의 여덟 줄만 옮겨서 `Consider the following:` 뒤가 잘려 있어요. JPA 스타터가 커넥션 풀(DB 연결을 미리 만들어 두고 빌려주는 것) 라이브러리를 가져오니 `@ConditionalOnClass`가 맞아 `DataSource`(DB 연결을 내주는 빈) 자동 설정이 켜져요. 그런데 어느 DB에 붙을지 몰라요. 고치는 법은 둘이에요. `spring.datasource.url`, `username`, `password`를 적거나, 정말 DB가 필요 없다면 그 자동 설정을 `exclude`로 꺼요. 설정을 어디에 어떻게 적는지는 [설정과 프로파일](lesson:config-profiles) 레슨에서 다뤄요.'
     - h3: 왜 그렇게 됐는지 볼 때
     - code: debug
     - p: '`debug: true`를 적거나 `--debug`로 띄우면 시작 로그에 조건 평가 보고서가 나와요. 질문 2에서 본 "켜진 것과 이유, 빠진 것과 이유"가 모든 자동 설정에 대해 나와요. 운영 중인 서버라면 액추에이터의 `/actuator/conditions` 주소로 같은 내용을 볼 수 있어요([근거](link:conditions)).'
-    - h3: '흔한 실수: 날짜 하나 바꾸려고 ObjectMapper를 새로 만듦'
-    - p: '날짜 형식을 바꾸는 글을 보고 `@Bean ObjectMapper`를 하나 만들어요. 그날은 잘 돼요. 몇 주 뒤 다른 사람이 `spring.jackson.*` 값을 고쳤는데 반영되지 않고, 어떤 응답은 `LocalDateTime` 때문에 500이 나요. 질문 3에서 본 그대로예요. 빈을 지우고 설정 값이나 커스터마이저로 바꿔요.'
+    - h3: '흔한 실수: 키 모양 하나 바꾸려고 ObjectMapper를 새로 만듦'
+    - p: '키 모양을 바꾸는 글을 보고 `@Bean ObjectMapper`를 하나 만들어 그 안에서 키 모양을 정해요. 그때는 날짜가 든 응답이 없어서 잘 돼요. 몇 주 뒤 다른 사람이 `spring.jackson.*` 값을 고쳤는데 반영되지 않고, 날짜(`LocalDate`)가 든 응답을 더하자 500이 나요. 질문 3에서 본 그대로예요. 빈을 지우고 설정 값이나 커스터마이저로 바꿔요.'
     - code: myMapper
       again: true
       notes:
         - mark: ObjectMapper objectMapper()
           as: code
-          text: '흔한 실수예요. 이 빈이 있으면 자동 설정이 물러나 `spring.jackson.*` 값과 날짜 모듈이 사라져요.'
+          text: '흔한 실수예요(빈 안에서 한 설정은 줄였어요). 이 빈이 있으면 자동 설정이 물러나 `spring.jackson.*` 값과 날짜 모듈이 사라져요.'
     - code: ymlNaming
       again: true
       notes:
@@ -458,5 +468,5 @@ claims:
 sources:
   - '자동 설정의 원리와 조건, 내 빈이 이기는 것: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/using/auto-configuration.html'
   - '자동 설정 만들기와 목록 파일: https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html'
-  - '`spring.jackson.*`과 커스터마이저: https://docs.spring.io/spring-boot/how-to/spring-mvc.html#howto.spring-mvc.customize-jackson-objectmapper'
+  - '`spring.jackson.*`과 커스터마이저: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html#howto.spring-mvc.customize-jackson-objectmapper'
   - '액추에이터 conditions 엔드포인트: https://docs.spring.io/spring-boot/api/rest/actuator/conditions.html'

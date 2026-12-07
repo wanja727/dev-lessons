@@ -29,15 +29,15 @@ coreQuestions:
       - "인터셉터는 DispatcherServlet이 {컨트롤러|controller|핸들러}를 부르기 전후에 실행돼요 (스프링 MVC의 기능이에요. 필터가 바깥이에요)"
   - key: q2
     text: "필터와 인터셉터는 어떻게 등록하고, 여러 개면 순서는 어떻게 되나요?"
-    answer: "필터는 빈으로 두면 등록되고, 인터셉터는 `WebMvcConfigurer`의 `addInterceptors`에 등록해야 합니다. 여러 개면 앞쪽 처리는 정한 순서대로, 뒤쪽 처리는 반대 순서로 불립니다. 바깥 것이 안쪽 것을 감싸기 때문입니다."
+    answer: "필터는 빈으로 두면 등록되고, 인터셉터는 `WebMvcConfigurer`의 `addInterceptors`에 등록해야 합니다. 여러 개면 컨트롤러로 들어갈 때는 정한 순서대로, 나올 때는 반대 순서로 불립니다. 바깥 것이 안쪽 것을 감싸기 때문입니다."
     points:
       - "필터는 빈으로 두면 등록돼요 (경로나 순서를 정하려면 `FilterRegistrationBean`을 써요)"
       - "인터셉터는 `WebMvcConfigurer`의 `addInterceptors`에 등록해야 해요 (빈으로 두기만 하면 불리지 않아요)"
-      - "여러 개면 앞쪽 처리는 정한 순서대로, 뒤쪽 처리는 반대 순서로 불려요 (바깥 것이 안쪽 것을 감싸요)"
+      - "여러 개면 컨트롤러로 들어갈 때는 정한 순서대로, 나올 때는 반대 순서로 불려요 (바깥 것이 안쪽 것을 감싸요)"
     blanks:
       - "필터는 {빈|bean|스프링 빈}으로 두면 등록돼요 (경로나 순서를 정하려면 `FilterRegistrationBean`을 써요)"
       - "인터셉터는 {`addInterceptors`|addInterceptors|애드인터셉터스|애드 인터셉터즈}로 등록해요 (`WebMvcConfigurer`의 메서드예요. 빈으로 두기만 하면 불리지 않아요)"
-      - "앞쪽 처리는 정한 순서대로, 뒤쪽 처리는 {반대|역순|거꾸로} 순서로 불려요 (바깥 것이 안쪽 것을 감싸요)"
+      - "여러 개면 들어갈 때는 정한 순서대로, 나올 때는 {반대|역순|거꾸로} 순서로 불려요 (바깥 것이 안쪽 것을 감싸요)"
   - key: q3
     text: "공통 기능은 필터와 인터셉터 가운데 어디에 두나요?"
     answer: "모든 요청에 똑같이 할 일은 필터에, 부를 메서드에 따라 다르게 할 일은 인터셉터에 둡니다. 필터는 매핑이 없는 경로까지 모든 요청에 걸리고, 인터셉터는 부를 컨트롤러 메서드와 그 어노테이션을 알기 때문입니다."
@@ -75,7 +75,7 @@ questions:
     explanation: |-
       **필터가 바깥, 인터셉터가 안쪽이에요.** 필터는 톰캣이 DispatcherServlet을 부르기 전후에, 인터셉터는 DispatcherServlet이 컨트롤러를 부르기 전후에 실행돼요.
 
-      - afterCompletion은 응답을 다 쓴 뒤라 필터 뒤보다 먼저예요
+      - afterCompletion도 DispatcherServlet 안에서 불려서 필터 뒤보다 먼저예요
     source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html
   - key: fi-timing-scope
     concept: core
@@ -110,7 +110,7 @@ questions:
       - 정해지지 않는다
     answer: "2"
     explanation: |-
-      **Y예요.** 앞쪽(preHandle)은 등록 순서(X, Y)이고, 뒤쪽(postHandle, afterCompletion)은 반대 순서(Y, X)예요.
+      **Y예요.** 컨트롤러로 들어갈 때(preHandle)는 등록 순서(X, Y)이고, 나올 때(postHandle, afterCompletion)는 반대 순서(Y, X)예요.
 
       - 필터도 같아요. 바깥 것이 안쪽 것을 감싸는 모양이에요
     source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html
@@ -139,7 +139,7 @@ questions:
     type: multiple_choice
     status: reviewed
     difficulty: 1
-    body: 응답 시간을 404와 405 응답까지 빠짐없이 남기고 싶어요. 어디에 두는 것이 맞을까요?
+    body: 응답 시간을 404(없는 경로)와 405(경로는 있는데 HTTP 메서드가 안 맞음) 응답까지 빠짐없이 남기고 싶어요. 어디에 두는 것이 맞을까요?
     choices:
       - 인터셉터의 preHandle과 afterCompletion
       - 필터의 chain.doFilter 앞뒤
@@ -246,7 +246,7 @@ questions:
       **필터는 DispatcherServlet 바깥에서 모든 요청에, 인터셉터는 안쪽에서 컨트롤러로 가는 요청에 걸려요.**
 
       - **위치:** 필터는 서블릿 규약이라 톰캣이, 인터셉터는 스프링 MVC라 DispatcherServlet이 부른다
-      - **등록과 순서:** 필터는 빈이나 FilterRegistrationBean, 인터셉터는 addInterceptors. 뒤쪽은 반대 순서다
+      - **등록과 순서:** 필터는 빈이나 FilterRegistrationBean, 인터셉터는 addInterceptors. 나올 때는 반대 순서다
       - **쓰임:** 모든 요청의 기록과 인증은 필터, 메서드의 어노테이션을 보는 검사는 인터셉터
       - **예외:** postHandle은 건너뛰고 afterCompletion은 예외를 받는다. 끝나면 할 일은 finally나 afterCompletion에
     checklist:

@@ -14,7 +14,7 @@ example: '주문 조회 API `GET /orders/{id}` 하나를 띄운 스프링 부트
 intro:
   - '스프링 부트 앱 안에서 요청을 받아 내 코드까지 넘겨 주는 톰캣과, 톰캣이 부르는 자바 객체인 서블릿을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '외부 결제 API가 느려진 날, 결제와 상관없는 상품 조회까지 응답이 멈춰요. 서버의 CPU는 한가한데 요청이 줄을 서 있어요. 요청을 처리하는 스레드가 모두 결제 API의 응답을 기다리느라 묶여 있어서예요.'
-  - '스프링 부트 앱은 안에 톰캣이라는 서블릿 컨테이너를 품고 있어요. 소켓을 열고, HTTP를 읽고, 요청마다 스레드를 하나 내주는 일은 톰캣이 하고, 스프링은 그 위에서 컨트롤러를 불러요. 컨트롤러 코드가 어느 스레드에서 도는지 알아야 스레드 수 설정, 타임아웃, `ThreadLocal`에 기대는 기능(트랜잭션, 로그인 정보)을 이해할 수 있어요.'
+  - '스프링 부트 앱은 안에 톰캣이라는 서블릿 컨테이너를 품고 있어요. 네트워크 연결을 받고, HTTP를 읽고, 요청마다 스레드를 하나 내주는 일은 톰캣이 하고, 스프링은 그 위에서 컨트롤러를 불러요. 컨트롤러 코드가 어느 스레드에서 도는지 알면 세 가지가 이해돼요. 스레드 수를 왜 설정하는지, 느린 호출에 왜 기다리는 시간의 한도(타임아웃)를 두는지, 트랜잭션과 로그인 정보가 어떻게 요청을 따라다니는지예요.'
   - '이 레슨에서는 작은 앱을 띄워 요청마다 스레드 이름을 찍어 보고, 톰캣의 스레드 수를 줄였을 때 세 번째 요청이 기다리는 시간을 재요.'
 covers:
   - topic: '서블릿은 요청을 받아 응답을 만드는 자바 객체의 규약(`HttpServlet`의 `service`)이다. 서블릿 컨테이너는 연결을 받고 HTTP를 읽어 `HttpServletRequest`와 `HttpServletResponse` 객체로 만들어 서블릿을 부른다'
@@ -47,6 +47,8 @@ links:
   bootProps: https://docs.spring.io/spring-boot/appendix/application-properties/index.html
   dispatcher: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html
   virtual: https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.virtual-threads
+  securityContext: https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+  restClients: https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
 codes:
   predict: |-
     @GetMapping("/orders/{id}")
@@ -151,7 +153,7 @@ questions:
     title: 서블릿 컨테이너는 무슨 일을 하나요?
     conclusion:
       lead: '연결을 받고 HTTP를 읽어 요청 객체와 응답 객체로 만든 뒤, 그 요청을 맡을 서블릿을 불러요.'
-      sub: '개발자는 소켓과 HTTP 해석을 쓰지 않고 요청을 처리하는 코드만 써요. 스프링 부트는 톰캣을 안에 넣어 띄우고, 스프링 MVC는 `DispatcherServlet` 하나로 모든 요청을 받아요.'
+      sub: '개발자는 네트워크 연결(소켓)을 다루거나 HTTP를 해석하는 코드를 쓰지 않고, 요청을 처리하는 코드만 써요. 스프링 부트는 톰캣을 안에 넣어 띄우고, 스프링에서 웹 요청을 맡는 부분인 스프링 MVC는 `DispatcherServlet` 하나로 모든 요청을 받아요.'
     says:
       - '서블릿은 `HttpServlet`을 상속해 `doGet`, `doPost`를 쓰는 자바 객체다(코드 servlet). 요청이 오면 컨테이너가 `service`를 부르고, `service`가 메서드에 따라 `doGet` 등을 부른다'
       - '서블릿 컨테이너가 하는 일을 순서로 적는다: 포트를 열고 연결을 받는다, 바이트를 읽어 HTTP 요청으로 해석한다, `HttpServletRequest`와 `HttpServletResponse`를 만든다, 경로에 맞는 서블릿을 찾아 부른다, 응답 객체에 쓴 것을 HTTP 응답으로 보낸다'
@@ -177,16 +179,17 @@ questions:
           - '`HttpServletRequest`와 `HttpServletResponse` 객체를 만들어요.'
           - '요청 처리 스레드 하나에 이 요청을 맡기고, 경로에 맞는 서블릿을 불러요.'
           - '서블릿이 응답 객체에 쓴 것을 HTTP 응답 바이트로 보내요.'
-      - p: '개발자가 쓰는 것은 4번의 "서블릿 안"뿐이에요. 나머지는 모든 웹 앱이 똑같이 해야 하는 일이라 컨테이너가 맡아요.'
+      - p: '개발자가 코드를 쓰는 곳은 4번에서 불리는 서블릿의 안쪽뿐이에요. 연결을 열고 바이트를 주고받는 통로인 **소켓**을 다루는 코드도, HTTP를 해석하는 코드도 쓰지 않아요. 모든 웹 앱이 똑같이 해야 하는 일이라 컨테이너가 맡아요.'
       - h3: 톰캣은 스프링 부트 안에 들어 있어요
-      - p: '**톰캣**이 가장 많이 쓰는 서블릿 컨테이너예요. 예전에는 서버에 톰캣을 따로 설치하고 앱을 war 파일로 만들어 올렸어요. 스프링 부트는 톰캣을 라이브러리로 넣고 `main` 메서드에서 띄워요. 이것을 **내장 톰캣**이라고 해요. 그래서 스프링 부트 앱은 `java -jar app.jar` 한 줄로 웹 서버까지 떠요.'
+      - p: '대표적인 서블릿 컨테이너가 **톰캣**이에요. 예전에는 서버에 톰캣을 따로 설치하고 앱을 war 파일로 만들어 올렸어요. 스프링 부트는 톰캣을 라이브러리로 넣고 `main` 메서드에서 띄워요. 이것을 **내장 톰캣**이라고 해요. 그래서 스프링 부트 앱은 `java -jar app.jar` 한 줄로 웹 서버까지 떠요.'
       - h3: 스프링 MVC의 서블릿은 하나예요
-      - p: '스프링 부트 웹 앱을 띄우고 톰캣에 등록된 서블릿을 모두 출력해 봤어요. 컨트롤러가 여러 개여도 결과는 같아요.'
+      - p: '**스프링 MVC**는 스프링에서 웹 요청을 맡는 부분이에요. 컨트롤러를 부르는 일이 여기에 속해요. 스프링 부트 웹 앱을 띄우고 톰캣에 등록된 서블릿을 모두 출력해 봤어요. 컨트롤러가 여러 개여도 결과는 같아요.'
       - ci:
           key: servlets
           label: 등록된 서블릿 목록 보기
           source: ServletTomcatTest.dispatcherServletIsTheOnlyServlet
       - p: '서블릿은 `dispatcherServlet` 하나이고 `/`, 즉 모든 경로에 걸려 있어요. 이 서블릿이 모든 요청을 받아서 어느 컨트롤러 메서드를 부를지 정해요. 컨트롤러는 서블릿이 아니라 `DispatcherServlet`이 부르는 보통 객체예요. 고르는 과정은 [스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 봐요.'
+      - p: '서블릿을 컨트롤러마다 두지 않고 하나만 두는 데는 이유가 있어요. 스프링 공식 문서 기준으로, `DispatcherServlet`은 모든 요청에 공통인 처리 순서를 한곳에서 맡고, 실제 일은 컨트롤러 같은 다른 객체에 맡겨요. 이런 구조를 프런트 컨트롤러 패턴이라고 해요. 근거: [스프링 프레임워크 문서](link:dispatcher).'
       - quiz:
           q: '스프링 부트 앱에서 다음 가운데 톰캣이 아니라 스프링이 하는 일은?'
           options:
@@ -223,7 +226,7 @@ questions:
           source: ServletTomcatTest.controllerRunsOnTomcatThread
       - p: '`http-nio-8080-exec-1`은 톰캣이 만든 이름이에요. `nio`는 톰캣이 연결을 다루는 방식, `8080`은 포트, `exec`는 **요청을 처리하는 스레드 풀**, 마지막 숫자는 그 풀 안의 스레드 번호예요. 컨트롤러는 이 풀의 스레드 위에서 돌아요. (테스트는 빈 포트를 골라 띄워서 실제 이름은 포트 자리가 다르게 나와요. 보기 쉽게 8080으로 바꿨어요.)'
       - h3: 동시에 온 요청은 다른 스레드예요
-      - p: '두 요청이 컨트롤러 안에서 서로를 기다리게 만들어, 둘이 정말 동시에 처리 중일 때 스레드 이름을 받았어요.'
+      - p: '요청을 차례로 보내면 앞 요청이 끝난 뒤 같은 스레드가 다음 요청을 받을 수 있어요. 그래서 두 요청이 반드시 겹치게 했어요. 컨트롤러가 다른 요청이 들어올 때까지 기다렸다가 응답하게 한 거예요. 그때 두 요청이 받은 스레드 이름이에요.'
       - ci:
           key: concurrent
           label: 실제 응답 보기
@@ -236,7 +239,13 @@ questions:
           label: 실제 응답 보기
           source: ServletTomcatTest.filterAndControllerShareThread
       - p: '같아요. 필터, 컨트롤러, 컨트롤러가 부르는 서비스와 리포지토리까지 **요청 하나를 스레드 하나가 처음부터 끝까지** 처리해요.'
-      - p: '이 성질 덕분에 스프링은 요청에 딸린 정보를 `ThreadLocal`에 둬요. `ThreadLocal`은 스레드마다 따로 값을 가지는 변수예요. 트랜잭션이 쓰는 DB 커넥션([@Transactional 동작 원리](lesson:transactional-proxy))과 로그인한 사용자([인증과 인가](lesson:spring-security))가 그렇게 요청을 따라다녀요. 반대로 일을 **다른 스레드에 넘기면** 이 값들이 따라가지 않아요.'
+      - p: '이 성질 덕분에 스프링은 요청에 딸린 정보를 `ThreadLocal`에 둬요. `ThreadLocal`은 스레드마다 따로 값을 가지는 변수예요. 한 스레드에서 넣은 값은 그 스레드에서만 보여요. 트랜잭션이 쓰는 DB 커넥션([@Transactional 동작 원리](lesson:transactional-proxy))과 로그인한 사용자([인증과 인가](lesson:spring-security))가 그렇게 요청을 따라다녀요. 메서드마다 인자로 넘기지 않아도 같은 요청의 어느 코드에서나 꺼낼 수 있어요.'
+      - p: '반대로 일을 **다른 스레드에 넘기면** 이 값들이 따라가지 않아요. 서비스가 `new Thread(...)`로 새 스레드를 만들어 일을 맡기거나, 메서드에 `@Async`를 붙여 다른 스레드에서 돌리는 경우예요. 그 스레드의 `ThreadLocal`에는 값을 넣은 적이 없어서예요. [@Async](lesson:spring-async) 레슨에서 다시 봐요.'
+      - more:
+          summary: '더 알아보기: ThreadLocal에 넣은 값은 요청이 끝나면 어떻게 되나요?'
+          body:
+            - p: '지워 줘야 해요. 스프링 시큐리티 공식 문서 기준으로, 로그인 정보를 `ThreadLocal`에 두는 방식은 요청 처리가 끝난 뒤 그 스레드에서 값을 지워 주기만 하면 안전해요. 스레드는 없어지지 않고 풀로 돌아가 다음 요청을 받으니, 지우지 않은 값은 그 스레드에 남기 때문이에요.'
+            - p: '로그인 정보는 스프링 시큐리티가 요청이 끝날 때 항상 지워 줘요. `ThreadLocal`을 직접 쓴다면 다 쓴 뒤에 `remove()`로 지워요. 근거: [스프링 시큐리티 문서](link:securityContext).'
       - quiz:
           q: '필터에서 `ThreadLocal`에 요청 id를 넣었어요. 같은 요청의 서비스가 이 값을 읽으면?'
           options:
@@ -259,7 +268,7 @@ questions:
       - '도입부의 장면으로 돌아간다. 결제 API 호출이 10초씩 걸리면 그 요청들이 스레드를 10초씩 잡는다. 스레드가 모두 잡히면 상품 조회도 줄을 선다. CPU는 놀고 있다. 스레드가 기다리기만 해도 스레드는 쓰이고 있는 것이다'
     widget:
       kind: steps
-      note: '스레드 두 칸과 대기 줄을 그린다. 요청 A, B, C가 차례로 들어온다. A와 B가 스레드를 잡고 C는 줄에 선다. 1초 뒤 A가 끝나 스레드가 풀리고 C가 그 스레드를 잡는다. 2초에 C가 끝난다. 단계마다 시각과 각 요청의 상태를 보인다'
+      note: '스레드 두 칸과 대기 줄을 그린다. 요청 A, B, C가 차례로 들어온다. A와 B가 스레드를 잡고 C는 줄에 선다. 1초 뒤 A와 B가 끝나 스레드가 풀리고 C가 풀린 스레드 하나를 잡는다. 2초에 C가 끝난다. 단계마다 시각과 각 요청의 상태를 보인다'
     asks:
       - '본문의 예시: 스레드 2개, 1초 걸리는 요청 4개를 동시에 보내면 마지막 요청은 약 몇 초에 응답하나 (약 2초. 두 개씩 두 번에 처리된다)'
       - '옮긴 상황: 스레드 200개인 서버에서 외부 API가 갑자기 30초씩 걸린다. 그 API를 부르는 요청이 초당 10개 들어온다. 외부 API를 부르지 않는 요청은 언제부터 기다리게 되나 (약 20초 뒤. 200개 스레드가 모두 외부 호출에 묶인다)'
@@ -275,10 +284,9 @@ questions:
               - log: '0.0초  요청 A, B, C가 함께 도착'
               - log: '0.0초  A → 스레드 1, B → 스레드 2. 둘 다 1초 쉬기 시작'
               - log: '0.0초  C: 빈 스레드가 없어 기다림 (연결은 받아 둔 상태)'
-              - log: '1.0초  A 끝. 스레드 1을 풀에 돌려줌'
-              - log: '1.0초  C → 스레드 1. 1초 쉬기 시작'
-              - log: '1.0초  B 끝. 스레드 2를 돌려줌'
-              - log: '2.0초  C 끝. 셋 다 200 응답'
+              - log: '1.0초  A, B 끝 (200 응답). 스레드 둘을 풀에 돌려줌'
+              - log: '1.0초  C → 풀린 스레드 하나. 1초 쉬기 시작'
+              - log: '2.0초  C 끝 (200 응답)'
                 verdict: '셋째 요청은 에러 없이, 스레드 하나가 풀릴 때까지 기다렸다가 처리돼요.'
       - p: '답은 **약 2초**예요. {{predict-result}} 실제로 띄워서 잰 값이에요. 각 요청이 컨트롤러에 들어간 시각과 응답을 받은 시각을 함께 남겼어요.'
       - ci:
@@ -286,11 +294,12 @@ questions:
           label: 실제 측정 보기
           source: ServletTomcatTest.thirdRequestWaitsForThread
           code: predict
-      - p: '첫째와 둘째는 0초에 컨트롤러에 들어갔지만, 셋째는 약 1초가 지나서야 들어갔어요. 앞의 요청 하나가 끝나 스레드를 돌려줄 때까지 기다린 거예요. 응답 시각이 1초, 2초보다 조금 늦은 것은 연결을 맺고 응답을 주고받는 시간이 더해져서예요.'
+      - p: '첫째와 둘째는 0초에 컨트롤러에 들어갔지만, 셋째는 약 1초가 지나서야 들어갔어요. 앞의 요청 하나가 끝나 스레드를 돌려줄 때까지 기다린 거예요. 시각은 소수 첫째 자리까지 적었어요.'
       - h3: 기다리는 동안 에러가 나지 않는 이유
-      - p: '셋째 요청의 연결은 톰캣이 이미 받아 두었어요. 처리할 스레드가 없어서 기다릴 뿐이에요. 받아 둘 수 있는 연결 수(`max-connections`, 기본 8192)까지 넘치면 운영체제의 대기열(`accept-count`, 기본 100)에서 기다리고, 그것마저 넘치면 그때 연결이 거절돼요.'
+      - p: '셋째 요청의 연결은 톰캣이 이미 받아 두었어요. 처리할 스레드가 없어서 기다릴 뿐이에요.'
+      - p: '톰캣이 받아 두는 연결은 8192개까지예요(`max-connections`의 기본값). 그보다 많이 오면 운영체제가 100개까지 줄을 세워요(`accept-count`의 기본값). 그 줄도 차면 그때 연결이 거절돼요.'
       - h3: 도입부의 장면
-      - p: '결제 API가 10초씩 걸리면 결제 요청은 스레드를 10초씩 잡아요. 스레드는 응답을 **기다리기만 해도** 쓰이고 있는 거예요. 결제 요청이 많아 200개가 모두 잡히면, 1밀리초면 끝날 상품 조회도 줄을 서요. CPU는 놀고 있는데 서버는 느려요. 그래서 스레드를 오래 잡을 수 있는 일에는 꼭 **타임아웃**을 둬요. 실무 구역에서 코드로 봐요.'
+      - p: '결제 API가 10초씩 걸리면 결제 요청은 스레드를 10초씩 잡아요. 스레드는 응답을 **기다리기만 해도** 쓰이고 있는 거예요. 결제 요청이 많아 200개가 모두 잡히면, 1밀리초면 끝날 상품 조회도 줄을 서요. CPU는 놀고 있는데 서버는 느려요. 그래서 스레드를 오래 잡을 수 있는 일에는 꼭 **타임아웃**을 둬요. 정한 시간이 지나면 기다리기를 그만두게 하는 설정이에요. 실무 구역에서 코드로 봐요.'
       - quiz:
           q: '스레드 2개인 톰캣에 1초 걸리는 요청 4개를 동시에 보내면 마지막 요청은 약 몇 초에 응답할까요?'
           options:
@@ -304,7 +313,7 @@ questions:
   - id: q4
     title: 서블릿 객체는 요청마다 새로 만들어지나요?
     conclusion:
-      lead: '아니요. 서블릿은 하나만 만들어지고, 요청을 처리하는 모든 스레드가 그 객체 하나를 함께 불러요.'
+      lead: '아니요. 서블릿 객체는 하나만 만들어지고, 요청을 처리하는 모든 스레드가 그 객체 하나를 함께 불러요.'
       sub: '`init`은 처음 한 번, `service`는 요청마다, `destroy`는 끝날 때 한 번 불려요. 그래서 서블릿의 필드에 요청마다 다른 값을 두면 다른 요청과 섞여요.'
     says:
       - '서블릿의 생명주기: 컨테이너가 처음 쓸 때(또는 시작할 때) 객체를 하나 만들고 `init`을 한 번 부른다. 요청마다 `service`를 부른다. 종료할 때 `destroy`를 한 번 부른다'
@@ -315,8 +324,8 @@ questions:
       - '본문의 예시: 서블릿에 요청 100개가 왔다. `init`과 `service`는 각각 몇 번 불렸나 (`init` 1번, `service` 100번)'
       - '옮긴 상황: 서블릿에 `private String currentUser` 필드를 두고 `service`의 첫 줄에서 요청의 사용자를 넣고, 마지막 줄에서 그 값으로 응답을 쓴다. 두 사용자가 동시에 요청하면 무엇이 생길 수 있나 (한 사용자가 다른 사용자의 이름으로 응답을 받을 수 있다)'
     body:
-      - p: '서블릿에도 **생명주기**가 있어요. 컨테이너가 서블릿을 처음 쓸 때 객체를 하나 만들고 `init`을 한 번 불러요. 그 뒤로는 요청마다 `service`를 불러요. 앱이 끝날 때 `destroy`를 한 번 불러요.'
-      - p: '`init`과 `doGet`이 불린 횟수를 세는 서블릿을 톰캣에 등록하고 요청 5개를 보냈어요.'
+      - p: '서블릿 객체는 만들어져서 없어질 때까지 정해진 순서로 불려요. 이것을 서블릿의 **생명주기**라고 해요. 컨테이너가 서블릿을 처음 쓸 때 객체를 하나 만들고 `init`을 한 번 불러요. 그 뒤로는 요청마다 `service`를 불러요. 앱이 끝날 때 `destroy`를 한 번 불러요.'
+      - p: '`init`과 `doGet`이 불린 횟수를 세는 서블릿을 톰캣에 등록하고 요청 5개를 보냈어요. 횟수를 담는 변수의 선언과 `doGet`의 매개변수(`req`, `res`)는 줄여 적었어요. (실제 테스트는 여러 스레드가 함께 올려도 안전한 `AtomicInteger`로 세요.)'
       - code: counting
         notes:
           - mark: init
@@ -324,21 +333,21 @@ questions:
             text: '객체를 만든 뒤 한 번 불려요.'
           - mark: doGet
             as: code
-            text: '요청마다 불려요. `service`가 GET 요청이면 이 메서드를 불러요.'
+            text: '요청마다 불려요. `service`가 GET 요청이면 이 메서드를 불러요. 그래서 이 메서드가 불린 횟수가 아래 출력의 "service 호출"이에요.'
       - ci:
           key: lifecycle
           label: 실제 결과 보기
           source: ServletTomcatTest.servletIsSingleInstance
-      - p: '객체는 하나예요. 질문 2에서 요청마다 스레드가 다르다고 했죠. 그러니 **여러 스레드가 같은 서블릿 객체의 `service`를 동시에** 불러요.'
+      - p: '"서블릿 객체"의 수는 `doGet`이 불릴 때마다 자기 자신(`this`)을 모아, 서로 다른 것이 몇 개인지 센 값이에요. 객체는 하나예요. 요청이 몇 개 오든 등록한 서블릿 하나에 객체 하나를 계속 써요. 질문 2에서 요청마다 스레드가 다르다고 했죠. 그러니 **여러 스레드가 같은 서블릿 객체의 `service`를 동시에** 불러요.'
       - h3: 필드에 요청의 값을 두면 섞여요
       - code: stateful
         notes:
           - mark: 'private String currentUser;'
             as: code
             text: '객체가 하나라서 이 필드도 하나예요. 모든 요청 스레드가 함께 써요.'
-      - p: 'kim의 요청이 `currentUser`에 kim을 넣고 `audit()`을 하는 사이에, lee의 요청이 같은 필드에 lee를 넣을 수 있어요. 그러면 kim은 "안녕하세요 lee"를 받아요. 혼자 눌러 볼 때는 절대 안 나타나고, 사용자가 몰릴 때만 가끔 나타나는 버그예요.'
+      - p: '`audit()`은 기록을 남기느라 시간이 조금 걸리는 메서드라고 할게요. kim의 요청이 `currentUser`에 kim을 넣고 `audit()`을 하는 사이에, lee의 요청이 같은 필드에 lee를 넣을 수 있어요. 그러면 kim은 "안녕하세요 lee"를 받아요. 혼자 눌러 볼 때는 절대 안 나타나고, 사용자가 몰릴 때만 가끔 나타나는 버그예요.'
       - p: '`currentUser`를 메서드 안의 **지역 변수**로 바꾸면 사라져요. 지역 변수는 스레드마다 따로 생겨요.'
-      - p: '스프링도 같아요. `DispatcherServlet`이 하나이고, 스프링이 만드는 컨트롤러와 서비스 객체도 기본으로 하나예요. 이 객체들의 필드에 요청마다 바뀌는 값을 두면 똑같이 섞여요. [빈의 생명주기와 스코프](lesson:bean-lifecycle-scope) 레슨에서 실제로 섞이는 것을 봐요.'
+      - p: '스프링도 같아요. `DispatcherServlet`이 하나이고, 스프링이 만드는 컨트롤러와 서비스 객체도 기본으로 하나예요. 스프링이 만들어 관리하는 이런 객체를 **빈**이라고 해요([스프링 빈과 의존성 주입](lesson:spring-beans) 레슨). 빈의 필드에 요청마다 바뀌는 값을 두면 똑같이 섞여요. [빈의 생명주기와 스코프](lesson:bean-lifecycle-scope) 레슨에서 실제로 섞이는 것을 봐요.'
       - quiz:
           q: '서블릿에 요청 100개가 왔어요. `init`과 `service`는 각각 몇 번 불렸을까요?'
           options:
@@ -347,7 +356,7 @@ questions:
             - '`init` 1번, `service` 1번'
           answer: 2
           explain: '서블릿 객체는 하나라서 `init`은 처음 한 번이에요. `service`는 요청마다 불려요.'
-    recall: '서블릿은 하나만 만들어져요. 컨테이너가 처음 쓸 때 만들어 init을 한 번 부르고, 요청마다 service를 부르고, 끝날 때 destroy를 한 번 불러요. 여러 요청 스레드가 같은 객체의 service를 동시에 부르므로 필드에 요청마다 다른 값을 두면 다른 요청이 덮어써요. 지역 변수는 스레드마다 따로라 안전해요. 스프링의 DispatcherServlet과 컨트롤러, 서비스도 기본으로 하나라서 같아요.'
+    recall: '서블릿 객체는 하나만 만들어져요. 컨테이너가 처음 쓸 때 만들어 init을 한 번 부르고, 요청마다 service를 부르고, 끝날 때 destroy를 한 번 불러요. 여러 요청 스레드가 같은 객체의 service를 동시에 부르므로 필드에 요청마다 다른 값을 두면 다른 요청이 덮어써요. 지역 변수는 스레드마다 따로라 안전해요. 스프링의 DispatcherServlet과 컨트롤러, 서비스도 기본으로 하나라서 같아요.'
 practice:
   title: 스프링 부트에서는 이렇게 다뤄요
   says:
@@ -364,25 +373,27 @@ practice:
           - ['`threads.max`', '요청을 처리하는 스레드의 최대 수', '200']
           - ['`threads.min-spare`', '요청이 없어도 살려 두는 스레드 수', '10']
           - ['`max-connections`', '톰캣이 받아 두는 연결 수', '8192']
-          - ['`accept-count`', '그것도 넘칠 때 운영체제가 줄 세우는 연결 수', '100']
-          - ['`connection-timeout`', '연결을 맺은 뒤 요청을 기다리는 시간', '20초(톰캣 기본)']
+          - ['`accept-count`', '`max-connections`를 넘는 연결을 운영체제가 줄 세우는 수', '100']
+          - ['`connection-timeout`', '클라이언트가 연결을 맺은 뒤 요청을 보내 오기를 톰캣이 기다리는 시간', '20초(톰캣 기본)']
     - muted: '근거: [스프링 부트의 설정 목록](link:bootProps). 값은 스프링 부트 3.5의 문서에서 옮겼어요.'
+    - p: '`connection-timeout`은 톰캣이 클라이언트를 기다리는 시간이에요. 바로 아래에서 볼, 내 앱이 외부 API의 응답을 기다리는 타임아웃과는 다른 설정이에요.'
     - h3: '흔한 실수: 외부 API를 타임아웃 없이 부름'
     - code: noTimeout
-    - p: '`RestClient.create`로 만든 클라이언트는 따로 정하지 않으면 응답을 오래 기다려요. 결제 서버가 멈추면 이 코드를 부른 톰캣 스레드도 함께 멈춰요. 질문 3에서 본 대로 결국 모든 요청이 줄을 서요.'
+    - p: '`RestClient.create`로 만든 이 클라이언트에는 내가 정한 타임아웃이 없어요. 얼마나 기다릴지는 안에서 쓰는 HTTP 라이브러리의 기본값에 맡겨지고, 응답이 올 때까지 계속 기다리게 될 수도 있어요. 결제 서버가 멈추면 이 코드를 부른 톰캣 스레드도 함께 멈춰요. 질문 3에서 본 대로 결국 모든 요청이 줄을 서요.'
+    - p: '고치려면 타임아웃을 직접 정해요. 스프링 공식 문서 기준으로, `RestClient`는 요청을 실제로 보내는 일을 HTTP 라이브러리에 맡기고, 그 라이브러리를 요청 팩토리라는 객체로 끼워 써요. 그래서 타임아웃도 그쪽에 정해요. 아래 코드에서 `HttpClient`는 자바에 들어 있는 HTTP 클라이언트이고, `JdkClientHttpRequestFactory`는 그것을 `RestClient`에 끼우는 요청 팩토리예요. 근거: [스프링 프레임워크 문서](link:restClients).'
     - code: timeout
       notes:
         - mark: 'factory.setReadTimeout('
           as: code
           text: '응답이 이 시간 안에 오지 않으면 예외를 던지고 스레드를 놓아줘요. 연결을 맺는 시간은 `connectTimeout`으로 따로 정해요.'
-    - p: '읽기 타임아웃을 1초로 주고, 3초 걸리는 서버를 불러 봤어요.'
+    - p: '측정에서는 빨리 끝나게 읽기 타임아웃을 1초로 낮추고, 3초 걸리는 서버를 불러 봤어요.'
     - ci:
         key: timeout
         label: 실제 측정 보기
         source: ServletTomcatTest.readTimeoutReleasesThread
     - p: '3초를 다 기다리지 않고 약 1초에 `ResourceAccessException`이 났어요. 스레드가 묶이는 시간이 타임아웃으로 정해져요. 예외가 났을 때 사용자에게 무엇을 돌려줄지는 [예외 처리와 검증](lesson:exception-validation) 레슨에서 다뤄요.'
     - h3: 스레드를 늘리면 되지 않나요
-    - p: '스레드 하나는 스택 메모리를 쓰고, 많은 스레드가 같은 DB 커넥션 풀을 놓고 다퉈요. 무작정 늘리면 다른 곳이 막혀요. 스레드 수와 커넥션 풀 크기를 함께 정하는 법은 심화 레슨에서 다뤄요.'
+    - p: '스레드를 늘리는 데도 값이 들어요. 스레드 하나는 자기 몫의 메모리(스택)를 따로 쓰고, 많은 스레드가 같은 DB 커넥션 풀을 놓고 다퉈요. **커넥션 풀**은 DB 연결을 정해진 수만큼 미리 만들어 두고 빌려 쓰는 곳이에요([DB 커넥션과 커넥션 풀](lesson:connection-pool) 레슨). 스레드만 무작정 늘리면 늘어난 스레드가 DB 연결을 얻으려고 줄을 서요. 막히는 곳이 커넥션 풀로 옮겨 갈 뿐이에요. 스레드 수와 커넥션 풀 크기를 함께 정하는 법은 [스레드 풀과 커넥션 풀 크기](lesson:pool-sizing) 레슨에서 다뤄요.'
     - muted: '스프링 부트 3.2부터는 `spring.threads.virtual.enabled=true`로 톰캣이 요청마다 가상 스레드를 쓰게 할 수 있어요. 기다리는 동안 운영체제 스레드를 놓아주는 가벼운 스레드예요. 근거: [스프링 부트 문서](link:virtual). 원리는 가상 스레드 레슨에서 다뤄요.'
 interview:
   question: 스프링 부트 앱에서 요청 하나가 처리되는 동안 톰캣은 무엇을 하나요?
@@ -424,3 +435,6 @@ sources:
   - '`server.tomcat.*` 설정과 기본값: 스프링 부트 공통 설정 목록 https://docs.spring.io/spring-boot/appendix/application-properties/index.html'
   - '`DispatcherServlet`이 앞단 서블릿이라는 것: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html'
   - '가상 스레드 설정: 스프링 부트 문서 https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.virtual-threads'
+  - '`ThreadLocal`에 둔 로그인 정보는 요청이 끝난 뒤 지워야 안전하고 스프링 시큐리티가 항상 지운다는 것, 인자로 넘기지 않아도 같은 스레드에서 꺼낼 수 있다는 것: 스프링 시큐리티 문서 https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html'
+  - '`RestClient`가 HTTP 라이브러리를 요청 팩토리로 끼워 쓴다는 것: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/integration/rest-clients.html'
+  - '`@Async` 메서드가 다른 스레드(TaskExecutor)에서 돈다는 것: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/integration/scheduling.html'
