@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,6 +56,19 @@ class ConfigProfilesTest {
             ValidationAutoConfiguration.class})
     @EnableConfigurationProperties(PgProperties.class)
     static class ShopApp {
+    }
+
+    /** 코드 props에 timeout의 @NotNull을 더한 것 */
+    @ConfigurationProperties("payment.pg")
+    @Validated
+    public record CheckedPgProperties(@NotBlank String url, @NotNull Duration timeout, String secret) {
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ImportAutoConfiguration({PropertyPlaceholderAutoConfiguration.class, ConfigurationPropertiesAutoConfiguration.class,
+            ValidationAutoConfiguration.class})
+    @EnableConfigurationProperties(CheckedPgProperties.class)
+    static class CheckedShopApp {
     }
 
     public interface PgClient {
@@ -237,6 +253,49 @@ class ConfigProfilesTest {
             t = t.getCause();
         }
         return sb.length() > 0 ? sb.toString() : last;
+    }
+
+    @Test
+    @DisplayName("파일에서 timeout을 timout으로 틀리게 적으면 앱은 뜨고 timeout은 null이다. @NotNull을 붙이면 뜨지 않는다")
+    void fileKeyTypo() throws Exception {
+        Path dir = Files.createTempDirectory("s5typo");
+        Path file = dir.resolve("typo.yml");
+        String yml = "payment:\n  pg:\n    url: https://pg.example.com\n    timout: 2s\n";
+        Files.writeString(file, yml);
+        String location = "--spring.config.location=file:" + file.toAbsolutePath().toString().replace('\\', '/');
+        List<String> lines = new ArrayList<>();
+        lines.add("파일 (이 파일만 읽게 함):\n" + yml.stripTrailing());
+        try (var ctx = run(Map.of(), List.of(ShopApp.class), location)) {
+            PgProperties p = ctx.getBean(PgProperties.class);
+
+            assertThat(p.url()).isEqualTo("https://pg.example.com");
+            assertThat(p.timeout()).isNull();
+            lines.add("\n@ConfigurationProperties record (timeout에 검증 없음) → 뜸\n→ url=" + p.url() + "\n→ timeout=" + p.timeout());
+        }
+        assertThatThrownBy(() -> run(Map.of(), List.of(CheckedShopApp.class), location))
+                .satisfies(e -> {
+                    String why = bindFailure(e);
+                    assertThat(why).contains("timeout");
+                    lines.add("\ntimeout에 @NotNull을 붙이면 → 뜨지 않음\n→ " + why);
+                });
+        Files.deleteIfExists(file);
+        Files.deleteIfExists(dir);
+        CiOutput.record(LESSON, "file-typo", String.join("\n", lines));
+    }
+
+    /** 바인딩 검증 실패의 원인 중 필드 오류가 적힌 줄을 찾는다 */
+    private static String bindFailure(Throwable e) {
+        Throwable t = e;
+        while (t != null) {
+            if (t instanceof org.springframework.boot.context.properties.bind.validation.BindValidationException bve) {
+                return bve.getValidationErrors().getAllErrors().stream()
+                        .map(err -> (err instanceof org.springframework.validation.FieldError f ? f.getField() + ": " : "")
+                                + err.getDefaultMessage())
+                        .sorted().reduce((a, b) -> a + ", " + b).orElse("");
+            }
+            t = t.getCause();
+        }
+        return String.valueOf(e.getMessage()).lines().findFirst().orElse("");
     }
 
     @Test

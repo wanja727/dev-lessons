@@ -179,7 +179,7 @@ questions:
     choices:
       - 결제 서버가 응답할 때까지 끝없이
       - 약 2초. 그 뒤 예외가 나고 스레드가 풀린다
-      - 20초. 톰캣의 connection-timeout을 따른다
+      - 톰캣의 connection-timeout만큼. 그 시간이 지나야 풀린다
       - 묶이지 않는다. RestClient는 다른 스레드에서 돈다
     answer: "2"
     explanation: |-

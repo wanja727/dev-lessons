@@ -12,6 +12,7 @@ sources:
   - https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0
   - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html
   - https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+  - https://tomcat.apache.org/tomcat-10.1-doc/config/http.html
 updated: 2026-11-25
 ---
 

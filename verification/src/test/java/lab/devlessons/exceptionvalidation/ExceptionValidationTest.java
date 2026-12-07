@@ -133,6 +133,37 @@ class ExceptionValidationTest {
     static class StandardAdvice extends ResponseEntityExceptionHandler {
     }
 
+    /** Exception 그물만 두고 ResponseEntityExceptionHandler를 상속하지 않은 어드바이스. 받은 예외의 클래스 이름을 응답에 남긴다 */
+    @RestControllerAdvice
+    static class NetOnlyAdvice {
+        @ExceptionHandler(Exception.class)
+        ProblemDetail unknown(Exception e) {
+            ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해 주세요");
+            p.setProperty("caught", e.getClass().getSimpleName());
+            return p;
+        }
+    }
+
+    /** 없는 회원 핸들러 하나만 둔 어드바이스(레슨 질문 4 위젯의 둘째 단계) */
+    @RestControllerAdvice
+    static class MemberOnlyAdvice {
+        @ExceptionHandler(MemberNotFoundException.class)
+        ProblemDetail notFound(MemberNotFoundException e) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+    }
+
+    /** ResponseEntityExceptionHandler를 상속하고 Exception 그물을 더한 어드바이스(레슨의 코드 standard) */
+    @RestControllerAdvice
+    static class StandardWithNetAdvice extends ResponseEntityExceptionHandler {
+        @ExceptionHandler(Exception.class)
+        ProblemDetail unknown(Exception e) {
+            ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해 주세요");
+            p.setProperty("caught", e.getClass().getSimpleName());
+            return p;
+        }
+    }
+
     private static HttpResponse<String> post(MiniWeb web, String path, String json) {
         return web.exchange(web.request(path).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json)));
@@ -287,6 +318,64 @@ class ExceptionValidationTest {
             assertThat(res.statusCode()).isEqualTo(500);
             assertThat(res.body()).contains("잠시 후 다시 시도해 주세요").doesNotContain("select");
             CiOutput.record(LESSON, "fallback", "GET /boom (예외 메시지에 SQL이 들어 있음) → " + res.statusCode() + "\n" + res.body());
+        }
+    }
+
+    @Test
+    @DisplayName("Exception 그물만 두고 ResponseEntityExceptionHandler를 상속하지 않으면 타입 변환 실패, 본문 읽기, 검증, 405도 그물에 걸려 500이다. 상속한 어드바이스에 그물을 두면 4xx로 남는다")
+    void netCatchesSpringMvcExceptions() {
+        try (MiniWeb web = MiniWeb.start(MemberController.class, NetOnlyAdvice.class)) {
+            String enumBody = "{\"email\":\"a@b.com\",\"age\":20,\"grade\":\"VIPP\"}";
+            String[] names = {"GET /members/abc (타입 변환 실패)", "GET /members?page=0 (@Min(1) 위반)",
+                    "POST /members grade=VIPP (본문을 읽지 못함)", "POST /members age=-1 (@Valid 실패)",
+                    "POST /boom (GET만 받는 주소)"};
+            List<HttpResponse<String>> res = List.of(
+                    get(web, "/members/abc"),
+                    get(web, "/members?page=0"),
+                    post(web, "/members", enumBody),
+                    post(web, "/members", "{\"email\":\"a@b.com\",\"age\":-1}"),
+                    web.exchange(web.request("/boom").POST(HttpRequest.BodyPublishers.noBody())));
+            List<String> lines = new ArrayList<>();
+            for (int i = 0; i < names.length; i++) {
+                lines.add(names[i] + " → " + res.get(i).statusCode() + "\n" + res.get(i).body());
+            }
+            assertThat(res).allSatisfy(r -> assertThat(r.statusCode()).isEqualTo(500));
+            assertThat(res.get(0).body()).contains("\"caught\":\"MethodArgumentTypeMismatchException\"");
+            assertThat(res.get(2).body()).contains("\"caught\":\"HttpMessageNotReadableException\"");
+            assertThat(res.get(4).body()).contains("\"caught\":\"HttpRequestMethodNotSupportedException\"");
+            CiOutput.record(LESSON, "net-only", "어드바이스: Exception 그물만 (ResponseEntityExceptionHandler 상속 없음)\n"
+                    + "caught: 그물이 받은 예외의 이름 (테스트에서 보탬)\n\n" + String.join("\n\n", lines));
+        }
+        // 레슨 질문 4 위젯의 세 단계(어드바이스 없음, 없는 회원 핸들러만, ApiExceptionHandler 전부)에서 GET /members/abc
+        int none;
+        int memberOnly;
+        int all;
+        try (MiniWeb web = MiniWeb.start(MemberController.class)) {
+            none = get(web, "/members/abc").statusCode();
+        }
+        try (MiniWeb web = MiniWeb.start(MemberController.class, MemberOnlyAdvice.class)) {
+            memberOnly = get(web, "/members/abc").statusCode();
+        }
+        try (MiniWeb web = MiniWeb.start(MemberController.class, ApiExceptionHandler.class)) {
+            all = get(web, "/members/abc").statusCode();
+        }
+        assertThat(none).isEqualTo(400);
+        assertThat(memberOnly).isEqualTo(400);
+        assertThat(all).isEqualTo(500);
+        CiOutput.record(LESSON, "net-stages", "GET /members/abc\n어드바이스 없음 → " + none
+                + "\n없는 회원 핸들러만 → " + memberOnly + "\n검증, 본문, Exception 핸들러까지 → " + all);
+        try (MiniWeb web = MiniWeb.start(MemberController.class, StandardWithNetAdvice.class)) {
+            HttpResponse<String> typo = get(web, "/members/abc");
+            HttpResponse<String> wrongMethod = web.exchange(web.request("/boom").POST(HttpRequest.BodyPublishers.noBody()));
+            HttpResponse<String> boom = get(web, "/boom");
+
+            assertThat(typo.statusCode()).isEqualTo(400);
+            assertThat(wrongMethod.statusCode()).isEqualTo(405);
+            assertThat(boom.statusCode()).isEqualTo(500);
+            CiOutput.record(LESSON, "net-with-standard", "어드바이스: ResponseEntityExceptionHandler 상속 + Exception 그물\n\n"
+                    + "GET /members/abc → " + typo.statusCode() + "\n" + typo.body()
+                    + "\n\nPOST /boom (GET만 받는 주소) → " + wrongMethod.statusCode() + "\n" + wrongMethod.body()
+                    + "\n\nGET /boom (예상하지 못한 예외) → " + boom.statusCode() + "\n" + boom.body());
         }
     }
 

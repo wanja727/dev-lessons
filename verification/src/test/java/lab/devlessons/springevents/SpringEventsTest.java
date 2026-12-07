@@ -3,23 +3,34 @@ package lab.devlessons.springevents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import javax.sql.DataSource;
+import lab.devlessons.propagation.PropRecord;
+import lab.devlessons.propagation.PropRecordRepository;
 import lab.devlessons.support.CiOutput;
 import lab.devlessons.support.PostgresContainerConfig;
+import lab.devlessons.support.SqlCapture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -28,7 +39,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  */
 @SpringBootTest
 @Import({PostgresContainerConfig.class, SpringEventsTest.MemberService.class, SpringEventsTest.Listeners.class,
-        SpringEventsTest.CouponService.class})
+        SpringEventsTest.CouponService.class, SpringEventsTest.CouponWriter.class, SpringEventsTest.WriteProbe.class})
 class SpringEventsTest {
 
     private static final String LESSON = "spring-events";
@@ -90,6 +101,126 @@ class SpringEventsTest {
         }
     }
 
+    /** 커밋 뒤 리스너에서 쿠폰을 쓰는 여러 방법. JdbcTemplate은 ev_coupon, JPA는 다른 레슨의 엔티티 PropRecord(prop_record)에 쓴다 */
+    public static class CouponWriter {
+        private final JdbcTemplate jdbc;
+        private final PropRecordRepository repository;
+        @PersistenceContext
+        EntityManager em;
+
+        public CouponWriter(JdbcTemplate jdbc, PropRecordRepository repository) {
+            this.jdbc = jdbc;
+            this.repository = repository;
+        }
+
+        public void jdbcPlain(String tag) {
+            jdbc.update("insert into ev_coupon(email) values (?)", tag);
+        }
+
+        @Transactional
+        public void jdbcRequired(String tag) {
+            noteNew(tag);
+            jdbc.update("insert into ev_coupon(email) values (?)", tag);
+        }
+
+        @Transactional(propagation = Propagation.REQUIRES_NEW)
+        public void jdbcNew(String tag) {
+            noteNew(tag);
+            jdbc.update("insert into ev_coupon(email) values (?)", tag);
+        }
+
+        /** 이 메서드의 트랜잭션이 새로 연 것인지, 열린 것에 합류한 것인지 남긴다 */
+        static void noteNew(String tag) {
+            WriteProbe.SEEN.add(tag + " 메서드의 트랜잭션: "
+                    + (TransactionAspectSupport.currentTransactionStatus().isNewTransaction() ? "새로 엶" : "열린 것에 합류"));
+        }
+
+        public void jpaPersistPlain(String tag) {
+            em.persist(new PropRecord(tag));
+        }
+
+        public void jpaSavePlain(String tag) {
+            repository.save(new PropRecord(tag));
+        }
+
+        @Transactional
+        public void jpaRequired(String tag) {
+            noteNew(tag);
+            em.persist(new PropRecord(tag));
+        }
+
+        @Transactional(propagation = Propagation.REQUIRES_NEW)
+        public void jpaNew(String tag) {
+            noteNew(tag);
+            em.persist(new PropRecord(tag));
+        }
+    }
+
+    /** mode가 probe-로 시작하면, 커밋 뒤 리스너 안의 상태를 기록하고 CouponWriter로 쓴다 */
+    public static class WriteProbe {
+        static final List<String> SEEN = Collections.synchronizedList(new ArrayList<>());
+        private final CouponWriter writer;
+        private final DataSource dataSource;
+        private final ApplicationContext context;
+
+        public WriteProbe(CouponWriter writer, DataSource dataSource, ApplicationContext context) {
+            this.writer = writer;
+            this.dataSource = dataSource;
+            this.context = context;
+        }
+
+        @TransactionalEventListener
+        public void after(MemberJoined e) throws Exception {
+            if (!e.mode().startsWith("probe-")) {
+                return;
+            }
+            String tag = e.email();
+            Connection c = DataSourceUtils.getConnection(dataSource);
+            try {
+                SEEN.add(tag + " 리스너 안: 트랜잭션 " + (TransactionSynchronizationManager.isActualTransactionActive() ? "있음" : "없음")
+                        + ", 가입 트랜잭션의 커넥션이 아직 묶여 있음: " + TransactionSynchronizationManager.hasResource(dataSource)
+                        + ", 그 커넥션의 autoCommit: " + c.getAutoCommit());
+            } finally {
+                DataSourceUtils.releaseConnection(c, dataSource);
+            }
+            SqlCapture.clear();
+            try {
+                switch (e.mode()) {
+                    case "probe-jdbc-plain" -> writer.jdbcPlain(e.email());
+                    case "probe-jdbc-required" -> writer.jdbcRequired(e.email());
+                    case "probe-jdbc-new" -> writer.jdbcNew(e.email());
+                    case "probe-jpa-persist" -> writer.jpaPersistPlain(e.email());
+                    case "probe-jpa-save" -> writer.jpaSavePlain(e.email());
+                    case "probe-jpa-required" -> writer.jpaRequired(e.email());
+                    case "probe-jpa-new" -> writer.jpaNew(e.email());
+                    default -> throw new IllegalArgumentException(e.mode());
+                }
+            } catch (RuntimeException ex) {
+                SEEN.add(tag + " 예외: " + ex.getClass().getSimpleName());
+            }
+            boolean jpa = e.mode().contains("jpa");
+            if (jpa) {
+                SEEN.add(tag + " Hibernate가 보낸 insert: "
+                        + SqlCapture.sqls().stream().filter(q -> q.contains("insert into prop_record")).count() + "개");
+            }
+            // 리스너가 끝나기 전에, 풀에서 따로 빌린 다른 커넥션으로 본다
+            try (Connection other = dataSource.getConnection();
+                    var ps = other.prepareStatement(jpa ? "select count(*) from prop_record where name = ?"
+                            : "select count(*) from ev_coupon where email = ?")) {
+                ps.setString(1, tag);
+                try (var rs = ps.executeQuery()) {
+                    rs.next();
+                    SEEN.add(tag + " 쓴 직후 다른 커넥션에서 보이는 행: " + rs.getInt(1));
+                }
+            }
+        }
+
+        String transactionManagers() {
+            return context.getBeansOfType(PlatformTransactionManager.class).entrySet().stream()
+                    .map(en -> en.getKey() + "=" + en.getValue().getClass().getSimpleName()).sorted().toList().toString();
+        }
+    }
+
     public static class Listeners {
         private final CouponService coupons;
 
@@ -124,6 +255,7 @@ class SpringEventsTest {
 
     @Autowired MemberService members;
     @Autowired JdbcTemplate jdbc;
+    @Autowired WriteProbe probe;
 
     @BeforeEach
     void tables() {
@@ -203,6 +335,48 @@ class SpringEventsTest {
         CiOutput.record(LESSON, "write-after-commit", "커밋 뒤 리스너에서 그냥 insert → 남은 쿠폰 " + plain + "장"
                 + "\n커밋 뒤 리스너에서 REQUIRES_NEW로 insert → 남은 쿠폰 " + withNew + "장");
         CiOutput.record(LESSON, "write-after-commit-plain", String.valueOf(plain));
+    }
+
+    @Test
+    @DisplayName("커밋 뒤 리스너의 쓰기: 그냥, @Transactional(REQUIRED), REQUIRES_NEW를 JdbcTemplate과 JPA로 견준다")
+    void writeAfterCommitCases() {
+        jdbc.update("delete from prop_record");
+        WriteProbe.SEEN.clear();
+        String[][] cases = {
+                {"probe-jdbc-plain", "JdbcTemplate, 그냥"},
+                {"probe-jdbc-required", "JdbcTemplate, @Transactional(REQUIRED)"},
+                {"probe-jdbc-new", "JdbcTemplate, REQUIRES_NEW"},
+                {"probe-jpa-persist", "JPA persist, 그냥"},
+                {"probe-jpa-save", "JPA 리포지토리 save, 그냥"},
+                {"probe-jpa-required", "JPA persist, @Transactional(REQUIRED)"},
+                {"probe-jpa-new", "JPA persist, REQUIRES_NEW"},
+        };
+        List<String> lines = new ArrayList<>();
+        lines.add("트랜잭션 매니저: " + probe.transactionManagers());
+        java.util.Map<String, Integer> left = new java.util.LinkedHashMap<>();
+        for (String[] c : cases) {
+            String tag = c[0] + "@a.com";
+            members.join(tag, c[0]);
+            int n = c[0].contains("jdbc")
+                    ? jdbc.queryForObject("select count(*) from ev_coupon where email = ?", Integer.class, tag)
+                    : jdbc.queryForObject("select count(*) from prop_record where name = ?", Integer.class, tag);
+            left.put(c[0], n);
+            lines.add(c[1] + " → 남은 행 " + n);
+        }
+        List<String> inside = WriteProbe.SEEN.stream().map(l -> l.replace("@a.com", "")).toList();
+
+        assertThat(left).containsExactly(java.util.Map.entry("probe-jdbc-plain", 1), java.util.Map.entry("probe-jdbc-required", 1),
+                java.util.Map.entry("probe-jdbc-new", 1), java.util.Map.entry("probe-jpa-persist", 0),
+                java.util.Map.entry("probe-jpa-save", 0), java.util.Map.entry("probe-jpa-required", 0),
+                java.util.Map.entry("probe-jpa-new", 1));
+        assertThat(inside).filteredOn(l -> l.contains("리스너 안"))
+                .allMatch(l -> l.endsWith("트랜잭션 있음, 가입 트랜잭션의 커넥션이 아직 묶여 있음: true, 그 커넥션의 autoCommit: true"));
+        assertThat(inside).contains("probe-jdbc-required 메서드의 트랜잭션: 열린 것에 합류",
+                "probe-jdbc-plain 쓴 직후 다른 커넥션에서 보이는 행: 1",
+                "probe-jpa-persist Hibernate가 보낸 insert: 0개", "probe-jpa-required 메서드의 트랜잭션: 열린 것에 합류",
+                "probe-jpa-new 메서드의 트랜잭션: 새로 엶", "probe-jpa-new Hibernate가 보낸 insert: 1개");
+        CiOutput.record(LESSON, "write-cases", String.join("\n", lines));
+        CiOutput.record(LESSON, "write-cases-inside", String.join("\n", inside));
     }
 
     @Test

@@ -155,6 +155,41 @@ class FilterInterceptorTest {
         }
     }
 
+    /** OneOfEach와 같고, 인터셉터가 받은 handler의 종류를 함께 기록한다 */
+    @Configuration(proxyBeanMethods = false)
+    static class OneOfEachShowingHandler implements WebMvcConfigurer {
+        @Bean
+        FilterRegistrationBean<Filter> filter() {
+            FilterRegistrationBean<Filter> b = new FilterRegistrationBean<>(loggingFilter("필터"));
+            b.addUrlPatterns("/*");
+            return b;
+        }
+
+        @Override
+        public void addInterceptors(InterceptorRegistry r) {
+            HandlerInterceptor logging = loggingInterceptor("인터셉터");
+            r.addInterceptor(new HandlerInterceptor() {
+                @Override
+                public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
+                    LOG.add("인터셉터 preHandle (handler: " + handler.getClass().getSimpleName() + ")");
+                    return true;
+                }
+
+                @Override
+                public void postHandle(HttpServletRequest req, HttpServletResponse res, Object handler, ModelAndView mv)
+                        throws Exception {
+                    logging.postHandle(req, res, handler, mv);
+                }
+
+                @Override
+                public void afterCompletion(HttpServletRequest req, HttpServletResponse res, Object handler, Exception ex)
+                        throws Exception {
+                    logging.afterCompletion(req, res, handler, ex);
+                }
+            }).addPathPatterns("/orders/**");
+        }
+    }
+
     @Configuration(proxyBeanMethods = false)
     static class TwoOfEach implements WebMvcConfigurer {
         @Bean
@@ -242,11 +277,15 @@ class FilterInterceptorTest {
     }
 
     private static List<String> call(MiniWeb web, String path, String user) {
-        LOG.clear();
         var b = web.request(path).GET();
         if (user != null) {
             b.header("X-User", user);
         }
+        return call(web, b);
+    }
+
+    private static List<String> call(MiniWeb web, java.net.http.HttpRequest.Builder b) {
+        LOG.clear();
         int status = web.exchange(b).statusCode();
         // 응답 바이트는 afterCompletion과 필터 뒤보다 먼저 클라이언트에 닿을 수 있다.
         // 서버 스레드가 가장 바깥 필터의 뒤를 기록할 때까지 기다린 뒤 읽는다(CI에서 가끔 끝이 잘렸다)
@@ -272,7 +311,7 @@ class FilterInterceptorTest {
     }
 
     @Test
-    @DisplayName("없는 경로에는 필터만 불리고 인터셉터는 불리지 않는다")
+    @DisplayName("인터셉터를 건 경로 밖의 없는 경로에는 필터만 불리고 인터셉터는 불리지 않는다")
     void notFoundOnlyFilter() {
         try (MiniWeb web = MiniWeb.start(OrderController.class, OneOfEach.class)) {
             List<String> log = call(web, "/no-such-path", null);
@@ -280,6 +319,23 @@ class FilterInterceptorTest {
             assertThat(log).doesNotContain("인터셉터 preHandle");
             assertThat(log).contains("필터 앞", "필터 뒤", "→ 응답 404");
             CiOutput.record(LESSON, "not-found", "GET /no-such-path\n" + String.join("\n", log));
+        }
+    }
+
+    @Test
+    @DisplayName("인터셉터 경로 안의 없는 주소(404)에는 정적 자원 핸들러가 잡혀 preHandle이 불린다. 메서드가 안 맞는 주소(405)에는 불리지 않는다")
+    void unmappedInsideInterceptorPath() {
+        try (MiniWeb web = MiniWeb.start(OrderController.class, OneOfEachShowingHandler.class)) {
+            List<String> notFound = call(web, "/orders/nope/nope", null);
+            List<String> wrongMethod = call(web, web.request("/orders/1")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.noBody()));
+
+            assertThat(notFound).containsExactly("필터 앞", "인터셉터 preHandle (handler: ResourceHttpRequestHandler)",
+                    "인터셉터 afterCompletion", "필터 뒤", "→ 응답 404");
+            assertThat(wrongMethod).containsExactly("필터 앞", "필터 뒤", "→ 응답 405");
+            CiOutput.record(LESSON, "not-found-inside", "GET /orders/nope/nope (인터셉터는 /orders/**)\n"
+                    + String.join("\n", notFound)
+                    + "\n\nPOST /orders/1 (GET만 받는 주소)\n" + String.join("\n", wrongMethod));
         }
     }
 

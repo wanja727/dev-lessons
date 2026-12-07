@@ -31,7 +31,7 @@ covers:
     where: '질문 2의 더 알아보기'
   - topic: '`AFTER_COMMIT` 리스너의 예외는 이미 커밋된 가입을 되돌리지 못하고, 가입을 부른 쪽에도 가지 않는다. 실패한 후속 일은 따로 기록하고 다시 시도해야 한다'
     where: '질문 3'
-  - topic: '`AFTER_COMMIT` 리스너는 가입 트랜잭션이 끝난 뒤라, 그 안의 쓰기는 가입 트랜잭션에 들지 않는다. DB에 쓰려면 `REQUIRES_NEW`로 새 트랜잭션을 연다(스프링 문서의 권고)'
+  - topic: '`AFTER_COMMIT` 리스너는 가입 트랜잭션이 커밋된 뒤라, 그 안의 쓰기는 커밋이 끝난 트랜잭션에 합류해 다시 커밋되지 않는다. JPA 저장은 사라지고, `JdbcTemplate`은 커넥션이 autoCommit이라 이 환경에서 남았다. DB에 쓰려면 `REQUIRES_NEW`로 새 트랜잭션을 연다(스프링 문서의 권고)'
     where: '질문 3'
   - topic: '리스너를 다른 스레드에서 돌리려면 `@Async`를 함께 붙인다'
     where: '질문 3의 더 알아보기. @Async(S14)'
@@ -258,10 +258,10 @@ questions:
     title: 커밋 뒤에 도는 이벤트 리스너에서는 무엇을 조심하나요?
     conclusion:
       lead: '리스너가 실패해도 이미 커밋된 가입은 되돌릴 수 없고 부른 쪽도 모르니, 실패를 따로 기록하고 다시 시도할 방법을 둬요.'
-      sub: '가입 트랜잭션은 이미 커밋돼서 리스너의 쓰기는 가입과 함께 커밋되지 않아요. DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어 그 안에서 커밋해요.'
+      sub: '가입 트랜잭션은 이미 커밋돼서, 리스너에서 JPA로 저장한 쿠폰은 커밋되지 않고 사라졌어요. DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어 그 안에서 커밋해요.'
     says:
       - '질문 2의 결과를 다시 짚는다. 메일 실패는 호출한 쪽에 예외로 가지 않았고 가입은 남았다'
-      - '`AFTER_COMMIT` 리스너에서 쿠폰을 저장한다. 이 테스트에서 `JdbcTemplate` insert는 `REQUIRES_NEW` 없이도 남았다. 왜 남았는지는 테스트가 확인하지 않아 본문에 적지 않는다. 스프링 문서(javadoc)는 이 단계의 쓰기가 원래 트랜잭션에 끼어들지만 커밋되지 않는다고 경고하고 `REQUIRES_NEW`를 권한다. 기본 `REQUIRED`가 왜 부족한지도 적는다'
+      - '`AFTER_COMMIT` 리스너에서 쿠폰을 저장한다. 그냥, `REQUIRED`, `REQUIRES_NEW`를 `JdbcTemplate`과 JPA로 견준다. JPA는 `REQUIRES_NEW`에서만 남고 `JdbcTemplate`은 셋 다 남는다. 리스너 안에서 가입 트랜잭션이 "있음", 커넥션이 묶여 있고 autoCommit이 `true`, `REQUIRED`는 합류, JPA는 insert를 보내지 않음을 출력으로 보인다. 스프링 문서(javadoc)는 이 단계의 쓰기가 원래 트랜잭션에 끼어들지만 커밋되지 않는다고 경고하고 `REQUIRES_NEW`를 권한다. 기본 `REQUIRED`가 왜 부족한지도 적는다'
       - '더 알아보기: `@Async`를 붙이면 다른 스레드에서 돈다(S14)'
     asks:
       - '본문의 예시: 커밋 뒤 리스너에서 포인트 적립이 실패했다. 가입은 롤백되나 (되지 않는다. 이미 커밋됐다)'
@@ -270,13 +270,22 @@ questions:
       - h3: 실패는 아무도 모를 수 있어요
       - p: '질문 2의 결과를 다시 보면, 메일이 실패했는데 `join`을 부른 쪽은 **예외를 받지 않았어요.** 가입은 이미 커밋됐으니 되돌릴 수도 없어요. 실패한 메일은 누군가 챙기지 않으면 그냥 사라져요. 커밋 뒤 리스너 안에서 실패를 잡아 기록(실패 테이블, 알림)하고, 다시 보내는 작업을 둬요.'
       - h3: 쓰기는 새 트랜잭션으로
-      - p: '커밋 뒤 리스너가 돌 때 가입 트랜잭션은 이미 커밋됐어요. 그런데 질문 2의 기록에는 "트랜잭션 있음"이 찍혔어요. 공식 문서는 이 시점을 이렇게 설명해요. 커밋은 끝났지만 그 트랜잭션이 쓰던 자원은 아직 살아 있을 수 있어요. 이때 리스너가 DB에 쓰면 원래 트랜잭션에 끼어들기는 하지만, 그 쓰기는 **커밋되지 않아요**([근거](link:listenerApi)). 커밋할 차례가 이미 지나갔기 때문이에요. 쿠폰을 두 가지로 저장해 봤어요.'
+      - p: '커밋 뒤 리스너가 돌 때 가입 트랜잭션은 이미 커밋됐어요. 그런데 질문 2의 기록에는 "트랜잭션 있음"이 찍혔어요. 공식 문서는 이 시점을 이렇게 설명해요. 커밋은 끝났지만 그 트랜잭션이 쓰던 자원은 아직 살아 있을 수 있어요. 이때 리스너가 DB에 쓰면 원래 트랜잭션에 끼어들기는 하지만, 그 쓰기는 **커밋되지 않아요**([근거](link:listenerApi)). 커밋할 차례가 이미 지나갔기 때문이에요. 커밋 뒤 리스너에서 쿠폰을 저장해 봤어요. `JdbcTemplate`(SQL을 바로 실행하는 스프링의 도구)과 JPA로, 그냥, `@Transactional`(기본 `REQUIRED`), `REQUIRES_NEW`로 나눴어요. JPA는 `persist`와 리포지토리의 `save`를 둘 다 봤어요.'
       - ci:
-          key: write-after-commit
+          key: write-cases
           label: 실제 결과 보기
-          source: SpringEventsTest.writeAfterCommit
-      - p: '이 테스트에서는 둘 다 남았어요. `JdbcTemplate`(SQL을 바로 실행하는 스프링의 도구)으로 넣은 쿠폰은 `REQUIRES_NEW` 없이도 남았어요. 하지만 이것에 기대면 안 돼요. 공식 문서는 이 단계의 쓰기가 커밋되지 않는다고 경고하고, 남는다고 보장하는 곳은 없어요. 그래서 커밋 뒤에 DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어요.'
-      - p: '그냥 `@Transactional`로는 부족해요. 기본 설정(`REQUIRED`)은 트랜잭션이 있으면 새로 열지 않고 합류해요. 스프링에게는 가입 트랜잭션이 아직 "있음"으로 보이니, 커밋이 끝난 그 트랜잭션에 합류할 수 있어요. `REQUIRES_NEW`는 트랜잭션이 있어도 새로 열고 그 안에서 커밋해요. 공식 문서도 이 자리에서 부르는 트랜잭션 작업에는 `REQUIRES_NEW`를 쓰라고 적어요([근거](link:syncApi)).'
+          source: SpringEventsTest.writeAfterCommitCases
+      - p: '**JPA로 저장한 쿠폰은 `REQUIRES_NEW`에서만 남았어요.** `JdbcTemplate`으로 넣은 쿠폰은 세 경우 모두 남았어요. 왜 갈렸는지 리스너 안의 상태를 함께 찍었어요.'
+      - ci:
+          key: write-cases-inside
+          label: 리스너 안의 상태 보기
+          source: SpringEventsTest.writeAfterCommitCases
+      - ul:
+          - '**리스너 안에서는 가입 트랜잭션이 아직 "있음"이에요.** 가입 때 쓴 커넥션도 아직 이 스레드에 묶여 있어요. 그래서 `@Transactional`(`REQUIRED`) 메서드는 새로 열지 않고 그 트랜잭션에 합류했어요. 커밋이 이미 끝난 트랜잭션이라 다시 커밋되지 않아요.'
+          - '**JPA 저장은 insert가 아예 나가지 않았어요.** 기록에서 Hibernate가 보낸 insert가 0개예요. JPA는 저장한 엔티티를 영속성 컨텍스트에 모아 두었다가 flush 때 SQL로 보내고, 보통 커밋 직전에 flush해요([영속성 컨텍스트](lesson:jpa-persistence-context)). 커밋할 차례가 이미 지났으니 그 flush가 오지 않았어요. `REQUIRES_NEW`는 새 트랜잭션을 열고 메서드가 끝날 때 커밋해서 insert가 나갔어요.'
+          - '**`JdbcTemplate`은 SQL을 바로 보내요.** 그 커넥션은 autoCommit이 `true`였어요. 문장 하나하나를 DB가 바로 커밋하는 상태예요. 그래서 insert 직후 다른 커넥션에서도 보였고, 합류했든 아니든 남았어요.'
+      - p: '그래도 `JdbcTemplate`이 남은 것에 기대면 안 돼요. 커밋 뒤의 커넥션이 autoCommit인 것은 이 테스트의 환경(`JpaTransactionManager`)에서 본 결과이고, 공식 문서는 이 단계의 쓰기가 커밋되지 않는다고 경고할 뿐 남는다고 보장하지 않아요. 같은 일을 JPA로 바꾸면 쿠폰이 조용히 사라져요. 그래서 커밋 뒤에 DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어요.'
+      - p: '그냥 `@Transactional`로 부족한 것도 이 때문이에요. 기본 설정(`REQUIRED`)은 트랜잭션이 있으면 합류하는데, 위 기록처럼 커밋이 끝난 가입 트랜잭션에 합류했어요. `REQUIRES_NEW`는 트랜잭션이 있어도 새로 열고 그 안에서 커밋해요. 공식 문서도 이 자리에서 부르는 트랜잭션 작업에는 `REQUIRES_NEW`를 쓰라고 적어요([근거](link:syncApi)).'
       - code: coupon
         notes:
           - mark: Propagation.REQUIRES_NEW
@@ -294,7 +303,7 @@ questions:
             - '`UnexpectedRollbackException`이 난다'
           answer: 2
           explain: '`AFTER_COMMIT` 리스너는 가입이 커밋된 뒤에 돌아요. 리스너의 실패는 가입을 되돌리지 못해요.'
-    recall: '커밋 뒤 리스너(@TransactionalEventListener)가 실패하면 이미 커밋된 가입은 되돌릴 수 없고, 부른 쪽도 예외를 받지 않아서 실패를 따로 기록하고 다시 시도할 방법을 둬야 해요. 가입 트랜잭션은 이미 커밋돼서 리스너의 쓰기는 가입과 함께 커밋되지 않으니, DB에 쓰는 일은 REQUIRES_NEW로 새 트랜잭션을 열어 그 안에서 커밋해요. 다른 스레드에서 돌리려면 @Async를 붙여요.'
+    recall: '커밋 뒤 리스너(@TransactionalEventListener)가 실패하면 이미 커밋된 가입은 되돌릴 수 없고, 부른 쪽도 예외를 받지 않아서 실패를 따로 기록하고 다시 시도할 방법을 둬야 해요. 리스너 안에서 가입 트랜잭션은 아직 "있음"으로 보여서, 그냥 저장하거나 기본 @Transactional로 저장하면 커밋이 끝난 그 트랜잭션에 합류해요. JPA 저장은 insert가 나가지 않고 사라지니, DB에 쓰는 일은 REQUIRES_NEW로 새 트랜잭션을 열어 그 안에서 커밋해요. JdbcTemplate의 insert는 커넥션이 autoCommit이라 이 테스트에서 남았지만 문서가 보장하지 않아요. 다른 스레드에서 돌리려면 @Async를 붙여요.'
 practice:
   title: 실무에서는 이렇게 써요
   says:
@@ -351,9 +360,12 @@ claims:
   - claim: '가입이 롤백되면 `@TransactionalEventListener`는 돌지 않는다'
     how: '기록'
     test: SpringEventsTest.rolledBackSkipsListener
-  - claim: '`AFTER_COMMIT` 리스너에서 `JdbcTemplate`으로 쓴 행은 `REQUIRES_NEW` 없이도 남았다(왜 남았는지는 확인하지 않았다). `REQUIRES_NEW`면 남는다'
+  - claim: '`AFTER_COMMIT` 리스너에서 `JdbcTemplate`으로 쓴 행은 `REQUIRES_NEW` 없이도 남았다. `REQUIRES_NEW`면 남는다'
     how: 'DB의 행. 설계서에서는 "없이 쓰면 반영되지 않는다"로 적었는데 테스트에서 남아서, 본문은 스프링 문서의 경고와 함께 사실대로 적었다'
     test: SpringEventsTest.writeAfterCommit
+  - claim: '`AFTER_COMMIT` 리스너의 쓰기: `JdbcTemplate`은 그냥, `REQUIRED`, `REQUIRES_NEW` 모두 남고, JPA(`persist`, 리포지토리 `save`)는 `REQUIRES_NEW`에서만 남는다. 리스너 안에서는 가입 트랜잭션이 "있음"이고 그 커넥션이 묶여 있으며 autoCommit이 `true`다. `REQUIRED`는 그 트랜잭션에 합류하고, JPA는 insert를 보내지 않는다'
+    how: 'DB의 행. 리스너 안에서 `isActualTransactionActive`, `hasResource(dataSource)`, 묶인 커넥션의 `getAutoCommit()`, `isNewTransaction()`, Hibernate가 보낸 SQL(`SqlCapture`), 다른 커넥션으로 센 행을 기록한다. 트랜잭션 매니저는 `JpaTransactionManager`. JPA 쪽은 전파 레슨의 엔티티 `PropRecord`를 쓴다'
+    test: SpringEventsTest.writeAfterCommitCases
   - claim: '트랜잭션 밖에서 낸 이벤트는 `@TransactionalEventListener`가 기본으로 듣지 않는다'
     how: '기록'
     test: SpringEventsTest.outsideTransaction

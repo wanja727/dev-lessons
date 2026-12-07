@@ -62,6 +62,13 @@ class TxPropagationLessonTest {
             jdbc.update("insert into tx_prop_coupon(code) values (?)", code);
         }
 
+        /** REQUIRES_NEW로 따로 연 안쪽이 행을 넣고 런타임 예외를 던진다 */
+        @Transactional(propagation = Propagation.REQUIRES_NEW)
+        public void requiresNewFail(String name) {
+            jdbc.update("insert into tx_prop_row(name) values (?)", name);
+            throw new IllegalStateException("적립 실패");
+        }
+
         @Transactional(noRollbackFor = QuietException.class)
         public void quietFail(String name) {
             jdbc.update("insert into tx_prop_row(name) values (?)", name);
@@ -139,6 +146,24 @@ class TxPropagationLessonTest {
                 inner.insertCoupon("WELCOME");
             } catch (DataIntegrityViolationException e) {
                 // 중복이면 넘어간다
+            }
+        }
+
+        /** REQUIRES_NEW 안쪽의 예외를 잡지 않는다 */
+        @Transactional
+        public void callRequiresNewUncaught() {
+            jdbc.update("insert into tx_prop_row(name) values ('주문')");
+            inner.requiresNewFail("적립");
+        }
+
+        /** REQUIRES_NEW 안쪽의 예외를 잡는다 */
+        @Transactional
+        public void callRequiresNewCaught() {
+            jdbc.update("insert into tx_prop_row(name) values ('주문')");
+            try {
+                inner.requiresNewFail("적립");
+            } catch (IllegalStateException e) {
+                // 넘어간다
             }
         }
 
@@ -224,6 +249,28 @@ class TxPropagationLessonTest {
                         + e.getClass().getSimpleName() + ": " + e.getMessage().lines().findFirst().orElse("")
                         + "\n남은 행: " + rows()));
         assertThat(rows()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("REQUIRES_NEW 안쪽이 런타임 예외를 던지고 바깥이 잡지 않으면 바깥도 롤백된다. 바깥이 잡으면 바깥은 커밋된다")
+    void requiresNewUncaughtRollsBackOuter() {
+        Throwable thrown = null;
+        try {
+            outer.callRequiresNewUncaught();
+        } catch (RuntimeException e) {
+            thrown = e;
+        }
+        List<String> uncaught = rows();
+        jdbc.update("delete from tx_prop_row");
+        outer.callRequiresNewCaught();
+        List<String> caught = rows();
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessage("적립 실패");
+        assertThat(uncaught).isEmpty();
+        assertThat(caught).containsExactly("주문");
+        CiOutput.record(LESSON, "requires-new-uncaught", "바깥이 '주문' insert, REQUIRES_NEW 안쪽이 '적립' insert 뒤 IllegalStateException"
+                + "\n바깥이 잡지 않음 → 호출한 쪽이 받은 예외: " + thrown.getClass().getSimpleName() + ", 남은 행 " + uncaught
+                + "\n바깥이 잡음 → 예외 없음, 남은 행 " + caught);
     }
 
     @Test

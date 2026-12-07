@@ -193,6 +193,9 @@ questions:
       - '컨트롤러 안에 `Thread.sleep(1000)`을 넣고 요청 10개를 보내 걸린 시간을 보인다'
       - '`subscribeOn(Schedulers.boundedElastic())`로 옮기면 다시 함께 기다린다'
       - 'JDBC, JPA, `RestTemplate`이 블로킹이라는 것'
+    widget:
+      kind: toggle
+      note: '고르기: MVC(톰캣 스레드 2개), 웹플럭스(이벤트 루프 2개, WebClient), 웹플럭스에서 Thread.sleep(1000), boundedElastic으로 옮김. 요청 10개를 동시에 보낼 때 스레드마다 무엇을 하는지 gantt로 보이고, 걸린 시간은 테스트로 잰 값(약 5초, 약 1초, 약 5초, 약 1초)을 적는다. 막대의 자리는 단순화했다고 위젯 안에 적는다'
     asks:
       - '본문의 예시: 이벤트 루프 2개인 웹플럭스 앱의 컨트롤러에서 `Thread.sleep(1000)`을 하고 요청 10개를 보내면 대략 얼마 걸리나 (약 5초)'
       - '옮긴 상황: 웹플럭스 컨트롤러에서 JPA 리포지토리로 조회한다. 어떤 문제가 생길 수 있나 (이벤트 루프가 DB를 기다리며 멈춘다)'
@@ -215,6 +218,77 @@ questions:
       - p: '이벤트 루프에서 `sleep`하면 **약 5초**예요. 걸린 시간은 MVC에 스레드 2개를 준 것과 같아요. 멈춘 스레드가 맡은 **다른 모든 요청**도 그동안 함께 멈춰요. `/products`처럼 블로킹하지 않는 요청도 그 스레드의 차례를 기다려요.'
       - p: '실제 서버에서는 피해가 MVC보다 커요. 공식 문서 기준으로 톰캣 같은 서블릿 컨테이너는 블로킹을 견디려고 큰 스레드 풀(톰캣의 기본은 200개)을 두고, 웹플럭스는 블로킹하지 않는다고 보고 적은 수의 고정된 스레드만 둬요([근거](link:concurrency)). 스레드가 몇 개뿐이라 블로킹 호출 몇 개만 겹쳐도 서버 전체가 느려져요.'
       - p: '`boundedElastic`으로 옮기면 다시 약 1초예요. `Schedulers.boundedElastic()`은 리액터가 블로킹 일을 맡기라고 따로 마련한 스레드 풀이에요([근거](link:schedulers)). `subscribeOn`은 `Mono` 안의 일을 그 풀의 스레드에서 실행하게 해요.'
+      - p: '아래에서 요청 10개를 동시에 보낼 때 스레드마다 무엇을 하는지 네 경우를 골라 비교해 봐요. 질문 2의 MVC와 웹플럭스, 방금 본 블로킹과 그것을 옮긴 경우예요.'
+      - widget:
+          kind: toggle
+          layout: [selector, legend, gantt, log, verdict]
+          selector:
+            label: 요청 10개를 동시에 보내면
+            options:
+              - {value: mvc, label: MVC}
+              - {value: flux, label: 웹플럭스}
+              - {value: block, label: 웹플럭스에서 sleep}
+              - {value: offload, label: boundedElastic으로 옮김}
+          legend:
+            - {kind: hold, label: 스레드가 요청을 처리함}
+            - {kind: wait, label: 스레드가 멈춰 기다림}
+            - {kind: api, label: 스레드 없이 재고 응답을 기다림}
+          scenes:
+            mvc:
+              gantt:
+                total: 6
+                axis: ['0초', '3초', '6초']
+                rows:
+                  - {label: 톰캣 1, bars: [{kind: wait, from: 0, to: 0.9}, {kind: hold, from: 0.9, to: 1}, {kind: wait, from: 1, to: 1.9}, {kind: hold, from: 1.9, to: 2}, {kind: wait, from: 2, to: 2.9}, {kind: hold, from: 2.9, to: 3}, {kind: wait, from: 3, to: 3.9}, {kind: hold, from: 3.9, to: 4}, {kind: wait, from: 4, to: 4.9}, {kind: hold, from: 4.9, to: 5}]}
+                  - {label: 톰캣 2, bars: [{kind: wait, from: 0, to: 0.9}, {kind: hold, from: 0.9, to: 1}, {kind: wait, from: 1, to: 1.9}, {kind: hold, from: 1.9, to: 2}, {kind: wait, from: 2, to: 2.9}, {kind: hold, from: 2.9, to: 3}, {kind: wait, from: 3, to: 3.9}, {kind: hold, from: 3.9, to: 4}, {kind: wait, from: 4, to: 4.9}, {kind: hold, from: 4.9, to: 5}]}
+              log:
+                - 'MVC, 톰캣 스레드 2개, RestClient로 재고 서버(1초)를 불러요.'
+                - '스레드 하나가 요청 하나를 맡아, 재고 응답이 올 때까지 1초 동안 붙잡혀 있어요.'
+                - '나머지 요청은 스레드가 빌 때까지 줄을 서요. 2개씩 다섯 번이에요.'
+                - {note: '막대의 자리는 설명용으로 단순화한 그림이에요. 걸린 시간은 테스트로 잰 값이에요.'}
+              verdict: '약 5초 걸렸어요. 스레드가 기다리는 동안 묶여서 스레드 수만큼만 동시에 처리해요.'
+            flux:
+              gantt:
+                total: 6
+                axis: ['0초', '3초', '6초']
+                rows:
+                  - {label: 루프 1, bars: [{kind: hold, from: 0, to: 0.1}, {kind: hold, from: 1, to: 1.1}]}
+                  - {label: 루프 2, bars: [{kind: hold, from: 0, to: 0.1}, {kind: hold, from: 1, to: 1.1}]}
+                  - {label: 재고, bars: [{kind: api, from: 0.05, to: 1.05}]}
+              log:
+                - '웹플럭스, 이벤트 루프 2개, WebClient로 같은 재고 서버(1초)를 불러요.'
+                - '두 이벤트 루프가 요청 10개를 번갈아 받아 재고 요청을 보내고 바로 손을 놓아요.'
+                - '재고 요청 10개가 함께 1초를 기다려요. 그동안 이벤트 루프는 묶여 있지 않아요.'
+                - '응답이 오면 두 이벤트 루프가 번갈아 상품을 만들어 돌려줘요.'
+                - {note: '막대의 자리는 설명용으로 단순화한 그림이에요. 걸린 시간은 테스트로 잰 값이에요.'}
+              verdict: '같은 10개가 약 1초에 끝났어요. 기다림이 스레드를 붙잡지 않아요.'
+            block:
+              gantt:
+                total: 6
+                axis: ['0초', '3초', '6초']
+                rows:
+                  - {label: 루프 1, bars: [{kind: wait, from: 0, to: 0.9}, {kind: hold, from: 0.9, to: 1}, {kind: wait, from: 1, to: 1.9}, {kind: hold, from: 1.9, to: 2}, {kind: wait, from: 2, to: 2.9}, {kind: hold, from: 2.9, to: 3}, {kind: wait, from: 3, to: 3.9}, {kind: hold, from: 3.9, to: 4}, {kind: wait, from: 4, to: 4.9}, {kind: hold, from: 4.9, to: 5}]}
+                  - {label: 루프 2, bars: [{kind: wait, from: 0, to: 0.9}, {kind: hold, from: 0.9, to: 1}, {kind: wait, from: 1, to: 1.9}, {kind: hold, from: 1.9, to: 2}, {kind: wait, from: 2, to: 2.9}, {kind: hold, from: 2.9, to: 3}, {kind: wait, from: 3, to: 3.9}, {kind: hold, from: 3.9, to: 4}, {kind: wait, from: 4, to: 4.9}, {kind: hold, from: 4.9, to: 5}]}
+              log:
+                - '웹플럭스, 이벤트 루프 2개, 컨트롤러에서 Thread.sleep(1000)을 해요.'
+                - '이벤트 루프가 sleep에서 1초 동안 멈춰요. 그동안 그 루프는 다른 요청을 하나도 처리하지 못해요.'
+                - '멈춘 루프가 맡을 다른 요청도 함께 차례를 기다려요. 2개씩 다섯 번이에요.'
+                - {note: '막대의 자리는 설명용으로 단순화한 그림이에요. 걸린 시간은 테스트로 잰 값이에요.'}
+              verdict: '약 5초 걸렸어요. MVC에 스레드 2개를 준 것과 같아요.'
+            offload:
+              gantt:
+                total: 6
+                axis: ['0초', '3초', '6초']
+                rows:
+                  - {label: 루프 1, bars: [{kind: hold, from: 0, to: 0.1}, {kind: hold, from: 1, to: 1.1}]}
+                  - {label: 루프 2, bars: [{kind: hold, from: 0, to: 0.1}, {kind: hold, from: 1, to: 1.1}]}
+                  - {label: 블로킹용, bars: [{kind: wait, from: 0.05, to: 1.05}]}
+              log:
+                - '같은 sleep을 subscribeOn(Schedulers.boundedElastic())으로 블로킹용 스레드 풀에 맡겨요.'
+                - '멈추는 것은 그 풀의 스레드예요. 이벤트 루프는 놓여나 다른 요청을 받아요.'
+                - {note: '막대의 자리는 설명용으로 단순화한 그림이에요. 걸린 시간은 테스트로 잰 값이에요.'}
+              verdict: '다시 약 1초에 끝났어요. 이벤트 루프가 멈추지 않아요.'
+      - p: '웹플럭스가 적은 스레드로 버티는 것은 이벤트 루프가 기다리지 않을 때뿐이에요. 블로킹 호출 하나면 이벤트 루프도 톰캣 스레드처럼 묶이고, 스레드가 둘뿐이라 MVC에 스레드 2개를 준 것과 같은 시간이 걸려요.'
       - more:
           summary: '`boundedElastic`의 스레드는 몇 개인가요?'
           body:

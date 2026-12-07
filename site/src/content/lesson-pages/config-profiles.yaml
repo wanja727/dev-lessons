@@ -378,8 +378,13 @@ questions:
       - more:
           summary: '더 알아보기: 파일에서 키 이름을 틀리게 적으면'
           body:
-            - p: '파일에 `timeout`을 `timout`으로 잘못 적으면 어떻게 될까요? 이 레슨의 테스트로 돌려 본 것은 아니고 스프링 부트 문서 기준이에요. record는 모르는 키 `timout`을 그냥 지나치고, 값을 받지 못한 `timeout` 칸은 `null`로 채워요([근거](link:external)). 타입이 틀린 값과 달리 뜰 때 걸리지 않아요.'
-            - p: '그래서 꼭 있어야 하는 칸에는 `url`의 `@NotBlank`처럼 검증을 붙여요. 문서의 예는 `@NotNull`을 써요. 그러면 값이 빠졌을 때 앱이 뜨지 않아요.'
+            - p: '파일에 `timeout`을 `timout`으로 잘못 적으면 어떻게 될까요? 설정 파일을 아래 파일 하나만 읽게 하고 띄웠어요. 위의 record(`timeout`에 검증 없음)와, `timeout`에 `@NotNull`을 더한 record를 차례로 써 봤어요.'
+            - ci:
+                key: file-typo
+                label: 실제 결과 보기
+                source: ConfigProfilesTest.fileKeyTypo
+            - p: '검증이 없으면 앱은 뜨고 `timeout`은 `null`이에요. record는 모르는 키 `timout`을 그냥 지나치고, 값을 받지 못한 `timeout` 칸은 `null`로 남아요. 타입이 틀린 값과 달리 뜰 때 걸리지 않아요.'
+            - p: '그래서 꼭 있어야 하는 칸에는 `url`의 `@NotBlank`처럼 검증을 붙여요. `timeout`에 `@NotNull`을 붙였더니 값이 빠진 것을 알려 주며 앱이 뜨지 않았어요. 스프링 부트 문서의 예도 `@NotNull`을 써요([근거](link:external)).'
       - h3: '@Value는 키 이름 실수를 숨기기도 해요'
       - code: value
         notes:
@@ -473,6 +478,9 @@ claims:
   - claim: '`@ConfigurationProperties` record는 `2s`를 `Duration`으로 받고, 바꿀 수 없는 값이나 `@NotBlank` 위반이면 앱이 뜨지 않는다'
     how: '값을 바꿔 띄우고 원인 예외의 메시지를 본다. 검증에는 `spring-boot-starter-validation`을 testImplementation으로 넣었다'
     test: ConfigProfilesTest.configurationPropertiesFailFast
+  - claim: '파일에 `timeout`을 `timout`으로 틀리게 적으면 `@ConfigurationProperties` record는 뜨고 `timeout`은 `null`이다. `timeout`에 `@NotNull`을 붙이면 앱이 뜨지 않는다'
+    how: '`timout`을 적은 설정 파일을 임시로 만들고 `spring.config.location`으로 그 파일만 읽게 해 띄운다'
+    test: ConfigProfilesTest.fileKeyTypo
   - claim: '`@Value`의 키 이름이 틀리면 기본값이 있으면 기본값이, 없으면 "Could not resolve placeholder"로 실패한다'
     how: '두 빈을 각각 띄운다'
     test: ConfigProfilesTest.valueTypo

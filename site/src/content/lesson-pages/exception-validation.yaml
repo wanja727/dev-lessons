@@ -393,6 +393,7 @@ questions:
       - '`ProblemDetail`은 RFC 9457의 에러 응답 형식이다. `type`, `title`, `status`, `detail`, `instance`와, 필요하면 더한 속성(`errors`)을 가진다. 응답의 `Content-Type`은 `application/problem+json`이다'
       - 'enum 변환 실패를 본다. `{"grade":"VIPP"}`는 잭슨이 `Grade`로 바꾸지 못해 `HttpMessageNotReadableException`이 난다(J8). 기본 응답은 400이지만 우리 형식이 아니고 메시지에 내부 클래스 이름이 보인다. 이 예외의 핸들러를 더해 같은 형식으로 바꾼다. 실제 출력을 보인다'
       - '마지막 그물: 코드 fallback처럼 `Exception` 핸들러를 둬서 예상하지 못한 예외도 같은 형식의 500으로 내보낸다. 본문에는 일반 문구만 두고 예외는 로그에 남긴다. 응답에 예외 클래스 이름이나 SQL이 들어가면 공격자에게 내부를 알려 준다'
+      - '그물의 구멍: `ResponseEntityExceptionHandler`를 상속하지 않고 그물만 두면 타입 변환 실패, 메서드 인자 검증 실패, 405 같은 스프링 MVC의 예외도 그물에 걸려 500이 된다. 테스트로 보인다. 위젯의 마지막 단계에서 `GET /members/abc`가 500이다'
       - '정리 표: 예외(없는 회원, 검증 실패, 본문을 읽지 못함, 그 밖) → 상태 코드 → `detail` 문구'
     asks:
       - '본문의 예시: `Grade`가 `BASIC, VIP`인데 `{"email":"a@b.com","age":20,"grade":"GOLD"}`를 보낸다. 어떤 예외가 나고 기본으로 몇인가 (`HttpMessageNotReadableException`, 400)'
@@ -400,7 +401,7 @@ questions:
       - '실무 구역: 어드바이스가 `ResponseEntityExceptionHandler`를 상속하면 `GET /members/abc`의 응답 본문은 어떤 형식인가 (`ProblemDetail`)'
     body:
       - p: '에러 응답의 모양을 하나로 정해요. 스프링은 표준 형식 **`ProblemDetail`**(RFC 9457)을 지원해요. `type`, `title`, `status`, `detail`, `instance`를 갖고, 필요하면 `errors` 같은 속성을 더해요. `Content-Type`은 `application/problem+json`이에요([근거](link:rfc)). 질문 2와 3의 응답이 이 모양이었어요. 남은 구멍 둘을 막아요.'
-      - p: '먼저 어드바이스에 핸들러를 더해 갈 때 세 요청의 응답이 어떻게 바뀌는지 아래에서 훑어봐요. `grade=VIPP`는 가입 본문의 등급에 enum `Grade`에 없는 값을 넣은 요청이에요. 바로 아래 "구멍 하나"에서 다뤄요.'
+      - p: '먼저 어드바이스에 핸들러를 더해 갈 때 네 요청의 응답이 어떻게 바뀌는지 아래에서 훑어봐요. `grade=VIPP`는 가입 본문의 등급에 enum `Grade`에 없는 값을 넣은 요청이에요. 바로 아래 "구멍 하나"에서 다뤄요. `GET /members/abc`는 질문 1에서 400이던 타입 변환 실패예요.'
       - widget:
           kind: toggle
           layout: [selector, duo, verdict]
@@ -413,19 +414,19 @@ questions:
           scenes:
             none:
               duo:
-                - {label: 요청, rows: [{k: GET /members/999, v: '500', mark: bad}, {k: 잘못된 가입 본문, v: '400 (기본 에러 응답)', mark: bad}, {k: grade=VIPP, v: '400 (기본 에러 응답)', mark: bad}]}
+                - {label: 요청, rows: [{k: GET /members/999, v: '500', mark: bad}, {k: 잘못된 가입 본문, v: '400 (기본 에러 응답)', mark: bad}, {k: grade=VIPP, v: '400 (기본 에러 응답)', mark: bad}, {k: GET /members/abc, v: '400 (기본 에러 응답)', mark: bad}]}
                 - {label: 본문 모양, text: '모두 기본 에러 응답'}
               verdict: '내 예외는 500이고, 어느 본문도 우리가 정한 형식이 아니에요.'
             member:
               duo:
-                - {label: 요청, rows: [{k: GET /members/999, v: '404', mark: changed}, {k: 잘못된 가입 본문, v: '400 (기본 에러 응답)', mark: bad}, {k: grade=VIPP, v: '400 (기본 에러 응답)', mark: bad}]}
+                - {label: 요청, rows: [{k: GET /members/999, v: '404', mark: changed}, {k: 잘못된 가입 본문, v: '400 (기본 에러 응답)', mark: bad}, {k: grade=VIPP, v: '400 (기본 에러 응답)', mark: bad}, {k: GET /members/abc, v: '400 (기본 에러 응답)', mark: bad}]}
                 - {label: 본문 모양, text: '없는 회원만 ProblemDetail'}
               verdict: '없는 회원은 고쳤지만 다른 에러는 아직 기본 에러 응답이에요.'
             all:
               duo:
-                - {label: 요청, rows: [{k: GET /members/999, v: '404', mark: changed}, {k: 잘못된 가입 본문, v: '400 + errors', mark: changed}, {k: grade=VIPP, v: '400', mark: changed}]}
+                - {label: 요청, rows: [{k: GET /members/999, v: '404', mark: changed}, {k: 잘못된 가입 본문, v: '400 + errors', mark: changed}, {k: grade=VIPP, v: '400', mark: changed}, {k: GET /members/abc, v: '500 (그물에 걸림)', mark: bad}]}
                 - {label: 본문 모양, text: '모두 ProblemDetail'}
-              verdict: '모든 에러가 같은 모양이에요. 예상하지 못한 예외도 500 ProblemDetail로 나가요.'
+              verdict: '모든 에러가 같은 모양이 됐어요. 그런데 400이던 타입 변환 실패가 `Exception` 핸들러에 걸려 500이 됐어요. 아래 "구멍 둘"에서 봐요.'
       - h3: 구멍 하나, 본문을 읽지 못함
       - p: '등급 `Grade`에 없는 값 `VIPP`를 보냈어요. 잭슨(JSON을 객체로 바꾸는 라이브러리)이 enum으로 바꾸지 못해 `HttpMessageNotReadableException`이 나요([enum](lesson:enum)). 본문을 객체로 바꾸는 단계에서 실패해서 검증까지 가지 못해요. 그래서 `MethodArgumentNotValidException`이 아니에요.'
       - ci:
@@ -451,13 +452,19 @@ questions:
           label: 실제 응답 보기
           source: ExceptionValidationTest.fallback
       - p: '응답은 같은 형식의 500이고 일반 문구뿐이에요. SQL과 예외 이름은 로그에만 남아요. 응답에 내부 정보가 나가면 공격자에게 테이블 이름과 구조를 알려 주는 셈이에요.'
+      - p: '다만 "다른 핸들러가 잡지 않은 모든 예외"에는 스프링 MVC가 던지는 예외도 들어가요. 위젯의 마지막 단계에서 `GET /members/abc`가 500이 된 이유예요. 그물만 둔 어드바이스에 스프링 MVC의 예외가 나는 요청 다섯을 보냈어요. `caught`는 그물이 받은 예외의 이름을 보려고 테스트에서 더한 속성이에요.'
+      - ci:
+          key: net-only
+          label: 그물만 둔 응답 보기
+          source: ExceptionValidationTest.netCatchesSpringMvcExceptions
+      - p: '**다섯 요청 모두 500이 됐어요.** 질문 1에서 `DefaultHandlerExceptionResolver`가 400이나 405로 바꾸던 예외를, 어드바이스에 `Exception` 핸들러가 있으면 그 핸들러가 받아요. 이 레슨의 어드바이스는 검증 실패와 본문을 읽지 못함의 핸들러를 따로 둬서 그 둘은 400이에요. 그 밖의 타입 변환 실패, `@Min` 같은 메서드 인자 검증 실패, 405는 그물로 가요. 막는 법은 "실무에서는"의 `ResponseEntityExceptionHandler` 상속이에요.'
       - table:
           head: [예외, 상태 코드, detail]
           rows:
             - ['`MemberNotFoundException`', '404', '회원 999를 찾을 수 없어요']
             - ['`MethodArgumentNotValidException`', '400', '입력 값이 올바르지 않아요 (+ errors)']
             - ['`HttpMessageNotReadableException`', '400', '요청 본문을 읽을 수 없어요. 값의 형식을 확인해 주세요']
-            - ['그 밖의 `Exception`', '500', '잠시 후 다시 시도해 주세요']
+            - ['그 밖의 `Exception` (핸들러가 없는 스프링 MVC의 예외도)', '500', '잠시 후 다시 시도해 주세요']
       - quiz:
           q: '`Exception` 그물 핸들러가 있는 앱에서 리포지토리가 DB 연결 실패 예외를 던졌어요. 응답의 `detail`은?'
           options:
@@ -466,7 +473,7 @@ questions:
             - '스택 트레이스'
           answer: 2
           explain: '그물 핸들러는 예상하지 못한 예외를 일반 문구의 500으로 바꾸고, 자세한 내용은 로그에만 남겨요.'
-    recall: '모든 에러를 RFC 9457의 ProblemDetail(type, title, status, detail, instance, application/problem+json) 한 형식으로 내보내요. 내 예외, 검증 실패(MethodArgumentNotValidException), 본문을 읽지 못함(enum 변환 실패 같은 HttpMessageNotReadableException)의 핸들러를 두고, 마지막에 Exception 그물로 예상하지 못한 예외도 일반 문구의 500으로 바꿔요. 예외 메시지와 스택 트레이스는 로그에만 남겨요.'
+    recall: '모든 에러를 RFC 9457의 ProblemDetail(type, title, status, detail, instance, application/problem+json) 한 형식으로 내보내요. 내 예외, 검증 실패(MethodArgumentNotValidException), 본문을 읽지 못함(enum 변환 실패 같은 HttpMessageNotReadableException)의 핸들러를 두고, 마지막에 Exception 그물로 예상하지 못한 예외도 일반 문구의 500으로 바꿔요. 예외 메시지와 스택 트레이스는 로그에만 남겨요. 그물만 두면 타입 변환 실패나 405 같은 스프링 MVC의 예외도 500이 되니, ResponseEntityExceptionHandler를 상속한 어드바이스에 그물을 둬요.'
 practice:
   title: 어드바이스 하나에 모아 둬요
   says:
@@ -486,7 +493,12 @@ practice:
         key: standard
         label: 실제 응답 보기
         source: ExceptionValidationTest.standardProblemDetails
-    - p: '둘 다 같은 `ProblemDetail`이에요. 실제 프로젝트에서는 이 어드바이스에 내 예외 핸들러와 `Exception` 그물을 더해 한 곳에 모아요([근거](link:problem)).'
+    - p: '둘 다 같은 `ProblemDetail`이에요. 실제 프로젝트에서는 이 어드바이스에 내 예외 핸들러와 `Exception` 그물을 더해 한 곳에 모아요([근거](link:problem)). 상속한 어드바이스에 그물을 더하고 질문 4의 요청을 다시 보냈어요.'
+    - ci:
+        key: net-with-standard
+        label: 상속하고 그물을 더한 응답 보기
+        source: ExceptionValidationTest.netCatchesSpringMvcExceptions
+    - p: '타입 변환 실패는 400, 405는 405로 남았어요. 스프링 MVC의 예외는 상속한 핸들러가 받고, 그물에는 예상하지 못한 예외(`GET /boom`)만 왔어요.'
     - p: '상속한 클래스 안에는 스프링 MVC의 예외를 받는 핸들러가 이미 들어 있어요. `MethodArgumentNotValidException`과 `HttpMessageNotReadableException`도 거기서 받아요. 그래서 질문 3과 4에서 만든 두 핸들러는 따로 두지 않아요. 검증 실패 응답에 `errors`를 담는 것처럼 응답을 바꾸고 싶으면, 같은 예외의 `@ExceptionHandler`를 또 만들지 않고 상속한 메서드 `handleMethodArgumentNotValid`를 오버라이딩해요.'
     - h3: 검증 스타터는 따로 넣어요
     - code: starter
@@ -548,6 +560,9 @@ claims:
   - claim: '`Exception` 그물은 예외 메시지를 응답에 넣지 않고 같은 형식의 500을 낸다'
     how: '메시지에 SQL이 든 예외를 던진다'
     test: ExceptionValidationTest.fallback
+  - claim: '`ResponseEntityExceptionHandler`를 상속하지 않고 `Exception` 그물만 두면 타입 변환 실패, 메서드 인자 검증 실패, 본문을 읽지 못함, `@Valid` 실패, 405가 모두 그물에 걸려 500이다. 상속한 어드바이스에 그물을 두면 타입 변환 실패는 400, 405는 405로 남는다'
+    how: '그물만 둔 어드바이스와, 상속하고 그물을 더한 어드바이스에 같은 요청을 보낸다. 위젯의 세 단계에서 `GET /members/abc`의 상태 코드도 본다'
+    test: ExceptionValidationTest.netCatchesSpringMvcExceptions
   - claim: '`ResponseEntityExceptionHandler`를 상속하거나 `spring.mvc.problemdetails.enabled=true`면 타입 변환 실패도 `ProblemDetail` 본문이다'
     how: '두 앱에 같은 요청을 보낸다'
     test: ExceptionValidationTest.standardProblemDetails

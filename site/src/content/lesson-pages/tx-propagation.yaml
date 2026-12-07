@@ -219,6 +219,7 @@ questions:
       sub: '안쪽이 롤백돼도 바깥은 커밋할 수 있고, 안쪽이 먼저 커밋되면 바깥이 롤백돼도 남아요. 대신 커넥션을 하나 더 써요.'
     says:
       - '`PointService.add`에 코드 requiresNew를 주고 코드 predict를 다시 돌린다. 적립은 롤백되고 주문은 커밋된다'
+      - '안쪽의 예외를 바깥이 잡지 않으면 예외가 바깥 밖으로도 나가 바깥도 롤백된다. 주문 행도 남지 않는다. 잡을 때와 견준 실제 출력을 보인다'
       - '반대 방향: 코드 audit의 감사 기록이 `REQUIRES_NEW`이고 기록 뒤에 바깥에서 예외가 나면 주문은 롤백되고 기록은 남는다. S9에서 넘긴 "실패 기록이 본 작업과 함께 사라지는 문제"의 답이다'
       - '따로라는 증거: 안쪽 커넥션의 `pg_backend_pid()`가 바깥과 다르다. 바깥이 저장만 하고 아직 커밋하지 않은 행은 안쪽에서 조회해도 보이지 않는다'
       - '비용: 바깥 커넥션을 쥔 채로 하나를 더 빌린다. 풀 크기만큼 요청이 동시에 바깥 트랜잭션을 연 채 `REQUIRES_NEW`를 부르면, 모두 두 번째 커넥션을 기다리다 풀의 대기 시간이 지나 실패할 수 있다'
@@ -271,7 +272,12 @@ questions:
                 - marks: [{name: 안쪽 행, tag: 이미 커밋}]
                   result: [{k: 바깥, v: 없음}, {k: 안쪽, v: 남음}, {k: 예외, v: 바깥이 던진 예외}]
               verdict: '따로 연 안쪽이 먼저 커밋됐으면 바깥이 롤백돼도 남아요. 실패한 시도의 감사 기록이 이거예요.'
-      - p: '두 결과 모두 검증 테스트 [PropagationTest](link:oldTest)가 확인해요. 첫째 경우에서 바깥이 예외를 잡지 않으면 어떻게 될까요? 예외가 바깥 메서드 밖으로도 나가니, 바깥도 기본 롤백 규칙(질문 3)대로 롤백돼요. 그래서 "적립이 실패해도 주문은 살린다"에는 `REQUIRES_NEW`와 `try-catch`가 둘 다 있어야 해요.'
+      - p: '두 결과 모두 검증 테스트 [PropagationTest](link:oldTest)가 확인해요. 첫째 경우에서 바깥이 예외를 잡지 않으면 어떻게 될까요? 바깥이 주문 행을 넣고, `REQUIRES_NEW` 안쪽이 적립 행을 넣은 뒤 런타임 예외를 던지게 했어요. 바깥이 잡지 않을 때와 잡을 때를 견줬어요.'
+      - ci:
+          key: requires-new-uncaught
+          label: 실제 결과 보기
+          source: TxPropagationLessonTest.requiresNewUncaughtRollsBackOuter
+      - p: '잡지 않으면 예외가 바깥 메서드 밖으로도 나가서, 바깥도 기본 롤백 규칙(질문 3)대로 롤백돼요. 주문 행도 남지 않았어요. 잡으면 주문 행이 남았어요. 그래서 "적립이 실패해도 주문은 살린다"에는 `REQUIRES_NEW`와 `try-catch`가 둘 다 있어야 해요.'
       - p: '둘째 경우가 실패한 결제 시도를 남기는 감사 기록이에요. 결제(바깥)가 실패해 롤백돼도, 먼저 커밋된 실패 기록(안쪽)은 남아요. [AOP](lesson:aop-audit) 레슨에서 넘긴 "실패 기록이 본 작업과 함께 사라지는 문제"의 답이에요.'
       - code: audit
       - h3: 따로라서 생기는 일
@@ -472,6 +478,9 @@ claims:
   - claim: 'REQUIRES_NEW 안쪽만 롤백되고 바깥은 커밋된다. 안쪽이 먼저 커밋되면 바깥이 롤백돼도 남는다'
     how: 'DB의 행'
     test: 'propagation/PropagationTest#requiresNewFailureRollsBackOnlyInner, requiresNewCommitSurvivesOuterRollback'
+  - claim: 'REQUIRES_NEW 안쪽이 런타임 예외를 던지고 바깥이 잡지 않으면 바깥도 롤백된다. 바깥이 잡으면 바깥은 커밋된다'
+    how: 'DB의 행과 호출한 쪽이 받은 예외'
+    test: TxPropagationLessonTest.requiresNewUncaughtRollsBackOuter
   - claim: 'REQUIRES_NEW 안쪽에서는 바깥이 커밋하지 않은 행이 보이지 않는다'
     how: '바깥이 flush만 한 뒤 안쪽에서 센다'
     test: 'propagation/PropagationTest#requiresNewIsSeparateTransaction'
