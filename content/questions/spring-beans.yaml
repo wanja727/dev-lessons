@@ -7,6 +7,8 @@
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
 # 2026-11-25에 핵심 질문 구조로 다시 썼다. 예전 문제는 지웠다.
+# 2026-12-08에 핵심 질문 q5(빈을 만드는 순서, 화면의 질문 2)를 더하고 sb-creation-order를 q5로 옮겼다.
+# 새 문제 sb-eager-create, sb-read-error는 draft다. 핵심 질문의 순서는 화면의 순서(q1, q5, q2, q3, q4)다.
 subject:
   key: dev
   name: 개발자 면접
@@ -28,55 +30,53 @@ coreQuestions:
     blanks:
       - "{빈|bean|스프링 빈|객체}을 내 코드 대신 만들어요 (빈은 컨테이너가 만드는 객체예요)"
       - "각 객체에 필요한 {의존성|의존 객체|다른 객체|객체|빈|dependency|디펜던시}을 넣어 이어 줘요 (의존성 주입이에요)"
+  - key: q5
+    text: "스프링 컨테이너는 앱이 뜰 때 빈을 어떤 순서로 만드나요?"
+    answer: "먼저 스캔으로 찾은 클래스마다 빈 정의(설계도)를 목록에 모두 모으고, 그다음 목록 순서대로 객체를 만들어 보관함에 넣습니다. 생성자에 넣을 빈이 아직 없으면 그 빈부터 만듭니다. 싱글톤 빈은 요청이 올 때가 아니라 앱이 뜰 때 미리 만들기 때문에, 넣을 빈이 없으면 앱이 뜨는 순간 실패합니다."
+    points:
+      - "빈 정의(설계도)를 모두 모은 다음에 객체를 만들어요 (두 단계라고 말하면 돼요)"
+      - "생성자에 넣을 빈이 아직 없으면 그 빈부터 만들어요 (그래서 받는 쪽이 나중에 완성돼요)"
+      - "싱글톤 빈은 앱이 뜰 때 미리 만들어요 (그래서 빠진 빈은 앱이 뜨는 순간 실패해요)"
+    blanks:
+      - "빈 {정의|definition|데피니션|설계도|빈 정의}를 모두 모은 다음에 객체를 만들어요 (빈 정의는 설계도예요)"
+      - "생성자로 받는 쪽보다 넣을 빈이 {먼저|앞서|우선} 완성돼요"
+      - "싱글톤 빈은 앱 {시작|뜰|뜨는|기동|구동|부팅|실행|로딩} 때 미리 만들어요 (요청이 올 때가 아니에요)"
+      - "넣을 빈이 없으면 앱이 뜨는 순간 {실패|에러|예외|오류|exception}해요"
   - key: q2
     text: "스프링에서 의존성은 왜 생성자로 주입받나요?"
-    answer: "필드를 `final`로 둘 수 있고, 스프링 없이 가짜를 넣어 테스트할 수 있고, 빠진 의존성을 앱이 뜰 때 바로 알려 주기 때문입니다. 필드 주입은 `new`로 만들면 그 필드가 null로 남습니다."
+    answer: "필드를 `final`로 둘 수 있고, 스프링 없이 가짜를 넣어 테스트할 수 있고, 빠진 의존성을 앱이 뜰 때 바로 알려 주기 때문입니다. 생성자 주입은 컨테이너가 생성자를 부르는 순간 끝나지만, 필드 주입은 객체를 만든 뒤 처리기(`AutowiredAnnotationBeanPostProcessor`)가 채우므로 `new`로 만들면 그 필드가 null로 남습니다."
     points:
       - "필드를 `final`로 둘 수 있고, 스프링 없이 가짜를 넣어 테스트할 수 있고, 빠진 의존성을 앱이 뜰 때 알려 줘요 (둘 이상 말하면 돼요)"
+      - "필드 주입은 객체를 만든 뒤 처리기가 채워서, `new`로 만들면 null로 남아요 (생성자 주입은 생성자를 부르는 순간 끝나요)"
     blanks:
       - "필드를 {`final`|final|파이널}로 둘 수 있어요"
       - "스프링 없이 {가짜|목|mock|fake|페이크|테스트 더블|스텁}를 넣어 테스트할 수 있어요"
       - "빠진 의존성은 앱 {시작|뜰|뜨는|기동|구동|부팅|실행} 때 바로 드러나요"
-      - "필드 주입은 {`new`|new|뉴}로 만들면 그 필드가 null로 남아요"
+      - "필드 주입은 {`new`|new|뉴}로 만들면 그 필드가 null로 남아요 (객체를 만든 뒤 처리기가 채우는데, new는 컨테이너를 거치지 않아요)"
   - key: q3
     text: "같은 타입의 빈이 둘이면 무엇이 들어가나요?"
-    answer: "스프링은 아무거나 고르지 않고 앱을 띄우지 않습니다. 그래서 기본으로 쓸 구현에 `@Primary`를 붙이거나, 받는 쪽에 `@Qualifier`로 빈 이름을 적어 무엇을 넣을지 알려 줘야 합니다."
+    answer: "스프링은 아무거나 고르지 않고 앱을 띄우지 않습니다. 컨테이너는 타입이 맞는 후보를 모아 `@Qualifier`로 거르고, 여럿이 남으면 `@Primary`, 매개변수 이름 순서로 봅니다. 그래서 기본으로 쓸 구현에 `@Primary`를 붙이거나, 받는 쪽에 `@Qualifier`로 빈 이름을 적어 무엇을 넣을지 알려 줘야 합니다."
     points:
       - "앱이 뜨지 않아요 (스프링이 아무거나 고르지 않아요. 같은 타입의 빈이 둘이라는 예외가 나요)"
       - "무엇을 넣을지 `@Primary`나 `@Qualifier`로 알려 줘야 해요 (하나 이상 말하면 돼요)"
+      - "타입이 맞는 후보를 모아 `@Qualifier`로 먼저 거르고, 그다음 `@Primary`를 봐요 (그래서 둘이 함께면 `@Qualifier`의 것이 들어가요)"
     blanks:
       - "스프링은 아무거나 고르지 않고 {예외|에러|오류|exception}를 던져 앱이 뜨지 않아요"
       - "기본으로 쓸 구현에 {`@Primary`|Primary|프라이머리}를 붙여요"
       - "받는 쪽에 {`@Qualifier`|Qualifier|퀄리파이어}로 빈 이름을 적어요"
   - key: q4
     text: "스프링 빈은 몇 개 만들어지나요?"
-    answer: "따로 정하지 않으면 하나만 만들어지고, 받는 모든 곳에 같은 객체가 들어갑니다(싱글톤 스코프). 그래서 빈의 필드에 요청마다 바뀌는 값을 두면 안 됩니다."
+    answer: "따로 정하지 않으면 하나만 만들어지고, 받는 모든 곳에 같은 객체가 들어갑니다(싱글톤 스코프). 컨테이너가 다 만든 빈을 보관함에 이름으로 넣어 두고, 주입하거나 꺼낼 때마다 그 객체를 주기 때문입니다. 그래서 빈의 필드에 요청마다 바뀌는 값을 두면 안 됩니다."
     points:
       - "따로 정하지 않으면 하나만 만들어져요 (싱글톤이라 받는 모든 곳에 같은 객체가 들어가요)"
+      - "컨테이너가 다 만든 빈을 보관함에 두고, 주입하거나 꺼낼 때마다 그 객체를 줘요 (`@Configuration`의 `@Bean` 메서드도 보관함을 먼저 봐요)"
     blanks:
       - "따로 정하지 않으면 {하나|한 개|1개|1}만 만들어져요 (받는 모든 곳에 같은 객체가 들어가요)"
       - "기본 스코프의 이름은 {싱글톤|singleton|싱글턴}이에요"
       - "요청마다 바뀌는 값은 빈의 {필드|field|멤버 변수}에 두지 않아요"
+      - "다 만든 빈은 {보관함|캐시|cache|컨테이너}에 두고, 꺼낼 때마다 그 객체를 줘요"
 questions:
   # ── 질문 1 ──
-  - key: sb-creation-order
-    concept: core
-    coreQuestion: q1
-    type: multiple_choice
-    status: reviewed
-    difficulty: 1
-    body: CoffeeService가 생성자로 CoffeeMenuRepository와 NoticeSender를 받고, CoffeeController가 생성자로 CoffeeService를 받아요. 스프링 컨테이너는 이 넷 가운데 무엇을 가장 나중에 만들까요?
-    choices:
-      - CoffeeMenuRepository
-      - NoticeSender의 구현
-      - CoffeeService
-      - CoffeeController
-    answer: "4"
-    explanation: |-
-      **CoffeeController예요.** 컨테이너는 생성자에 넣을 빈을 먼저 만들고 그것을 넣어 다음 빈을 만들어요.
-
-      - 리포지토리와 알림 구현 → 서비스 → 컨트롤러 순서예요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
   - key: sb-scan-range
     concept: core
     coreQuestion: q1
@@ -96,7 +96,65 @@ questions:
       - com.common은 com.shop의 아래가 아니라 범위 밖이에요
       - @Service는 안에 @Component가 붙은 어노테이션이라 함께 찾혀요
     source: https://docs.spring.io/spring-boot/3.5/reference/using/structuring-your-code.html
-  # ── 질문 2 ──
+  - key: sb-outside-package
+    concept: core
+    coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 메인 클래스가 com.shop.ShopApplication이에요. 팀원이 공통 알림 클래스 com.common.SlackNotifier에 @Component를 붙이고 OrderService의 생성자로 받게 했더니 앱이 뜨지 않아요. 가장 간단한 해결은 무엇일까요?
+    choices:
+      - SlackNotifier에 @Primary를 붙인다
+      - SlackNotifier를 com.shop 아래 패키지로 옮긴다
+      - OrderService의 생성자에 @Autowired를 붙인다
+      - OrderService를 필드 주입으로 바꾼다
+    answer: "2"
+    explanation: |-
+      **com.shop 아래로 옮겨요.** com.common은 @SpringBootApplication의 패키지 아래가 아니라 스캔 범위 밖이라, 빈 정의 목록에 올라가지 않았어요.
+
+      - @Primary나 @Autowired는 후보가 있을 때 고르는 표시라서 소용없어요
+      - 스프링 부트 문서는 메인 클래스를 다른 클래스보다 위의 패키지에 두라고 권해요
+    source: https://docs.spring.io/spring-boot/3.5/reference/using/structuring-your-code.html
+  # ── 질문 2 (q5) ──
+  - key: sb-creation-order
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 1
+    body: CoffeeService가 생성자로 CoffeeMenuRepository와 NoticeSender를 받고, CoffeeController가 생성자로 CoffeeService를 받아요. 스프링 컨테이너가 이 넷을 빈으로 만들 때, 가장 나중에 완성되는 것은 무엇일까요?
+    choices:
+      - CoffeeMenuRepository
+      - NoticeSender의 구현
+      - CoffeeService
+      - CoffeeController
+    answer: "4"
+    explanation: |-
+      **CoffeeController예요.** 컨테이너는 생성자에 넣을 빈이 아직 보관함에 없으면 그 빈부터 만들어요.
+
+      - 컨트롤러는 만들기 시작이 가장 먼저여도, 서비스를 기다리느라 가장 나중에 완성돼요
+      - 완성 순서는 리포지토리와 알림 구현 → 서비스 → 컨트롤러예요
+    source: https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+  - key: sb-eager-create
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: draft
+    difficulty: 2
+    body: 관리자 화면에서만 쓰는 AdminReportService에 @Service가 붙어 있고, 스코프는 따로 정하지 않았어요. 앱을 띄운 뒤 아직 아무도 관리자 화면을 열지 않았어요. AdminReportService의 객체는 언제 만들어졌을까요?
+    choices:
+      - 앱이 뜰 때 이미 만들어졌다
+      - 관리자 화면 요청이 처음 들어올 때 만들어진다
+      - 관리자 화면 요청이 들어올 때마다 새로 만들어진다
+      - getBean으로 꺼낼 때 처음 만들어진다
+    answer: "1"
+    explanation: |-
+      **앱이 뜰 때 이미 만들어졌어요.** 컨테이너는 싱글톤 빈을 요청이 올 때가 아니라 앱이 뜰 때 미리 만들어 보관함에 넣어요.
+
+      - 공식 문서는 설정의 잘못을 며칠 뒤가 아니라 바로 찾으려는 것이라고 설명해요
+      - 그래서 이 서비스가 받을 빈이 빠졌으면, 요청이 오기 전에 앱이 뜨는 자리에서 실패해요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/dependencies/factory-lazy-init.adoc
+  # ── 질문 3 (q2) ──
   - key: sb-field-new
     concept: core
     coreQuestion: q2
@@ -125,7 +183,7 @@ questions:
     explanation: |-
       **NullPointerException이 나요.** new로 만든 객체는 컨테이너가 몰라서 @Autowired 필드가 채워지지 않아요.
 
-      - 필드 주입은 컨테이너가 리플렉션으로 넣기 때문에 컨테이너 밖에서는 넣을 방법이 없어요
+      - @Autowired 필드는 컨테이너가 객체를 만든 뒤 처리기(AutowiredAnnotationBeanPostProcessor)가 채워요. new는 컨테이너를 거치지 않아 처리기가 돌지 않아요
       - 생성자 주입이면 new로 만들 때 가짜를 넣을 수 있어요
     source: https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
   - key: sb-missing-bean
@@ -144,10 +202,10 @@ questions:
     explanation: |-
       **앱을 띄울 때 실패해요.** 컨테이너는 PaymentService를 만들려면 생성자에 넣을 PgClient 빈이 있어야 하는데 없으니 바로 멈춰요.
 
-      - 빠진 의존성을 요청이 오기 전에 알 수 있는 것이 생성자 주입의 장점이에요
+      - 싱글톤 빈은 앱이 뜰 때 미리 만들어서, 빠진 의존성이 요청이 오기 전에 드러나요
       - 에러 메시지에 어느 타입의 빈이 없는지 나와요
     source: https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
-  # ── 질문 3 ──
+  # ── 질문 4 (q3) ──
   - key: sb-qualifier-wins
     concept: core
     coreQuestion: q3
@@ -180,6 +238,7 @@ questions:
     explanation: |-
       **MailNoticeSender예요.** 받는 쪽이 @Qualifier로 빈 이름을 적으면 그것이 @Primary보다 먼저예요.
 
+      - 컨테이너는 타입이 맞는 후보 둘을 모은 뒤 @Qualifier로 걸러 mailNoticeSender 하나만 남겨요. 하나가 남았으니 @Primary를 볼 차례가 오지 않아요
       - @Primary는 따로 고르지 않을 때의 기본값이에요
       - 빈 이름은 클래스 이름의 첫 글자를 소문자로 바꾼 mailNoticeSender예요
     source: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html
@@ -201,26 +260,37 @@ questions:
 
       - 하나만 받는 생성자였다면 NoUniqueBeanDefinitionException으로 뜨지 않았을 거예요
     source: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
-  - key: sb-outside-package
+  - key: sb-read-error
     concept: core
-    coreQuestion: q1
+    coreQuestion: q3
     type: multiple_choice
-    status: reviewed
+    status: draft
     difficulty: 2
-    body: 메인 클래스가 com.shop.ShopApplication이에요. 팀원이 공통 알림 클래스 com.common.SlackNotifier에 @Component를 붙이고 OrderService의 생성자로 받게 했더니 앱이 뜨지 않아요. 가장 간단한 해결은 무엇일까요?
+    body: 앱을 띄웠더니 아래 에러가 나며 뜨지 않았어요. 에러가 말하는 원인은 무엇일까요?
+    code: |-
+      Error creating bean with name
+      'settlementService': Unsatisfied
+      dependency expressed through
+      constructor parameter 0:
+      No qualifying bean of type
+      'com.shop.pay.PgClient' available:
+      expected single matching bean
+      but found 2:
+      tossPgClient,kakaoPgClient
     choices:
-      - SlackNotifier에 @Primary를 붙인다
-      - SlackNotifier를 com.shop 아래 패키지로 옮긴다
-      - OrderService의 생성자에 @Autowired를 붙인다
-      - OrderService를 필드 주입으로 바꾼다
-    answer: "2"
+      - settlementService의 첫 매개변수에 넣을 PgClient 후보가 둘이라 하나로 좁히지 못했다
+      - PgClient 타입의 빈이 하나도 없다
+      - settlementService가 두 번 만들어졌다
+      - tossPgClient와 kakaoPgClient가 서로를 생성자로 받는다
+    answer: "1"
     explanation: |-
-      **com.shop 아래로 옮겨요.** com.common은 @SpringBootApplication의 패키지 아래가 아니라 스캔 범위 밖이라 빈이 되지 않았어요.
+      **PgClient 후보가 둘이라 하나로 좁히지 못했어요.** "found 2" 뒤에 남은 후보의 이름이 나와요.
 
-      - @Primary나 @Autowired는 빈이 있을 때 고르는 표시라서 소용없어요
-      - 스프링 부트 문서는 메인 클래스를 다른 클래스보다 위의 패키지에 두라고 권해요
-    source: https://docs.spring.io/spring-boot/3.5/reference/using/structuring-your-code.html
-  # ── 질문 4 ──
+      - parameter 0은 0부터 센 번호라 첫 매개변수예요
+      - 후보가 0개면 "expected at least 1 bean"이 나와요
+      - 기본 구현에 @Primary를 붙이거나, 받는 쪽에 @Qualifier로 이름을 적어 고쳐요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/annotation-config/autowired-qualifiers.adoc
+  # ── 질문 5 (q4) ──
   - key: sb-singleton-same
     concept: core
     coreQuestion: q4
@@ -284,11 +354,13 @@ questions:
       **컨테이너가 스캔한 클래스를 빈으로 만들고, 받을 빈을 먼저 만들어 생성자에 넣어 줘요.**
 
       - **컨테이너:** @SpringBootApplication 아래를 스캔해 @Component 클래스를 빈으로 만든다. 이것이 제어의 역전과 의존성 주입이다
-      - **생성자 주입:** final로 둘 수 있고 스프링 없이 가짜를 넣어 테스트할 수 있으며 빠진 의존성은 시작할 때 실패한다
-      - **고르는 규칙:** 타입으로 찾고, 둘이면 앱이 뜨지 않는다. @Qualifier, @Primary로 고르거나 List로 모두 받는다
+      - **두 단계:** 앱이 뜰 때 빈 정의 목록을 모두 모은 뒤 싱글톤 빈을 미리 만들어 보관함에 둔다. 넣을 빈부터 만든다
+      - **생성자 주입:** final로 둘 수 있고 스프링 없이 가짜를 넣어 테스트할 수 있으며 빠진 의존성은 시작할 때 실패한다. @Autowired 필드는 객체를 만든 뒤 처리기가 채운다
+      - **고르는 규칙:** 타입으로 후보를 모으고 @Qualifier, @Primary 순서로 좁힌다. 좁히지 못하면 앱이 뜨지 않는다. List로 모두 받을 수도 있다
       - **싱글톤:** 빈은 기본으로 하나라서 모든 곳에 같은 객체가 들어간다
     checklist:
       - 컨테이너가 스캔으로 찾은 클래스를 빈으로 만들고 필요한 빈을 넣어 준다고 말했다
+      - 앱이 뜰 때 빈 정의를 모은 뒤 객체를 미리 만든다고 말했다
       - 생성자 주입을 쓰는 이유를 하나 이상 말했다
       - 같은 타입의 빈이 둘이면 @Primary나 @Qualifier로 골라야 한다고 말했다
       - 빈이 기본으로 싱글톤이라고 말했다

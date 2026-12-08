@@ -74,7 +74,7 @@ terms:
   - key: bean-annotation
     name: '@Bean'
     aliases: ['@Configuration', proxyBeanMethods]
-    summary: '`@Configuration` 클래스의 `@Bean` 메서드가 돌려준 객체가 빈이 돼요. `Clock`처럼 `@Component`를 붙일 수 없는 라이브러리 클래스에 써요. `@Configuration` 클래스는 CGLIB로 감싸져서, `@Bean` 메서드를 여러 번 불러도 이미 만든 같은 빈을 돌려줘요.'
+    summary: '`@Configuration` 클래스의 `@Bean` 메서드가 돌려준 객체가 빈이 돼요. `Clock`처럼 `@Component`를 붙일 수 없는 라이브러리 클래스에 써요. `@Configuration` 클래스는 스프링이 CGLIB로 만든 하위 클래스로 바뀌고, 그 `@Bean` 메서드가 보관함을 먼저 봐서 여러 번 불러도 이미 만든 같은 빈을 돌려줘요.'
     lesson: spring-beans
     at: q1
     also:
@@ -84,7 +84,7 @@ terms:
   - key: constructor-injection
     name: 생성자 주입
     aliases: ['@Autowired', constructor injection, 필드 주입, 세터 주입]
-    summary: '필요한 빈을 생성자의 매개변수로 받는 방법이에요. 생성자가 하나면 `@Autowired`를 생략해요. 필드를 `final`로 둘 수 있고, 스프링 없이 `new`로 가짜를 넣어 테스트할 수 있고, 받을 빈이 없으면 앱이 뜰 때 바로 알려 줘요. 필드 주입은 컨테이너만 채울 수 있어서 `new`로 만든 객체에서는 그 필드가 null이에요.'
+    summary: '필요한 빈을 생성자의 매개변수로 받는 방법이에요. 생성자가 하나면 `@Autowired`를 생략해요. 필드를 `final`로 둘 수 있고, 스프링 없이 `new`로 가짜를 넣어 테스트할 수 있고, 받을 빈이 없으면 앱이 뜰 때 바로 알려 줘요. 필드 주입은 객체를 만든 뒤 컨테이너의 처리기(`AutowiredAnnotationBeanPostProcessor`)가 채워서, `new`로 만든 객체에서는 그 필드가 null이에요.'
     lesson: spring-beans
     at: q2
     status: reviewed
@@ -92,9 +92,9 @@ terms:
   - key: bean-circular-reference
     name: 빈 순환 참조
     aliases: [BeanCurrentlyInCreationException]
-    summary: 'A와 B가 서로를 생성자로 받으면 어느 쪽도 먼저 만들 수 없어 앱이 뜨지 않아요(`BeanCurrentlyInCreationException`). 스프링 부트 2.6부터는 필드 주입이어도 순환을 기본으로 막아요. 두 클래스가 한 일을 나눠 가진 신호라서, 공통 부분을 새 클래스로 빼는 편이 나아요.'
+    summary: 'A와 B가 서로를 생성자로 받으면 어느 쪽도 완성할 수 없어 앱이 뜨지 않아요(`BeanCurrentlyInCreationException`). 스프링 부트 2.6부터는 주입 방법과 상관없이 순환을 기본으로 막아요. 두 클래스가 한 일을 나눠 가진 신호라서, 공통 부분을 새 클래스로 빼는 편이 나아요.'
     lesson: spring-beans
-    at: q2
+    at: q5
     status: reviewed
 
   - key: qualifier
