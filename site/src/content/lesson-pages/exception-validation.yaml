@@ -1,68 +1,83 @@
 # 예외 처리와 검증
 # 자료 파일의 칸은 docs/lesson-data-format.md에 있다. 문제는 content/questions/exception-validation.yaml에 있다.
+# 2026-12-09에 겉 동작을 누가 하는지(예외 처리기 목록, 톰캣의 /error, 핸들러를 찾는 순서, 인자 리졸버 안의 검증)로 설명하게 크게 고쳤다.
 title: 예외 처리와 검증
-description: 컨트롤러에서 난 예외가 응답이 되는 길, 예외를 원하는 응답으로 바꾸는 @RestControllerAdvice, 잘못된 입력을 막는 검증 어노테이션, 에러 응답을 한 형식으로 맞추는 법. 네 가지 질문에 스스로 답할 수 있게 같은 요청에 핸들러를 하나씩 더해 가며 응답이 바뀌는 것을 보는 대화형 레슨.
+description: 컨트롤러에서 난 예외를 DispatcherServlet이 예외 처리기에 차례로 묻고 톰캣의 /error까지 가는 길, @ExceptionHandler를 찾는 순서, 인자를 만드는 자리에서 일어나는 검증, 에러 응답을 ProblemDetail 한 형식으로 맞추는 법. 처리기마다 무엇을 했는지 찍은 실제 기록으로 확인하는 대화형 레슨.
 unit: 스프링
-minutes: 20
+minutes: 30
 roadmap: S8
 type: 동작 확인
 prerequisites:
   - {slug: spring-mvc-flow, title: 스프링 MVC 요청 흐름}
+  - {slug: filter-interceptor, title: 필터와 인터셉터}
   - {slug: rest-api, title: REST API 설계}
-assume: '자바 21, 스프링 부트 3.5. 인자를 바꾸지 못하면 컨트롤러 전에 400이 난다는 것(스프링 MVC 요청 흐름 레슨). 상태 코드 400, 404, 409, 500을 고르는 기준(REST API 설계 레슨). 체크 예외와 언체크 예외(예외 레슨). `Optional.orElseThrow`(스트림과 Optional 레슨).'
+assume: '자바 21, 스프링 부트 3.5(스프링 프레임워크 6.2, 톰캣 10.1, Hibernate Validator 8.0). `DispatcherServlet`이 핸들러 어댑터로 컨트롤러를 부르고, 어댑터가 인자 리졸버로 인자를 채우고 메시지 컨버터로 본문을 읽고 쓴다는 것. 단계에서 난 예외를 예외 처리기가 상태 코드로 바꾼다는 것(스프링 MVC 요청 흐름 레슨). 필터가 `DispatcherServlet` 바깥에서 톰캣이 부르는 것이라는 것(필터와 인터셉터 레슨). 상태 코드 400, 404, 409, 500을 고르는 기준(REST API 설계 레슨). 체크 예외와 언체크 예외(예외 레슨). `Optional.orElseThrow`(스트림과 Optional 레슨).'
 example: '회원 API. `GET /members/{id}`는 없는 회원이면 404를, `POST /members`는 이메일이 비었거나 나이가 음수면 400을 같은 모양의 JSON으로 돌려준다. 회원 등급은 enum `Grade`다.'
 intro:
   - '컨트롤러에서 예외가 나거나 잘못된 값이 들어왔을 때, 어떤 상태 코드와 어떤 모양의 에러 응답을 돌려줄지 정하는 법을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '프런트엔드 개발자가 물어요. "에러 응답의 모양이 API마다 달라요. 어떤 건 `message`, 어떤 건 `error`예요. 화면에 무엇을 띄워야 할지 모르겠어요." 들여다보니 어떤 응답에는 SQL 문장이 그대로 나가 있어요.'
-  - '스프링 개발자는 컨트롤러마다 `try-catch`를 쓰지 않아요. 예외는 던지게 두고, `@RestControllerAdvice` 한 곳에서 예외 종류마다 상태 코드와 응답 본문을 정해요. 입력 검증도 어노테이션으로 선언하고, 검증에 걸린 예외를 같은 곳에서 같은 모양으로 바꿔요. 이렇게 해야 API 전체의 에러 응답이 한 모양이 돼요.'
-  - '이 레슨에서는 처리하지 않은 예외가 어떤 응답이 되는지 먼저 보고, `@ExceptionHandler`와 검증 어노테이션을 더해 가며 응답이 바뀌는 것을 실제 요청으로 확인해요.'
+  - '프런트엔드 개발자가 물어요. "에러 응답의 모양이 API마다 달라요. 어떤 건 `message`, 어떤 건 `error`예요. 화면에 무엇을 띄워야 할지 모르겠어요." 들여다보니 어떤 응답에는 SQL 문장이 그대로 나가 있어요. 고치려고 모든 예외를 받는 핸들러를 하나 더했더니, 이번에는 잘 나가던 400이 500으로 바뀌어요.'
+  - '스프링 개발자는 컨트롤러마다 `try-catch`를 쓰지 않아요. 예외는 던지게 두고, `@RestControllerAdvice` 한 곳에서 예외 종류마다 상태 코드와 응답 본문을 정해요. 입력 검증도 어노테이션으로 선언해요. 그런데 이 한 곳이 언제, 어떤 순서로 불리는지 모르면 위의 400처럼 고친 줄 알았던 곳이 다른 데서 터져요. 예외가 응답이 되기까지 누가 어떤 순서로 일하는지 알면 에러 응답만 보고도 어디서 왔는지 짚을 수 있어요.'
+  - '이 레슨에서는 `DispatcherServlet`이 묻는 예외 처리기의 목록을 꺼내 보고, 처리기마다 예외를 바꿨는지 찍어 가며 응답이 어디서 만들어지는지 확인해요. 검증 어노테이션이 언제 검사되는지도 호출 경로로 봐요.'
 covers:
-  - topic: '처리하지 않은 예외는 500이 되고, 스프링 부트의 기본 에러 응답(`/error`의 `timestamp`, `status`, `error`, `path`)으로 나간다'
+  - topic: '`DispatcherServlet`은 예외를 예외 처리기(`HandlerExceptionResolver`) 목록에 차례로 묻는다. 스프링 부트 앱의 목록: `DefaultErrorAttributes`, `ExceptionHandlerExceptionResolver`, `ResponseStatusExceptionResolver`, `DefaultHandlerExceptionResolver`'
     where: '질문 1'
-  - topic: '스프링이 뜻을 아는 예외(타입 변환 실패, 본문을 읽지 못함, 허용하지 않는 메서드)는 알맞은 4xx로 바뀐다'
+  - topic: '아무도 바꾸지 못한 예외는 톰캣까지 올라가 500이 되고, 톰캣이 같은 요청을 `/error`로 다시 보낸다(에러 디스패치). 스프링 부트의 `BasicErrorController`가 `timestamp`, `status`, `error`, `path`를 쓴다'
     where: '질문 1'
-  - topic: '예외 클래스에 `@ResponseStatus(HttpStatus.NOT_FOUND)`를 붙이면 그 상태 코드가 된다'
+  - topic: '스프링 MVC의 예외는 `DefaultHandlerExceptionResolver`가 4xx로 정하지만 본문은 쓰지 않아서, 이것도 `/error`가 본문을 쓴다'
+    where: '질문 1'
+  - topic: '`server.error.include-message`의 기본은 넣지 않음(스프링 부트 2.3부터)'
+    where: '질문 1'
+  - topic: '예외 클래스에 `@ResponseStatus(HttpStatus.NOT_FOUND)`를 붙이면 `ResponseStatusExceptionResolver`가 그 상태 코드로 바꾼다'
     where: '질문 1의 더 알아보기'
-  - topic: '`@ExceptionHandler`는 예외 종류마다 응답을 정한다. `@RestControllerAdvice`에 두면 모든 컨트롤러에 적용된다'
+  - topic: '`@ExceptionHandler`는 예외 종류마다 응답을 정한다. `@RestControllerAdvice`에 두면 모든 컨트롤러에 적용된다. 어드바이스도 빈이고, `ExceptionHandlerExceptionResolver`가 앱이 뜰 때 찾아 둔다'
     where: '질문 2'
-  - topic: '여러 핸들러 가운데 던진 예외와 가장 가까운 타입의 핸들러가 고른다. 컨트롤러 안의 핸들러가 어드바이스보다 먼저다'
+  - topic: '핸들러를 찾는 순서: 예외가 난 컨트롤러 안을 먼저, 없으면 어드바이스를 순서대로. 가장 가까운 타입은 같은 클래스 안에서만 견준다. 앞선 어드바이스에 맞는 것이 있으면 그것'
     where: '질문 2'
   - topic: '없는 회원: 서비스가 `Optional.orElseThrow`로 `MemberNotFoundException`을 던지고 어드바이스가 404로 바꾼다'
     where: '질문 2'
-  - topic: '`@Valid`와 검증 어노테이션(`@NotNull`, `@NotBlank`, `@Email`, `@Min`, `@Size`)으로 요청 본문을 검증한다. 걸리면 `MethodArgumentNotValidException`이 나고 400이다. `spring-boot-starter-validation`이 있어야 한다'
+  - topic: '필터에서 난 예외는 예외 처리기에 닿지 않아 `@ControllerAdvice`가 잡지 못한다'
+    where: '질문 2의 더 알아보기. 필터의 동작은 필터와 인터셉터(S7)'
+  - topic: '`@Valid`와 검증 어노테이션(`@NotNull`, `@NotBlank`, `@Email`, `@Min`)으로 요청 본문을 검증한다. `@RequestBody`의 인자 리졸버가 잭슨으로 객체를 만든 바로 뒤에 검증하고, 걸리면 `MethodArgumentNotValidException`이 나고 컨트롤러는 불리지 않는다'
     where: '질문 3'
   - topic: '`@NotNull`, `@NotEmpty`, `@NotBlank`의 차이: null, 빈 문자열, 공백만 있는 문자열을 각각 막는지'
     where: '질문 3'
   - topic: '`@Valid`를 빠뜨리면 검증 어노테이션이 있어도 검사하지 않는다'
     where: '질문 3'
+  - topic: '오류 문구는 요청의 `Accept-Language`를 따른다. `message` 속성으로 내 문구를 쓴다'
+    where: '질문 3과 그 더 알아보기'
   - topic: '`int` 필드에 `@NotNull`은 의미가 없다. 값이 없으면 0이 되기 때문이다. 없는 것을 막으려면 `Integer`'
     where: '질문 3의 더 알아보기. 래퍼 타입은 J3'
-  - topic: '`@RequestParam`과 `@PathVariable`의 검증은 스프링 6.1부터 메서드 검증으로 된다'
+  - topic: '`@RequestParam`과 `@PathVariable`의 검증은 스프링 6.1부터 메서드 검증으로 되고 `HandlerMethodValidationException`이 난다. 다른 인자에 검증 어노테이션이 있으면 `@Valid` 본문도 같은 예외가 된다'
     where: '질문 3의 더 알아보기'
   - topic: '에러 응답 형식을 하나로 정한다. 스프링이 지원하는 표준 형식 `ProblemDetail`(RFC 9457)의 `type`, `title`, `status`, `detail`, `instance`'
     where: '질문 4'
   - topic: 'enum 변환 실패(`"grade":"VIPP"`)는 `HttpMessageNotReadableException`이고, 어드바이스에서 같은 형식의 400으로 바꾼다'
     where: '질문 4'
-  - topic: '응답에 예외 메시지와 스택 트레이스를 그대로 내보내지 않는다. 500의 본문은 일반 문구로, 자세한 것은 로그로'
-    where: '질문 4와 실무에서는'
-  - topic: '`ResponseEntityExceptionHandler`를 상속하면 스프링 MVC의 예외를 모두 `ProblemDetail`로 바꾼다'
+  - topic: '`Exception` 그물: 응답에 예외 메시지와 스택 트레이스를 그대로 내보내지 않는다. 그물만 두면 `ExceptionHandlerExceptionResolver`가 `DefaultHandlerExceptionResolver`보다 먼저라 스프링 MVC의 예외까지 500이 된다'
+    where: '질문 4'
+  - topic: '`ResponseEntityExceptionHandler`를 상속하면 스프링 MVC의 예외를 모두 `ProblemDetail`로 바꾼다. 그물은 그 어드바이스 안에 둔다. `handleMethodArgumentNotValid`를 오버라이딩해 `errors`를 담는다. `spring.mvc.problemdetails.enabled`'
     where: '실무에서는'
-  - topic: '필터에서 난 예외는 `@ControllerAdvice`가 잡지 못한다'
-    where: '질문 2의 더 알아보기. 필터는 필터와 인터셉터(S7)'
+  - topic: '검증 스타터는 웹 스타터에 들어 있지 않다(스프링 부트 2.3부터)'
+    where: '실무에서는'
   - topic: '상태 코드를 고르는 기준(409, 422)'
     where: '다루지 않음: REST API 설계(N5)'
   - topic: '서비스 계층의 예외 설계(체크 예외를 감쌀지)'
     where: '다루지 않음: 예외(J10)'
+  - topic: '스프링 시큐리티의 401, 403 응답을 바꾸는 법'
+    where: '다루지 않음: 스프링 시큐리티(S12)'
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/exceptionvalidation/ExceptionValidationTest.java
-  handler: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
-  problem: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+  resolvers: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/exceptionhandlers.adoc
+  defaultResolver: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.html
+  handler: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-exceptionhandler.adoc
+  advice: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-advice.adoc
+  problem: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-ann-rest-exceptions.adoc
+  mvcValidation: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-validation.adoc
+  requestBody: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-methods/requestbody.adoc
   rfc: https://www.rfc-editor.org/rfc/rfc9457
-  bootValidation: https://docs.spring.io/spring-boot/3.5/reference/io/validation.html
   bootErrors: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling
+  boot23: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.3-Release-Notes
   beanValidation: https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0
-  advice: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
-  mvcValidation: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html
 codes:
   predict: |-
     @GetMapping("/members/{id}")
@@ -75,25 +90,16 @@ codes:
     class MemberNotFoundException⤶
         extends RuntimeException { ... }
     // GET /members/999 (없는 회원)
+  couponStatus: |-
+    [[@ResponseStatus(HttpStatus.NOT_FOUND)]]
+    class CouponNotFoundException
+        extends RuntimeException { }
   findThrow: |-
     @GetMapping("/members/{id}")
     Member find(@PathVariable long id) {
       return members.findById(id)
           [[.orElseThrow]](() ->⤶
               new MemberNotFoundException(id));
-    }
-  adviceFix: |-
-    [[@RestControllerAdvice]]
-    class ApiExceptionHandler {
-
-      @ExceptionHandler(⤷
-          MemberNotFoundException.class)
-      ProblemDetail notFound(⤷
-          MemberNotFoundException e) {
-        return ProblemDetail.forStatusAndDetail(⤷
-            HttpStatus.NOT_FOUND,⤶
-            e.getMessage());
-      }
     }
   advice: |-
     [[@RestControllerAdvice]]
@@ -107,6 +113,36 @@ codes:
             HttpStatus.NOT_FOUND,⤶
             e.getMessage());
       }
+    }
+  local: |-
+    @RestController
+    class OrderController {
+      @GetMapping("/orders/conflict")
+      String conflict() {
+        throw new IllegalStateException(⤷
+            "이미 결제된 주문");
+      }
+
+      @ExceptionHandler(⤷
+          IllegalStateException.class)
+      ProblemDetail local(⤷
+          IllegalStateException e) {
+        return ProblemDetail
+            .forStatusAndDetail(⤷
+                HttpStatus.CONFLICT,⤶
+                e.getMessage());
+      }
+    }
+  legacy: |-
+    @RestController
+    class LegacyMemberController {
+      @GetMapping("/legacy/members/{id}")
+      Member find(@PathVariable long id) {
+        throw new MemberNotFoundException(id);
+      }
+
+      [[@ExceptionHandler(Exception.class)]]
+      ProblemDetail any(Exception e) { ... }
     }
   request: |-
     public record SignUp(
@@ -137,6 +173,11 @@ codes:
           .toList());
       return p;
     }
+  customMessage: |-
+    record SignUp(
+        @NotBlank(message =
+            "이메일을 입력해 주세요")
+        String email, ...) { }
   unreadable: |-
     @ExceptionHandler(⤷
         HttpMessageNotReadableException.class)
@@ -155,31 +196,46 @@ codes:
           HttpStatus.INTERNAL_SERVER_ERROR,
           "잠시 후 다시 시도해 주세요");
     }
-  local: |-
-    @RestController
-    class OrderController {
-      @GetMapping("/orders/conflict")
-      String conflict() {
-        throw new IllegalStateException(⤷
-            "이미 결제된 주문");
-      }
-
-      @ExceptionHandler(⤷
-          IllegalStateException.class)
-      ProblemDetail local(⤷
-          IllegalStateException e) {
-        return ProblemDetail
-            .forStatusAndDetail(⤷
-                HttpStatus.CONFLICT,⤶
-                e.getMessage());
-      }
-    }
-  standard: |-
-    @RestControllerAdvice
+  production: |-
+    [[@RestControllerAdvice]]
     class ApiExceptionHandler extends⤶
         [[ResponseEntityExceptionHandler]] {
-      // 내 예외 핸들러와 Exception 그물을
-      // 여기에 더한다
+
+      @ExceptionHandler(⤷
+          MemberNotFoundException.class)
+      ProblemDetail notFound(⤷
+          MemberNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(⤷
+            HttpStatus.NOT_FOUND,⤶
+            e.getMessage());
+      }
+
+      @ExceptionHandler(Exception.class)
+      ProblemDetail unknown(Exception e) {
+        log.error("처리하지 못한 예외", e);
+        return ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "잠시 후 다시 시도해 주세요");
+      }
+    }
+  override: |-
+    @Override
+    protected ResponseEntity<Object>
+        [[handleMethodArgumentNotValid(]]
+            MethodArgumentNotValidException e,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+      ProblemDetail p = e.getBody();
+      p.setDetail("입력 값이 올바르지 않아요");
+      p.setProperty("errors", e
+          .getBindingResult()
+          .getFieldErrors().stream()
+          .map(f -> f.getField() + ": "
+              + f.getDefaultMessage())
+          .toList());
+      return handleExceptionInternal(
+          e, p, headers, status, request);
     }
   starter: |-
     implementation 'org.springframework.boot:⤷
@@ -196,6 +252,71 @@ codes:
             .body([[e.getMessage()]]);
       }
     }
+figures:
+  errorPath:
+    kind: sequence
+    caption: '처리하는 곳이 없는 `MemberNotFoundException`이 500 응답이 되기까지예요.'
+    lanes:
+      - {key: ds, title: 디스패처 서블릿}
+      - {key: res, title: 예외 처리기, tag: 목록 순서대로}
+      - {key: tomcat, title: 톰캣}
+      - {key: err, title: /error, tag: BasicErrorController}
+    steps:
+      - {key: s1, from: ds, to: res, text: 이 예외를 바꿀 수 있나요?, note: '목록의 처리기에 하나씩 물어요. 바꾼 처리기가 나오면 거기서 멈춰요.'}
+      - {key: s2, from: res, to: ds, text: 모두 못 바꿈, reply: true}
+      - {key: s3, from: ds, to: tomcat, text: 예외를 다시 던짐, note: '필터를 지나 톰캣까지 올라가요.'}
+      - {key: s4, from: tomcat, to: tomcat, text: 상태를 500으로 정함}
+      - {key: s5, from: tomcat, to: err, text: '같은 요청을 `/error`로 보냄', note: '서버 안에서 다시 보내는 에러 디스패치예요. 이 요청도 디스패처 서블릿을 지나 `/error`를 맡은 컨트롤러로 가요.'}
+      - {key: s6, from: err, to: tomcat, text: 기본 에러 본문(JSON), reply: true}
+  handlerTree:
+    kind: tree
+    caption: '예외 클래스의 가계도에 핸들러를 붙여 그렸어요. 던진 예외에서 위로 올라가며 처음 만나는 핸들러가 가장 가까운 핸들러예요.'
+    nodes:
+      - key: exception
+        title: '`Exception`'
+        tag: 어드바이스의 그물 → 500
+        children:
+          - key: runtime
+            title: '`RuntimeException`'
+            tag: 핸들러 없음
+            children:
+              - key: member
+                title: '`MemberNotFoundException`'
+                tag: 어드바이스 → 404
+                text: '자기 타입의 핸들러가 있어요. 0단계라 그물(2단계)보다 가까워요.'
+              - key: state
+                title: '`IllegalStateException`'
+                tag: 주문 컨트롤러 안 → 409
+                text: '주문 컨트롤러에서 났을 때만 이 핸들러가 받아요. 다른 컨트롤러에서 나면 어드바이스의 그물로 가요.'
+  validate:
+    kind: sequence
+    caption: '`@RequestBody @Valid SignUp req` 인자 하나를 채우는 동안 일어나는 일이에요. 모두 인자 리졸버의 `resolveArgument` 안이에요.'
+    lanes:
+      - {key: rr, title: 인자 리졸버, tag: '@RequestBody 담당'}
+      - {key: jackson, title: 잭슨, tag: 메시지 컨버터}
+      - {key: validator, title: 검증기, tag: Hibernate Validator}
+    steps:
+      - {key: v1, from: rr, to: jackson, text: '본문 JSON을 `SignUp`으로', note: '바꾸지 못하면 여기서 `HttpMessageNotReadableException`이 나요(질문 4).'}
+      - {key: v2, from: jackson, to: rr, text: '`SignUp` 객체', reply: true}
+      - {key: v3, from: rr, to: rr, text: '인자에 `@Valid`가 있나 봄', note: '없으면 검사하지 않고 객체를 그대로 넘겨요.'}
+      - {key: v4, from: rr, to: validator, text: 객체를 검사해 줘}
+      - {key: v5, from: validator, to: rr, text: 오류 3개, reply: true}
+      - {key: v6, from: rr, to: rr, text: '`MethodArgumentNotValidException`', note: '인자를 채우지 못했으니 컨트롤러는 불리지 않아요. 이 예외도 질문 1의 예외 처리기로 가요.'}
+  netChain:
+    caption: '그물만 둔 어드바이스에서 `GET /members/abc`의 예외(`MethodArgumentTypeMismatchException`)가 가는 길이에요. 질문 1의 목록 순서대로 물어요.'
+    nodes:
+      - key: ehr
+        title: '`ExceptionHandlerExceptionResolver`'
+        tag: 여기서 끝나요
+        text: '어드바이스에서 이 예외에 맞는 핸들러를 찾아요. 모든 예외에 맞는 `Exception` 그물이 있으니 그물을 불러 500으로 바꿔요.'
+        arrow: 그물이 없을 때만 다음으로
+      - key: rsr
+        title: '`ResponseStatusExceptionResolver`'
+        text: '`@ResponseStatus`가 붙은 예외를 바꿔요.'
+      - key: dhr
+        title: '`DefaultHandlerExceptionResolver`'
+        tag: 차례가 오지 않아요
+        text: '타입 변환 실패를 400으로 바꾸던 처리기예요.'
 predict:
   title: 없는 회원의 응답은 몇일까요?
   text: '아래 코드는 없는 회원이면 `MemberNotFoundException`(언체크 예외)을 던지고, 이 예외를 처리하는 곳은 아직 없어요. `GET /members/999`의 응답 상태 코드는 몇일까요? 답은 질문 1에 나와요.'
@@ -209,22 +330,22 @@ predict:
   answer: d
   storageKey: ev-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
-  explain: '스프링은 `MemberNotFoundException`이 "없음"이라는 뜻인지 몰라요. 처리하는 곳이 없는 예외는 모두 서버가 잘못한 것으로 봐서 500으로 응답해요.'
+  explain: '스프링은 `MemberNotFoundException`이 "없음"이라는 뜻인지 몰라요. 예외를 응답으로 바꿀 수 있는 곳이 없으면 예외는 서버(톰캣)까지 올라가고, 톰캣은 서버가 잘못한 것으로 봐서 500으로 응답해요.'
 questions:
   - id: q1
     title: 컨트롤러에서 예외가 나면 응답은 어떻게 되나요?
     conclusion:
-      lead: '타입 변환 실패처럼 스프링이 뜻을 아는 예외는 알맞은 4xx가 되고, 그 밖의 예외는 모두 500이 돼요. 본문은 스프링 부트가 만드는 기본 에러 응답이에요.'
-      sub: '`MemberNotFoundException`처럼 내가 만든 예외는 스프링이 뜻을 몰라서, 없는 회원이어도 500이에요. 뜻을 알려 주는 것이 예외 처리예요.'
+      lead: '`DispatcherServlet`이 예외를 예외 처리기에 차례로 물어요. 스프링이 뜻을 아는 예외는 처리기가 알맞은 4xx로 바꾸고, 아무도 바꾸지 못한 예외는 500이 돼요.'
+      sub: '`MemberNotFoundException`처럼 내가 만든 예외는 스프링이 뜻을 몰라서, 없는 회원이어도 500이에요. 두 경우 모두 본문은 톰캣이 요청을 `/error`로 다시 보내 스프링 부트가 쓴 기본 에러 응답이에요.'
     says:
-      - '코드 predict를 보낸다. 500이다. 예측의 답을 밝힌다. 본문은 `timestamp`, `status`, `error`, `path`를 가진 JSON이다. 실제 출력을 보인다'
-      - '이 본문은 스프링 부트가 만든다. 처리하지 못한 예외가 나면 서블릿 컨테이너가 `/error`로 요청을 다시 보내고, 스프링 부트의 `BasicErrorController`가 이 JSON을 쓴다'
-      - '스프링이 아는 예외는 다르다. `GET /members/abc`(타입 변환 실패)는 400이다. 스프링 MVC 안의 `DefaultHandlerExceptionResolver`가 이런 예외를 상태 코드로 바꾼다. S6에서 본 400이 여기서 온다'
-      - '기본 에러 응답에 예외 메시지가 들어가는지는 `server.error.include-message` 설정에 달렸다. 기본은 넣지 않는다. 내부 정보가 새지 않게 하려는 것이다'
-      - '더 알아보기: 예외 클래스에 `@ResponseStatus(HttpStatus.NOT_FOUND)`를 붙이면 그 예외는 404가 된다. 간단하지만 본문 모양은 바꿀 수 없어서, 이 레슨은 질문 2의 방법을 쓴다'
+      - '코드 predict를 보낸다. 500이다. 예측의 답을 밝힌다. 본문은 `timestamp`, `status`, `error`, `path`를 가진 JSON이다(실제 출력 default)'
+      - '예외 처리기 목록을 꺼낸다(실제 출력 resolvers, 공식 문서): `DefaultErrorAttributes`, `ExceptionHandlerExceptionResolver`, `ResponseStatusExceptionResolver`, `DefaultHandlerExceptionResolver`. 바꾸면 멈추고, 모두 못 바꾸면 컨테이너로 올라간다'
+      - '처리기마다 바꿨는지와 에러 디스패치를 찍는다(실제 출력 resolve-trace, 그림 errorPath). 999는 모두 못 바꿈 → 톰캣이 500 → `/error`. abc는 `DefaultHandlerExceptionResolver`가 400으로 정하지만 본문은 쓰지 않아 역시 `/error`의 `BasicErrorController`가 쓴다'
+      - '`/error`는 스프링 부트가 컨테이너에 등록한 전역 에러 페이지다(스프링 부트 문서). 예외 메시지는 기본으로 넣지 않는다(2.3 릴리스 노트, 테스트로 기본값 확인)'
+      - '더 알아보기: `@ResponseStatus`는 `ResponseStatusExceptionResolver`가 404로 바꾸지만 본문은 여전히 `/error`의 것이다(실제 출력 resolve-trace의 `/coupons/7`)'
     asks:
       - '본문의 예시: 처리하는 곳이 없는 상태에서 서비스가 `IllegalArgumentException("수량은 1 이상")`을 던지면 응답은 몇인가 (500)'
-      - '옮긴 상황: 상품 API `GET /products/{id}`의 `id`가 `long`이다. `GET /products/12a`를 보내면 응답은 몇이고, 그 상태 코드는 누가 정했나 (400. 스프링이 타입 변환 실패를 400으로 바꾼다)'
+      - '옮긴 상황: 상품 API `GET /products/{id}`의 `id`가 `long`이다. `GET /products/12a`를 보내면 응답은 몇이고, 그 상태 코드는 누가 정했나 (400. `DefaultHandlerExceptionResolver`가 타입 변환 실패를 400으로 바꾼다)'
     body:
       - p: '예측의 요청과, `id` 자리에 글자를 넣은 요청을 보냈어요. 예외를 처리하는 코드는 아직 없어요.'
       - ci:
@@ -232,16 +353,41 @@ questions:
           label: 실제 응답 보기
           source: ExceptionValidationTest.defaultErrorResponse
           code: predict
-      - p: '없는 회원인데 **500**이에요. {{predict-result}} 스프링은 `MemberNotFoundException`이 "없음"이라는 뜻인지 몰라요. 처리하지 않은 예외는 모두 "서버가 뭔가 잘못했다"로 봐요. 내가 만든 예외든 `IllegalStateException` 같은 자바의 예외든 같아요.'
-      - h3: 이 본문은 스프링 부트가 만들어요
-      - p: '처리하지 못한 예외는 컨트롤러 밖으로 나가 톰캣까지 올라가요. 톰캣은 같은 요청을 서버 안에서 에러 페이지 주소(`/error`)로 한 번 더 넘겨요. 클라이언트에게 돌려보내는 것이 아니에요. 이 주소를 스프링 부트의 `BasicErrorController`가 받아 `timestamp`, `status`, `error`, `path`를 담은 JSON을 써요([근거](link:bootErrors)).'
-      - p: '예외 메시지를 본문에 넣을지는 `server.error.include-message` 설정으로 정해요. 기본은 넣지 않아요. 내부 정보가 새지 않게 하려는 거예요.'
-      - h3: 스프링이 뜻을 아는 예외는 4xx가 돼요
-      - p: '`/members/abc`는 400이에요. [스프링 MVC 요청 흐름](lesson:spring-mvc-flow)에서 본 "인자를 바꾸지 못함"이에요. 타입 변환 실패, 본문을 읽지 못함, GET만 받는 주소에 POST를 보냄(405) 같은 예외는 스프링 MVC가 직접 던져요. 그래서 스프링이 뜻을 알고 알맞은 4xx로 바꿔 줘요. 내가 만든 예외의 뜻은 내가 알려 줘야 해요.'
+      - p: '없는 회원인데 **500**이에요. {{predict-result}} 스프링은 `MemberNotFoundException`이 "없음"이라는 뜻인지 몰라요. 내가 만든 예외든 `IllegalStateException` 같은 자바의 예외든 같아요. 그런데 `/members/abc`는 400이에요. 누가 이 둘을 갈랐을까요?'
+      - h3: 예외 처리기에 차례로 물어요
+      - p: '[스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 본 것처럼, 단계에서 난 예외는 `DispatcherServlet`이 받아 **예외 처리기**(`HandlerExceptionResolver`)들에게 넘겨요. 컨트롤러가 던진 예외도 같아요. 처리기는 예외를 받아 응답으로 바꾸거나, 못 바꾼다고 답하는 객체예요. 이 앱의 `DispatcherServlet`이 가진 목록을 꺼냈어요.'
+      - ci:
+          key: resolvers
+          label: 실제 목록 보기
+          source: ExceptionValidationTest.resolverChain
+      - table:
+          head: [예외 처리기, 하는 일]
+          rows:
+            - ['`DefaultErrorAttributes`', '스프링 부트가 넣은 것이에요. 예외를 바꾸지 않고, 뒤에서 `/error`가 읽을 수 있게 요청에 적어 두기만 해요.']
+            - ['`ExceptionHandlerExceptionResolver`', '던진 예외를 받는 `@ExceptionHandler` 메서드를 찾아 불러요(질문 2). 아직 그런 메서드가 없어요.']
+            - ['`ResponseStatusExceptionResolver`', '예외 클래스에 붙은 `@ResponseStatus`의 상태 코드로 바꿔요(아래 더 알아보기).']
+            - ['`DefaultHandlerExceptionResolver`', '타입 변환 실패, 본문을 읽지 못함, 405 같은 스프링 MVC의 예외를 알맞은 4xx로 바꿔요([근거](link:defaultResolver)).']
+      - p: '공식 문서 기준으로 `DispatcherServlet`은 이 목록의 앞에서부터 물어요. 어느 처리기가 바꾸면 거기서 멈추고, 끝까지 아무도 바꾸지 못하면 예외를 서블릿 컨테이너(톰캣)로 올려보내요([근거](link:resolvers)). 처리기마다 바꿨는지 찍고, 톰캣이 다시 보낸 요청도 찍었어요.'
+      - ci:
+          key: resolve-trace
+          label: 실제 기록 보기
+          source: ExceptionValidationTest.resolverChain
+      - p: '`/members/999`는 세 처리기가 모두 못 바꿨어요. 그래서 이런 길로 500이 돼요.'
+      - figure: errorPath
+      - p: '④에서 500을 정하는 것은 톰캣이에요. 예외가 필터를 지나는 모습은 [필터와 인터셉터](lesson:filter-interceptor) 레슨에서 봤어요. ⑤는 클라이언트에게 돌려보내는 것이 아니라, 서버 안에서 같은 요청을 `/error`로 한 번 더 처리하는 **에러 디스패치**예요.'
+      - p: '`/members/abc`는 `DefaultHandlerExceptionResolver`가 400으로 바꿨어요. 그런데 이 처리기는 상태 코드만 정하고 본문은 쓰지 않아요. 그래서 톰캣이 에러 상태를 보고 똑같이 `/error`로 보냈어요. 400도 500도 본문은 같은 곳에서 나와요.'
+      - h3: '/error의 본문은 스프링 부트가 써요'
+      - p: '스프링 부트는 `/error`를 톰캣에 전역 에러 페이지로 등록하고, 그 주소를 `BasicErrorController`가 맡게 해요([근거](link:bootErrors)). 기록의 마지막 줄처럼 이 컨트롤러가 `timestamp`, `status`, `error`, `path`를 담은 JSON을 써요.'
+      - p: '예외 메시지를 본문에 넣을지는 `server.error.include-message` 설정으로 정해요. 기본은 넣지 않아요. 스프링 부트 2.3부터 그렇게 바뀌었고, 내부 정보가 새지 않게 하려는 거예요([근거](link:boot23)). 스프링 부트 3.5의 기본값이 "넣지 않음"인 것도 테스트로 확인했어요.'
       - more:
           summary: '더 알아보기: @ResponseStatus'
           body:
-            - p: '예외 클래스에 `@ResponseStatus(HttpStatus.NOT_FOUND)`를 붙이면 그 예외는 404가 돼요. 간단하지만 본문 모양을 정할 수 없어요. 예외 클래스에 상태 코드가 박혀서, 웹과 상관없는 코드가 던지는 예외까지 HTTP를 알게 되는 것도 흠이에요. 그래서 이 레슨은 질문 2의 방법을 써요.'
+            - code: couponStatus
+              notes:
+                - mark: '@ResponseStatus(HttpStatus.NOT_FOUND)'
+                  as: anno
+                  text: '이 예외는 목록의 `ResponseStatusExceptionResolver`가 404로 바꿔요.'
+            - p: '위 기록의 `/coupons/7`이 이 예외를 던진 요청이에요. 404가 됐지만 본문은 여전히 `/error`의 기본 에러 응답이에요. 본문 모양을 정할 수 없어요. 예외 클래스에 상태 코드가 박혀서, 웹과 상관없는 코드가 던지는 예외까지 HTTP를 알게 되는 것도 흠이에요. 그래서 이 레슨은 질문 2의 방법을 써요.'
       - quiz:
           q: '처리하는 곳이 없는 상태에서 서비스가 `IllegalArgumentException("수량은 1 이상")`을 던졌어요. 응답은 몇일까요?'
           options:
@@ -249,27 +395,27 @@ questions:
             - '422'
             - '500'
           answer: 3
-          explain: '스프링은 내가 던진 예외의 뜻을 몰라요. 처리하지 않은 예외는 모두 500이에요. 400으로 바꾸려면 핸들러가 필요해요.'
-      - next: '그러면 `MemberNotFoundException`이 404가 되게 하려면 어디에 무엇을 써야 할까요?'
-    recall: '처리하지 않은 내 예외는 모두 500이 되고, 톰캣이 같은 요청을 서버 안에서 /error로 넘겨 스프링 부트의 BasicErrorController가 timestamp, status, error, path를 담은 기본 본문을 써요. 예외 메시지는 기본으로 넣지 않아요. 타입 변환 실패 같은 스프링 MVC의 예외는 스프링이 뜻을 알아서 400 같은 4xx로 바꿔요.'
+          explain: '`IllegalArgumentException`은 스프링 MVC의 예외가 아니라서 어느 예외 처리기도 바꾸지 못해요. 톰캣까지 올라가 500이에요. 400으로 바꾸려면 핸들러가 필요해요.'
+      - next: '그러면 `MemberNotFoundException`이 404가 되게 하려면 어디에 무엇을 써야 할까요? 목록의 둘째 처리기가 찾는 `@ExceptionHandler`예요.'
+    recall: 'DispatcherServlet이 예외를 예외 처리기 목록(@ExceptionHandler를 찾는 것, @ResponseStatus를 보는 것, 스프링 MVC의 예외를 4xx로 바꾸는 DefaultHandlerExceptionResolver)에 차례로 물어요. 타입 변환 실패 같은 스프링 MVC의 예외는 400 같은 4xx가 되고, 아무도 바꾸지 못한 내 예외는 톰캣까지 올라가 500이 돼요. 두 경우 모두 톰캣이 요청을 /error로 다시 보내 스프링 부트의 BasicErrorController가 timestamp, status, error, path를 담은 기본 본문을 써요. 예외 메시지는 기본으로 넣지 않아요.'
   - id: q2
     title: 예외를 원하는 응답으로 바꾸려면 어떻게 하나요?
     conclusion:
       lead: '`@RestControllerAdvice` 클래스에 예외 종류마다 `@ExceptionHandler` 메서드를 두고, 그 메서드가 돌려준 값을 응답으로 써요.'
-      sub: '컨트롤러는 예외를 던지기만 하고, 상태 코드와 본문은 한 곳에서 정해요. 이 메서드(핸들러)가 여럿이면 스프링은 컨트롤러 안의 핸들러를 어드바이스보다 먼저 보고, 같은 곳에서는 던진 예외와 가장 가까운 타입의 핸들러를 골라요.'
+      sub: '컨트롤러는 예외를 던지기만 하고, 상태 코드와 본문은 한 곳에서 정해요. 이 메서드(핸들러)는 예외 처리기 `ExceptionHandlerExceptionResolver`가 찾는데, 예외가 난 컨트롤러 안을 먼저 보고 없을 때만 어드바이스를 봐요. 같은 클래스 안에서는 던진 예외와 가장 가까운 타입의 핸들러를 골라요.'
     says:
-      - '코드 advice를 더하고 같은 요청을 보낸다. 404이고 본문은 `ProblemDetail`이다. 실제 출력을 보인다'
-      - '`@ExceptionHandler(X.class)` 메서드는 컨트롤러가 X를 던졌을 때 불린다. 돌려준 값은 컨트롤러의 반환 값처럼 메시지 컨버터가 본문에 쓴다(S6). `ProblemDetail`이나 `ResponseEntity`를 돌려주면 상태 코드도 정해진다'
-      - '`@RestControllerAdvice`에 두면 모든 컨트롤러에 걸린다. 컨트롤러 안에 둔 `@ExceptionHandler`는 그 컨트롤러에만 걸리고, 어드바이스보다 먼저 고른다'
-      - '핸들러가 `Exception`용과 `MemberNotFoundException`용 둘이면 후자가 골라진다. 던진 예외의 상속 거리로 가장 가까운 것이다'
-      - '없는 회원의 흐름을 정리한다: 리포지토리는 `Optional`을 돌려주고(J13), 서비스가 `orElseThrow`로 뜻이 있는 예외를 던지고, 어드바이스가 404로 바꾼다. 컨트롤러에는 `if`도 `try`도 없다'
-      - '더 알아보기: 필터에서 난 예외는 `DispatcherServlet` 밖이라 `@ControllerAdvice`가 잡지 못한다(S7)'
+      - '코드 advice를 더하고 같은 요청을 보낸다. 404이고 본문은 `ProblemDetail`이다(실제 출력 advice). 처리기 기록: `ExceptionHandlerExceptionResolver`가 바꾸고 뒤의 처리기와 `/error`는 없다(실제 출력 resolve-advice)'
+      - '어드바이스는 `@Component`가 들어 있어 빈이고, `ExceptionHandlerExceptionResolver`가 앱이 뜰 때 찾아 둔다(공식 문서). 돌려준 값은 메시지 컨버터가 본문에 쓴다(공식 문서)'
+      - '찾는 순서: 컨트롤러 안 → 어드바이스(공식 문서). 같은 클래스 안에서 가장 가까운 타입(공식 문서, 그림 handlerTree, 위젯 steps). 컨트롤러 안의 `Exception` 핸들러가 어드바이스의 0단계 핸들러보다 먼저(실제 출력 search-order). 어드바이스가 둘이면 앞 순서의 어드바이스에 맞는 것(공식 문서, 실제 출력)'
+      - '없는 회원의 흐름: 리포지토리는 `Optional`, 서비스가 `orElseThrow`, 어드바이스가 404. 컨트롤러에는 `if`도 `try`도 없다'
+      - '더 알아보기: 필터에서 난 예외는 예외 처리기에 닿지 않아 어드바이스가 받지 못한다(실제 기록 filter-exception)'
     widget:
-      kind: toggle
-      note: '같은 요청 셋(`GET /members/999`, `GET /members/abc`, 잘못된 회원 가입 본문)을 놓고 "어드바이스 없음, 없는 회원 핸들러, 검증 핸들러까지" 단계를 고르는 버튼을 둔다. 단계마다 세 요청의 상태 코드를 보인다'
+      kind: steps
+      note: '세 요청(주문 컨트롤러의 `IllegalStateException`, 회원 컨트롤러의 `IllegalStateException`, `LegacyMemberController`의 `MemberNotFoundException`)을 고르면 컨트롤러 안과 어드바이스를 차례로 보며 핸들러를 고르는 모습이 단계마다 바뀐다. 결과는 실제 출력 local-first, search-order와 같다'
     asks:
       - '본문의 예시: 어드바이스에 `Exception` 핸들러(500)와 `MemberNotFoundException` 핸들러(404)가 함께 있다. 없는 회원 조회는 몇인가 (404. 더 가까운 타입이 골라진다)'
-      - '옮긴 상황: 주문 컨트롤러 안에 `@ExceptionHandler(IllegalStateException.class)`(409)가 있고 어드바이스에는 `Exception` 핸들러(500)가 있다. 주문 컨트롤러에서 이 예외가 나면 몇인가 (409. 컨트롤러 안의 것이 먼저다)'
+      - '옮긴 상황: 주문 컨트롤러 안에 `@ExceptionHandler(IllegalStateException.class)`(409)가 있고 어드바이스에는 `Exception` 핸들러(500)가 있다. 주문 컨트롤러와 회원 컨트롤러에서 이 예외가 나면 몇인가 (409, 500)'
+      - '실수와 에러: 핸들러를 만들었는데 서버 로그에 `Request processing failed: ...MemberNotFoundException`이 찍히고 500이 온다. 클래스에 `@RestControllerAdvice`가 빠졌다'
     body:
       - code: advice
         notes:
@@ -286,6 +432,13 @@ questions:
           source: ExceptionValidationTest.adviceTurnsExceptionIntoProblem
       - p: '이제 404이고, 본문은 `type`, `title`, `status`, `detail`, `instance`를 가진 `ProblemDetail`이에요. 핸들러가 돌려준 값은 컨트롤러의 반환 값처럼 메시지 컨버터가 본문에 써요. `ProblemDetail`을 돌려주면 그 안의 상태 코드가 응답의 상태 코드가 돼요. 상태 코드와 본문을 함께 담는 `ResponseEntity`를 돌려줘도 돼요([근거](link:handler)).'
       - p: '`detail`의 "회원 999를 찾을 수 없어요"는 `MemberNotFoundException`의 생성자에서 내가 정한 메시지예요. 내가 쓴 문구라서 `e.getMessage()`로 내보내도 괜찮아요. 무엇이 들었는지 모르는 예외의 메시지는 그대로 내보내면 안 돼요(질문 4).'
+      - h3: 질문 1의 목록에서는 어디서 바뀌었나요
+      - p: '`@RestControllerAdvice`에는 `@Component`가 들어 있어서 어드바이스도 스캔으로 찾는 빈이에요. 공식 문서 기준으로 앱이 뜰 때 `ExceptionHandlerExceptionResolver`가 어드바이스 빈들을 찾아 둬요([근거](link:advice)). 같은 요청에서 처리기마다 찍은 기록이에요.'
+      - ci:
+          key: resolve-advice
+          label: 실제 기록 보기
+          source: ExceptionValidationTest.resolverChain
+      - p: '둘째 처리기가 핸들러를 불러 응답을 다 썼어요. 그래서 뒤의 처리기에는 묻지 않았고, 톰캣의 `/error`로도 가지 않았어요. 질문 1의 기록과 견줘 보세요.'
       - h3: 컨트롤러에는 if도 try도 없어요
       - p: '없는 회원의 흐름을 다시 보면, 리포지토리는 `Optional`을 돌려주고([스트림과 Optional](lesson:stream-optional)), `orElseThrow`가 뜻이 있는 예외를 던지고, 어드바이스가 404로 바꿔요. 컨트롤러에는 "찾으면 돌려준다"는 코드만 남아요. 다른 컨트롤러에서 같은 예외를 던져도 같은 404가 나가요.'
       - code: findThrow
@@ -294,7 +447,7 @@ questions:
           - mark: .orElseThrow
             as: code
             text: '없으면 뜻이 있는 예외를 던지기만 해요. 상태 코드는 어드바이스가 정해요.'
-      - h3: 핸들러가 여럿이면
+      - h3: 핸들러가 여럿이면 어느 것을 고르나요
       - p: '핸들러를 두 곳에 더 뒀어요. 어드바이스에는 모든 예외를 500과 "잠시 후 다시 시도해 주세요"로 바꾸는 `Exception` 핸들러를 더했어요(코드는 질문 4에서 봐요). 주문 컨트롤러에는 아래처럼 컨트롤러 안에 `IllegalStateException` 핸들러를 뒀어요.'
       - code: local
       - p: '`GET /boom`은 회원 컨트롤러에서 같은 `IllegalStateException`을 던지는 주소예요. 두 주소로 요청을 보냈어요.'
@@ -302,52 +455,127 @@ questions:
           key: local-first
           label: 실제 응답 보기
           source: ExceptionValidationTest.localHandlerFirst
+      - p: '`ExceptionHandlerExceptionResolver`는 핸들러를 두 곳에서 찾아요. 공식 문서 기준으로 예외가 난 **컨트롤러 안**의 핸들러를 먼저 보고, 맞는 것이 없을 때만 **어드바이스**를 봐요([근거](link:advice)). 같은 클래스 안에 맞는 핸들러가 여럿이면 던진 예외와 **가장 가까운 타입**을 골라요. 가깝다는 것은 던진 예외의 클래스에서 부모 클래스로 올라가는 단계가 적다는 뜻이에요([근거](link:handler)).'
+      - figure: handlerTree
+      - p: '그래서 주문 컨트롤러의 예외는 그 컨트롤러 안의 핸들러가 409로, 회원 컨트롤러(`/boom`)의 같은 예외는 어드바이스의 그물이 500으로 바꿨어요. 없는 회원은 그물을 더한 뒤에도 0단계 핸들러가 이겨 404 그대로예요. 세 요청을 골라 한 단계씩 넘겨 보세요.'
+      - widget:
+          kind: steps
+          layout: [selector, duo, log, buttons, verdict]
+          selector:
+            label: 예외가 난 곳
+            options:
+              - {value: order, label: '주문 컨트롤러, IllegalStateException'}
+              - {value: member, label: '회원 컨트롤러, IllegalStateException'}
+              - {value: legacy, label: 'LegacyMemberController, MemberNotFoundException'}
+          initial:
+            duo: [{label: 컨트롤러 안의 핸들러, state: dim, text: 아직}, {label: 어드바이스의 핸들러, state: dim, text: 아직}]
+          scenarios:
+            order:
+              - log: '컨트롤러 안을 봐요: OrderController'
+                duo:
+                  - {label: 컨트롤러 안의 핸들러, rows: [{k: IllegalStateException, v: '맞음 (0단계)', mark: changed}]}
+                  - {label: 어드바이스의 핸들러, state: dim, text: 아직 보지 않음}
+                verdict: '주문 컨트롤러 안에 맞는 핸들러가 있어요.'
+              - log: '컨트롤러 안의 핸들러를 불러요 → 409'
+                verdict: '컨트롤러 안에서 찾았으니 어드바이스는 보지 않아요. 어드바이스의 그물도 이 예외를 받을 수 있지만 차례가 오지 않아요.'
+            member:
+              - log: '컨트롤러 안을 봐요: MemberController'
+                duo:
+                  - {label: 컨트롤러 안의 핸들러, text: 없음}
+                  - {label: 어드바이스의 핸들러, state: dim, text: 아직 보지 않음}
+                verdict: '회원 컨트롤러 안에는 핸들러가 없어요.'
+              - log: '어드바이스를 봐요: ApiExceptionHandler'
+                duo:
+                  - {label: 컨트롤러 안의 핸들러, text: 없음}
+                  - {label: 어드바이스의 핸들러, rows: [{k: MemberNotFoundException, v: 맞지 않음}, {k: Exception, v: '맞음 (2단계)', mark: changed}]}
+                verdict: '`IllegalStateException`은 `RuntimeException`을 거쳐 `Exception`으로 이어져요. 맞는 핸들러는 그물뿐이에요.'
+              - log: '그물을 불러요 → 500'
+                verdict: '같은 예외라도 어느 컨트롤러에서 났는지에 따라 응답이 달라요.'
+            legacy:
+              - log: '컨트롤러 안을 봐요: LegacyMemberController'
+                duo:
+                  - {label: 컨트롤러 안의 핸들러, rows: [{k: Exception, v: '맞음 (2단계)', mark: changed}]}
+                  - {label: 어드바이스의 핸들러, state: dim, text: 아직 보지 않음}
+                verdict: '컨트롤러 안에 `Exception` 핸들러가 있어요. 2단계 떨어졌지만 맞기는 해요.'
+              - log: '컨트롤러 안의 핸들러를 불러요 → 500'
+                duo:
+                  - {label: 컨트롤러 안의 핸들러, rows: [{k: Exception, v: 불림, mark: changed}]}
+                  - {label: 어드바이스의 핸들러, rows: [{k: MemberNotFoundException, v: '0단계지만 보지 않음', mark: bad}]}
+                verdict: '어드바이스에 0단계 핸들러가 있어도 보지 않아요. 가장 가까운 타입은 같은 클래스 안에서만 견줘요.'
+      - p: '마지막 경우는 실제로 돌려 봤어요. 컨트롤러 안에 `Exception` 핸들러를 둔 컨트롤러예요.'
+      - code: legacy
+        notes:
+          - mark: '@ExceptionHandler(Exception.class)'
+            as: anno
+            text: '모든 예외에 맞는 핸들러를 컨트롤러 안에 뒀어요. 어드바이스에는 `MemberNotFoundException` 핸들러(404)가 있어요.'
+      - ci:
+          key: search-order
+          label: 실제 응답 보기
+          source: ExceptionValidationTest.whereHandlersAreSearched
       - ul:
-          - '**컨트롤러 안의 핸들러가 먼저예요.** 어드바이스의 `Exception` 핸들러도 `IllegalStateException`을 받을 수 있지만, 주문 컨트롤러에서 난 예외는 그 컨트롤러 안의 핸들러가 409로 바꿨어요([근거](link:advice)). 컨트롤러 안의 핸들러는 그 컨트롤러에서 난 예외에만 걸려요. 그래서 회원 컨트롤러(`/boom`)에서 난 같은 예외는 어드바이스로 가서 500이 됐어요.'
-          - '**가장 가까운 타입이 골라져요.** "가깝다"는 던진 예외의 클래스에서 부모 클래스로 올라가는 단계가 적다는 뜻이에요([근거](link:handler)). `MemberNotFoundException`은 `RuntimeException`을 거쳐 `Exception`으로 이어져요. 자기 타입의 핸들러는 0단계, `Exception` 핸들러는 2단계 떨어져 있어요. 그래서 `Exception` 핸들러(500)를 더한 뒤에도 없는 회원은 그대로 404였어요.'
-          - '**부모 타입의 핸들러는 자식 예외도 받아요.** `Exception` 핸들러가 `/boom`의 `IllegalStateException`을 받은 것이 그 예예요. 그래서 내 예외가 여럿이면 부모 예외 클래스를 하나 두고, 그 타입의 핸들러 하나로 묶을 수도 있어요.'
+          - '**컨트롤러 안이 먼저예요.** `/legacy/members/999`는 컨트롤러 안의 그물이 500으로 바꿨어요. 같은 예외라도 회원 컨트롤러(`/members/999`)에서 나면 어드바이스의 0단계 핸들러가 404로 바꿨어요.'
+          - '**어드바이스가 둘이면 순서가 앞선 어드바이스부터 봐요.** 아래 두 경우는 그물만 든 어드바이스에 `@Order(1)`을 붙인 앱이에요. 없는 회원 핸들러가 든 어드바이스에 순서를 주지 않으면(가장 뒤) 앞선 그물이 받아 500이고, `@Order(0)`을 주면 404예요. 공식 문서도 가장 가까운 타입은 한 클래스 안에서만 견주고, 우선순위가 높은 어드바이스의 핸들러가 낮은 어드바이스의 어떤 핸들러보다 먼저라고 적어요([근거](link:handler)).'
+      - p: '그래서 핸들러는 어드바이스 하나에 모아 두는 편이 헷갈리지 않아요. 그 안에서는 가장 가까운 타입이 골라지니, 그물을 함께 둬도 내 예외의 핸들러가 이겨요.'
       - more:
           summary: '더 알아보기: 필터에서 난 예외는 잡지 못해요'
           body:
-            - p: '`@ControllerAdvice`는 `DispatcherServlet` 안에서 동작해요. 필터는 그 바깥이라 필터에서 난 예외는 어드바이스가 잡지 못해요([필터와 인터셉터](lesson:filter-interceptor)). 필터 안에서 직접 응답을 쓰거나, 기본 에러 응답으로 가요.'
+            - p: '어드바이스의 핸들러를 부르는 것은 예외 처리기이고, 예외 처리기에 묻는 것은 `DispatcherServlet`이에요. 필터는 톰캣이 `DispatcherServlet`보다 먼저 부르니, 필터에서 난 예외는 처리기에 닿지 않아요([필터와 인터셉터](lesson:filter-interceptor)). `/guarded/` 아래 요청에서 예외를 던지는 필터를 두고, 그물까지 든 어드바이스와 함께 띄웠어요.'
+            - ci:
+                key: filter-exception
+                label: 실제 기록 보기
+                source: ExceptionValidationTest.filterExceptionSkipsAdvice
+            - p: '처리기 기록이 한 줄도 없고, 응답은 그물의 `ProblemDetail`이 아니라 `/error`의 기본 에러 응답이에요. 필터에서는 응답을 직접 쓰거나, 질문 1의 길로 가게 둬요. 스프링 시큐리티의 401과 403이 어드바이스로 바뀌지 않는 것도 같은 이유예요([스프링 시큐리티](lesson:spring-security)).'
       - quiz:
-          q: '어드바이스에 `Exception` 핸들러(500)와 `MemberNotFoundException` 핸들러(404)가 함께 있어요. 없는 회원을 조회하면?'
+          q: '어드바이스에 `Exception` 핸들러(500)와 `MemberNotFoundException` 핸들러(404)가 함께 있어요. 회원 컨트롤러 안에는 핸들러가 없어요. 없는 회원을 조회하면?'
           options:
             - '500. 먼저 적은 핸들러가 이긴다'
             - '404. 더 가까운 타입의 핸들러가 골라진다'
             - '앱이 뜨지 않는다'
           answer: 2
-          explain: '던진 예외에서 부모 클래스로 올라가는 단계가 가장 적은 타입의 핸들러가 골라져요. `MemberNotFoundException` 핸들러는 0단계, `Exception` 핸들러는 2단계예요.'
+          explain: '같은 어드바이스 안에서는 던진 예외에서 부모 클래스로 올라가는 단계가 가장 적은 타입의 핸들러가 골라져요. `MemberNotFoundException` 핸들러는 0단계, `Exception` 핸들러는 2단계예요.'
       - next: '없는 회원은 해결했어요. 이번에는 애초에 잘못된 값이 들어오는 것을 막아 볼까요?'
-    recall: '@RestControllerAdvice 클래스에 예외마다 @ExceptionHandler 메서드를 두면, 컨트롤러가 그 예외를 던질 때 그 메서드가 돌려준 값(ProblemDetail, ResponseEntity)이 응답이 돼요. 모든 컨트롤러에 걸리고, 던진 예외와 가장 가까운 타입의 핸들러가 골라지며, 컨트롤러 안의 핸들러가 어드바이스보다 먼저예요. 컨트롤러는 orElseThrow로 던지기만 해요.'
+    recall: '@RestControllerAdvice 클래스에 예외마다 @ExceptionHandler 메서드를 두면, 컨트롤러가 그 예외를 던질 때 그 메서드가 돌려준 값(ProblemDetail, ResponseEntity)이 응답이 돼요. 이 핸들러는 예외 처리기 ExceptionHandlerExceptionResolver가 찾아 불러요. 예외가 난 컨트롤러 안을 먼저 보고, 없으면 어드바이스를 순서대로 봐요. 같은 클래스 안에서는 던진 예외와 가장 가까운 타입의 핸들러가 골라져요. 컨트롤러는 orElseThrow로 던지기만 해요.'
   - id: q3
     title: 컨트롤러로 들어오는 잘못된 입력은 어떻게 막나요?
     conclusion:
       lead: '요청 record의 필드에 검증 어노테이션을 붙이고 인자에 `@Valid`를 붙여요. 걸리면 컨트롤러를 부르기 전에 400이 돼요.'
-      sub: '`@NotNull`은 null만, `@NotEmpty`는 빈 문자열까지, `@NotBlank`는 공백만 있는 문자열까지 막아요. `@Valid`를 빠뜨리면 어노테이션이 있어도 검사하지 않아요.'
+      sub: '`@RequestBody`의 인자 리졸버가 본문으로 객체를 만든 바로 뒤에 검증하고, 걸리면 `MethodArgumentNotValidException`을 던져요. `@NotNull`은 null만, `@NotEmpty`는 빈 문자열까지, `@NotBlank`는 공백만 있는 문자열까지 막아요. `@Valid`를 빠뜨리면 어노테이션이 있어도 검사하지 않아요.'
     says:
-      - '코드 request를 보인다. `spring-boot-starter-validation`을 넣으면 검증기(Hibernate Validator)가 들어온다. `@Valid`가 붙은 인자를 바꾼 뒤 검증하고, 걸리면 `MethodArgumentNotValidException`을 던진다. 컨트롤러는 불리지 않는다'
-      - '`{"email":" ","age":-1}`을 보낸다. 코드 invalid의 핸들러로 `errors`에 필드별 오류를 담는다. 실제 출력을 보인다. 메시지는 JVM의 언어 설정을 따른다'
-      - '세 어노테이션의 차이를 표로: null, `""`, `" "`를 각각 넣었을 때 `@NotNull`, `@NotEmpty`, `@NotBlank`가 막는지. 검증기로 직접 돌린 결과다'
-      - '`@Valid`를 빠뜨린 메서드에 같은 본문을 보내면 200이고 음수 나이가 그대로 들어간다. 테스트로 보인다'
-      - '더 알아보기: `int age`에 `@NotNull`을 붙여도 소용없다. JSON에 `age`가 없으면 0이 들어가 null이 될 수 없다(J3). 빠진 것을 막으려면 `Integer`로 받는다. `@RequestParam @Min(1) int page` 같은 단일 값 검증은 스프링 6.1부터 따로 붙이지 않아도 검사하고, 걸리면 400이다'
+      - '코드 request를 보인다. `spring-boot-starter-validation`을 넣으면 검증기(Hibernate Validator)가 들어온다'
+      - '검증은 `@RequestBody`의 인자 리졸버(`RequestResponseBodyMethodProcessor`)의 `resolveArgument` 안에서, 잭슨이 객체를 만든(`readWithMessageConverters`) 다음 `validateIfApplicable`에서 한다(실제 기록 valid-where, 그림 validate, 공식 문서). 걸리면 `MethodArgumentNotValidException`, 컨트롤러는 불리지 않는다'
+      - '`{"email":" ","age":-1}`을 보낸다. 코드 invalid의 핸들러로 `errors`에 필드별 오류를 담는다(실제 출력 valid). 오류 문구는 요청의 `Accept-Language`를 따른다(테스트로 ko, en 확인)'
+      - '세 어노테이션의 차이(실제 결과 not-null-blank). 검증기로 직접 돌린 결과다'
+      - '`@Valid`를 빠뜨린 메서드에 같은 본문을 보내면 200이고 음수 나이가 그대로 들어간다(실제 출력 valid)'
+      - '더 알아보기: `int age`의 `@NotNull`, `@RequestParam @Min(1)`의 메서드 검증(`HandlerMethodValidationException`, 6.1부터). 다른 인자에 검증 어노테이션이 있으면 본문도 같은 예외(공식 문서, 테스트). `message` 속성과 `@Email`의 null(명세, 테스트)'
     asks:
       - '본문의 예시: 코드 request에 `{"email":"   ","age":20}`을 보내면 몇인가 (400. `@NotBlank`가 공백만 있는 문자열을 막는다)'
       - '옮긴 상황: 상품 등록 record에 `@NotNull String name`만 있다. `{"name":""}`을 보내면 검증을 통과하나 (통과한다. `@NotNull`은 빈 문자열을 막지 않는다)'
+      - '구현 코드와 실수: 음수 나이가 그대로 저장된 컨트롤러에서 고칠 줄 고르기(`@Valid`가 빠진 인자)'
     body:
       - code: request
         notes:
           - mark: '@Valid'
             as: anno
             text: '본문을 객체로 바꾼 뒤 필드의 검증 어노테이션을 확인하라는 표시예요. 빠뜨리면 검사하지 않아요.'
-      - p: '필드에 붙인 `@NotBlank`, `@Email`, `@Min` 같은 것이 **검증 어노테이션**이에요(Jakarta Bean Validation). `spring-boot-starter-validation`을 넣으면 검증기(검증 어노테이션을 읽어 값을 검사하는 라이브러리)가 들어와요. 스프링은 요청 본문을 `@Valid`가 붙은 인자의 객체로 바꾼 뒤, 그 객체를 검증해요([근거](link:bootValidation)). 걸리면 `MethodArgumentNotValidException`을 던지고, 컨트롤러는 불리지 않아요.'
-      - p: '이메일은 공백, 나이는 -1인 본문을 보냈어요. 어드바이스에는 아래 핸들러를 더해 어느 필드가 왜 틀렸는지 담게 했어요.'
+      - p: '필드에 붙인 `@NotBlank`, `@Email`, `@Min` 같은 것이 **검증 어노테이션**이에요(Jakarta Bean Validation). 어노테이션은 표시일 뿐이고, 값을 실제로 검사하는 것은 **검증기**예요. `spring-boot-starter-validation`을 넣으면 검증기 Hibernate Validator가 들어와요. 공식 문서 기준으로 `@RequestBody` 인자에 `@Valid`가 있으면 검증하고, 걸리면 `MethodArgumentNotValidException`이 나요([근거](link:requestBody)).'
+      - h3: 검증은 인자를 채우는 자리에서 일어나요
+      - p: '언제 검사할까요? [스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 `@RequestBody` 인자는 인자 리졸버 `RequestResponseBodyMethodProcessor`가 메시지 컨버터(잭슨)로 채운다고 했어요. 검사는 하지 않고 자기를 부른 스프링 코드만 적는 검증 어노테이션을 만들어 `email`에 더했어요. 레코드의 생성자에서도 자기를 부른 코드를 적게 했어요. 그리고 잘못된 본문을 보냈어요.'
+      - ci:
+          key: valid-where
+          label: 실제 기록 보기
+          source: ExceptionValidationTest.validationInsideArgumentResolver
+      - p: '검증기를 부른 길은 요청 흐름 레슨에서 본 그 길이에요. 핸들러 어댑터가 인자를 채우다(`getMethodArgumentValues`) `@RequestBody`의 리졸버를 불렀고, 그 `resolveArgument` 안에서 **잭슨이 객체를 만든 다음에** 검증기가 불렸어요.'
+      - figure: validate
+      - p: '그래서 두 가지가 정해져요. 하나, 검증은 컨트롤러가 불리기 전이에요. ⑥에서 인자를 채우지 못했으니 컨트롤러는 한 번도 불리지 않아요. 둘, 잭슨이 객체를 만들지 못하면 ①에서 멈춰 검증까지 가지 않아요(질문 4의 enum). ⑥의 예외는 질문 1의 예외 처리기로 가요. 아무 핸들러가 없으면 `DefaultHandlerExceptionResolver`가 400으로 바꿔요([근거](link:defaultResolver)).'
+      - h3: 어느 필드가 왜 틀렸는지 담아요
+      - p: '400만으로는 무엇을 고쳐야 할지 몰라요. 어드바이스에 아래 핸들러를 더해, 예외 안의 필드 오류를 `errors`에 담게 했어요. 이메일은 공백, 나이는 -1인 본문을 `@Valid`가 있는 주소와 없는 주소에 보냈어요.'
       - code: invalid
       - ci:
           key: valid
           label: 실제 응답 보기
           source: ExceptionValidationTest.validation
-      - p: '`@Valid`가 있는 쪽은 400이고 컨트롤러가 한 번도 불리지 않았어요. `errors`에 필드마다 오류가 담겼어요. 오류 문구는 검증기가 JVM의 언어 설정에 맞춰 골라요. 이 출력은 영어 설정에서 받아서 영어예요. `@Valid`를 빠뜨린 쪽은 같은 본문인데 **200**이고 음수 나이가 그대로 들어갔어요.'
+      - p: '`@Valid`가 있는 쪽은 400이고 컨트롤러가 한 번도 불리지 않았어요. `errors`에 필드마다 오류가 담겼어요. `@Valid`를 빠뜨린 쪽은 같은 본문인데 **200**이고 음수 나이가 그대로 들어갔어요.'
+      - p: '오류 문구는 요청의 `Accept-Language` 헤더를 따라요. 위 출력은 `ko`로 보낸 것이고, 같은 요청을 `en`으로 보내면 `must not be blank`처럼 영어로 왔어요. 헤더가 없으면 서버의 기본 언어를 따르기도 해서, 서버마다 문구가 달라질 수 있어요.'
       - h3: '@NotNull, @NotEmpty, @NotBlank'
       - p: '셋 다 "비면 안 된다"처럼 들리지만 막는 것이 달라요. 검증기로 직접 돌려 본 결과예요.'
       - ci:
@@ -367,13 +595,15 @@ questions:
                 key: method-validation
                 label: '@RequestParam @Min(1) int page에 0을 보낸 결과'
                 source: ExceptionValidationTest.methodValidation
-            - p: '`@RequestParam`처럼 객체가 아닌 값은 `@Valid` 없이 인자에 `@Min(1)`을 바로 붙여요. 이 검증은 스프링 프레임워크 6.1부터 따로 설정하지 않아도 해요. 이 레슨의 스프링 부트 3.5에서도 위처럼 동작했어요. 걸리면 컨트롤러 전에 400이에요. 이때 나는 예외는 `MethodArgumentNotValidException`이 아니라 `HandlerMethodValidationException`이에요(공식 문서 기준, [근거](link:mvcValidation)).'
+            - p: '`@RequestParam`처럼 객체가 아닌 값은 `@Valid` 없이 인자에 `@Min(1)`을 바로 붙여요. 스프링 프레임워크 6.1부터 따로 설정하지 않아도 이 **메서드 검증**을 해요. 걸리면 컨트롤러 전에 400이에요. 이때 나는 예외는 `MethodArgumentNotValidException`이 아니라 `HandlerMethodValidationException`이에요(공식 문서 기준, [근거](link:mvcValidation)).'
+            - p: '주의할 점이 하나 있어요. `@RequestBody @Valid SignUp req` 옆의 다른 인자에 `@Min` 같은 검증 어노테이션이 바로 붙으면, 본문의 검증도 메서드 검증으로 바뀌어 `HandlerMethodValidationException`이 나요. 테스트로도 확인했어요. 공식 문서도 메서드 모양에 따라 둘 중 하나가 나니 둘 다 처리하라고 적어요([근거](link:mvcValidation)).'
             - p: '위 출력은 어드바이스 없이 받은 기본 에러 응답이에요. 질문 1의 출력과 달리 `message`가 있는 것은 예외 메시지를 보이게 켠 앱에서 받았기 때문이에요. `timestamp`는 줄였어요.'
       - more:
           summary: '더 알아보기: 오류 문구를 내 문구로 바꾸기'
           body:
-            - p: '검증 어노테이션에는 모두 `message` 속성이 있어요. `@NotBlank(message = "이메일을 입력해 주세요")`처럼 적으면 그 문구가 오류 문구가 돼요. Bean Validation 명세 기준이고, 이 레슨의 테스트로 돌려 보지는 않았어요([근거](link:beanValidation)).'
-            - p: '같은 명세에서 `@Email`은 null을 통과시켜요. 값이 있을 때만 형식을 봐요. 그래서 예제의 `email`에는 `@NotBlank`와 `@Email`을 함께 붙였어요.'
+            - code: customMessage
+            - p: '검증 어노테이션에는 모두 `message` 속성이 있어요([근거](link:beanValidation)). 이렇게 적으면 공백 이메일의 오류 문구가 "이메일을 입력해 주세요"가 돼요. 테스트로 확인했어요.'
+            - p: '같은 명세에서 `@Email`은 null을 통과시켜요. 값이 있을 때만 형식을 봐요. 이것도 테스트로 확인했어요. 그래서 예제의 `email`에는 `@NotBlank`와 `@Email`을 함께 붙였어요.'
       - quiz:
           q: '상품 등록 record에 `@NotNull String name`만 있어요. `@Valid`로 받는데 `{"name":""}`을 보내면?'
           options:
@@ -383,24 +613,27 @@ questions:
           answer: 2
           explain: '`@NotNull`은 null만 막아요. 빈 문자열까지 막으려면 `@NotEmpty`, 공백까지 막으려면 `@NotBlank`예요.'
       - next: '없는 회원과 검증 실패는 `ProblemDetail`인데, 스프링이 알아서 400으로 바꾼 에러는 기본 에러 응답이에요. 모양이 제각각이면 클라이언트가 힘들어요. 어떻게 하나로 맞출까요?'
-    recall: '요청 record의 필드에 @NotBlank, @Email, @Min 같은 검증 어노테이션을 붙이고 인자에 @Valid를 붙여요. spring-boot-starter-validation이 있어야 하고, 걸리면 MethodArgumentNotValidException으로 컨트롤러 전에 400이에요. @NotNull은 null만, @NotEmpty는 빈 문자열까지, @NotBlank는 공백까지 막아요. @Valid를 빠뜨리면 검사하지 않고, int 필드는 null이 될 수 없어 Integer로 받아요.'
+    recall: '요청 record의 필드에 @NotBlank, @Email, @Min 같은 검증 어노테이션을 붙이고 인자에 @Valid를 붙여요. spring-boot-starter-validation이 검증기를 넣어 줘요. @RequestBody의 인자 리졸버가 잭슨으로 객체를 만든 바로 뒤에 검증하고, 걸리면 MethodArgumentNotValidException을 던져 컨트롤러를 부르기 전에 400이에요. @NotNull은 null만, @NotEmpty는 빈 문자열까지, @NotBlank는 공백까지 막아요. @Valid를 빠뜨리면 검사하지 않고, int 필드는 null이 될 수 없어 Integer로 받아요.'
   - id: q4
     title: 에러 응답의 모양은 어떻게 하나로 맞추나요?
     conclusion:
       lead: '모든 에러를 같은 형식(스프링의 `ProblemDetail`)으로 내보내요. 스프링 MVC의 예외, 내가 만든 예외, 예상하지 못한 나머지 예외를 모두 어드바이스에서 그 형식으로 바꿔요.'
-      sub: '클라이언트는 한 가지 모양만 읽으면 돼요. 서버의 예외 이름과 스택 트레이스는 응답이 아니라 로그에만 남겨요.'
+      sub: '클라이언트는 한 가지 모양만 읽으면 돼요. 서버의 예외 이름과 스택 트레이스는 응답이 아니라 로그에만 남겨요. 모든 예외를 받는 `Exception` 핸들러는 스프링 MVC의 예외까지 먼저 받으니, 그 예외들을 다룰 핸들러와 같은 어드바이스에 둬요.'
     says:
-      - '`ProblemDetail`은 RFC 9457의 에러 응답 형식이다. `type`, `title`, `status`, `detail`, `instance`와, 필요하면 더한 속성(`errors`)을 가진다. 응답의 `Content-Type`은 `application/problem+json`이다'
-      - 'enum 변환 실패를 본다. `{"grade":"VIPP"}`는 잭슨이 `Grade`로 바꾸지 못해 `HttpMessageNotReadableException`이 난다(J8). 기본 응답은 400이지만 우리 형식이 아니고 메시지에 내부 클래스 이름이 보인다. 이 예외의 핸들러를 더해 같은 형식으로 바꾼다. 실제 출력을 보인다'
-      - '마지막 그물: 코드 fallback처럼 `Exception` 핸들러를 둬서 예상하지 못한 예외도 같은 형식의 500으로 내보낸다. 본문에는 일반 문구만 두고 예외는 로그에 남긴다. 응답에 예외 클래스 이름이나 SQL이 들어가면 공격자에게 내부를 알려 준다'
-      - '그물의 구멍: `ResponseEntityExceptionHandler`를 상속하지 않고 그물만 두면 타입 변환 실패, 메서드 인자 검증 실패, 405 같은 스프링 MVC의 예외도 그물에 걸려 500이 된다. 테스트로 보인다. 위젯의 마지막 단계에서 `GET /members/abc`가 500이다'
-      - '정리 표: 예외(없는 회원, 검증 실패, 본문을 읽지 못함, 그 밖) → 상태 코드 → `detail` 문구'
+      - '`ProblemDetail`은 RFC 9457의 에러 응답 형식이다. `type`, `title`, `status`, `detail`, `instance`와 더한 속성(`errors`). `Content-Type`은 `application/problem+json`이다(RFC, 공식 문서)'
+      - 'enum 변환 실패: `{"grade":"VIPP"}`는 잭슨이 바꾸지 못해 `HttpMessageNotReadableException`(질문 3의 그림 ①). 기본 응답은 400이지만 우리 형식이 아니고 메시지에 내부 클래스 이름이 보인다. 핸들러로 바꾼다(실제 출력 enum-default, enum-handled)'
+      - '그물: 코드 fallback. 일반 문구의 500, 예외는 로그에(실제 출력 fallback)'
+      - '그물의 구멍: 그물만 두면 스프링 MVC의 예외도 500(실제 출력 net-only, 위젯 toggle). 이유는 `ExceptionHandlerExceptionResolver`가 `DefaultHandlerExceptionResolver`보다 먼저 묻고 그물이 모든 예외에 맞기 때문(그림 netChain, 실제 출력 resolvers). 막는 법은 실무에서는'
+      - '정리 표: 예외 → 상태 코드 → `detail` 문구'
+    widget:
+      kind: toggle
+      note: '같은 요청 넷(`GET /members/999`, 잘못된 가입 본문, `grade=VIPP`, `GET /members/abc`)을 놓고 "어드바이스 없음, 없는 회원 핸들러, 검증과 본문과 Exception까지"를 고르면 상태 코드와 본문 모양이 바뀐다. 마지막 단계에서 `GET /members/abc`가 500이 된다(실제 출력 net-only)'
     asks:
       - '본문의 예시: `Grade`가 `BASIC, VIP`인데 `{"email":"a@b.com","age":20,"grade":"GOLD"}`를 보낸다. 어떤 예외가 나고 기본으로 몇인가 (`HttpMessageNotReadableException`, 400)'
-      - '옮긴 상황: 코드 fallback이 있는 앱에서 리포지토리가 DB 연결 실패 예외를 던진다. 응답의 상태 코드와 본문의 `detail`은 무엇인가 (500, "잠시 후 다시 시도해 주세요". 예외 메시지는 로그에만 남는다)'
-      - '실무 구역: 어드바이스가 `ResponseEntityExceptionHandler`를 상속하면 `GET /members/abc`의 응답 본문은 어떤 형식인가 (`ProblemDetail`)'
+      - '옮긴 상황: 코드 fallback이 있는 앱에서 리포지토리가 DB 연결 실패 예외를 던진다. 응답의 상태 코드와 본문의 `detail`은 무엇인가 (500, "잠시 후 다시 시도해 주세요")'
+      - '실수와 에러(실무 구역): 그물을 더했더니 400이던 `GET /members/abc`가 500이 됐다. 원인(처리기 순서)과 고치는 법(`ResponseEntityExceptionHandler`를 상속한 어드바이스에 그물을 둔다)'
     body:
-      - p: '에러 응답의 모양을 하나로 정해요. 스프링은 표준 형식 **`ProblemDetail`**(RFC 9457)을 지원해요. `type`, `title`, `status`, `detail`, `instance`를 갖고, 필요하면 `errors` 같은 속성을 더해요. `Content-Type`은 `application/problem+json`이에요([근거](link:rfc)). 질문 2와 3의 응답이 이 모양이었어요. 남은 구멍 둘을 막아요.'
+      - p: '에러 응답의 모양을 하나로 정해요. 스프링은 표준 형식 **`ProblemDetail`**(RFC 9457)을 지원해요. `type`, `title`, `status`, `detail`, `instance`를 갖고, 필요하면 `errors` 같은 속성을 더해요. `Content-Type`은 `application/problem+json`이에요([근거](link:rfc), [스프링 문서](link:problem)). 질문 2와 3의 응답이 이 모양이었어요. 남은 구멍 둘을 막아요.'
       - p: '먼저 어드바이스에 핸들러를 더해 갈 때 네 요청의 응답이 어떻게 바뀌는지 아래에서 훑어봐요. `grade=VIPP`는 가입 본문의 등급에 enum `Grade`에 없는 값을 넣은 요청이에요. 바로 아래 "구멍 하나"에서 다뤄요. `GET /members/abc`는 질문 1에서 400이던 타입 변환 실패예요.'
       - widget:
           kind: toggle
@@ -428,12 +661,12 @@ questions:
                 - {label: 본문 모양, text: '모두 ProblemDetail'}
               verdict: '모든 에러가 같은 모양이 됐어요. 그런데 400이던 타입 변환 실패가 `Exception` 핸들러에 걸려 500이 됐어요. 아래 "구멍 둘"에서 봐요.'
       - h3: 구멍 하나, 본문을 읽지 못함
-      - p: '등급 `Grade`에 없는 값 `VIPP`를 보냈어요. 잭슨(JSON을 객체로 바꾸는 라이브러리)이 enum으로 바꾸지 못해 `HttpMessageNotReadableException`이 나요([enum](lesson:enum)). 본문을 객체로 바꾸는 단계에서 실패해서 검증까지 가지 못해요. 그래서 `MethodArgumentNotValidException`이 아니에요.'
+      - p: '등급 `Grade`에 없는 값 `VIPP`를 보냈어요. 잭슨이 enum으로 바꾸지 못해 `HttpMessageNotReadableException`이 나요([enum](lesson:enum)). 질문 3의 그림에서 ①에서 멈춘 경우예요. 검증까지 가지 못해서 `MethodArgumentNotValidException`이 아니에요.'
       - ci:
           key: enum-default
           label: 어드바이스 없는 응답 보기
           source: ExceptionValidationTest.enumConversionFailure
-      - p: '400이지만 우리 형식이 아니고, 메시지에 내부 클래스 이름까지 보여요. 질문 1의 출력과 달리 `message`가 있는 것은 예외 메시지를 보이게 켠 앱에서 받았기 때문이에요(`timestamp`는 줄였어요). 핸들러를 더해 같은 형식으로 바꿔요.'
+      - p: '`DefaultHandlerExceptionResolver`가 400으로 바꿨지만 우리 형식이 아니고, 메시지에 내부 클래스 이름까지 보여요. 질문 1의 출력과 달리 `message`가 있는 것은 예외 메시지를 보이게 켠 앱에서 받았기 때문이에요(`timestamp`는 줄였어요). 핸들러를 더해 같은 형식으로 바꿔요.'
       - code: unreadable
       - ci:
           key: enum-handled
@@ -445,19 +678,22 @@ questions:
         notes:
           - mark: Exception.class
             as: code
-            text: '다른 핸들러가 잡지 않은 모든 예외가 여기로 와요. 질문 2의 규칙대로 더 가까운 핸들러가 있으면 그쪽이 먼저예요.'
+            text: '다른 핸들러가 잡지 않은 모든 예외가 여기로 와요. 질문 2의 규칙대로 같은 어드바이스에 더 가까운 핸들러가 있으면 그쪽이 먼저예요.'
       - p: '예외 메시지에 SQL이 들어 있는 예외를 던지게 했어요.'
       - ci:
           key: fallback
           label: 실제 응답 보기
           source: ExceptionValidationTest.fallback
       - p: '응답은 같은 형식의 500이고 일반 문구뿐이에요. SQL과 예외 이름은 로그에만 남아요. 응답에 내부 정보가 나가면 공격자에게 테이블 이름과 구조를 알려 주는 셈이에요.'
-      - p: '다만 "다른 핸들러가 잡지 않은 모든 예외"에는 스프링 MVC가 던지는 예외도 들어가요. 위젯의 마지막 단계에서 `GET /members/abc`가 500이 된 이유예요. 그물만 둔 어드바이스에 스프링 MVC의 예외가 나는 요청 다섯을 보냈어요. `caught`는 그물이 받은 예외의 이름을 보려고 테스트에서 더한 속성이에요.'
+      - h3: 그물이 스프링 MVC의 예외까지 받아요
+      - p: '위젯의 마지막 단계에서 `GET /members/abc`가 500이 됐어요. 그물만 둔 어드바이스에 스프링 MVC의 예외가 나는 요청 다섯을 보냈어요. `caught`는 그물이 받은 예외의 이름을 보려고 테스트에서 더한 속성이에요.'
       - ci:
           key: net-only
           label: 그물만 둔 응답 보기
           source: ExceptionValidationTest.netCatchesSpringMvcExceptions
-      - p: '**다섯 요청 모두 500이 됐어요.** 질문 1에서 `DefaultHandlerExceptionResolver`가 400이나 405로 바꾸던 예외를, 어드바이스에 `Exception` 핸들러가 있으면 그 핸들러가 받아요. 이 레슨의 어드바이스는 검증 실패와 본문을 읽지 못함의 핸들러를 따로 둬서 그 둘은 400이에요. 그 밖의 타입 변환 실패, `@Min` 같은 메서드 인자 검증 실패, 405는 그물로 가요. 막는 법은 "실무에서는"의 `ResponseEntityExceptionHandler` 상속이에요.'
+      - p: '**다섯 요청 모두 500이 됐어요.** 이유는 질문 1의 예외 처리기 목록의 순서에 있어요. `@ExceptionHandler`를 찾는 처리기가 스프링 MVC의 예외를 4xx로 바꾸는 처리기보다 앞이에요.'
+      - figure: netChain
+      - p: '그물은 모든 예외에 맞아서, 둘째 처리기에서 끝나 버려요. 400이나 405로 바꾸던 `DefaultHandlerExceptionResolver`는 차례가 오지 않아요. 이 레슨의 어드바이스는 검증 실패와 본문을 읽지 못함의 핸들러를 따로 둬서 그 둘은 400이에요. 그 밖의 타입 변환 실패, `@Min` 같은 메서드 인자 검증 실패, 405는 그물로 가요. 막는 법은 "실무에서는"에서 봐요.'
       - table:
           head: [예외, 상태 코드, detail]
           rows:
@@ -473,86 +709,97 @@ questions:
             - '스택 트레이스'
           answer: 2
           explain: '그물 핸들러는 예상하지 못한 예외를 일반 문구의 500으로 바꾸고, 자세한 내용은 로그에만 남겨요.'
-    recall: '모든 에러를 RFC 9457의 ProblemDetail(type, title, status, detail, instance, application/problem+json) 한 형식으로 내보내요. 내 예외, 검증 실패(MethodArgumentNotValidException), 본문을 읽지 못함(enum 변환 실패 같은 HttpMessageNotReadableException)의 핸들러를 두고, 마지막에 Exception 그물로 예상하지 못한 예외도 일반 문구의 500으로 바꿔요. 예외 메시지와 스택 트레이스는 로그에만 남겨요. 그물만 두면 타입 변환 실패나 405 같은 스프링 MVC의 예외도 500이 되니, ResponseEntityExceptionHandler를 상속한 어드바이스에 그물을 둬요.'
+    recall: '모든 에러를 RFC 9457의 ProblemDetail(type, title, status, detail, instance, application/problem+json) 한 형식으로 내보내요. 내 예외, 검증 실패(MethodArgumentNotValidException), 본문을 읽지 못함(enum 변환 실패 같은 HttpMessageNotReadableException)을 어드바이스에서 바꾸고, 마지막에 Exception 그물로 예상하지 못한 예외도 일반 문구의 500으로 바꿔요. 예외 메시지와 스택 트레이스는 로그에만 남겨요. @ExceptionHandler를 찾는 처리기가 스프링 MVC의 예외를 4xx로 바꾸는 처리기보다 먼저라, 그물만 두면 타입 변환 실패나 405도 500이 돼요. 그래서 ResponseEntityExceptionHandler를 상속한 어드바이스에 그물을 둬요.'
 practice:
   title: 어드바이스 하나에 모아 둬요
   says:
-    - '프로젝트에 그대로 들어갈 모양: `@RestControllerAdvice`가 `ResponseEntityExceptionHandler`를 상속하고, 내 예외 핸들러와 `Exception` 핸들러를 더한다. 상속하면 스프링 MVC가 던지는 예외(타입 변환, 본문 읽기, 검증, 405)가 모두 `ProblemDetail`로 나온다. 스프링 부트에서 `spring.mvc.problemdetails.enabled=true`로도 켤 수 있다. 둘을 테스트로 비교한다'
-    - '의존성 한 줄: `spring-boot-starter-validation`. 웹 스타터에 들어 있지 않아 따로 넣어야 한다(스프링 부트 문서 근거)'
-    - '흔한 실수: 컨트롤러마다 `try-catch`로 예외를 잡아 `ResponseEntity.status(...)`를 만든다. 빠뜨린 곳은 500이 되고 모양이 제각각이다. 고친 코드: 어드바이스 하나(질문 2)'
-    - '흔한 실수 둘: `catch (Exception e) { return e.getMessage(); }`로 예외 메시지를 그대로 응답한다. DB 오류의 SQL과 테이블 이름이 나간다. 고친 코드: 코드 fallback'
+    - '프로젝트에 그대로 들어갈 모양: `ResponseEntityExceptionHandler`를 상속하고 내 예외 핸들러와 그물을 더한 어드바이스(코드 production), 검증 실패에 `errors`를 담는 `handleMethodArgumentNotValid` 오버라이딩(코드 override). 여섯 요청의 실제 출력 production'
+    - '상속한 클래스에는 스프링 MVC의 예외를 받는 `@ExceptionHandler`가 이미 있다(공식 문서). 같은 클래스 안이라 가장 가까운 타입이 그물보다 먼저다(질문 2). `spring.mvc.problemdetails.enabled=true`로도 켤 수 있다(실제 출력 standard)'
+    - '의존성 한 줄: `spring-boot-starter-validation`. 스프링 부트 2.3부터 웹 스타터에 들어 있지 않다(릴리스 노트)'
+    - '흔한 실수: 컨트롤러마다 `try-catch`로 예외를 잡아 `e.getMessage()`를 응답한다. 빠뜨린 곳은 500이 되고 모양이 제각각이고 SQL이 나간다. 고친 코드: 어드바이스 하나'
   body:
     - h3: 스프링 MVC의 예외까지 한 형식으로
-    - code: standard
+    - p: '실제 프로젝트의 어드바이스는 이 모양이에요. `ResponseEntityExceptionHandler`를 상속하고, 내 예외의 핸들러와 그물을 더해요.'
+    - code: production
       notes:
+        - mark: '@RestControllerAdvice'
+          as: anno
+          text: '에러 응답은 이 한 곳에서 만들어요. 컨트롤러는 던지기만 해요.'
         - mark: ResponseEntityExceptionHandler
           as: code
           text: '스프링 MVC가 던지는 예외(타입 변환, 본문 읽기, 검증, 405 등)를 모두 `ProblemDetail`로 바꾸는 핸들러 모음이에요.'
-    - p: '이 클래스를 상속하면 스프링 MVC의 예외가 모두 `ProblemDetail`로 나가요. 스프링 부트에서는 `spring.mvc.problemdetails.enabled=true` 설정 한 줄로도 켤 수 있어요. 두 방법으로 `GET /members/abc`를 보냈어요.'
+    - p: '공식 문서 기준으로 `ResponseEntityExceptionHandler`에는 스프링 MVC의 예외를 받는 `@ExceptionHandler` 메서드가 이미 들어 있어요([근거](link:problem)). 그래서 상속한 어드바이스 안에는 `MethodArgumentTypeMismatchException`에 맞는 핸들러가 둘이에요. 상속한 것과 그물이에요. 질문 2의 규칙대로 같은 클래스 안에서는 가까운 타입이 이기니, 스프링 MVC의 예외는 상속한 핸들러가 받고 그물에는 예상하지 못한 예외만 와요.'
+    - p: '검증 실패 응답에 `errors`를 담고 싶으면, 같은 예외의 `@ExceptionHandler`를 또 만들지 않고 상속한 메서드를 오버라이딩해요. 같은 예외의 핸들러를 하나 더 만들면 상속한 것과 겹쳐요.'
+    - code: override
+      notes:
+        - mark: 'handleMethodArgumentNotValid('
+          as: code
+          text: '`MethodArgumentNotValidException`을 받는 상속한 메서드예요. 스프링이 만든 `ProblemDetail`(`e.getBody()`)에 문구와 `errors`만 바꿔 넣어요.'
+    - p: '이 어드바이스 하나만 두고, 이 레슨의 여섯 가지 요청을 보냈어요.'
+    - ci:
+        key: production
+        label: 실제 응답 보기
+        source: ExceptionValidationTest.productionAdvice
+    - p: '상태 코드는 모두 제자리에 있고, 본문은 모두 `ProblemDetail`이에요. `grade=VIPP`의 `detail`은 스프링이 정한 "Failed to read request"라서 내부 클래스 이름이 나가지 않아요. 그물에는 `GET /boom`만 왔어요.'
+    - p: '그물은 이 어드바이스 안에 둬요. 다른 어드바이스에 두고 그쪽 순서가 앞서면, 질문 2에서 본 것처럼 앞선 어드바이스의 그물이 스프링 MVC의 예외를 먼저 받아요.'
+    - p: '스프링 부트에서는 `spring.mvc.problemdetails.enabled=true` 설정 한 줄로도 스프링 MVC의 예외를 `ProblemDetail`로 바꿀 수 있어요([근거](link:bootErrors)). 두 방법으로 `GET /members/abc`를 보낸 결과도 같아요. 다만 내 예외의 핸들러와 그물은 어드바이스가 있어야 하니, 위처럼 상속한 어드바이스에 모으는 편이 한 곳에서 다 보여요.'
     - ci:
         key: standard
         label: 실제 응답 보기
         source: ExceptionValidationTest.standardProblemDetails
-    - p: '둘 다 같은 `ProblemDetail`이에요. 실제 프로젝트에서는 이 어드바이스에 내 예외 핸들러와 `Exception` 그물을 더해 한 곳에 모아요([근거](link:problem)). 상속한 어드바이스에 그물을 더하고 질문 4의 요청을 다시 보냈어요.'
-    - ci:
-        key: net-with-standard
-        label: 상속하고 그물을 더한 응답 보기
-        source: ExceptionValidationTest.netCatchesSpringMvcExceptions
-    - p: '타입 변환 실패는 400, 405는 405로 남았어요. 스프링 MVC의 예외는 상속한 핸들러가 받고, 그물에는 예상하지 못한 예외(`GET /boom`)만 왔어요.'
-    - p: '상속한 클래스 안에는 스프링 MVC의 예외를 받는 핸들러가 이미 들어 있어요. `MethodArgumentNotValidException`과 `HttpMessageNotReadableException`도 거기서 받아요. 그래서 질문 3과 4에서 만든 두 핸들러는 따로 두지 않아요. 검증 실패 응답에 `errors`를 담는 것처럼 응답을 바꾸고 싶으면, 같은 예외의 `@ExceptionHandler`를 또 만들지 않고 상속한 메서드 `handleMethodArgumentNotValid`를 오버라이딩해요.'
     - h3: 검증 스타터는 따로 넣어요
     - code: starter
-    - p: '웹 스타터에는 검증기가 들어 있지 않아요. 이 한 줄이 없으면 `@NotBlank`를 붙여도 아무 일도 일어나지 않아요([근거](link:bootValidation)).'
+    - p: '스프링 부트 2.3부터 웹 스타터는 검증 스타터를 가져오지 않아요([근거](link:boot23)). 이 한 줄이 없으면 검증 어노테이션의 `import`부터 풀리지 않아요.'
     - h3: '흔한 실수: 컨트롤러마다 try-catch'
     - code: tryCatch
       notes:
         - mark: e.getMessage()
           as: code
           text: '예외 메시지를 그대로 응답에 넣어요. DB 오류라면 SQL과 테이블 이름이 나가요.'
-    - p: '컨트롤러마다 이렇게 쓰면 빠뜨린 곳은 500이 되고 모양이 제각각이에요. 예외 메시지가 그대로 나가는 것도 문제예요. `try-catch`를 지우고 예외는 던지게 두고, 질문 2의 어드바이스와 질문 4의 그물로 한 곳에서 바꿔요.'
-    - code: adviceFix
-      again: true
-      notes:
-        - mark: '@RestControllerAdvice'
-          as: anno
-          text: '고친 코드예요. 컨트롤러는 던지기만 하고, 응답은 이 한 곳에서 만들어요.'
-    - code: fallback
-      again: true
-      notes:
-        - mark: Exception.class
-          as: code
-          text: '그물이에요. 예상하지 못한 예외도 일반 문구의 500으로 바꾸고, 예외는 로그에만 남겨요.'
+    - p: '컨트롤러마다 이렇게 쓰면 빠뜨린 곳은 500이 되고 모양이 제각각이에요. 예외 메시지가 그대로 나가는 것도 문제예요. `try-catch`를 지우고 예외는 던지게 두고, 위의 어드바이스 하나에서 바꿔요. 질문 4의 그물처럼 예외는 로그에만 남겨요.'
 interview:
   question: 스프링에서 예외 처리와 입력 검증은 어떻게 하나요?
   model:
     - label: 정의
       text: '@RestControllerAdvice에 예외 종류마다 @ExceptionHandler를 두어 상태 코드와 응답 본문을 한 곳에서 정합니다. 입력은 요청 record에 @NotBlank, @Min 같은 검증 어노테이션을 붙이고 @Valid로 검증합니다.'
     - label: 원리
-      text: 처리하지 않은 예외는 500과 스프링 부트의 기본 에러 응답이 됩니다. 핸들러는 던진 예외와 가장 가까운 타입의 것이 골라지고 컨트롤러 안의 것이 먼저입니다. 검증에 걸리면 컨트롤러 전에 MethodArgumentNotValidException이 나 400이 됩니다.
+      text: 'DispatcherServlet이 예외를 예외 처리기에 차례로 묻습니다. @ExceptionHandler를 찾는 처리기가 먼저이고, 컨트롤러 안을 본 뒤 어드바이스에서 가장 가까운 타입의 핸들러를 고릅니다. 스프링 MVC의 예외는 그 뒤의 처리기가 4xx로 바꾸고, 아무도 바꾸지 못하면 톰캣이 500으로 정해 /error로 다시 보냅니다. 검증은 @RequestBody 인자 리졸버가 객체를 만든 직후에 하고, 걸리면 컨트롤러 전에 MethodArgumentNotValidException으로 400이 됩니다.'
     - label: 주의할 점
-      text: 에러 응답은 ProblemDetail 한 형식으로 맞추고, Exception 그물로 예상하지 못한 예외도 일반 문구의 500으로 바꿔 예외 메시지와 SQL이 나가지 않게 합니다. @Valid를 빠뜨리거나 검증 스타터가 없으면 검사하지 않고, @NotNull은 빈 문자열을 막지 않습니다.
+      text: 에러 응답은 ProblemDetail 한 형식으로 맞추고, Exception 그물로 예상하지 못한 예외도 일반 문구의 500으로 바꿔 예외 메시지와 SQL이 나가지 않게 합니다. 그물은 ResponseEntityExceptionHandler를 상속한 어드바이스에 둬야 스프링 MVC의 400과 405가 500으로 바뀌지 않습니다. @Valid를 빠뜨리면 검사하지 않고, @NotNull은 빈 문자열을 막지 않습니다.
     - label: 경험
-      text: '(내 프로젝트로 채우기) 예: 컨트롤러마다 있던 try-catch를 어드바이스 하나로 모아 에러 응답을 ProblemDetail로 맞췄습니다.'
-verified: 이 레슨의 응답은 짐작이 아니라 스프링 부트 3.5의 작은 웹 앱에 요청을 보내 받은 값이에요. 검증은 Hibernate Validator로 했어요. 코드가 바뀔 때마다 테스트([ExceptionValidationTest](link:test))가 다시 돌아요.
-footer: '근거: `@ExceptionHandler`는 스프링 프레임워크 문서([링크](link:handler)), `ProblemDetail`과 `ResponseEntityExceptionHandler`는 [링크](link:problem), RFC 9457([링크](link:rfc)), 검증 스타터는 스프링 부트 문서([링크](link:bootValidation)), 기본 에러 응답은 [링크](link:bootErrors). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
+      text: '(내 프로젝트로 채우기) 예: 컨트롤러마다 있던 try-catch를 ResponseEntityExceptionHandler를 상속한 어드바이스 하나로 모아 에러 응답을 ProblemDetail로 맞췄습니다.'
+verified: 이 레슨의 응답과 처리기 기록은 짐작이 아니라 스프링 부트 3.5의 작은 웹 앱에 요청을 보내 받은 값이에요. 검증은 Hibernate Validator로 했어요. 코드가 바뀔 때마다 테스트([ExceptionValidationTest](link:test))가 다시 돌아요.
+footer: '근거: 스프링 프레임워크 6.2 문서([예외 처리기](link:resolvers), [@ExceptionHandler](link:handler), [어드바이스](link:advice), [에러 응답](link:problem), [검증](link:mvcValidation))와 javadoc([DefaultHandlerExceptionResolver](link:defaultResolver)), RFC 9457([링크](link:rfc)), 스프링 부트 3.5 문서([에러 처리](link:bootErrors))와 2.3 릴리스 노트([링크](link:boot23)), Jakarta Bean Validation 3.0 명세([링크](link:beanValidation)). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
 claims:
   - claim: '처리하지 않은 내 예외는 500이고 본문은 `timestamp`, `status`, `error`, `path`를 가진다. 타입 변환 실패는 400'
     how: '`MiniWeb.startWith`로 `server.error.include-message=never`인 앱을 띄워 요청한다'
     test: ExceptionValidationTest.defaultErrorResponse
+  - claim: '예외 처리기 목록은 `DefaultErrorAttributes`, `ExceptionHandlerExceptionResolver`, `ResponseStatusExceptionResolver`, `DefaultHandlerExceptionResolver` 순이다. 내 예외는 모두 못 바꿔 톰캣이 500으로 `/error`에 보내고, `@ResponseStatus`는 셋째가 404로, 타입 변환 실패는 넷째가 400으로 바꾸며 둘 다 본문은 `BasicErrorController`가 쓴다. 어드바이스가 있으면 둘째가 바꾸고 `/error`로 가지 않는다. `include-message`의 기본은 never'
+    how: '`DispatcherServlet`의 목록을 읽고, 처리기를 감싸 결과를 적고, 에러 디스패치에만 건 필터로 `/error`를 맡은 핸들러를 적는다'
+    test: ExceptionValidationTest.resolverChain
   - claim: '어드바이스의 핸들러가 404와 `ProblemDetail` 본문을 만들고 `Content-Type`이 `application/problem+json`이다'
     how: '응답 헤더와 본문'
     test: ExceptionValidationTest.adviceTurnsExceptionIntoProblem
   - claim: '가장 가까운 타입의 핸들러가 골라지고, 컨트롤러 안의 핸들러가 어드바이스보다 먼저다'
     how: '핸들러를 둘씩 두고 응답을 본다'
     test: ExceptionValidationTest.localHandlerFirst
-  - claim: '`@Valid` 요청에 잘못된 값을 보내면 컨트롤러를 부르지 않고 400, 필드 오류를 얻는다. `@Valid`가 없으면 200'
-    how: '`spring-boot-starter-validation`(testImplementation)으로 요청한다. 오류 문구는 JVM 언어 설정을 따른다'
+  - claim: '컨트롤러 안의 `Exception` 핸들러가 어드바이스의 `MemberNotFoundException` 핸들러보다 먼저다. 어드바이스가 둘이면 `@Order`가 앞선 어드바이스의 그물이 다른 어드바이스의 0단계 핸들러보다 먼저다'
+    how: '주장이 틀렸다면 404가 나오는 배치로 요청한다'
+    test: ExceptionValidationTest.whereHandlersAreSearched
+  - claim: '필터에서 난 예외는 예외 처리기에 닿지 않고 그물이 있어도 기본 에러 응답 500이다'
+    how: '예외를 던지는 필터와 처리기 기록'
+    test: ExceptionValidationTest.filterExceptionSkipsAdvice
+  - claim: '`@Valid` 검증은 `RequestResponseBodyMethodProcessor.resolveArgument` 안에서 `readWithMessageConverters` 다음 `validateIfApplicable`에서 일어나고, 걸리면 컨트롤러를 부르지 않는다'
+    how: '자기를 부른 코드를 적는 검증 어노테이션과 레코드 생성자'
+    test: ExceptionValidationTest.validationInsideArgumentResolver
+  - claim: '`@Valid` 요청에 잘못된 값을 보내면 컨트롤러를 부르지 않고 400, 필드 오류를 얻는다. 오류 문구는 `Accept-Language`(ko, en)를 따른다. `@Valid`가 없으면 200'
+    how: '`spring-boot-starter-validation`(testImplementation)으로 요청한다'
     test: ExceptionValidationTest.validation
-  - claim: 'null, 빈 문자열, 공백 문자열에 대한 `@NotNull`, `@NotEmpty`, `@NotBlank`의 결과. `int` 필드의 `@NotNull`은 걸리지 않는다'
+  - claim: 'null, 빈 문자열, 공백 문자열에 대한 `@NotNull`, `@NotEmpty`, `@NotBlank`의 결과. `int` 필드의 `@NotNull`은 걸리지 않는다. `message` 속성이 오류 문구가 된다. `@Email`은 null을 통과시킨다'
     how: '`Validator`로 직접 검증한다'
     test: ExceptionValidationTest.notNullEmptyBlank
-  - claim: '`@RequestParam @Min(1) int page`에 0을 주면 400'
-    how: '요청한다'
+  - claim: '`@RequestParam @Min(1) int page`에 0을 주면 400. 다른 인자에 `@Min`이 있으면 `@Valid` 본문의 실패도 `HandlerMethodValidationException`'
+    how: '요청하고 그물이 받은 예외 이름을 본다'
     test: ExceptionValidationTest.methodValidation
   - claim: 'enum에 없는 값은 `HttpMessageNotReadableException`으로 400이고, 핸들러로 같은 형식으로 바꿀 수 있다'
     how: '요청한다'
@@ -563,12 +810,20 @@ claims:
   - claim: '`ResponseEntityExceptionHandler`를 상속하지 않고 `Exception` 그물만 두면 타입 변환 실패, 메서드 인자 검증 실패, 본문을 읽지 못함, `@Valid` 실패, 405가 모두 그물에 걸려 500이다. 상속한 어드바이스에 그물을 두면 타입 변환 실패는 400, 405는 405로 남는다'
     how: '그물만 둔 어드바이스와, 상속하고 그물을 더한 어드바이스에 같은 요청을 보낸다. 위젯의 세 단계에서 `GET /members/abc`의 상태 코드도 본다'
     test: ExceptionValidationTest.netCatchesSpringMvcExceptions
+  - claim: '상속하고 내 예외 핸들러, 그물, `handleMethodArgumentNotValid` 오버라이딩을 둔 어드바이스 하나로 404, 400(errors), 400, 400, 405, 500이 모두 `ProblemDetail`이다'
+    how: '여섯 요청을 보낸다'
+    test: ExceptionValidationTest.productionAdvice
   - claim: '`ResponseEntityExceptionHandler`를 상속하거나 `spring.mvc.problemdetails.enabled=true`면 타입 변환 실패도 `ProblemDetail` 본문이다'
     how: '두 앱에 같은 요청을 보낸다'
     test: ExceptionValidationTest.standardProblemDetails
 sources:
-  - '`@ExceptionHandler`와 `@ControllerAdvice`: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html'
-  - '`ProblemDetail`과 `ResponseEntityExceptionHandler`: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html'
+  - '예외 처리기 목록과 컨테이너의 에러 페이지: 스프링 프레임워크 6.2 문서 https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/exceptionhandlers.adoc'
+  - '`DefaultHandlerExceptionResolver`가 바꾸는 예외와 상태 코드: javadoc https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.html'
+  - '`@ExceptionHandler`의 예외 매핑과 여러 어드바이스의 순서: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-exceptionhandler.adoc'
+  - '컨트롤러 안의 핸들러가 어드바이스보다 먼저: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-advice.adoc'
+  - '`ProblemDetail`과 `ResponseEntityExceptionHandler`: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-ann-rest-exceptions.adoc'
+  - '`@RequestBody`와 `@Valid`, 메서드 검증: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-methods/requestbody.adoc , https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-validation.adoc'
   - 'RFC 9457 Problem Details for HTTP APIs: https://www.rfc-editor.org/rfc/rfc9457'
-  - '검증 스타터와 기본 에러 처리: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/io/validation.html , https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling'
-  - '검증 어노테이션의 뜻: Jakarta Bean Validation 3.0 명세 https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0'
+  - '스프링 부트의 `/error`와 `spring.mvc.problemdetails.enabled`: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling'
+  - '검증 스타터가 웹 스타터에서 빠진 것, 기본 에러 응답에서 메시지를 뺀 것: 스프링 부트 2.3 릴리스 노트 https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.3-Release-Notes'
+  - '검증 어노테이션의 뜻과 `message`: Jakarta Bean Validation 3.0 명세 https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0'

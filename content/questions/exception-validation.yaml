@@ -6,6 +6,10 @@
 # 동작에 관한 정답은 verification의 ExceptionValidationTest로 확인했다 (스프링 부트 3.5, Hibernate Validator).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
+# 2026-12-09에 레슨을 예외 처리기와 /error, 핸들러를 찾는 순서, 인자 리졸버 안의 검증으로 깊게 고치며
+# 핵심 질문의 답을 맞추고, 실수와 에러 문제(ev-error-log, ev-order-net, ev-net-swallows)를 더하고,
+# ev-missing-valid를 줄 고르기로 바꾸고, 정의를 되묻던 ev-problemdetails를 지웠다. 새로 쓴 문제는 draft다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 4개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -20,43 +24,49 @@ concepts:
 coreQuestions:
   - key: q1
     text: "컨트롤러에서 예외가 나면 응답은 어떻게 되나요?"
-    answer: "스프링이 뜻을 아는 예외는 알맞은 4xx가 되고, 그 밖의 처리하지 않은 예외는 모두 500이 됩니다. 그래서 내가 만든 예외는 뜻을 알려 주지 않으면 500이 됩니다."
+    answer: "`DispatcherServlet`이 예외를 예외 처리기에 차례로 묻습니다. 타입 변환 실패 같은 스프링 MVC의 예외는 처리기가 알맞은 4xx로 바꾸고, 아무도 바꾸지 못한 내 예외는 톰캣까지 올라가 500이 됩니다. 두 경우 모두 톰캣이 요청을 `/error`로 다시 보내 스프링 부트가 기본 에러 본문을 씁니다."
     points:
-      - "처리하지 않은 예외는 500이 돼요 (본문은 스프링 부트의 기본 에러 응답이에요)"
-      - "스프링이 뜻을 아는 예외(예: 타입 변환 실패)는 알맞은 4xx가 돼요"
+      - "`DispatcherServlet`이 예외를 예외 처리기(`HandlerExceptionResolver`)에 차례로 물어요"
+      - "스프링이 뜻을 아는 예외(예: 타입 변환 실패)는 처리기가 알맞은 4xx로 바꿔요"
+      - "아무도 바꾸지 못한 예외는 500이 돼요 (톰캣이 `/error`로 다시 보내 스프링 부트가 기본 에러 본문을 써요)"
     blanks:
-      - "처리하지 않은 예외는 상태 코드 {500|오백} 응답이 돼요 (본문은 스프링 부트의 기본 에러 응답이에요)"
+      - "`DispatcherServlet`은 예외를 {예외 처리기|HandlerExceptionResolver|핸들러 익셉션 리졸버|익셉션 리졸버|리졸버}에 차례로 물어요"
       - "스프링이 뜻을 아는 예외는 알맞은 {4xx|400번대|사백번대|400|4백번대}가 돼요 (예: 타입 변환 실패)"
+      - "아무도 바꾸지 못한 예외는 상태 코드 {500|오백} 응답이 돼요 (본문은 톰캣이 `/error`로 다시 보내 스프링 부트가 써요)"
   - key: q2
     text: "예외를 원하는 응답으로 바꾸려면 어떻게 하나요?"
-    answer: "예외 종류마다 `@ExceptionHandler` 메서드를 두면, 그 메서드가 돌려준 값이 응답이 됩니다. 이 메서드들을 `@RestControllerAdvice` 클래스에 모으면 모든 컨트롤러에 적용됩니다."
+    answer: "예외 종류마다 `@ExceptionHandler` 메서드를 두면, 그 메서드가 돌려준 값이 응답이 됩니다. 이 메서드들을 `@RestControllerAdvice` 클래스에 모으면 모든 컨트롤러에 적용됩니다. 핸들러는 예외가 난 컨트롤러 안을 먼저 찾고, 같은 클래스 안에서는 던진 예외와 가장 가까운 타입의 것을 고릅니다."
     points:
       - "`@ExceptionHandler` 메서드를 두면, 그 메서드가 돌려준 값이 응답이 돼요 (예외 종류마다 둬요. 돌려준 값은 상태 코드와 본문이에요)"
       - "그 메서드를 `@RestControllerAdvice` 클래스에 두면 모든 컨트롤러에 적용돼요 (`@ControllerAdvice`)"
+      - "핸들러는 예외가 난 컨트롤러 안을 먼저 찾고, 같은 클래스 안에서는 던진 예외와 가장 가까운 타입을 골라요"
     blanks:
       - "{`@ExceptionHandler`|ExceptionHandler|익셉션 핸들러|익셉션핸들러} 메서드가 돌려준 값이 응답이 돼요 (예외 종류마다 둬요. 돌려준 값은 상태 코드와 본문이에요)"
       - "{`@RestControllerAdvice`|RestControllerAdvice|ControllerAdvice|레스트 컨트롤러 어드바이스|컨트롤러 어드바이스}에 둔 핸들러는 모든 컨트롤러에 걸려요 (`@ControllerAdvice`도 돼요)"
+      - "같은 클래스 안에서는 던진 예외와 가장 {가까운|가까운 타입의|가깝게} 타입의 핸들러가 골라져요 (어드바이스보다 컨트롤러 안이 먼저예요)"
   - key: q3
     text: "컨트롤러로 들어오는 잘못된 입력은 어떻게 막나요?"
-    answer: "요청 객체의 필드에 검증 어노테이션을 붙이고, 컨트롤러의 인자에 `@Valid`를 붙입니다. 그러면 검증에 걸린 요청은 컨트롤러를 부르기 전에 400이 됩니다. `@Valid`를 빠뜨리면 검사하지 않습니다."
+    answer: "요청 객체의 필드에 검증 어노테이션을 붙이고, 컨트롤러의 인자에 `@Valid`를 붙입니다. `@RequestBody`의 인자 리졸버가 본문으로 객체를 만든 바로 뒤에 검증하고, 걸리면 컨트롤러를 부르기 전에 400이 됩니다. `@Valid`를 빠뜨리면 검사하지 않습니다."
     points:
       - "요청 객체의 필드에 검증 어노테이션을 붙여요 (`@NotBlank`, `@Min` 등)"
       - "컨트롤러의 인자에 `@Valid`를 붙여야 검사해요"
-      - "검증에 걸리면 400이 돼요 (컨트롤러를 부르기 전에 `MethodArgumentNotValidException`이 나요)"
+      - "검증에 걸리면 컨트롤러를 부르기 전에 400이 돼요 (인자를 채우는 자리에서 `MethodArgumentNotValidException`이 나요)"
     blanks:
       - "요청 객체의 필드에 {검증|validation|밸리데이션|유효성 검사|bean validation} 어노테이션을 붙여요 (`@NotBlank`, `@Min` 등)"
       - "컨트롤러의 인자에 {`@Valid`|Valid|밸리드|`@Validated`|Validated}를 붙여야 검사해요"
       - "잘못된 요청은 컨트롤러를 부르기 전에 {400|사백} 응답이 돼요 (`MethodArgumentNotValidException`이 나요)"
   - key: q4
     text: "에러 응답의 모양은 어떻게 하나로 맞추나요?"
-    answer: "모든 에러를 `ProblemDetail` 한 형식으로 내보냅니다. 어드바이스의 핸들러에서 내 예외부터 예상하지 못한 예외까지 모두 그 형식의 응답으로 바꿉니다. 그래서 클라이언트는 한 가지 모양만 읽으면 됩니다."
+    answer: "모든 에러를 `ProblemDetail` 한 형식으로 내보냅니다. 어드바이스의 핸들러에서 내 예외부터 예상하지 못한 예외까지 모두 그 형식으로 바꾸고, 예외 메시지는 로그에만 남깁니다. `Exception` 그물은 스프링 MVC의 예외까지 먼저 받으니 `ResponseEntityExceptionHandler`를 상속한 어드바이스 안에 둡니다."
     points:
       - "모든 에러를 같은 형식 하나로 내보내요 (스프링의 `ProblemDetail`)"
       - "어드바이스의 핸들러에서 예외를 그 형식의 응답으로 바꿔요 (내 예외, 스프링의 예외, 마지막 `Exception` 핸들러로 예상하지 못한 예외까지)"
+      - "`Exception` 그물은 `ResponseEntityExceptionHandler`를 상속한 어드바이스 안에 둬요 (아니면 스프링 MVC의 400, 405도 500이 돼요)"
     blanks:
       - "모든 에러를 {`ProblemDetail`|ProblemDetail|프라블럼 디테일|프로블럼 디테일|problem details} 한 형식으로 내보내요 (스프링의 형식이에요)"
       - "{어드바이스|advice|컨트롤러 어드바이스|RestControllerAdvice}의 핸들러가 예외를 같은 형식의 응답으로 바꿔요 (내 예외, 스프링의 예외까지요)"
       - "예상하지 못한 예외는 마지막 {`Exception`|Exception|익셉션} 핸들러가 받아요"
+      - "그물은 {`ResponseEntityExceptionHandler`|ResponseEntityExceptionHandler|리스폰스 엔티티 익셉션 핸들러}를 상속한 데 둬요 (그 어드바이스 안에 두면 스프링 MVC의 4xx가 500으로 바뀌지 않아요)"
 questions:
   # ── 질문 1 ──
   - key: ev-unhandled-500
@@ -77,7 +87,7 @@ questions:
 
       - 본문은 스프링 부트의 기본 에러 응답(timestamp, status, error, path)이에요
       - 400으로 바꾸려면 핸들러가 필요해요
-    source: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html
+    source: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling
   - key: ev-type-400
     concept: core
     coreQuestion: q1
@@ -92,10 +102,35 @@ questions:
       - 200. id가 0으로 들어간다
     answer: "2"
     explanation: |-
-      **400이에요.** 타입 변환 실패 같은 스프링 MVC의 예외는 스프링이 뜻을 알아서 알맞은 4xx로 바꿔요. 컨트롤러는 불리지도 않아요.
+      **400이에요.** 타입 변환 실패 같은 스프링 MVC의 예외는 예외 처리기 DefaultHandlerExceptionResolver가 알맞은 4xx로 바꿔요. 컨트롤러는 불리지도 않아요.
 
       - 어드바이스에 Exception 핸들러를 두면 이 예외도 그 핸들러에 걸려 500이 돼요(질문 4)
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.html
+  - key: ev-error-log
+    concept: core
+    coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: |-
+      예외를 처리하는 핸들러가 없는 앱에서 GET /members/999를 보냈어요. 클라이언트는 아래 응답을 받았고, 서버 로그에는 그 아래 줄이 찍혔어요. 응답 본문을 쓴 것은 누구일까요?
+
+      응답: 500 {"timestamp":"...","status":500,"error":"Internal Server Error","path":"/members/999"}
+
+      로그: Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: ...MemberNotFoundException: 회원 999를 찾을 수 없어요] with root cause
+    choices:
+      - 예외를 던진 컨트롤러
+      - DefaultHandlerExceptionResolver
+      - 톰캣이 같은 요청을 /error로 다시 보내, 스프링 부트의 BasicErrorController가 썼다
+      - 톰캣이 직접 HTML 에러 페이지를 썼다
+    answer: "3"
+    explanation: |-
+      **/error의 BasicErrorController예요.** 로그는 예외 처리기가 아무도 바꾸지 못해 예외가 DispatcherServlet 밖 톰캣까지 올라갔다는 뜻이에요.
+
+      - 톰캣이 상태를 500으로 정하고 같은 요청을 /error로 다시 보내요(에러 디스패치)
+      - 스프링 부트가 /error를 전역 에러 페이지로 등록하고 BasicErrorController가 timestamp, status, error, path를 써요
+      - 컨트롤러는 예외를 던지고 끝났고, DefaultHandlerExceptionResolver는 스프링 MVC의 예외만 바꿔요
+    source: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.error-handling
   # ── 질문 2 ──
   - key: ev-closest
     concept: core
@@ -115,7 +150,7 @@ questions:
 
       - 그래서 Exception 핸들러를 마지막 그물로 함께 둘 수 있어요
       - 다만 ResponseEntityExceptionHandler를 상속하지 않은 어드바이스라면 타입 변환 실패 같은 스프링 MVC의 예외도 그물에 걸려 500이 돼요(질문 4)
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-exceptionhandler.adoc
   - key: ev-local-first
     concept: core
     coreQuestion: q2
@@ -131,7 +166,34 @@ questions:
     answer: "2"
     explanation: |-
       **주문은 409, 회원은 500이에요.** 컨트롤러 안의 핸들러는 그 컨트롤러에만 걸리고 어드바이스보다 먼저예요. 회원 컨트롤러에는 그 핸들러가 없으니 어드바이스의 Exception 핸들러로 가요.
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-advice.adoc
+  - key: ev-order-net
+    concept: core
+    coreQuestion: q2
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: |-
+      회원 모듈의 어드바이스에는 MemberNotFoundException 핸들러(404)가 있고 @Order는 없어요. 공통 라이브러리에서 아래 어드바이스를 들여온 뒤로 없는 회원 조회가 404에서 500 "공통 어드바이스의 그물"로 바뀌었어요. 원인과 고치는 법은?
+
+      @Order(1)
+      @RestControllerAdvice
+      class CommonNetAdvice {
+        @ExceptionHandler(Exception.class)
+        ProblemDetail any(Exception e) { ... }
+      }
+    choices:
+      - Exception이 더 가까운 타입이라서. 회원 핸들러를 지운다
+      - 순서가 앞선 어드바이스에 맞는 핸들러가 있으면 그것이 골라진다. 회원 어드바이스에 더 앞선 순서(@Order(0))를 준다
+      - 어드바이스가 둘이면 나중에 등록한 것만 쓴다. 공통 어드바이스를 지운다
+      - 그물이 필터에서 예외를 먼저 잡았다. 필터 순서를 바꾼다
+    answer: "2"
+    explanation: |-
+      **앞선 어드바이스의 그물이 먼저 맞았어요.** 가장 가까운 타입은 한 클래스 안에서만 견줘요. 어드바이스가 여럿이면 순서가 앞선 어드바이스부터 보고, 맞는 핸들러가 있으면 거기서 골라요. @Order가 없는 어드바이스는 가장 뒤예요.
+
+      - 회원 어드바이스에 @Order(0)을 주면 다시 404가 돼요
+      - 핸들러를 어드바이스 하나에 모으면 이런 일이 없어요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-exceptionhandler.adoc
   # ── 질문 3 ──
   - key: ev-not-blank
     concept: core
@@ -178,21 +240,27 @@ questions:
   - key: ev-missing-valid
     concept: core
     coreQuestion: q3
-    type: multiple_choice
+    type: line_pick
     status: reviewed
     difficulty: 2
-    body: 'record SignUp(@NotBlank String email, @Min(0) Integer age)를 @RequestBody로 받는데, 인자에 @Valid를 붙이는 것을 잊었어요. {"email":" ","age":-1}을 보내면 어떻게 될까요?'
-    choices:
-      - 400. 어노테이션이 있으니 검사한다
-      - 200. @Valid가 없어 검사하지 않고 값이 그대로 들어간다
-      - 500. 검증 설정이 잘못됐다
-      - 컴파일 오류
-    answer: "2"
-    explanation: |-
-      **200이에요.** 검증 어노테이션은 표시일 뿐이고, 스프링은 @Valid가 붙은 인자만 검증해요. 음수 나이가 그대로 들어가요.
+    body: 'spring-boot-starter-validation이 있는 앱이에요. {"email":" ","age":-1}을 보냈더니 200이 오고 나이가 -1인 회원이 저장됐어요. 고쳐야 할 줄은 몇 번째 줄일까요?'
+    code: |-
+      record SignUp(
+          @NotBlank @Email String email,
+          @NotNull @Min(0) Integer age) {}
 
-      - spring-boot-starter-validation이 없어도 같은 일이 생겨요
-    source: https://docs.spring.io/spring-boot/3.5/reference/io/validation.html
+      @PostMapping("/members")
+      Member create(
+          @RequestBody SignUp req) {
+        return members.create(req);
+      }
+    answer: "7"
+    explanation: |-
+      **7번 줄이에요. 인자에 @Valid가 빠졌어요.** 검증 어노테이션은 표시일 뿐이고, @RequestBody의 인자 리졸버는 @Valid가 붙은 인자만 검증해요.
+
+      - @RequestBody @Valid SignUp req로 고치면 400이고 컨트롤러는 불리지 않아요
+      - 검증에 걸리면 MethodArgumentNotValidException이 나요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-methods/requestbody.adoc
   # ── 질문 4 ──
   - key: ev-enum-unreadable
     concept: core
@@ -211,7 +279,7 @@ questions:
       **HttpMessageNotReadableException이고 400이에요.** 잭슨이 GOLD를 Grade로 바꾸지 못해 본문을 읽는 단계에서 실패해요. 검증 전이라 MethodArgumentNotValidException이 아니에요.
 
       - 같은 에러 형식으로 바꾸려면 이 예외의 핸들러를 둬요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.html
   - key: ev-fallback
     concept: core
     coreQuestion: q4
@@ -231,24 +299,28 @@ questions:
       - 응답에 SQL이나 예외 이름이 나가면 공격자에게 내부를 알려 줘요
       - 그물만 두면 타입 변환 실패, 405 같은 스프링 MVC의 예외도 여기에 걸려 500이 돼요. ResponseEntityExceptionHandler를 상속한 어드바이스에 두면 그 예외들은 4xx로 남아요
     source: https://www.rfc-editor.org/rfc/rfc9457
-  - key: ev-problemdetails
+  - key: ev-net-swallows
     concept: core
     coreQuestion: q4
     type: multiple_choice
     status: reviewed
-    difficulty: 2
-    body: '@RestControllerAdvice가 ResponseEntityExceptionHandler를 상속하고 다른 핸들러는 없어요. GET /members/abc(id는 long)를 보내면 응답 본문은 어떤 모양일까요?'
+    difficulty: 3
+    body: |-
+      에러 응답을 맞추려고 어드바이스에 Exception 그물 하나만 더했어요. ResponseEntityExceptionHandler는 상속하지 않았어요. 그 뒤로 400이던 GET /members/abc(id는 long)가 아래처럼 500이 됐어요. 원인과 고치는 법은?
+
+      500 {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"잠시 후 다시 시도해 주세요","instance":"/members/abc"}
     choices:
-      - 스프링 부트 기본 에러 응답(timestamp, status, error, path)
-      - ProblemDetail(type, title, status, detail, instance)
-      - 빈 본문
-      - 'abc'
+      - 그물이 예외 메시지를 숨기면서 상태 코드도 바꿨다. 그물을 지운다
+      - '@ExceptionHandler를 찾는 처리기가 DefaultHandlerExceptionResolver보다 먼저라 그물이 먼저 받았다. ResponseEntityExceptionHandler를 상속한 어드바이스 안에 그물을 둔다'
+      - 타입 변환이 컨트롤러 안에서 실패했다. id를 String으로 받는다
+      - 그물에 @Order가 없어서다. @Order(0)을 붙인다
     answer: "2"
     explanation: |-
-      **ProblemDetail이에요.** ResponseEntityExceptionHandler는 타입 변환 실패, 본문 읽기, 검증, 405 같은 스프링 MVC의 예외를 모두 ProblemDetail로 바꿔요.
+      **처리기의 순서 때문이에요.** DispatcherServlet은 @ExceptionHandler를 찾는 처리기에 먼저 묻고, 그물은 모든 예외에 맞아서 타입 변환 실패(MethodArgumentTypeMismatchException)도 받아 버려요. 400으로 바꾸던 DefaultHandlerExceptionResolver는 차례가 오지 않아요.
 
-      - spring.mvc.problemdetails.enabled=true로도 같은 효과를 낼 수 있어요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+      - 405, 본문을 읽지 못함, 검증 실패도 같은 이유로 500이 돼요
+      - ResponseEntityExceptionHandler를 상속하면 스프링 MVC의 예외마다 더 가까운 핸들러가 같은 클래스에 생겨서, 그 예외들은 4xx의 ProblemDetail로 남아요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-ann-rest-exceptions.adoc
   # ── 전체 ──
   - key: ev-interview
     concept: core
@@ -260,13 +332,13 @@ questions:
     explanation: |-
       **예외는 던지게 두고 @RestControllerAdvice에서 한 형식으로 바꾸며, 입력은 @Valid와 검증 어노테이션으로 막아요.**
 
-      - **기본:** 처리하지 않은 내 예외는 500, 스프링 MVC의 예외는 알맞은 4xx
+      - **기본:** DispatcherServlet이 예외 처리기에 차례로 묻는다. 스프링 MVC의 예외는 알맞은 4xx, 아무도 바꾸지 못한 내 예외는 500이고 본문은 /error가 쓴다
       - **어드바이스:** 예외마다 @ExceptionHandler. 가장 가까운 타입, 컨트롤러 안의 것이 먼저
       - **검증:** @Valid와 @NotBlank 등. 걸리면 컨트롤러 전에 400. @NotNull, @NotEmpty, @NotBlank의 차이
-      - **형식:** ProblemDetail로 맞추고 Exception 그물로 예외 메시지가 나가지 않게 한다
+      - **형식:** ProblemDetail로 맞추고 Exception 그물로 예외 메시지가 나가지 않게 한다. 그물은 ResponseEntityExceptionHandler를 상속한 어드바이스에 둔다
     checklist:
       - '@RestControllerAdvice와 @ExceptionHandler로 예외를 응답으로 바꾼다고 말했다'
       - '@Valid와 검증 어노테이션으로 입력을 막고 걸리면 400이라고 말했다'
       - 에러 응답을 한 형식(ProblemDetail)으로 맞춘다고 말했다
       - 예외 메시지나 스택 트레이스를 응답에 내보내지 않는다고 말했다
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-exceptionhandler.adoc
