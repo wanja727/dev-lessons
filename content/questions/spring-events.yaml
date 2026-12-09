@@ -5,6 +5,8 @@
 # (site/src/content/lesson-pages/spring-events.yaml의 says).
 # 동작에 관한 정답은 verification의 SpringEventsTest로 확인했다 (스프링 부트 3.5, PostgreSQL 16).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
+# 레슨 화면의 질문 순서는 q1, q2, q4, q3이다(q4가 화면의 질문 3, q3이 화면의 질문 4).
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 6개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -19,22 +21,35 @@ concepts:
 coreQuestions:
   - key: q1
     text: "스프링 이벤트는 언제, 어느 스레드에서 리스너를 부르나요?"
-    answer: "`publishEvent`를 부른 그 자리에서, 이벤트를 낸 스레드와 같은 스레드로 바로 부릅니다. 그래서 리스너는 이벤트를 낸 트랜잭션 안에서 돕니다. 쉽게 말해, 코드는 떼어 놓았지만 실행은 이어져 있습니다."
+    answer: "`publishEvent`를 부른 그 자리에서, 이벤트를 낸 스레드와 같은 스레드로 바로 부릅니다. 컨텍스트가 이벤트를 멀티캐스터에 넘기면 멀티캐스터가 리스너를 하나씩 부르기 때문입니다. 그래서 리스너는 이벤트를 낸 트랜잭션 안에서 돕니다."
     points:
-      - "`publishEvent`를 부른 그 자리에서, 이벤트를 낸 스레드와 같은 스레드로 바로 불러요 (동기 호출이에요. 큐를 거쳐 나중에 도는 것이 아니에요)"
+      - "`publishEvent`를 부른 그 자리에서, 이벤트를 낸 스레드와 같은 스레드로 바로 불러요 (동기 호출이에요. 그래서 리스너는 이벤트를 낸 트랜잭션 안에서 돌아요)"
+      - "컨텍스트가 이벤트를 멀티캐스터에 넘기고, 멀티캐스터가 리스너를 하나씩 불러요 (`taskExecutor`가 없어서 부른 스레드에서 불러요)"
     blanks:
       - "{`publishEvent`|publishEvent|퍼블리시이벤트|퍼블리시 이벤트}를 부른 자리에서 리스너를 바로 불러요"
       - "이벤트를 낸 스레드가 리스너를 {동기|동기식|synchronous|싱크로너스}로 불러요 (큐를 거쳐 나중에 도는 것이 아니에요)"
       - "리스너는 이벤트를 낸 {트랜잭션|transaction|tx|트랜젝션} 안에서 돌아요"
+      - "컨텍스트는 이벤트를 {멀티캐스터|multicaster|ApplicationEventMulticaster|이벤트 멀티캐스터}에 넘겨요 (멀티캐스터가 리스너를 하나씩 불러요)"
   - key: q2
     text: "스프링 이벤트의 리스너가 실패하면 이벤트를 낸 쪽은 어떻게 되나요?"
-    answer: "기본 리스너의 예외는 이벤트를 낸 쪽으로 올라가 그 트랜잭션을 롤백시킵니다. 커밋 뒤에 도는 `@TransactionalEventListener`는 실패해도, 이벤트를 낸 쪽의 일이 이미 커밋돼서 남습니다."
+    answer: "기본 리스너의 예외는 이벤트를 낸 쪽으로 올라가 그 트랜잭션을 롤백시키고, 뒤의 리스너도 불리지 않습니다. 커밋 뒤에 도는 `@TransactionalEventListener`는 실패해도, 이벤트를 낸 쪽의 일이 이미 커밋돼서 남습니다."
     points:
-      - "기본 리스너(`@EventListener`)의 예외는 이벤트를 낸 쪽의 트랜잭션을 롤백시켜요 (예외가 이벤트를 낸 쪽으로 올라가요)"
+      - "기본 리스너(`@EventListener`)의 예외는 이벤트를 낸 쪽의 트랜잭션을 롤백시켜요 (예외가 이벤트를 낸 쪽으로 올라가요. 멀티캐스터가 잡지 않아 뒤의 리스너도 불리지 않아요)"
       - "커밋 뒤에 도는 리스너(`@TransactionalEventListener`)는 실패해도 이벤트를 낸 쪽의 일이 이미 커밋돼서 남아요"
     blanks:
       - "기본 리스너의 예외는 이벤트를 낸 쪽의 트랜잭션을 {롤백|rollback}시켜요 (`@EventListener`예요. 예외가 이벤트를 낸 쪽으로 올라가요)"
       - "{커밋|commit} 뒤에 도는 리스너는 실패해도 이벤트를 낸 쪽의 일이 남아요 (`@TransactionalEventListener`예요. 이미 커밋돼서 남아요)"
+  - key: q4
+    text: "@TransactionalEventListener는 어떻게 커밋된 뒤에 리스너를 부르나요?"
+    answer: "이벤트가 나면 리스너를 부르지 않고, 스레드에 트랜잭션 동기화를 걸어 둡니다. 트랜잭션 매니저가 커밋을 마친 뒤 그것을 꺼내 리스너를 부릅니다. 그래서 트랜잭션 없이 낸 이벤트는 걸 곳이 없어 리스너가 돌지 않습니다."
+    points:
+      - "이벤트가 나면 리스너를 부르지 않고, 스레드에 트랜잭션 동기화를 걸어 둬요 (스레드의 보관함 `TransactionSynchronizationManager`에 걸어요)"
+      - "트랜잭션 매니저가 커밋을 마친 뒤 걸어 둔 동기화를 꺼내 리스너를 불러요 (`afterCompletion` 자리예요. 그래서 리스너의 예외는 로그만 남아요)"
+      - "트랜잭션 없이 낸 이벤트는 걸 곳이 없어 리스너가 돌지 않아요 (`fallbackExecution = true`면 그 자리에서 불러요)"
+    blanks:
+      - "이벤트가 나면 스레드에 트랜잭션 {동기화|synchronization|싱크로나이제이션}를 걸어 둬요 (`TransactionSynchronizationManager`의 보관함이에요)"
+      - "커밋을 마친 뒤 리스너를 부르는 것은 {트랜잭션 매니저|매니저|transaction manager|PlatformTransactionManager|트랜잭션 매니져}예요 (`afterCompletion` 자리예요)"
+      - "트랜잭션 밖에서 낸 이벤트도 들으려면 {`fallbackExecution`|fallbackExecution|폴백 익스큐션|폴백익스큐션}을 켜요 (켜지 않으면 리스너가 돌지 않아요)"
   - key: q3
     text: "커밋 뒤에 도는 이벤트 리스너에서는 무엇을 조심하나요?"
     answer: "리스너가 실패해도 이미 커밋된 일은 되돌릴 수 없고 부른 쪽도 모르니, 실패를 따로 기록하고 다시 시도할 방법을 둡니다. 또 이벤트를 낸 트랜잭션은 이미 커밋돼서 리스너의 JPA 저장은 커밋되지 않고 사라지니, DB에 쓰려면 새 트랜잭션을 엽니다."
@@ -75,7 +90,7 @@ questions:
     answer: "2"
     explanation: |-
       **publishEvent 앞, 리스너, publishEvent 뒤예요.** @EventListener는 publishEvent를 부른 그 자리에서, 같은 스레드로 바로 불려요. 큐를 거치지 않는 메서드 호출이에요.
-    source: https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/context-introduction.adoc
   - key: sev-same-tx
     concept: core
     coreQuestion: q1
@@ -93,7 +108,26 @@ questions:
       **주문과 같은 트랜잭션이에요.** @EventListener는 같은 스레드에서 그 자리에서 불려서, 열려 있는 주문 트랜잭션에 합류해요.
 
       - 주문이 롤백되면 재고 감소도 함께 롤백돼요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/context-introduction.adoc
+  - key: sev-early-event
+    concept: core
+    coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: 앱이 뜰 때 캐시를 채웠다고 알리려고, 한 빈의 @PostConstruct 메서드에서 CacheWarmed 이벤트를 냈어요. 같은 앱의 @EventListener 리스너가 한 번도 불리지 않아요. 예외도 로그도 없어요. 원인은 무엇일까요?
+    choices:
+      - 그때는 리스너가 아직 목록에 없다. 리스너는 싱글톤 빈이 모두 만들어진 뒤에 등록된다
+      - '@PostConstruct 안에서 낸 이벤트는 다른 스레드에서 처리된다'
+      - '@PostConstruct에는 트랜잭션이 없어서 리스너가 건너뛰어진다'
+      - 이벤트 클래스가 ApplicationEvent를 상속하지 않았다
+    answer: "1"
+    explanation: |-
+      **리스너가 아직 목록에 없어서예요.** EventListenerMethodProcessor는 싱글톤 빈이 모두 만들어진 뒤에 @EventListener 메서드를 찾아 멀티캐스터의 목록에 넣어요. 그 전에 낸 이벤트는 받을 리스너가 없어 조용히 사라져요.
+
+      - 시작할 때 내는 이벤트는 앱이 다 뜬 뒤(ContextRefreshedEvent를 받고) 내요
+      - 트랜잭션이 없어서 건너뛰는 것은 @TransactionalEventListener 이야기예요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/context/event/EventListenerMethodProcessor.html
   # ── 질문 2 ──
   - key: sev-listener-fail
     concept: core
@@ -112,7 +146,7 @@ questions:
       **남지 않아요.** 리스너는 같은 스레드의 메서드 호출이라, 예외가 publishEvent를 거쳐 join의 트랜잭션 프록시까지 올라가 롤백돼요.
 
       - 커밋된 뒤에만 보내려면 @TransactionalEventListener를 써요
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/context-introduction.adoc
   - key: sev-rollback-skip
     concept: core
     coreQuestion: q2
@@ -130,8 +164,91 @@ questions:
       **실행되지 않아요.** @TransactionalEventListener는 기본으로 트랜잭션이 커밋된 뒤에만 불려요. 롤백된 주문에 배송 요청이 나가지 않아요.
 
       - 롤백된 뒤에 할 일은 phase = AFTER_ROLLBACK으로 따로 들어요
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
-  # ── 질문 3 ──
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/event.adoc
+  - key: sev-next-listener
+    concept: core
+    coreQuestion: q2
+    type: code_predict
+    status: reviewed
+    difficulty: 2
+    body: '@Transactional placeOrder가 주문을 저장하고 OrderPlaced 이벤트를 냈어요. 아래 두 리스너가 그 이벤트를 듣고, 재고 리스너가 런타임 예외를 던졌어요. 어떻게 될까요?'
+    code: |-
+      @EventListener
+      @Order(1)
+      void reserveStock(OrderPlaced e) {
+        stock.reserve(e.itemId());  // 예외
+      }
+
+      @EventListener
+      @Order(2)
+      void sendReceipt(OrderPlaced e) {
+        mail.send(e.email());
+      }
+    choices:
+      - 영수증 메일은 나가고, 주문은 롤백된다
+      - 영수증 메일은 나가지 않고, 주문은 롤백된다
+      - 영수증 메일은 나가고, 주문은 남는다
+      - 영수증 메일은 나가지 않고, 주문은 남는다
+    answer: "2"
+    explanation: |-
+      **메일은 나가지 않고 주문은 롤백돼요.** 멀티캐스터는 @Order 순서로 리스너를 하나씩 부르는데, errorHandler가 없어서 앞 리스너의 예외를 잡지 않아요. 예외가 그대로 placeOrder까지 올라가 뒤의 리스너는 불리지 않고, 프록시가 주문을 롤백해요.
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/spring-context/src/main/java/org/springframework/context/event/SimpleApplicationEventMulticaster.java
+  # ── 질문 4 (레슨 화면의 질문 3) ──
+  - key: sev-sync-registered
+    concept: core
+    coreQuestion: q4
+    type: multiple_choice
+    status: reviewed
+    difficulty: 1
+    body: '@Transactional join이 publishEvent를 부르고 아직 끝나지 않았어요. 이 이벤트를 듣는 기본 설정의 @TransactionalEventListener는 이때 어떤 상태일까요?'
+    choices:
+      - 이미 실행됐다. publishEvent 그 자리에서 불렸다
+      - 실행되지 않았고, 이 스레드에 트랜잭션 동기화로 걸려 있다
+      - 다른 스레드의 이벤트 큐에서 기다리고 있다
+      - 멀티캐스터가 이 이벤트를 받지 않았다
+    answer: "2"
+    explanation: |-
+      **아직 돌지 않았고, 스레드에 트랜잭션 동기화로 걸려 있어요.** 리스너를 감싼 어댑터는 이벤트를 받으면 TransactionSynchronizationManager에 동기화만 걸어 둬요. 트랜잭션 매니저가 커밋을 마친 뒤 그것을 꺼내 리스너를 불러요.
+
+      - 멀티캐스터는 어댑터를 publishEvent 그 자리에서 불러요. 미루는 것은 어댑터예요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/support/TransactionSynchronizationManager.html
+  - key: sev-after-silent
+    concept: core
+    coreQuestion: q4
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 스프링 부트 3.5에서 컨트롤러가 @Transactional join을 부르고, 커밋 뒤 리스너(@TransactionalEventListener)가 메일 발송 중 런타임 예외를 던졌어요. 컨트롤러는 그 예외를 받을까요?
+    choices:
+      - 받는다. 같은 스레드다
+      - 받지 않는다. 가입은 정상으로 끝난 것으로 보인다
+      - UnexpectedRollbackException을 받는다
+      - 컨트롤러가 다시 시도한다
+    answer: "2"
+    explanation: |-
+      **받지 않아요.** 이 레슨의 테스트에서 커밋 뒤 리스너의 예외는 join을 부른 쪽으로 오지 않았어요. 공식 문서 기준으로 로그에만 남아요. 그래서 실패를 아무도 모를 수 있어요.
+
+      - 리스너 안에서 실패를 잡아 기록하고 다시 보낼 작업을 둬요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html
+  - key: sev-no-tx
+    concept: core
+    coreQuestion: q4
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '배치 작업이 @Transactional이 없는 메서드에서 OrderPlaced 이벤트를 내요. 기본 설정의 @TransactionalEventListener 리스너가 돌지 않고, 예외도 없어요. org.springframework.transaction.event의 DEBUG 로그를 켜니 "No transaction is active - skipping PayloadApplicationEvent[...]"가 남아요. 원인과 고치는 법으로 맞는 것은 무엇일까요?'
+    choices:
+      - 이벤트를 낸 곳에 트랜잭션이 없다. 트랜잭션 안에서 내거나 fallbackExecution = true를 준다
+      - 리스너가 다른 스레드에서 돌아 로그만 남았다. @Async를 뺀다
+      - 리스너 메서드에 @Transactional이 없다. 리스너에 @Transactional을 붙인다
+      - 이벤트가 record라서 받지 못했다. ApplicationEvent를 상속한다
+    answer: "1"
+    explanation: |-
+      **이벤트를 낸 곳에 트랜잭션이 없어서예요.** 커밋 뒤 리스너의 어댑터는 트랜잭션 동기화를 걸 곳이 없으면 리스너를 부르지 않고 이 DEBUG 로그만 남겨요. 트랜잭션 안에서 이벤트를 내거나, 트랜잭션 밖에서도 부르게 fallbackExecution = true를 줘요.
+
+      - record 이벤트는 PayloadApplicationEvent로 감싸져 잘 전달돼요. 로그의 PayloadApplicationEvent가 그것이에요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/event.adoc
+  # ── 질문 3 (레슨 화면의 질문 4) ──
   - key: sev-after-fail
     concept: core
     coreQuestion: q3
@@ -149,25 +266,7 @@ questions:
       **남아요.** AFTER_COMMIT 리스너는 가입이 커밋된 다음에 돌아서, 리스너의 실패가 가입을 되돌리지 못해요.
 
       - 실패한 적립은 따로 기록하고 다시 시도할 방법을 둬야 해요
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
-  - key: sev-after-silent
-    concept: core
-    coreQuestion: q3
-    type: multiple_choice
-    status: reviewed
-    difficulty: 2
-    body: 스프링 부트 3.5에서 컨트롤러가 @Transactional join을 부르고, 커밋 뒤 리스너(@TransactionalEventListener)가 메일 발송 중 런타임 예외를 던졌어요. 컨트롤러는 그 예외를 받을까요?
-    choices:
-      - 받는다. 같은 스레드다
-      - 받지 않는다. 가입은 정상으로 끝난 것으로 보인다
-      - UnexpectedRollbackException을 받는다
-      - 컨트롤러가 다시 시도한다
-    answer: "2"
-    explanation: |-
-      **받지 않아요.** 이 레슨의 테스트에서 커밋 뒤 리스너의 예외는 join을 부른 쪽으로 오지 않았어요. 공식 문서 기준으로 로그에만 남아요. 그래서 실패를 아무도 모를 수 있어요.
-
-      - 리스너 안에서 실패를 잡아 기록하고 다시 보낼 작업을 둬요
-    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/event.adoc
   - key: sev-coupon-new
     concept: core
     coreQuestion: q3
@@ -188,6 +287,34 @@ questions:
 
       - @EventListener로 바꾸면 쿠폰 실패가 가입까지 롤백시켜요
     source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html
+  - key: sev-tx-on-listener
+    concept: core
+    coreQuestion: q3
+    type: line_pick
+    status: reviewed
+    difficulty: 2
+    body: '스프링 부트 3.5에서 커밋 뒤에 쿠폰을 저장하는 리스너를 더했더니 앱이 뜨지 않아요. 에러 메시지는 "Failed to process @EventListener annotation on bean with name ''couponListener'': @TransactionalEventListener method must not be annotated with @Transactional unless when declared as REQUIRES_NEW or NOT_SUPPORTED"예요. 에러 메시지가 문제 삼는 어노테이션은 몇 번째 줄에 있을까요?'
+    code: |-
+      @Component
+      class CouponListener {
+        private final CouponRepository coupons;
+
+        CouponListener(CouponRepository c) {
+          this.coupons = c;
+        }
+
+        @TransactionalEventListener
+        @Transactional
+        void giveCoupon(MemberJoined e) {
+          coupons.save(new Coupon(e.email()));
+        }
+      }
+    answer: "10"
+    explanation: |-
+      **10번 줄, 기본 @Transactional이에요.** 기본(REQUIRED)은 커밋이 끝난 가입 트랜잭션에 합류해 저장이 커밋되지 않아요. 그래서 스프링 6.1부터 커밋 뒤 리스너 메서드의 @Transactional은 REQUIRES_NEW나 NOT_SUPPORTED만 받고, 리스너를 등록할 때 검사해 앱을 멈춰요.
+
+      - @Transactional(propagation = Propagation.REQUIRES_NEW)로 바꾸면 앱이 뜨고, 리스너가 새 트랜잭션에서 저장하고 커밋해요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/annotation/RestrictedTransactionalEventListenerFactory.html
   # ── 전체 ──
   - key: sev-interview
     concept: core
@@ -200,12 +327,13 @@ questions:
       **@EventListener는 그 자리에서 같은 트랜잭션으로, @TransactionalEventListener는 커밋 뒤에 돌아요.**
 
       - **이벤트:** publishEvent로 내고 리스너가 듣는다. 내는 쪽과 후속 일을 코드로 떼어 놓는다
-      - **@EventListener:** 같은 스레드에서 바로 불려 같은 트랜잭션. 예외가 내는 쪽을 롤백시킨다
-      - **@TransactionalEventListener:** 커밋된 뒤에만 불리고 롤백되면 불리지 않는다
+      - **@EventListener:** 멀티캐스터가 같은 스레드에서 바로 불러 같은 트랜잭션. 예외가 내는 쪽을 롤백시킨다
+      - **@TransactionalEventListener:** 스레드에 트랜잭션 동기화를 걸어 두고, 매니저가 커밋을 마친 뒤 부른다. 롤백되면 불리지 않는다
       - **조심할 것:** 커밋 뒤 실패는 되돌릴 수 없고 부른 쪽도 모른다. DB 쓰기는 REQUIRES_NEW, 꼭 전달할 것은 아웃박스
     checklist:
       - '@EventListener가 같은 스레드에서 그 자리에서 불린다고 말했다'
       - 리스너의 예외가 이벤트를 낸 트랜잭션을 롤백시킨다고 말했다
       - '@TransactionalEventListener가 커밋 뒤에만 불린다고 말했다'
+      - 커밋 뒤 리스너가 트랜잭션 동기화로 걸렸다가 트랜잭션 매니저가 부른다고 말했다
       - 커밋 뒤 리스너의 실패나 쓰기에서 조심할 점을 말했다
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/event.adoc
