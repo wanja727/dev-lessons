@@ -236,7 +236,7 @@ pre .sb-w { display: none; }
 
 /* 그림: 상자를 화살표로 이은 흐름 (Blocks.astro의 figure). 모양은 Retrievo의 lesson.css와 같다 */
 .fig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.fig-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fig-flow { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; width: 100%; max-width: 440px; }
 .fig-node { display: flex; flex-direction: column; min-width: 0; }
 .fig-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fig-box.on { background: var(--accent-soft); border-color: var(--accent); }
@@ -247,10 +247,12 @@ pre .sb-w { display: none; }
 .fig-text { font-size: 15px; margin: 0; }
 .fig-rows { list-style: none; margin: 0; padding: 0; font-family: var(--font-code, monospace); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .fig-inside { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 4px; }
-.fig-arrow { display: flex; align-items: center; gap: 12px; height: 34px; padding-left: 28px; }
+.fig-arrow { position: relative; display: flex; align-items: center; justify-content: center; height: 36px; }
 .fig-line { position: relative; flex: none; width: 2px; height: calc(100% - 8px); background: var(--muted); }
 .fig-line::after { content: ""; position: absolute; left: -4px; bottom: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--muted); }
 .fig-arrow-label, .fig figcaption { font-size: 13px; color: var(--muted); }
+.fig-arrow-label { position: absolute; left: calc(50% + 14px); }
+.fig figcaption { text-align: center; }
 
 /* 직접 해 보기 (Blocks.astro의 try) */
 .try { border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
