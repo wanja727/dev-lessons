@@ -2,8 +2,8 @@ package lab.devlessons.springbeans.practice;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import lab.devlessons.springbeans.practice.scan.shop.OrderService;
-import lab.devlessons.springbeans.practice.scan.shop.ShopApp;
+import lab.devlessons.springbeans.practice.scan.cafe.CafeOrderService;
+import lab.devlessons.springbeans.practice.scan.cafe.CafeApp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,9 +94,9 @@ class SpringBeansPracticeTest {
 
     // ══ 임무 3: @Component를 붙였는데 빈이 없대요 ══════════════════
     // 고칠 코드는 이 파일이 아니라 옆의 scan 폴더에 있어요.
-    //   scan/shop/ShopApp.java        앱의 설정 클래스 (@ComponentScan)
-    //   scan/shop/OrderService.java   주문 서비스. MailSender를 생성자로 받아요
-    //   scan/common/MailSender.java   메일 보내기. @Component가 붙어 있어요
+    //   scan/cafe/CafeApp.java        앱의 설정 클래스 (@ComponentScan)
+    //   scan/cafe/CafeOrderService.java   주문 서비스. MailSender를 생성자로 받아요
+    //   scan/common/CafeMailSender.java   메일 보내기. @Component가 붙어 있어요
     // MailSender에 @Component가 붙어 있는데도 앱이 뜨지 않아요. 앱이 뜨게 고쳐요.
 
     // ══ 테스트: 여기부터는 고치지 않아요 ══════════════════════════
@@ -123,8 +123,8 @@ class SpringBeansPracticeTest {
     @Test
     @DisplayName("임무 3: 앱이 뜨고 주문하면 메일이 나간다")
     void mission3() {
-        try (var ctx = new AnnotationConfigApplicationContext(ShopApp.class)) {
-            assertThat(ctx.getBean(OrderService.class).order("민지")).isEqualTo("[메일 → 민지] 주문 완료");
+        try (var ctx = new AnnotationConfigApplicationContext(CafeApp.class)) {
+            assertThat(ctx.getBean(CafeOrderService.class).order("민지")).isEqualTo("[메일 → 민지] 주문 완료");
         }
     }
 }

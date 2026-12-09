@@ -235,33 +235,33 @@ codes:
       ...
     }
   mission3: |-
-    // scan/shop/ShopApp.java
-    package ...practice.scan.shop;
+    // scan/cafe/CafeApp.java
+    package ...practice.scan.cafe;
 
     @Configuration
     @ComponentScan
-    public class ShopApp { }
+    public class CafeApp { }
 
-    // scan/shop/OrderService.java
-    package ...practice.scan.shop;
+    // scan/cafe/CafeOrderService.java
+    package ...practice.scan.cafe;
 
     @Service
-    public class OrderService {
-      public OrderService(MailSender mailSender) { ... }
+    public class CafeOrderService {
+      public CafeOrderService(CafeMailSender mailSender) { ... }
     }
 
-    // scan/common/MailSender.java
+    // scan/common/CafeMailSender.java
     package ...practice.scan.common;
 
     @Component
-    public class MailSender { ... }
+    public class CafeMailSender { ... }
   answer3: |-
-    // 방법 1: MailSender를 shop 아래로 옮겨요
-    // scan/shop/common/MailSender.java
-    package ...practice.scan.[[shop.common]];
+    // 방법 1: CafeMailSender를 cafe 아래로 옮겨요
+    // scan/cafe/common/CafeMailSender.java
+    package ...practice.scan.[[cafe.common]];
 
     // 방법 2: 설정 클래스를 한 단계 위로 올려요
-    // scan/ShopApp.java
+    // scan/CafeApp.java
     package ...practice.[[scan]];
 figures:
   flow:
@@ -731,13 +731,13 @@ practice:
             answer: answer2
             why: '앱이 뜰 때 에러가 없었던 까닭은, 컨테이너가 보기에는 빠진 빈이 없기 때문이에요. 그래서 이 실수는 요청이 들어온 뒤에야 드러나요. `CoffeeService`도 생성자 주입으로 바꿔 두면 `new CoffeeService()`가 컴파일에서 막혀 같은 실수를 할 수 없어요.'
           - name: 임무 3
-            do: '**`@Component`를 붙였는데 빈이 없대요.** 이번에는 고칠 코드가 옆의 `scan` 폴더에 파일 셋으로 있어요. `MailSender`에 `@Component`가 붙어 있는데도 앱이 뜨지 않아요. 앱이 뜨게 고쳐요.'
+            do: '**`@Component`를 붙였는데 빈이 없대요.** 이번에는 고칠 코드가 옆의 `scan` 폴더에 파일 셋으로 있어요. `CafeMailSender`에 `@Component`가 붙어 있는데도 앱이 뜨지 않아요. 앱이 뜨게 고쳐요.'
             code: mission3
-            symptom: "Error creating bean with name 'orderService' ...: Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type '...practice.scan.common.MailSender' available: expected at least 1 bean which qualifies as autowire candidate."
+            symptom: "Error creating bean with name 'cafeOrderService' ...: Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type '...practice.scan.common.CafeMailSender' available: expected at least 1 bean which qualifies as autowire candidate."
             hints:
               - '임무 1은 빈이 너무 많았고, 이번에는 하나도 없대요. `@Component`가 붙은 클래스가 빈 정의 목록에 들어가려면 무엇에 걸려야 했나요?'
               - '세 파일의 `package` 줄을 비교해 보세요. `@ComponentScan`은 따로 적지 않으면 자기가 있는 패키지와 그 아래만 찾아요.'
-            result: '`ShopApp`은 `scan.shop` 패키지에 있어서 `scan.shop`과 그 아래만 스캔해요. `MailSender`는 옆 패키지인 `scan.common`에 있어 빈 정의 목록에 들어가지 못했어요. `MailSender`를 `scan.shop` 아래로 옮기거나, `ShopApp`을 두 패키지보다 위인 `scan`으로 올려요. 파일을 옮기면 `package` 줄과 `import` 줄도 같이 고쳐요.'
+            result: '`CafeApp`은 `scan.cafe` 패키지에 있어서 `scan.cafe`와 그 아래만 스캔해요. `CafeMailSender`는 옆 패키지인 `scan.common`에 있어 빈 정의 목록에 들어가지 못했어요. `CafeMailSender`를 `scan.cafe` 아래로 옮기거나, `CafeApp`을 두 패키지보다 위인 `scan`으로 올려요. 파일을 옮기면 `package` 줄과 `import` 줄도 같이 고쳐요.'
             answer: answer3
             why: '`@ComponentScan("...practice.scan")`처럼 범위를 직접 적어도 통과해요. 다만 스프링 부트에서는 그렇게 하면 `@SpringBootApplication`이 정한 스캔 설정을 덮어쓰게 돼요. 그래서 메인 클래스를 맨 위 패키지에 두는 쪽을 권해요([근거](link:structuring)).'
 interview:

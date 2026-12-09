@@ -1,4 +1,4 @@
-package lab.devlessons.springbeans.practice.scan.shop;
+package lab.devlessons.springbeans.practice.scan.cafe;
 
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -8,5 +8,5 @@ import org.springframework.context.annotation.Configuration;
 // 스프링 부트의 @SpringBootApplication도 안에 @ComponentScan을 품고 있어서 똑같이 동작해요.
 @Configuration
 @ComponentScan
-public class ShopApp {
+public class CafeApp {
 }
