@@ -555,7 +555,7 @@ questions:
     says:
       - '다 만든 빈은 보관함에 하나(공식 문서), 주입과 getBean이 그 객체를 준다(실제 출력 startup의 끝)'
       - '하나면 되는 이유, 바뀌는 값을 두면 생기는 문제는 S3'
-      - '`@Configuration`은 CGLIB 하위 클래스(실제 출력 config)이고 그 메서드가 보관함을 먼저 본다(공식 문서). `proxyBeanMethods = false`의 결과는 직접 해 보기'
+      - '`@Configuration`은 CGLIB 하위 클래스(실제 출력 config)이고 그 메서드가 보관함을 먼저 본다(공식 문서). `proxyBeanMethods = false`면 부를 때마다 새 객체다(테스트)'
     asks:
       - '본문의 예시: 두 곳이 받은 서비스는 같은가(같다)'
       - '옮긴 상황: `@Bean` 메서드 둘이 `clock()`을 부르면 `Clock`은 몇 개(하나)'
@@ -585,7 +585,7 @@ questions:
           - mark: 'super.clock()'
             as: code
             text: '보관함에 없을 때만 내가 쓴 원래 메서드를 불러요. 그래서 처음 한 번만 새 `Clock`이 만들어져요.'
-      - p: '이렇게 감싸서 동작을 바꾸는 객체를 프록시라고 해요([AOP](lesson:aop-audit) 레슨). 감싸지 않게 하는 `@Configuration(proxyBeanMethods = false)`도 있어요. 그러면 무엇이 달라질지는 "실무에서는" 끝의 직접 해 보기에서 확인해요.'
+      - p: '이렇게 감싸서 동작을 바꾸는 객체를 프록시라고 해요([AOP](lesson:aop-audit) 레슨). 감싸지 않게 하는 `@Configuration(proxyBeanMethods = false)`도 있어요. 그러면 `@Bean` 메서드를 직접 부를 때마다 새 객체가 만들어져요. 이것도 테스트로 확인했어요.'
       - quiz:
           q: '`CoffeeController`와 `OrderReportService`가 둘 다 생성자로 `CoffeeService`를 받아요. 두 곳에 들어간 객체는?'
           options:
