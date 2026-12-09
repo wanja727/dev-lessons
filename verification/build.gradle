@@ -16,11 +16,6 @@ repositories {
     mavenCentral()
 }
 
-// 직접 해 보기를 Docker로 돌릴 때(저장소 맨 위의 compose.yaml): 컨테이너의 빌드 결과를 내 컴퓨터의 build 폴더와 섞지 않는다
-if (System.getenv('LAB_BUILD_DIR')) {
-    layout.buildDirectory = file(System.getenv('LAB_BUILD_DIR'))
-}
-
 // Docker Engine 29 이상과 호환되는 Testcontainers 버전
 ext['testcontainers.version'] = '1.21.4'
 
@@ -79,11 +74,6 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
-    // 직접 해 보기(...PracticeTest)는 독자가 고치기 전에는 실패하는 것이 시작 상태다.
-    // 그래서 전체를 돌릴 때는 빼고, --tests로 이름을 줄 때만 돌린다 (IntelliJ의 실행 버튼도 --tests를 쓴다)
-    if (!gradle.startParameter.taskRequests.any { it.args.contains('--tests') }) {
-        exclude '**/*PracticeTest*'
-    }
     def h2 = configurations.h2Isolated
     inputs.files(h2)
     doFirst {

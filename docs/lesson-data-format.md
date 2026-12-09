@@ -110,7 +110,6 @@
 | `next` | "다음 질문:" 뒤에 올 글 |
 | `widget` | 위젯. 아래 "위젯" |
 | `figure` | 그림. `figures`의 이름. 옆에 `mark`(강조할 상자의 `key`들), `only`(보여 줄 상자의 `key`들), `again: true`("앞에서 본 그림" 표시)를 둘 수 있다. 아래 "그림" |
-| `try` | 직접 해 보기. "실무에서는"의 끝에 하나 둔다. 아래 "직접 해 보기" |
 
 위젯은 읽는 폭보다 넓게 쓴다. 그래서 틀이 위젯 앞뒤의 블록을 따로 묶는다. 블록의 순서만 맞게 적으면 된다.
 
@@ -149,34 +148,6 @@ figures:
 - `title`, `text`, `caption`에는 `**굵게**`, `` `코드` ``, 링크를 쓸 수 있다. `tag`, `rows`, `arrow`는 글자 그대로 나온다
 - `mark`를 주면 그 상자만 강조하고 나머지 상자의 글은 흐려진다. `mark`와 `only`의 `key`가 그림에 없으면 빌드가 실패한다
 - 누르면 바뀌는 것은 그림이 아니라 위젯(`steps`, `timeline`)으로 만든다
-
-## 직접 해 보기
-
-독자가 고장 난 코드를 받아, 실패하는 테스트를 통과하게 고치는 실습이다(표준 1장 "직접 해 보기"). 받는 법과 돌리는 명령(Docker, JDK 21, Codespaces)은 틀이 `test`로 만든다.
-
-```yaml
-- try:
-    title: 고장 난 코드 셋을 고쳐 봐요
-    intro: '받아서 돌리면 테스트 셋이 모두 실패해요. ...'
-    test: SpringBeansPracticeTest          # gradle test --tests "*...*"에 들어간다
-    file: verification/src/test/java/lab/devlessons/springbeans/practice/SpringBeansPracticeTest.java
-    docker: true                           # 선택. DB 같은 컨테이너를 띄우는 테스트일 때
-    steps:
-      - name: 임무 1
-        do: '**앱이 뜨지 않아요.** ... 문자가 들어가게 고쳐요.'   # 무엇이 고장 났고 무엇을 해내야 하는지
-        code: mission1                     # 선택. 고칠 코드 (codes의 이름)
-        symptom: "Error creating bean ..." # 선택. 고치기 전에 돌리면 나오는 메시지
-        hints:                             # 선택. 접혀 나온다. 뒤로 갈수록 답에 가깝게
-          - '메시지의 끝을 읽어요. ...'
-        result: '타입이 같은 빈이 둘이라 ...'   # 풀이: 원인과 고치는 법
-        answer: answer1                    # 선택. 고친 코드 (codes의 이름)
-        why: '...'                         # 선택. 실무에서는 어느 쪽을 쓰는지 같은 덧붙임
-```
-
-- `name`은 실습 테스트의 주석(`// 임무 1`)과 같게 적는다
-- `code`와 `symptom`은 펼쳐서 보여 준다. 받지 않고 읽기만 하는 독자도 원인을 맞혀 볼 수 있다
-- `hints`는 하나씩 "힌트 1", "힌트 2"로, `result`, `answer`, `output`, `why`는 "풀이 보기"로 접혀 나온다
-- `title`, `test`, `file`, `steps`(`name`, `do`, `result`)가 빠지면 Retrievo의 빌드가 실패한다
 
 ## 글 쓰는 법
 

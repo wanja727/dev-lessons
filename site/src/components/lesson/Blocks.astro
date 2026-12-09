@@ -34,7 +34,7 @@ function mark(note: { mark: string; as?: string }): string {
   if (note.as === 'anno') return `<span class="c-key c-anno">${escape(note.mark)}</span>`;
   return escape(note.mark);
 }
-const KNOWN = ['p', 'muted', 'h3', 'ol', 'ul', 'code', 'prewrap', 'table', 'callout', 'more', 'ci', 'quiz', 'next', 'widget', 'figure', 'try'];
+const KNOWN = ['p', 'muted', 'h3', 'ol', 'ul', 'code', 'prewrap', 'table', 'callout', 'more', 'ci', 'quiz', 'next', 'widget', 'figure'];
 for (const b of blocks) {
   if (!KNOWN.some((k) => k in b)) throw new Error(`레슨 '${lesson}': 모르는 블록 ${JSON.stringify(b).slice(0, 80)}`);
 }
@@ -47,7 +47,6 @@ function figureOf(b: Record<string, any>) {
   return { ...fig, nodes };
 }
 const on = (b: Record<string, any>, n: any) => (b.mark ?? []).includes(n.key);
-const REPO = 'wanja727/dev-lessons';
 ---
 {blocks.map((b) => (
   <>
@@ -119,49 +118,6 @@ const REPO = 'wanja727/dev-lessons';
         </ol>
         {figureOf(b).caption && <figcaption set:html={md(figureOf(b).caption)} />}
       </figure>
-    )}
-    {'try' in b && (
-      <div class="try">
-        <p class="eyebrow try-eyebrow">직접 해 보기</p>
-        <h3>{b.try.title}</h3>
-        {b.try.intro && <p set:html={md(b.try.intro)} />}
-        <ol class="try-flow">
-          <li>
-            <p class="try-step-title">받아서 한 번 돌려요</p>
-            <p class="muted run-note">Docker와 git만 있으면 돼요. 저장소 맨 위 폴더에서 돌려요.</p>
-            <pre class="wrap" set:text={`git clone https://github.com/${REPO}.git\ncd dev-lessons\ndocker compose run --rm lab "*${b.try.test}*"`} />
-            <p class="muted run-note">JDK 21이 있으면 <code>verification</code> 폴더에서 바로 돌려도 돼요{b.try.docker ? ' (이 실습은 Docker도 켜져 있어야 해요)' : ''}.</p>
-            <pre class="wrap" set:text={`./gradlew test --tests "*${b.try.test}*"`} />
-          </li>
-          <li>
-            <p class="try-step-title">임무를 하나씩 고치고 같은 명령으로 다시 돌려요</p>
-            <p>고칠 파일은 <a href={`https://github.com/${REPO}/blob/main/${b.try.file}`}><code>{b.try.file.split('/').pop()}</code></a>이에요. 처음에는 임무가 모두 FAILED로 나와요. 임무 안의 코드를 고쳐 PASSED로 바꿔요.</p>
-            {b.try.code && <pre set:html={codeOf(b.try.code)} />}
-            <ul class="try-steps">
-              {b.try.steps.map((s: any) => (
-                <li>
-                  <p><strong class="try-name">{s.name}</strong>{' '}<Fragment set:html={md(s.do)} /></p>
-                  {s.code && <pre set:html={codeOf(s.code)} />}
-                  {s.symptom && <pre class="wrap" set:text={s.symptom} />}
-                  {(s.hints ?? []).map((h: string, i: number) => (
-                    <details class="more">
-                      <summary>힌트 {i + 1}</summary>
-                      <p set:html={md(h)} />
-                    </details>
-                  ))}
-                  <details class="more">
-                    <summary>풀이 보기</summary>
-                    <p set:html={md(s.result)} />
-                    {s.answer && <pre set:html={codeOf(s.answer)} />}
-                    {s.output && <pre class="wrap" set:text={s.output} />}
-                    {s.why && <p set:html={md(s.why)} />}
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </li>
-        </ol>
-      </div>
     )}
   </>
 ))}
