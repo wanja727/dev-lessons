@@ -3,8 +3,13 @@
 #
 # 모든 문제는 coreQuestions의 질문 하나에 묶이고(coreQuestion), 답의 근거가 레슨 본문에 있다
 # (site/src/content/lesson-pages/webflux.yaml의 says).
-# 동작에 관한 정답은 verification의 WebFluxLessonTest로 확인했다 (스프링 부트 3.5, 네티).
+# 동작에 관한 정답은 verification의 WebFluxLessonTest로 확인했다 (스프링 부트 3.5, 리액터 3.7, 리액터 네티 1.2).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
+# 2026-12-09에 핵심 질문 q5(Mono와 Flux가 실행되는 때, 화면의 질문 2)를 더하고 flux-lazy를 q5로 옮겼다.
+# 같은 날 flux-loop-count, flux-error-signal, flux-mdc-lost, flux-block-error를 더하고(draft),
+# flux-choose-shop과 같은 원리를 되묻던 flux-choose-gateway를 지웠다 (판정 문제는 레슨마다 12개까지).
+# 핵심 질문의 순서는 화면의 순서(q1, q5, q2, q3, q4)다.
+# 2026-12-10에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제 4개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -19,30 +24,50 @@ concepts:
 coreQuestions:
   - key: q1
     text: "웹플럭스는 요청을 어떤 스레드로 처리하나요?"
-    answer: "요청마다 스레드를 쓰지 않고, 적은 수의 이벤트 루프 스레드가 여러 요청을 번갈아 처리합니다. 값을 기다리는 동안 스레드는 다른 요청을 맡고, 값이 오면 이어서 처리합니다."
+    answer: "요청마다 스레드를 쓰지 않고, 네티의 이벤트 루프 스레드 몇 개가 여러 연결의 요청을 번갈아 처리합니다. 이벤트 루프 하나가 연결 여럿을 맡아 준비된 것부터 처리하고, 기본 수는 CPU 수(최소 4개)이며 서버와 WebClient가 함께 씁니다. 요청은 리액터 네티 어댑터와 WebFilter를 지나고, DispatcherHandler가 핸들러 매핑으로 컨트롤러 메서드를 찾아 부릅니다."
     points:
-      - "적은 수의 이벤트 루프 스레드가 여러 요청을 번갈아 처리해요 (요청마다 스레드를 쓰지 않아요. 네티 위에서 CPU 수만큼)"
+      - "네티의 이벤트 루프 스레드 몇 개가 여러 연결의 요청을 번갈아 처리해요 (요청마다 스레드를 쓰지 않아요)"
+      - "이벤트 루프 하나가 연결 여럿을 맡아 준비된 것부터 처리해요 (기본 수는 CPU 수, 최소 4개예요)"
+      - "DispatcherHandler가 핸들러 매핑으로 컨트롤러 메서드를 찾아 불러요 (서블릿과 DispatcherServlet 자리예요)"
     blanks:
-      - "적은 수의 {이벤트 루프|event loop|이벤트루프} 스레드가 여러 요청을 번갈아 처리해요 (요청마다 스레드를 쓰지 않아요. 네티 위에서 CPU 수만큼이에요)"
-      - "값을 기다리는 동안 스레드는 {다른 요청|다른 일|다른 작업}을 맡아요 (값이 오면 이어서 처리해요)"
+      - "네티의 {이벤트 루프|event loop|이벤트루프} 스레드 몇 개가 여러 연결의 요청을 번갈아 처리해요 (요청마다 스레드를 쓰지 않아요)"
+      - "웹플럭스의 기본 스레드 수는 CPU 수인데, 최소 {4|4개|네 개}예요 (서버와 WebClient가 함께 써요)"
+      - "컨트롤러 메서드를 찾아 부르는 것은 {DispatcherHandler|디스패처 핸들러|디스패처핸들러}예요 (MVC의 DispatcherServlet 자리예요)"
+  - key: q5
+    text: "웹플럭스에서 Mono와 Flux로 쓴 코드는 언제 실행되나요?"
+    answer: "누군가 구독할 때 실행됩니다. map 같은 연산자를 잇는 것은 계획을 조립할 뿐이고, 구독하면 요청 신호가 소스까지 올라간 뒤 값은 onNext로, 끝은 onComplete나 onError로 내려옵니다. 컨트롤러가 돌려준 Mono는 리액터 네티가 구독하므로, 돌려주지도 구독하지도 않은 Mono는 실행되지 않습니다."
+    points:
+      - "누군가 구독할 때 실행돼요 (연산자를 잇는 것은 계획을 조립할 뿐이에요)"
+      - "구독하면 요청 신호가 소스까지 올라가고, 값은 onNext로 내려와요 (끝은 onComplete나 onError예요)"
+      - "컨트롤러가 돌려준 Mono는 리액터 네티가 구독해요 (돌려주지도 구독하지도 않은 Mono는 실행되지 않아요)"
+    blanks:
+      - "Mono와 Flux는 누군가 {구독|subscribe|섭스크라이브}할 때 실행돼요 (연산자를 잇는 것은 조립일 뿐이에요)"
+      - "값보다 먼저 {요청|request|리퀘스트} 신호가 소스까지 올라가요 (그다음 값이 onNext로 내려와요)"
+      - "소스가 예외를 던지면 map을 건너뛰고 {onError|온에러} 신호가 내려와요"
+      - "컨트롤러가 돌려준 Mono를 실행시키는 것은 {리액터 네티|Reactor Netty|웹플럭스|프레임워크}예요 (리액터 네티가 구독해요. 버린 Mono는 실행되지 않아요)"
   - key: q2
     text: "웹플럭스는 적은 스레드로 어떻게 많은 요청을 기다리나요?"
-    answer: "외부 응답을 기다리는 동안 스레드를 붙잡지 않고 놓아주기 때문입니다. 놓인 스레드는 그동안 다른 요청을 처리하고, 응답이 오면 이어서 처리합니다. 그래서 기다림이 많은 일은 스레드 몇 개로도 많은 요청을 함께 기다립니다."
+    answer: "외부 응답을 기다리는 동안 스레드를 붙잡지 않고 놓아주기 때문입니다. 이벤트 루프는 외부 요청을 보내고 바로 다른 요청을 받고, 응답이 오면 이어서 처리합니다. 기다리는 순간의 스레드 덤프를 보면 MVC의 톰캣 스레드는 WAITING으로 묶여 있지만, 이벤트 루프는 준비된 연결을 기다릴 뿐입니다. 그래서 기다림이 많은 일은 스레드 몇 개로도 많은 요청을 함께 기다립니다."
     points:
       - "외부 응답을 기다리는 동안 스레드를 붙잡지 않고 놓아줘요 (논블로킹 호출)"
       - "놓인 스레드가 그동안 다른 요청을 처리해요 (응답이 오면 이어서 처리해요)"
+      - "MVC의 톰캣 스레드는 응답을 기다리며 WAITING으로 묶여요 (그래서 스레드 수만큼만 동시에 처리해요)"
     blanks:
       - "{논블로킹|non-blocking|논 블로킹|넌블로킹|비동기} 호출이라 기다리는 동안 스레드를 놓아줘요 (외부 응답을 기다리는 동안 스레드를 붙잡지 않아요)"
       - "놓인 스레드가 그동안 {다른 요청|다른 일|다른 작업}을 처리해요 (응답이 오면 이어서 처리해요)"
+      - "응답을 기다리는 MVC의 톰캣 스레드는 덤프에서 {WAITING|웨이팅|대기} 상태예요 (이벤트 루프는 준비된 연결을 기다려요)"
   - key: q3
     text: "웹플럭스에서 블로킹 코드를 부르면 어떻게 되나요?"
-    answer: "그 이벤트 루프 스레드가 멈춰서, 그 스레드가 맡은 다른 요청들도 함께 멈춥니다. 이벤트 루프 스레드는 몇 개뿐이라 블로킹 호출 하나가 서버 전체를 느리게 만듭니다. 블로킹이 꼭 필요하면 따로 마련한 스레드에서 돌립니다."
+    answer: "그 이벤트 루프 스레드가 멈춰서, 그 스레드가 맡은 다른 요청들도 함께 멈춥니다. 이벤트 루프 스레드는 몇 개뿐이라 블로킹 호출 하나가 서버 전체를 느리게 만듭니다. block()은 이벤트 루프에서 IllegalStateException을 던집니다. 블로킹이 꼭 필요하면 Mono.fromCallable에 넣고 subscribeOn(Schedulers.boundedElastic())으로 블로킹용 스레드에서 돌립니다."
     points:
       - "그 이벤트 루프 스레드가 멈춰서, 그 스레드가 맡은 다른 요청들도 함께 멈춰요 (스레드가 몇 개뿐이라 서버 전체가 느려져요)"
+      - "block()은 이벤트 루프에서 IllegalStateException을 던져요 (리액터가 NonBlocking 표시가 있는 스레드에서 막아요)"
+      - "꼭 필요한 블로킹은 subscribeOn(Schedulers.boundedElastic())으로 블로킹용 스레드에서 돌려요 (소스부터 옮겨요)"
     blanks:
       - "코드를 부른 {이벤트 루프|event loop|이벤트루프} 스레드가 멈춰요"
       - "멈춘 스레드가 맡은 {다른 요청|다른 요청들|요청}도 함께 멈춰요 (스레드가 몇 개뿐이라 서버 전체가 느려져요)"
-      - "꼭 필요한 블로킹은 {별도|따로|따로 마련한|전용|다른} 스레드에서 돌려요"
+      - "웹플럭스에서 block()을 부르면 {예외|IllegalStateException|일리걸스테이트익셉션|에러|오류}가 나요 (IllegalStateException이에요)"
+      - "꼭 필요한 블로킹은 {별도|따로|따로 마련한|전용|다른|블로킹용} 스레드에서 돌려요 (subscribeOn과 boundedElastic이에요)"
   - key: q4
     text: "MVC와 웹플럭스는 언제 무엇을 고르나요?"
     answer: "JPA와 JDBC 중심의 일반 서비스는 MVC를, 외부 응답을 기다리는 일이 대부분이거나 스트리밍인 서비스는 웹플럭스를 고릅니다. 웹플럭스는 끝까지 논블로킹이어야 이점이 있는데, JPA와 JDBC는 블로킹이기 때문입니다."
@@ -73,10 +98,30 @@ questions:
       **reactor-http-epoll-N이에요.** 네티의 이벤트 루프 스레드예요. 리눅스에서는 네이티브 전송(epoll)을 써서 이 이름이 되고, 맥과 윈도에서는 reactor-http-nio-N이에요. CPU 수만큼의 이 스레드들이 모든 요청을 번갈아 처리해요.
 
       - http-nio-8080-exec-N은 톰캣(MVC)의 요청 스레드예요
-    source: https://docs.spring.io/spring-framework/reference/web/webflux/new-framework.html
-  - key: flux-lazy
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webflux/new-framework.adoc
+  - key: flux-loop-count
     concept: core
     coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 스프링 부트 웹플럭스 앱을 CPU가 2개로 보이는 컨테이너에서 띄웠어요. 이벤트 루프 수는 따로 정하지 않았어요. 리액터 네티의 이벤트 루프 스레드는 몇 개일까요?
+    choices:
+      - 1개
+      - 2개
+      - 4개
+      - 200개
+    answer: "3"
+    explanation: |-
+      **4개예요.** 리액터 네티의 기본 이벤트 루프 수는 CPU 수인데, 최소 4개예요.
+
+      - 이 이벤트 루프 묶음은 한 JVM의 서버와 WebClient가 함께 써요
+      - 200개는 톰캣(MVC)의 요청 스레드 최대 수의 기본값이에요
+    source: https://projectreactor.io/docs/netty/1.2.14/reference/http-server.html#_event_loop_group
+  # ── 질문 2 (q5) ──
+  - key: flux-lazy
+    concept: core
+    coreQuestion: q5
     type: code_predict
     status: reviewed
     difficulty: 2
@@ -98,8 +143,43 @@ questions:
       **나가지 않아요.** Mono는 구독할 때 실행되는 계획이에요. 아무도 구독하지 않으면 요청이 나가지 않아요.
 
       - 컨트롤러가 돌려준 Mono는 웹플럭스가 구독해요. 직접 만든 Mono는 돌려주거나 구독해야 실행돼요
-    source: https://docs.spring.io/spring-framework/reference/web/webflux.html
-  # ── 질문 2 ──
+    source: https://projectreactor.io/docs/core/3.7.15/reference/reactiveProgramming.html
+  - key: flux-error-signal
+    concept: core
+    coreQuestion: q5
+    type: code_predict
+    status: reviewed
+    difficulty: 2
+    body: 아래 코드를 실행하면 log에 무엇이 차례로 찍힐까요?
+    code: |-
+      Mono.fromCallable(() -> {
+            log("소스");
+            throw new IllegalStateException(
+                "재고 서버 오류");
+          })
+          .map(s -> {
+            log("map");
+            return s;
+          })
+          .subscribe(
+              v -> log("onNext"),
+              e -> log("onError: "
+                  + e.getMessage()),
+              () -> log("onComplete"));
+    choices:
+      - 소스, map, onError 재고 서버 오류
+      - 소스, onError 재고 서버 오류
+      - 소스, onNext, onComplete
+      - 아무것도 찍히지 않는다
+    answer: "2"
+    explanation: |-
+      **소스 다음에 바로 onError가 찍혀요.** 소스가 예외를 던지면 onError 신호가 map을 건너뛰고 구독자까지 내려가요.
+
+      - map은 값이 onNext로 내려올 때만 실행돼요
+      - 신호는 onComplete와 onError 가운데 하나로 끝나요
+      - subscribe()로 구독했으니 소스는 실행돼요
+    source: https://projectreactor.io/docs/core/3.7.15/reference/reactiveProgramming.html
+  # ── 질문 3 (q2) ──
   - key: flux-mvc-time
     concept: core
     coreQuestion: q2
@@ -117,7 +197,7 @@ questions:
       **약 5초예요.** RestClient는 응답을 받을 때까지 스레드를 붙잡아요. 스레드 2개가 1초씩 2개씩 처리해 10개에 약 5초예요.
 
       - 웹플럭스는 기다리는 동안 스레드를 놓아줘서 10개가 함께 1초를 기다려요
-    source: https://docs.spring.io/spring-framework/reference/web/webflux/new-framework.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webflux/new-framework.adoc
   - key: flux-cpu-bound
     concept: core
     coreQuestion: q2
@@ -133,8 +213,27 @@ questions:
     answer: "2"
     explanation: |-
       **빨라지지 않아요.** 웹플럭스는 기다리는 동안 스레드를 놓아줘서 빨라요. 계산만 하는 요청은 스레드를 계속 써서 이벤트 루프 2개로는 2개씩만 처리해요.
-    source: https://docs.spring.io/spring-framework/reference/web/webflux/new-framework.html
-  # ── 질문 3 ──
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webflux/new-framework.adoc
+  - key: flux-mdc-lost
+    concept: core
+    coreQuestion: q2
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: 웹플럭스 컨트롤러에서 MDC.put("traceId", 요청 id)를 하고 WebClient로 외부를 부른 뒤, map 안에서 로그를 찍어요. 요청이 몰리면 map의 로그에 다른 요청의 traceId가 찍혀요. 원인과 고치는 법으로 맞는 것은 무엇일까요?
+    choices:
+      - 이벤트 루프 하나가 요청 여럿을 번갈아 처리해 ThreadLocal인 MDC 값을 다른 요청이 덮어쓴다. 요청 id를 Reactor Context에 담는다
+      - WebClient가 요청마다 새 스레드를 만들어 MDC가 비어 있다. 이벤트 루프를 1개로 줄인다
+      - 로그백의 버그다. 로그 라이브러리를 바꾼다
+      - 컨트롤러가 MDC를 지우지 않아서다. return 앞에서 MDC.clear()를 부른다
+    answer: "1"
+    explanation: |-
+      **이벤트 루프가 요청 여럿을 번갈아 처리해서예요.** MDC는 스레드마다 값을 두는 ThreadLocal이에요. 요청 A가 넣은 값을 같은 이벤트 루프에서 도는 요청 B의 컨트롤러가 덮어써서, 응답 뒤의 map은 마지막으로 들어온 요청의 id를 읽어요.
+
+      - 이 레슨의 테스트에서 요청 100개를 한꺼번에 보내면 대부분이 남의 id를 읽었어요
+      - Reactor Context는 스레드가 아니라 요청의 구독에 붙어서 100개 모두 자기 id를 읽었어요. contextWrite로 넣고 deferContextual로 꺼내요
+    source: https://projectreactor.io/docs/core/3.7.15/reference/advancedFeatures/context.html
+  # ── 질문 4 (q3) ──
   - key: flux-sleep
     concept: core
     coreQuestion: q3
@@ -160,6 +259,25 @@ questions:
 
       - subscribeOn(Schedulers.boundedElastic())으로 옮기면 약 1초였어요
     source: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
+  - key: flux-block-error
+    concept: core
+    coreQuestion: q3
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '웹플럭스 컨트롤러에서 WebClient의 결과를 꺼내 쓰려고 webClient.get()...bodyToMono(Integer.class).block()을 불렀어요. 응답이 500이고, 로그에 "IllegalStateException: block()/blockFirst()/blockLast() are blocking, which is not supported in thread reactor-http-nio-2"가 남았어요. 원인과 고치는 법으로 맞는 것은 무엇일까요?'
+    choices:
+      - 이벤트 루프 스레드에서 블로킹 메서드 block()을 불렀다. 값을 꺼내지 말고 map이나 flatMap으로 이어 Mono를 돌려준다
+      - WebClient의 응답 타임아웃이 짧다. 타임아웃을 늘린다
+      - 이벤트 루프 수가 모자라다. 이벤트 루프를 더 늘린다
+      - 외부 서버가 500을 돌려줬다. 외부 서버를 고친다
+    answer: "1"
+    explanation: |-
+      **이벤트 루프에서 block()을 불러서예요.** 리액터는 NonBlocking 표시가 있는 스레드에서 block()을 막아 IllegalStateException을 던져요. 리액터 네티의 이벤트 루프(reactor-http-...)가 그런 스레드예요.
+
+      - 꼭 블로킹해야 하면 Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())으로 옮겨요. 이 레슨의 테스트에서 boundedElastic에서 부른 block()은 200이었어요
+      - Thread.sleep은 리액터가 막지 못해서 예외 없이 느려지기만 해요
+    source: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
   - key: flux-jpa
     concept: core
     coreQuestion: q3
@@ -178,7 +296,7 @@ questions:
 
       - 블로킹 호출은 Mono.fromCallable(...).subscribeOn(Schedulers.boundedElastic())으로 옮기거나, R2DBC를 쓰거나, MVC를 써요
     source: https://projectreactor.io/docs/core/3.7.15/reference/coreFeatures/schedulers.html
-  # ── 질문 4 ──
+  # ── 질문 5 (q4) ──
   - key: flux-choose-shop
     concept: core
     coreQuestion: q4
@@ -194,25 +312,7 @@ questions:
     answer: "1"
     explanation: |-
       **MVC예요.** JPA와 JDBC가 블로킹이라 웹플럭스로 만들면 이벤트 루프를 멈출 위험만 생겨요. 일반 서비스는 MVC가 기본이에요.
-    source: https://docs.spring.io/spring-framework/reference/web/webflux.html
-  - key: flux-choose-gateway
-    concept: core
-    coreQuestion: q4
-    type: multiple_choice
-    status: reviewed
-    difficulty: 2
-    body: DB 없이 여러 외부 서비스를 동시에 부르고 결과를 합쳐 돌려주는 API 게이트웨이를 만들어요. 무엇이 맞는 편일까요?
-    choices:
-      - MVC. 블로킹이 더 단순하다
-      - 웹플럭스. 하는 일이 대부분 외부 응답을 기다리는 것이다
-      - 어느 쪽이든 스레드 수가 같으면 같다
-      - 배치로 만든다
-    answer: "2"
-    explanation: |-
-      **웹플럭스가 맞는 편이에요.** 기다림이 대부분이라, 기다리는 동안 스레드를 놓아주는 웹플럭스가 적은 스레드로 많은 요청을 기다려요.
-
-      - 코드를 블로킹 방식으로 두고 싶다면 MVC에 가상 스레드를 켜는 길도 있어요
-    source: https://docs.spring.io/spring-framework/reference/web/webflux.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webflux/new-framework.adoc
   # ── 실무 ──
   - key: flux-both-starters
     concept: core
@@ -250,4 +350,4 @@ questions:
       - 웹플럭스는 적은 이벤트 루프가 기다리는 동안 스레드를 놓아준다고 말했다
       - 이벤트 루프에서 블로킹하면 생기는 문제를 말했다
       - 일의 성격에 따라 고르는 기준을 말했다
-    source: https://docs.spring.io/spring-framework/reference/web/webflux.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webflux/new-framework.adoc
