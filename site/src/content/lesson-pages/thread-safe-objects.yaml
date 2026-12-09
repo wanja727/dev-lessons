@@ -345,7 +345,7 @@ questions:
       lead: '`HashMap`이 아니라 `ConcurrentHashMap`을 쓰고, 값을 읽고 고치는 일은 `merge`나 `computeIfAbsent`처럼 한 번의 호출로 해요.'
       sub: '`HashMap`은 동시에 넣으면 넣은 것이 사라질 수 있어요. 안전한 맵도 `get` 하고 `put` 하면 두 호출 사이에 다른 스레드가 끼어들어요.'
     says:
-      - '코드 hashMap. 스레드 8개가 서로 다른 키를 1만 개씩 넣는다. 넣은 키는 8만 개인데 `size()`가 그보다 작거나, 드물게 예외가 날 수 있다. 같은 칸에 동시에 넣거나 배열을 늘리는 중에 끼어들면 하나가 사라진다. 실제 결과를 보인다'
+      - '코드 hashMap. 스레드 8개가 서로 다른 키를 1만 개씩 넣는다. 넣은 키는 8만 개인데 `size()`가 그보다 작거나, 예외가 나거나, `put`이 끝나지 않고 계속 돌 수 있다. 같은 칸에 동시에 넣거나 배열을 늘리는 중에 끼어들면 하나가 사라지고, 칸 안의 구조가 깨지면 `put`이 그 안에서 빠져나오지 못한다. 실제 결과를 보인다'
       - '`ConcurrentHashMap`은 같은 일에서 정확히 8만이다. 칸마다 따로 잠가서 서로 다른 칸에 넣는 스레드는 기다리지 않는다. 읽기는 락 없이 한다'
       - '`Collections.synchronizedMap(new HashMap<>())`도 안전하지만 맵 전체를 락 하나로 잠가 모든 스레드가 한 줄로 선다. 순회할 때는 부르는 쪽이 직접 잠가야 한다'
       - '코드 merge. 안전한 맵이어도 `get` 뒤 `put`은 C3의 읽고-고치고-쓰기다. 스레드 8개가 같은 상품의 조회 수를 1만 번씩 올리면 8만보다 작다. `merge(id, 1, Integer::sum)`은 정확히 8만이다'
@@ -362,7 +362,7 @@ questions:
           key: hashmap
           label: HashMap과 ConcurrentHashMap의 실제 결과 보기
           source: ThreadSafeObjectsTest.hashMapIsNotThreadSafe
-      - p: '`HashMap`은 넣은 것이 사라지거나, 드물게 예외가 나요. 같은 칸에 동시에 넣거나 배열을 늘리는 중에 끼어들면 하나가 덮여요([API 문서](link:hashMap)는 동기화되지 않는다고 적어요). `ConcurrentHashMap`은 정확히 8만이에요.'
+      - p: '`HashMap`은 넣은 것이 사라지거나, 예외가 나거나, `put`이 끝나지 않아요. 어느 쪽이 나올지는 실행마다 달라요. 같은 칸에 동시에 넣거나 배열을 늘리는 중에 끼어들면 하나가 덮여요. 칸 안의 구조가 깨지면 `put`이 그 안을 끝없이 돌면서 CPU만 써요. 이 레슨의 검증 테스트도 그렇게 멈춘 적이 있어서, 지금은 10초를 기다린 뒤 끝내요([API 문서](link:hashMap)는 동기화되지 않는다고 적어요). `ConcurrentHashMap`은 정확히 8만이에요.'
       - table:
           head: [맵, 여러 스레드에서, 방식]
           rows:
@@ -456,8 +456,8 @@ claims:
   - claim: '요청 스레드에서 넣은 ThreadLocal 값을 다른 스레드에서 읽으면 null이다'
     how: 'CompletableFuture.supplyAsync로 읽는다'
     test: ThreadSafeObjectsTest.threadLocalDoesNotFollow
-  - claim: '스레드 8개가 HashMap에 서로 다른 키 1만 개씩 넣으면 size가 8만이 아니거나 예외가 날 수 있고, ConcurrentHashMap은 정확히 8만이다'
-    how: 'HashMap 쪽은 최대 20번 돌려 한 번이라도 어긋나는지 본다'
+  - claim: '스레드 8개가 HashMap에 서로 다른 키 1만 개씩 넣으면 size가 8만이 아니거나 예외가 나거나 put이 끝나지 않을 수 있고, ConcurrentHashMap은 정확히 8만이다'
+    how: 'HashMap 쪽은 따로 띄운 JVM에서 최대 20번 돌려 한 번이라도 어긋나는지 본다. 10초 안에 끝나지 않으면 그것을 결과로 적는다'
     test: ThreadSafeObjectsTest.hashMapIsNotThreadSafe
   - claim: 'ConcurrentHashMap에서도 get 뒤 put으로 세면 8만보다 작을 수 있고, merge는 정확히 8만이다'
     how: '스레드 8개, 같은 키, 1만 번씩'

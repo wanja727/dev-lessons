@@ -243,7 +243,7 @@ class ThreadSafeObjectsTest {
     }
 
     @Test
-    @DisplayName("스레드 8개가 HashMap에 서로 다른 키 1만 개씩 넣으면 size가 8만이 아니거나 예외가 날 수 있고, ConcurrentHashMap은 정확히 8만이다")
+    @DisplayName("스레드 8개가 HashMap에 서로 다른 키 1만 개씩 넣으면 size가 8만이 아니거나 예외가 나거나 put이 끝나지 않을 수 있고, ConcurrentHashMap은 정확히 8만이다")
     void hashMapIsNotThreadSafe() throws Exception {
         // HashMap에 동시에 넣는 일은 이 JVM에서 하지 않는다. 구조가 깨지면 put이 끝없이 돌 수 있고,
         // 그런 스레드는 인터럽트로도 세울 수 없다. 2026-12-09에 CI가 여기서 6시간 멈췄다.
