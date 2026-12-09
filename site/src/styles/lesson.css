@@ -245,11 +245,12 @@ pre .sb-w { display: none; }
 .fig-title { font-size: 16px; font-weight: 600; }
 .fig-tag { font-size: 13px; background: var(--accent-soft); border-radius: 999px; padding: 1px 10px; }
 .fig-text { font-size: 15px; margin: 0; }
-.fig-rows { list-style: none; margin: 0; padding: 0; font-family: var(--font-code, monospace); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.fig-rows { list-style: none; margin: 2px 0 0; padding: 6px 12px; font-family: var(--font-code, monospace); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; background: var(--surface); border-radius: 8px; }
 .fig-inside { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 4px; }
-.fig-arrow { position: relative; display: flex; align-items: center; justify-content: center; height: 36px; }
-.fig-line { position: relative; flex: none; width: 2px; height: calc(100% - 8px); background: var(--muted); }
-.fig-line::after { content: ""; position: absolute; left: -4px; bottom: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--muted); }
+/* 화살표의 줄기는 위 상자의 아래 선에서 시작하고, 촉의 끝은 아래 상자의 위 선에 닿는다 */
+.fig-arrow { position: relative; display: flex; align-items: center; justify-content: center; height: 40px; }
+.fig-line { position: relative; flex: none; align-self: flex-start; width: 3px; height: calc(100% - 8px); background: var(--muted); }
+.fig-line::after { content: ""; position: absolute; left: 50%; top: 100%; margin-top: -2px; transform: translateX(-50%); border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--muted); }
 .fig-arrow-label, .fig figcaption { font-size: 13px; color: var(--muted); }
-.fig-arrow-label { position: absolute; left: calc(50% + 14px); }
+.fig-arrow-label { position: absolute; left: calc(50% + 16px); }
 .fig figcaption { text-align: center; }
