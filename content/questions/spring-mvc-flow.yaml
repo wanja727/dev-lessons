@@ -6,6 +6,11 @@
 # 동작에 관한 정답은 verification의 MvcFlowTest로 확인했다 (스프링 부트 3.5).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
+# 2026-12-09: 레슨에 질문 q4(DispatcherServlet의 처리 순서)를 더했다. 화면에서는 질문 1이다(화면 순서 q4, q1, q2, q3).
+# 새 문제 mf-dispatch-order, mf-dispatch-415, mf-static-404, mf-param-name, mf-string-json과 고친 mf-interview는 draft다.
+# 에러 메시지는 MvcFlowTest의 실제 출력(ci-output의 415, 404-405, param-names, string-json)에서 옮겼다.
+# mf-missing-int는 지웠다(같은 내용을 본문 질문 3의 확인 문제가 묻는다). 근거 링크를 6.2.x 문서로 바꿨다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 6개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -18,35 +23,91 @@ concepts:
   - key: core
     name: 스프링 MVC 요청 흐름
 coreQuestions:
+  - key: q4
+    text: "DispatcherServlet은 요청 하나를 어떤 순서로 처리하나요?"
+    answer: "핸들러 매핑에게 요청을 맡을 컨트롤러 메서드를 묻고, 그 메서드를 부를 줄 아는 핸들러 어댑터에게 실행을 맡깁니다. 어댑터는 인자를 채우고, 메서드를 부르고, 반환 값을 응답 본문에 쓰는 일을 차례로 합니다. 그래서 인자를 채우다 실패하면 컨트롤러는 불리지 않습니다."
+    points:
+      - "핸들러 매핑에게 요청을 맡을 컨트롤러 메서드를 물어요 (핸들러를 찾는다고도 해요)"
+      - "찾은 메서드의 실행은 핸들러 어댑터에게 맡겨요 (핸들러의 종류마다 부르는 법이 달라서 어댑터를 따로 둬요)"
+      - "어댑터는 인자를 채운 뒤 메서드를 부르고 반환 값을 응답 본문에 써요 (인자에서 실패하면 컨트롤러는 불리지 않아요)"
+    blanks:
+      - "DispatcherServlet은 {핸들러 매핑|HandlerMapping|핸들러매핑|매핑}에게 요청을 맡을 메서드를 물어요"
+      - "찾은 메서드의 실행은 {핸들러 어댑터|HandlerAdapter|핸들러어댑터|어댑터}에게 맡겨요 (핸들러의 종류마다 부르는 법이 달라요)"
+      - "어댑터는 {인자|파라미터|매개변수|argument|아규먼트}를 다 채운 뒤에 컨트롤러 메서드를 불러요 (그래서 인자에서 실패하면 컨트롤러는 불리지 않아요)"
   - key: q1
     text: "요청은 어떻게 컨트롤러 메서드를 찾아가나요?"
-    answer: "`DispatcherServlet`이 요청을 받아, 앱이 뜰 때 만들어 둔 경로와 HTTP 메서드의 표에서 맞는 컨트롤러 메서드를 찾아 부릅니다. 이 표는 `@GetMapping` 같은 매핑을 읽어 만듭니다."
+    answer: "앱이 뜰 때 `@GetMapping` 같은 매핑을 읽어 경로와 HTTP 메서드의 표를 만들어 두고, 요청이 오면 핸들러 매핑이 이 표에서 맞는 컨트롤러 메서드를 찾습니다. 경로는 있는데 HTTP 메서드가 다르면 405, 표에 경로가 없으면 404입니다."
     points:
-      - "`DispatcherServlet`이 요청을 받아 맞는 컨트롤러 메서드를 찾아 불러요"
-      - "`@GetMapping` 같은 매핑을 읽어 만들어 둔 표에서 찾아요 (앱이 뜰 때 만들어 둬요. 경로와 HTTP 메서드의 표예요. 핸들러 매핑)"
+      - "핸들러 매핑이 경로와 HTTP 메서드의 표에서 맞는 컨트롤러 메서드를 찾아요 (DispatcherServlet이 물어요. RequestMappingHandlerMapping)"
+      - "표는 앱이 뜰 때 `@GetMapping` 같은 매핑을 읽어 만들어 둬요 (빈의 초기화 단계에서 만들어요)"
     blanks:
-      - "{`DispatcherServlet`|DispatcherServlet|디스패처 서블릿|디스패처서블릿|프런트 컨트롤러}이 요청을 받아 맞는 컨트롤러 메서드를 찾아 불러요"
-      - "{경로|URL|url|path|패스|유알엘|요청 경로}와 HTTP 메서드의 표에서 찾아요 (앱이 뜰 때 `@GetMapping` 같은 매핑을 읽어 만들어 둬요. 핸들러 매핑)"
+      - "{핸들러 매핑|HandlerMapping|핸들러매핑|RequestMappingHandlerMapping}이 요청에 맞는 컨트롤러 메서드를 찾아요 (DispatcherServlet이 물어요)"
+      - "{경로|URL|url|path|패스|유알엘|요청 경로}와 HTTP 메서드의 표에서 찾아요 (앱이 뜰 때 `@GetMapping` 같은 매핑을 읽어 만들어 둬요)"
   - key: q2
     text: "컨트롤러 메서드의 인자는 누가 어떻게 채우나요?"
-    answer: "인자마다 맞는 리졸버가 요청에서 값을 꺼내 인자의 타입으로 바꿔 넣습니다. 경로나 쿼리 문자열의 값은 숫자나 enum으로, 본문 JSON은 객체로 바꿉니다. 바꾸지 못하면 컨트롤러를 부르기 전에 400으로 끝납니다."
+    answer: "핸들러 어댑터가 인자마다 인자 리졸버들에게 차례로 묻고, 맡겠다고 한 리졸버가 요청에서 값을 꺼내 인자의 타입으로 바꿔 넣습니다. 본문 JSON은 리졸버가 메시지 컨버터에 맡겨 객체로 바꿉니다. 바꾸지 못하면 컨트롤러를 부르기 전에 400으로 끝납니다."
     points:
-      - "스프링이 인자마다 요청에서 맞는 값을 꺼내요 (인자마다 맞는 리졸버가 어노테이션을 보고 경로, 쿼리 문자열, 본문에서 꺼내요)"
-      - "꺼낸 값을 인자의 타입으로 바꿔 넣어요 (문자열을 숫자나 enum으로, 본문 JSON을 객체로)"
+      - "스프링이 인자마다 요청에서 맞는 값을 꺼내요 (핸들러 어댑터가 인자 리졸버 목록에 차례로 물어, 맡겠다고 한 리졸버가 경로, 쿼리 문자열, 본문에서 꺼내요)"
+      - "꺼낸 값을 인자의 타입으로 바꿔 넣어요 (문자열을 숫자나 enum으로, 본문 JSON은 메시지 컨버터가 객체로)"
     blanks:
-      - "인자마다 맞는 {리졸버|resolver|아규먼트 리졸버|ArgumentResolver|argument resolver}가 요청에서 값을 꺼내요 (어노테이션을 보고 경로, 쿼리 문자열, 본문에서 꺼내요)"
-      - "꺼낸 값을 인자의 {타입|type|자료형|형}으로 바꿔 넣어요 (문자열을 숫자나 enum으로, 본문 JSON을 객체로)"
+      - "인자마다 맞는 {리졸버|resolver|아규먼트 리졸버|ArgumentResolver|argument resolver|인자 리졸버}가 요청에서 값을 꺼내요 (핸들러 어댑터가 리졸버 목록에 차례로 물어요)"
+      - "꺼낸 값을 인자의 {타입|type|자료형|형}으로 바꿔 넣어요 (문자열을 숫자나 enum으로, 본문 JSON은 메시지 컨버터가 객체로)"
       - "바꾸지 못하면 컨트롤러를 부르기 전에 {400|사백}으로 끝나요"
   - key: q3
     text: "컨트롤러가 반환한 객체는 어떻게 응답 본문이 되나요?"
-    answer: "메시지 컨버터가 반환한 객체를 JSON 같은 형식으로 바꿔 응답 본문에 씁니다. 어느 컨버터를 쓸지는 반환 타입과 요청의 `Accept` 헤더로 고릅니다."
+    answer: "메시지 컨버터가 반환한 객체를 JSON 같은 형식으로 바꿔 응답 본문에 씁니다. 어느 컨버터를 쓸지는 반환 타입과 요청의 `Accept` 헤더로 고르고, 요청이 원하는 형식으로 쓸 컨버터가 없으면 406입니다."
     points:
-      - "반환한 객체를 JSON 같은 형식으로 바꿔요 (바꾼 것을 응답 본문에 써요. 메시지 컨버터가 하는 일이에요. JSON으로 바꾸는 일은 잭슨이 해요)"
+      - "반환한 객체를 JSON 같은 형식으로 바꿔요 (바꾼 것을 응답 본문에 써요. 메시지 컨버터가 하는 일이에요. 컨버터는 반환 타입과 Accept 헤더로 골라요. JSON으로 바꾸는 일은 잭슨이 해요)"
     blanks:
       - "{메시지 컨버터|메세지 컨버터|message converter|HttpMessageConverter|컨버터}가 객체를 JSON 같은 형식으로 바꿔 본문에 써요 (JSON으로 바꾸는 일은 잭슨이 해요)"
       - "쓸 컨버터는 반환 타입과 요청의 {`Accept`|Accept|억셉트|액셉트} 헤더로 골라요"
 questions:
-  # ── 질문 1 ──
+  # ── 질문 q4 (화면의 질문 1) ──
+  - key: mf-dispatch-order
+    concept: core
+    coreQuestion: q4
+    type: multiple_choice
+    status: reviewed
+    difficulty: 1
+    body: 스프링 MVC 앱에 POST /orders(JSON 본문)가 와서 컨트롤러 메서드 create가 실행되고 201로 끝났어요. 스프링 안에서 일이 일어난 순서로 맞는 것은?
+    choices:
+      - 핸들러 매핑이 create를 찾음 → 핸들러 어댑터가 인자를 채움 → create 실행 → 반환 값을 본문에 씀
+      - 핸들러 어댑터가 인자를 채움 → 핸들러 매핑이 create를 찾음 → create 실행 → 반환 값을 본문에 씀
+      - 핸들러 매핑이 create를 찾음 → create 실행 → create 안에서 본문을 읽어 인자를 채움 → 반환 값을 본문에 씀
+      - 핸들러 매핑이 create를 찾음 → 핸들러 어댑터가 인자를 채움 → 반환 값을 본문에 씀 → create 실행
+    answer: "1"
+    explanation: |-
+      **찾기 → 인자 채우기 → 실행 → 쓰기예요.** DispatcherServlet은 핸들러 매핑에게 맡을 메서드를 묻고, 그 메서드를 부를 줄 아는 핸들러 어댑터에게 실행을 맡겨요.
+
+      - 어댑터 안에서 인자를 다 채운 뒤에야 create를 불러요. 그래서 인자를 채우다 실패하면 create는 불리지 않아요
+      - 반환 값을 본문에 쓰는 일도 어댑터 안에서, create가 돌려준 뒤에 일어나요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/special-bean-types.adoc
+  - key: mf-dispatch-415
+    concept: core
+    coreQuestion: q4
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: |-
+      주문 API의 create 메서드 첫 줄에 로그를 넣었어요. 동료가 curl -X POST localhost:8080/orders -d '{"menu":"latte","quantity":2}'로 보냈더니 415가 왔고, 응답의 message는 이것이에요.
+
+      Content-Type 'application/x-www-form-urlencoded' is not supported.
+
+      create의 첫 줄 로그는 남았을까요?
+    choices:
+      - 남았다. create가 실행된 뒤 응답을 쓰다 실패했다
+      - 남지 않았다. 인자를 채우다 본문을 읽을 컨버터가 없어 멈췄다
+      - 남지 않았다. 핸들러 매핑이 POST /orders를 찾지 못했다
+      - 남았다. create 안에서 JSON을 읽다 실패했다
+    answer: "2"
+    explanation: |-
+      **남지 않았어요.** curl의 -d는 Content-Type을 적지 않으면 폼 형식(application/x-www-form-urlencoded)이라고 적어 보내요. 본문이 JSON이어도 그래요.
+
+      - 핸들러 매핑은 create를 찾았어요. 핸들러 어댑터가 @RequestBody 인자를 채우려는데 폼 형식을 CreateOrder로 읽을 메시지 컨버터가 없어 HttpMediaTypeNotSupportedException이 났어요
+      - 어댑터는 인자를 다 채운 뒤에야 create를 부르니 첫 줄도 실행되지 않았어요
+      - -H 'Content-Type: application/json'을 더하면 잭슨 컨버터가 읽어요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/mvc/support/DefaultHandlerExceptionResolver.html
+  # ── 질문 q1 (화면의 질문 2) ──
   - key: mf-405
     concept: core
     coreQuestion: q1
@@ -65,7 +126,7 @@ questions:
 
       - 경로가 아예 표에 없을 때가 404예요
       - 405 응답의 Allow 헤더가 그 경로에서 되는 메서드를 알려 줘요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/special-bean-types.adoc
   - key: mf-404
     concept: core
     coreQuestion: q1
@@ -83,8 +144,33 @@ questions:
       **404예요.** {id} 자리는 경로의 한 칸(/ 사이)만 받아요. /members/7/orders는 칸이 하나 더 있어 표의 어느 줄과도 맞지 않아요.
 
       - 핸들러 매핑 단계에서 멈추니 컨트롤러는 불리지 않아요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
-  # ── 질문 2 ──
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-requestmapping.adoc
+  - key: mf-static-404
+    concept: core
+    coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: |-
+      스프링 부트 앱에 결제 API를 아직 만들지 않았는데 클라이언트가 GET /payments를 불렀어요. 404 응답의 message가 이것이에요.
+
+      No static resource payments.
+
+      정적 파일을 요청한 적이 없는데 왜 이런 메시지가 나올까요?
+    choices:
+      - 컨트롤러 메서드의 표에 경로가 없어 다음 핸들러 매핑으로 넘어갔고, 맨 뒤의 매핑이 모든 경로를 정적 파일 핸들러에 맡겼는데 그런 파일이 없었다
+      - 스프링은 컨트롤러 메서드의 표보다 static 폴더를 먼저 찾는다
+      - 컨트롤러 메서드가 불렸고, 그 안에서 파일을 읽다 실패했다
+      - HTTP 메서드가 달라 정적 파일로 처리됐다
+    answer: "1"
+    explanation: |-
+      **맨 뒤의 정적 파일 핸들러까지 넘어갔기 때문이에요.** DispatcherServlet은 핸들러 매핑 여럿에 순서대로 물어요. 스프링 부트에서 맨 뒤의 SimpleUrlHandlerMapping은 /**, 곧 모든 경로를 정적 파일 핸들러(ResourceHttpRequestHandler)에 맡겨요.
+
+      - 그 핸들러가 payments라는 파일을 찾지 못해 NoResourceFoundException을 던지고, 404가 돼요
+      - 컨트롤러 메서드의 표가 먼저예요. 표에 있는 경로는 정적 파일까지 가지 않아요
+      - 이 메시지가 보이면 경로 오타나 클래스의 @RequestMapping을 먼저 봐요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/resource/NoResourceFoundException.html
+  # ── 질문 q2 (화면의 질문 3) ──
   - key: mf-enum-case
     concept: core
     coreQuestion: q2
@@ -102,70 +188,44 @@ questions:
       **400이에요.** 쿼리 값은 문자열이고, 인자 리졸버가 enum으로 바꿀 때 이름이 정확히 같아야 해요. 바꾸지 못하면 컨트롤러를 부르기 전에 400이에요.
 
       - status=PAID면 200이에요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/typeconversion.html
-  - key: mf-missing-int
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-methods/typeconversion.adoc
+  - key: mf-param-name
     concept: core
     coreQuestion: q2
-    type: code_predict
+    type: line_pick
     status: reviewed
     difficulty: 2
-    body: 아래처럼 받는데 요청 본문이 {"email":"a@b.com","nickname":"kim"}이에요. 응답과 age 값은 어떻게 될까요? 스프링 부트의 기본 설정이에요.
+    body: |-
+      IDE가 javac의 -parameters 옵션 없이 컴파일해 띄운 앱이에요. 아래 API 셋 가운데 둘이 500이고, 응답의 message는 이런 문장이에요.
+
+      Name for argument of type [long] not specified, and parameter name information not available via reflection. Ensure that the compiler uses the '-parameters' flag.
+
+      다른 하나는 [long] 자리가 [java.lang.String]이에요. 이 500을 내는 인자가 있는 줄을 모두 고르세요.
     code: |-
-      record SignUp(String email, int age) {}
-
-      @PostMapping("/members")
-      SignUp join(@RequestBody SignUp req) {
-        return req;
+      @GetMapping("/orders/{id}")
+      Order find(@PathVariable long id) {
+        return orders.find(id);
       }
-    choices:
-      - 200이고 age는 0이다
-      - 400. age가 없다
-      - 400. 모르는 필드 nickname이 있다
-      - 200이고 age는 null이다
-    answer: "1"
-    explanation: |-
-      **200이고 age는 0이에요.** JSON에 없는 int 필드는 기본값 0이 되고, 모르는 필드 nickname은 스프링 부트가 잭슨의 실패 설정을 꺼 두어 무시돼요.
 
-      - 빠진 값을 막으려면 검증이 필요해요
-    source: https://docs.spring.io/spring-boot/3.5/how-to/spring-mvc.html
-  # ── 질문 3 ──
-  - key: mf-string-return
-    concept: core
-    coreQuestion: q3
-    type: multiple_choice
-    status: reviewed
-    difficulty: 1
-    body: '@RestController의 @GetMapping("/ping") 메서드가 String "pong"을 돌려줘요. 응답 본문과 Content-Type은 무엇일까요?'
-    choices:
-      - '"pong"(따옴표 포함), application/json'
-      - pong, text/plain
-      - '{"value":"pong"}, application/json'
-      - 뷰 pong.html을 찾다 실패한다
-    answer: "2"
-    explanation: |-
-      **pong, text/plain이에요.** String은 문자열 컨버터가 글자 그대로 써요. JSON 따옴표가 붙지 않아요.
+      @GetMapping("/orders")
+      List<Order> list(
+          @RequestParam String status) {
+        return orders.findBy(status);
+      }
 
-      - 객체를 돌려주면 잭슨 컨버터가 application/json으로 써요
-      - 뷰를 찾는 것은 @ResponseBody가 없는 @Controller일 때예요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html
-  - key: mf-406
-    concept: core
-    coreQuestion: q3
-    type: multiple_choice
-    status: reviewed
-    difficulty: 2
-    body: '@RestController의 메서드가 List<Order>를 돌려줘요(Order는 일반 record). 클라이언트가 Accept: text/csv만 보내면 어떻게 될까요?'
-    choices:
-      - JSON으로 200
-      - CSV로 200
-      - "406"
-      - "415"
-    answer: "3"
+      @PostMapping("/orders")
+      Order create(
+          @RequestBody CreateOrder req) {
+        return orders.create(req);
+      }
+    answer: "2, 8"
     explanation: |-
-      **406이에요.** 메시지 컨버터는 반환 타입과 Accept 헤더로 골라요. CSV로 쓸 컨버터가 없어서 요청이 원하는 형식을 만들 수 없어요.
+      **2번 줄과 8번 줄이에요.** @PathVariable과 @RequestParam은 이름을 적지 않으면 인자의 이름(id, status)으로 값을 찾아요. 그 이름은 클래스 파일에서 읽는데, -parameters 없이 컴파일하면 이름이 남지 않아요.
 
-      - Accept를 보내지 않거나 */*면 JSON이 나가요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html
+      - @RequestBody는 본문을 통째로 받아서 이름이 필요 없어요. 그래서 create는 200이에요
+      - 스프링 프레임워크 6.1부터는 이름이 없을 때 다른 방법으로 찾지 않아요
+      - 스프링 부트의 Gradle 플러그인이나 Maven의 spring-boot-starter-parent로 빌드하면 -parameters가 켜져요. IDE의 컴파일러 설정에 넣거나, @PathVariable("id")처럼 이름을 적어도 돼요
+    source: https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.1-Release-Notes#parameter-name-retention
   - key: mf-entity-body
     concept: core
     coreQuestion: q2
@@ -189,7 +249,71 @@ questions:
       **보낸 그대로 채워져요.** 잭슨은 세터가 있는 필드를 모두 채워요. 결제하지 않은 주문을 PAID로 만들 수 있어요.
 
       - 받을 필드만 가진 요청 record(menu, quantity)로 받으면 나머지는 들어갈 자리가 없어요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-controller/ann-methods/requestbody.adoc
+  # ── 질문 q3 (화면의 질문 4) ──
+  - key: mf-string-return
+    concept: core
+    coreQuestion: q3
+    type: multiple_choice
+    status: reviewed
+    difficulty: 1
+    body: '@RestController의 @GetMapping("/ping") 메서드가 String "pong"을 돌려줘요. 응답 본문과 Content-Type은 무엇일까요?'
+    choices:
+      - '"pong"(따옴표 포함), application/json'
+      - pong, text/plain
+      - '{"value":"pong"}, application/json'
+      - 뷰 pong.html을 찾다 실패한다
+    answer: "2"
+    explanation: |-
+      **pong, text/plain이에요.** String은 문자열 컨버터가 글자 그대로 써요. JSON 따옴표가 붙지 않아요.
+
+      - 객체를 돌려주면 잭슨 컨버터가 application/json으로 써요
+      - 뷰를 찾는 것은 @ResponseBody가 없는 @Controller일 때예요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/message-converters.adoc
+  - key: mf-406
+    concept: core
+    coreQuestion: q3
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '@RestController의 메서드가 List<Order>를 돌려줘요(Order는 일반 record). 클라이언트가 Accept: text/csv만 보내면 어떻게 될까요?'
+    choices:
+      - JSON으로 200
+      - CSV로 200
+      - "406"
+      - "415"
+    answer: "3"
+    explanation: |-
+      **406이에요.** 메시지 컨버터는 반환 타입과 Accept 헤더로 골라요. CSV로 쓸 컨버터가 없어서 요청이 원하는 형식을 만들 수 없어요.
+
+      - Accept를 보내지 않거나 */*면 JSON이 나가요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/message-converters.adoc
+  - key: mf-string-json
+    concept: core
+    coreQuestion: q3
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: |-
+      @RestController의 메서드가 String "pong"을 돌려줘요. 프런트엔드가 Accept: application/json을 보내고 응답을 JSON으로 읽다가 파싱 에러가 났어요. 실제 응답은 이래요.
+
+      200
+      Content-Type: application/json
+      pong
+
+      왜 이렇게 나갔을까요?
+    choices:
+      - 컨버터 목록에서 잭슨 컨버터보다 앞에 있는 문자열 컨버터가 application/json으로도 쓸 수 있다고 먼저 답해, 글자 그대로 썼다
+      - 잭슨 컨버터가 String을 쓰면서 따옴표를 빠뜨렸다
+      - Accept 헤더는 무시되고 String은 늘 text/plain으로 쓴다
+      - 컨트롤러가 뷰 이름 pong을 돌려줬다
+    answer: "1"
+    explanation: |-
+      **목록에서 앞선 문자열 컨버터가 썼기 때문이에요.** 형식은 Accept에 맞춰 application/json을 골랐어요. 그다음 그 형식으로 쓸 수 있는 컨버터를 목록의 앞에서부터 묻는데, 잭슨보다 앞에 있는 문자열 컨버터가 먼저 쓸 수 있다고 답했어요.
+
+      - 그래서 Content-Type은 JSON인데 본문은 따옴표 없는 pong이에요
+      - JSON API에서는 String을 그대로 돌려주지 말고 객체나 record로 감싸요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/annotation/AbstractMessageConverterMethodProcessor.java
   # ── 전체 ──
   - key: mf-interview
     concept: core
@@ -199,15 +323,16 @@ questions:
     difficulty: 2
     body: 면접에서 "스프링 MVC에서 요청이 컨트롤러에 닿고 응답이 나가기까지를 설명해 주세요"라는 질문을 받았어요. 1분 안에 답해 보세요.
     explanation: |-
-      **DispatcherServlet이 핸들러 매핑으로 컨트롤러 메서드를 찾고, 핸들러 어댑터가 인자를 채워 부르고, 메시지 컨버터가 반환 값을 본문에 써요.**
+      **DispatcherServlet이 핸들러 매핑으로 컨트롤러 메서드를 찾고, 그 메서드를 부를 줄 아는 핸들러 어댑터가 인자를 채워 부른 뒤 반환 값을 메시지 컨버터로 본문에 써요.**
 
       - **찾기:** 앱이 뜰 때 만든 경로와 HTTP 메서드의 표에서 찾는다. 경로가 없으면 404, HTTP 메서드가 다르면 405
-      - **인자:** 리졸버가 경로, 쿼리, 본문에서 꺼내 타입을 바꾼다. 바꾸지 못하면 컨트롤러 전에 400
+      - **인자:** 리졸버가 경로, 쿼리, 본문에서 꺼내 타입을 바꾼다. 바꾸지 못하면 컨트롤러 전에 400, 본문을 읽을 컨버터가 없으면 415
       - **응답:** 반환 타입과 Accept로 컨버터를 골라 쓴다. 객체는 JSON, String은 글자 그대로, 못 만들면 406
       - **상태 코드:** ResponseEntity로 정한다
     checklist:
       - DispatcherServlet이 핸들러 매핑으로 부를 컨트롤러 메서드를 찾는다고 말했다
-      - 인자 리졸버가 값을 꺼내 타입을 바꾸고, 실패하면 400이라고 말했다
+      - 핸들러 어댑터가 메서드를 부르고, 그 전에 인자를 채운다고 말했다
+      - 인자 리졸버가 값을 꺼내 타입을 바꾸고, 실패하면 컨트롤러 전에 400이라고 말했다
       - 메시지 컨버터가 반환 값을 JSON 등으로 본문에 쓴다고 말했다
-      - 404, 405, 400, 406 가운데 둘 이상이 어느 단계에서 나오는지 말했다
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html
+      - 404, 405, 400, 415, 406 가운데 둘 이상이 어느 단계에서 나오는지 말했다
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet.adoc
