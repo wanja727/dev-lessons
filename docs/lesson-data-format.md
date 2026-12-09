@@ -115,11 +115,24 @@
 
 ## 그림
 
-상자를 화살표로 이은 흐름 그림이다. 그림 파일이 아니라 자료로 적고, 틀이 HTML로 그린다. 글자가 본문과 같은 글꼴로 나오고, 좁은 화면에서 줄이 바뀌고, 검색과 화면 낭독기가 읽고, 상자마다 강조를 바꿔 다시 보여 줄 수 있다. 예: `spring-beans.yaml`.
+그림 파일이 아니라 자료로 적고, 틀이 HTML로 그린다. 글자가 본문과 같은 글꼴로 나오고, 좁은 화면에서 줄이 바뀌고, 검색과 화면 낭독기가 읽고, 강조를 바꿔 다시 보여 줄 수 있다.
+
+종류는 넷이다(`kind`). 보여 줄 구조에 맞는 것을 고른다(표준 6장 "그림과 위젯 고르기").
+
+| `kind` | 무엇 | 쓰는 곳 |
+| --- | --- | --- |
+| `flow` (기본) | 상자를 화살표로 이은 흐름 | 일이 일어나는 순서, 단계 |
+| `layers` | 바깥이 안을 감싸는 겹 | 바깥에서 안으로 들어갔다가 다시 나오는 구조: 필터와 서블릿과 컨트롤러, 프록시와 대상, 트랜잭션 안의 트랜잭션 |
+| `sequence` | 참여자들이 차례로 주고받는 것 | 누가 누구를 부르는지가 중요할 때: 호출자와 프록시와 대상, 요청 스레드와 다른 스레드, 서버와 DB |
+| `tree` | 아래로 갈라지는 구조 | 부모와 자식: Job과 Step, 클래스 계층, 설정의 우선순위 |
+
+### 흐름 (flow)
+
+예: `spring-beans.yaml`.
 
 ```yaml
 figures:
-  flow:
+  startup:
     caption: 컨테이너가 앱을 띄울 때 하는 일
     nodes:
       - key: defs                    # mark와 only가 가리키는 이름
@@ -136,17 +149,84 @@ figures:
           - {key: field, title: 필드 주입, text: 처리기가 필드를 채워요.}
 ```
 
+- 상자는 위에서 아래로 이어진다. `dir: right`를 주면 넓은 화면에서 가로로 잇는다(좁은 화면에서는 늘 세로). 가로는 상자가 셋 이하이고 글이 짧을 때만 쓴다
+
+### 겹 (layers)
+
 ```yaml
-- figure: flow                       # 전체
-- figure: flow                       # 뒤 질문에서 일부만, 한 상자를 강조해서
+figures:
+  onion:
+    kind: layers
+    caption: 요청은 바깥에서 안으로 들어가고, 응답은 안에서 밖으로 나와요.
+    nodes:                           # 바깥부터 안쪽 순서
+      - {key: filter, title: 필터, tag: 서블릿 컨테이너, text: 모든 요청을 먼저 받아요.}
+      - {key: servlet, title: '`DispatcherServlet`', text: 맡을 컨트롤러를 찾아요.}
+      - {key: interceptor, title: 인터셉터, tag: 스프링 MVC}
+      - {key: controller, title: 컨트롤러, rows: ['GET /orders/1 → OrderController.find']}
+```
+
+- 겹은 2~5개다. 다섯을 넘으면 좁은 화면에서 안쪽 상자가 너무 좁아진다
+- 상자에는 `key`, `title`, `tag`, `text`, `rows`만 쓴다
+
+### 주고받기 (sequence)
+
+```yaml
+figures:
+  call:
+    kind: sequence
+    caption: 프록시가 트랜잭션을 열고 닫아요.
+    lanes:                           # 참여자. 2~4개
+      - {key: caller, title: OrderController}
+      - {key: proxy, title: 프록시, tag: 스프링이 만든 객체}
+      - {key: target, title: OrderService, tag: 진짜 객체}
+    steps:
+      - {key: s1, from: caller, to: proxy, text: '`order()` 호출'}
+      - {key: s2, from: proxy, to: proxy, text: 트랜잭션 시작}        # from과 to가 같으면 혼자 하는 일
+      - {key: s3, from: proxy, to: target, text: '`order()` 호출', note: 여기서 진짜 메서드가 실행돼요.}
+      - {key: s4, from: target, to: proxy, text: 반환, reply: true}   # 돌려주는 값은 점선
+```
+
+- 단계마다 번호가 붙는다. 본문에서 "③에서"처럼 가리킬 수 있다. `only`로 일부만 보여 줄 때도 번호는 전체 그림의 번호 그대로다
+- 참여자는 2~4개다. 넷이면 좁은 화면에서 이름 칸이 좁으니 이름을 짧게 쓴다. 다섯이 필요하면 그림을 둘로 나눈다
+- 단계의 `text`는 짧게 쓴다(한 줄). 설명은 `note`에 적는다
+- 단계는 6~8개까지가 읽기 좋다. 더 길면 `only`로 나눠 보여 주거나, 눌러 가며 보는 `timeline` 위젯으로 만든다
+
+### 트리 (tree)
+
+```yaml
+figures:
+  job:
+    kind: tree
+    caption: 배치 작업의 구조
+    nodes:
+      - key: job
+        title: Job
+        text: 한 번 실행하는 일의 전체예요.
+        children:
+          - key: step1
+            title: Step 1
+            children:
+              - {key: reader, title: ItemReader, text: 한 건씩 읽어요.}
+              - {key: writer, title: ItemWriter, rows: ['chunk size = 100']}
+          - {key: step2, title: Step 2}
+```
+
+- 네 단까지다. 상자에는 `key`, `title`, `tag`, `text`, `rows`, `children`을 쓴다
+
+### 본문에서 쓰기
+
+```yaml
+- figure: startup                    # 전체
+- figure: startup                    # 뒤 질문에서 일부만, 한 상자를 강조해서
   only: [defs, create]
   mark: [create]
   again: true
 ```
 
-- 상자는 위에서 아래로 이어진다. `dir: right`를 주면 넓은 화면에서 가로로 잇는다(좁은 화면에서는 늘 세로). 가로는 상자가 셋 이하이고 글이 짧을 때만 쓴다
-- `title`, `text`, `caption`에는 `**굵게**`, `` `코드` ``, 링크를 쓸 수 있다. `tag`, `rows`, `arrow`는 글자 그대로 나온다
-- `mark`를 주면 그 상자만 강조하고 나머지 상자의 글은 흐려진다. `mark`와 `only`의 `key`가 그림에 없으면 빌드가 실패한다
+- `title`, `text`, `caption`, 주고받기의 `text`와 `note`에는 `**굵게**`, `` `코드` ``, 링크를 쓸 수 있다. `tag`, `rows`, `arrow`는 글자 그대로 나온다
+- `mark`를 주면 그것만 강조하고 나머지 글은 흐려진다. 주고받기 그림에서는 단계나 참여자의 `key`를 준다
+- `only`는 흐름(상자)과 주고받기(단계)에서만 쓴다
+- `mark`와 `only`의 `key`가 그림에 없거나 종류에 없는 칸을 쓰면 Retrievo의 빌드가 실패한다
 - 누르면 바뀌는 것은 그림이 아니라 위젯(`steps`, `timeline`)으로 만든다
 
 ## 글 쓰는 법

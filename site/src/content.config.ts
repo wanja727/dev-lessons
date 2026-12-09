@@ -84,12 +84,17 @@ const fullPage = z.object({
   intro: intro.optional(),
   covers: covers.optional(),
   codes: z.record(z.string()).default({}),
-  // 그림: 상자를 화살표로 이은 흐름. 본문의 figure 블록이 이름으로 가져다 쓴다 (docs/lesson-data-format.md "그림")
+  // 그림: 자료로 적어 HTML로 그린다. 본문의 figure 블록이 이름으로 가져다 쓴다 (docs/lesson-data-format.md "그림")
   figures: z.record(z.object({
+    kind: z.enum(['flow', 'layers', 'sequence', 'tree']).optional(),
     caption: text.optional(),
     dir: z.enum(['down', 'right']).optional(),
-    nodes: z.array(z.record(z.any())).min(1),
-  })).default({}),
+    nodes: z.array(z.record(z.any())).min(1).optional(),
+    lanes: z.array(z.object({ key: text, title: text, tag: text.optional() })).min(2).max(4).optional(),
+    steps: z.array(z.object({
+      key: text.optional(), from: text, to: text, text: text, note: text.optional(), reply: z.boolean().optional(),
+    })).min(1).optional(),
+  }).refine((f) => (f.kind === 'sequence' ? f.lanes && f.steps : f.nodes), '주고받기 그림에는 lanes와 steps가, 나머지에는 nodes가 있어야 한다')).default({}),
   links: z.record(z.string().url()).default({}),
   predict: z.object({
     title: text,

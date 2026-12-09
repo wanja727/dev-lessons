@@ -6,6 +6,7 @@
 import { highlight } from '../../lib/highlight';
 import { inline } from '../../lib/inline';
 import CiOutput from '../CiOutput.astro';
+import Figure from './Figure.astro';
 import Widget from './Widget.astro';
 
 interface Props {
@@ -39,14 +40,20 @@ for (const b of blocks) {
   if (!KNOWN.some((k) => k in b)) throw new Error(`레슨 '${lesson}': 모르는 블록 ${JSON.stringify(b).slice(0, 80)}`);
 }
 
-/** 그림 블록: 보여 줄 상자만 고른다 (only). 강조는 mark의 key로 한다 */
+const FIGURE_KINDS = ['flow', 'layers', 'sequence', 'tree'];
+/** 그림 블록: 이름으로 그림을 찾고, mark와 only가 가리키는 key가 그림에 있는지 본다. 자세한 확인은 Retrievo의 빌드(lessons.mjs)가 한다 */
 function figureOf(b: Record<string, any>) {
   const fig = figures[b.figure];
   if (!fig) throw new Error(`레슨 '${lesson}': figures에 '${b.figure}'가 없다`);
-  const nodes = b.only ? fig.nodes.filter((n: any) => b.only.includes(n.key)) : fig.nodes;
-  return { ...fig, nodes };
+  const kind = fig.kind ?? 'flow';
+  if (!FIGURE_KINDS.includes(kind)) throw new Error(`레슨 '${lesson}': 그림 '${b.figure}'의 종류 '${kind}'를 모른다`);
+  const walk = (nodes: any[] = []): string[] => nodes.flatMap((n) => [n.key, ...walk(n.inside), ...walk(n.children)]);
+  const keys = kind === 'sequence' ? [...(fig.lanes ?? []), ...(fig.steps ?? [])].map((x: any) => x.key) : walk(fig.nodes);
+  for (const key of [...(b.mark ?? []), ...(b.only ?? [])]) {
+    if (!keys.includes(key)) throw new Error(`레슨 '${lesson}': 그림 '${b.figure}'에 key가 '${key}'인 것이 없다`);
+  }
+  return fig;
 }
-const on = (b: Record<string, any>, n: any) => (b.mark ?? []).includes(n.key);
 ---
 {blocks.map((b) => (
   <>
@@ -88,36 +95,6 @@ const on = (b: Record<string, any>, n: any) => (b.mark ?? []).includes(n.key);
     {'quiz' in b && <div class="panel quiz" data-quiz={questionId}></div>}
     {'next' in b && <p class="next"><strong>다음 질문:</strong>{' '}<Fragment set:html={md(b.next)} /></p>}
     {'widget' in b && <Widget widget={b.widget} />}
-    {'figure' in b && (
-      <figure class:list={['fig', { 'fig-right': figureOf(b).dir === 'right', 'fig-marked': b.mark }]}>
-        {b.again && <span class="label fig-again">앞에서 본 그림</span>}
-        <ol class="fig-flow">
-          {figureOf(b).nodes.map((n: any, i: number, all: any[]) => (
-            <li class="fig-node">
-              <div class:list={['fig-box', { on: on(b, n) }]}>
-                <p class="fig-head"><strong class="fig-title" set:html={md(n.title)} />{n.tag && <span class="fig-tag">{n.tag}</span>}</p>
-                {n.text && <p class="fig-text" set:html={md(n.text)} />}
-                {n.rows && <ul class="fig-rows">{n.rows.map((r: string) => <li>{r}</li>)}</ul>}
-                {n.inside && (
-                  <div class="fig-inside">
-                    {n.inside.map((x: any) => (
-                      <div class:list={['fig-box', { on: on(b, x) }]}>
-                        <p class="fig-head"><strong class="fig-title" set:html={md(x.title)} />{x.tag && <span class="fig-tag">{x.tag}</span>}</p>
-                        {x.text && <p class="fig-text" set:html={md(x.text)} />}
-                        {x.rows && <ul class="fig-rows">{x.rows.map((r: string) => <li>{r}</li>)}</ul>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {i < all.length - 1 && (
-                <div class="fig-arrow"><span class="fig-line" aria-hidden="true"></span>{n.arrow && <span class="fig-arrow-label">{n.arrow}</span>}</div>
-              )}
-            </li>
-          ))}
-        </ol>
-        {figureOf(b).caption && <figcaption set:html={md(figureOf(b).caption)} />}
-      </figure>
-    )}
+    {'figure' in b && <Figure figure={figureOf(b)} links={links} mark={b.mark} only={b.only} again={b.again} />}
   </>
 ))}

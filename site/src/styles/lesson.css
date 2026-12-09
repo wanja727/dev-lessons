@@ -235,17 +235,17 @@ pre .sb-w { display: none; }
 }
 
 /* 그림: 상자를 화살표로 이은 흐름 (Blocks.astro의 figure). 모양은 Retrievo의 lesson.css와 같다 */
-.fig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.fig { --fig-alt: #f7f6fb; --fig-soft: #6f6d7a; --fig-faint: #a9a7b6; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .fig-flow { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; width: 100%; max-width: 440px; }
 .fig-node { display: flex; flex-direction: column; min-width: 0; }
 .fig-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fig-box.on { background: var(--accent-soft); border-color: var(--accent); }
-.fig-marked .fig-box:not(.on) > :is(.fig-head, .fig-text, .fig-rows) { color: var(--muted); }
+.fig-marked :is(.fig-node, .fig-tree li) > .fig-box:not(.on) > :is(.fig-head, .fig-text, .fig-rows), .fig-marked .fig-layer:not(.on) > :is(.fig-head, .fig-text, .fig-rows) { color: var(--muted); }
 .fig-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
 .fig-title { font-size: 16px; font-weight: 600; }
 .fig-tag { font-size: 13px; background: var(--accent-soft); border-radius: 999px; padding: 1px 10px; }
 .fig-text { font-size: 15px; margin: 0; }
-.fig-rows { list-style: none; margin: 2px 0 0; padding: 6px 12px; font-family: var(--font-code, monospace); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; background: var(--surface); border-radius: 8px; }
+.fig-rows { list-style: none; margin: 2px 0 0; padding: 6px 12px; font-family: var(--font-code, monospace); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; background: var(--fig-alt); border-radius: 8px; }
 .fig-inside { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 4px; }
 /* 화살표의 줄기는 위 상자의 아래 선에서 시작하고, 촉의 끝은 아래 상자의 위 선에 닿는다 */
 .fig-arrow { position: relative; display: flex; align-items: center; justify-content: center; height: 40px; }
@@ -254,3 +254,47 @@ pre .sb-w { display: none; }
 .fig-arrow-label, .fig figcaption { font-size: 13px; color: var(--muted); }
 .fig-arrow-label { position: absolute; left: calc(50% + 16px); }
 .fig figcaption { text-align: center; }
+
+/* 겹 그림 (kind: layers): 바깥 상자가 안쪽 상자를 감싼다 */
+.fig-layers { width: 100%; max-width: 520px; margin: 0 auto; }
+.fig-layer { padding: 10px 12px 12px; gap: 6px; }
+.fig-layer > .fig-layer { margin-top: 6px; }
+.fig-layer.alt { background: var(--fig-alt); }
+.fig-layer.alt > .fig-rows { background: var(--surface); }
+.fig-layer.on { background: var(--accent-soft); border-color: var(--accent); }
+.fig-layer.on > .fig-layer:not(.on) { background: var(--surface); }
+
+/* 트리 그림 (kind: tree) */
+.fig-tree, .fig-branch { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fig-tree { width: 100%; max-width: 520px; margin: 0 auto; }
+.fig-tree .fig-box { padding: 10px 14px; }
+.fig-branch { margin-top: 8px; padding-left: 26px; }
+.fig-branch > li { position: relative; }
+.fig-branch > li::before { content: ""; position: absolute; left: -14px; top: -8px; bottom: 0; border-left: 2px solid var(--fig-faint); }
+.fig-branch > li:last-child::before { bottom: auto; height: 30px; }
+.fig-branch > li::after { content: ""; position: absolute; left: -14px; top: 21px; width: 14px; border-top: 2px solid var(--fig-faint); }
+
+/* 주고받기 그림 (kind: sequence). 칸의 수는 --lanes, 화살표가 걸치는 칸의 수는 --span, 화살표의 가운데 자리(0~1)는 --at (Figure.astro) */
+.fig-seq { --seq-gap: 6px; width: 100%; max-width: 620px; margin: 0 auto; }
+.fig-seq-lanes, .fig-seq-lifes, .fig-seq-step { display: grid; grid-template-columns: repeat(var(--lanes), minmax(0, 1fr)); column-gap: var(--seq-gap); }
+.fig-seq-lane { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 6px 4px; text-align: center; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; min-width: 0; }
+.fig-seq-lane.on { background: var(--accent-soft); border-color: var(--accent); }
+.fig-seq-lane-tag { font-size: 12px; color: var(--muted); }
+.fig-seq-body { position: relative; padding: 16px 0 12px; }
+.fig-seq-lifes { position: absolute; inset: 0; }
+.fig-seq-lifes > span { justify-self: center; border-left: 2px dotted var(--fig-faint); }
+.fig-seq-steps { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.fig-seq-step { --arrow: var(--fig-soft); row-gap: 4px; }
+.fig-seq-label, .fig-seq-self, .fig-seq-note { grid-column: 1 / -1; width: max-content; max-width: 100%; margin-left: calc(var(--at) * 100%); transform: translateX(calc(var(--at) * -100%)); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.fig-seq-label { background: var(--surface); border-radius: 6px; padding: 0 6px; }
+.fig-seq-self { border: 1px solid var(--line); border-radius: 10px; background: var(--fig-alt); padding: 5px 12px; }
+.fig-seq-note { font-size: 13px; color: var(--muted); background: var(--surface); border-radius: 6px; padding: 0 6px; }
+.fig-seq-n { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 999px; background: var(--accent-soft); font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
+.fig-seq-line { position: relative; height: 2px; margin: 4px calc((100% - (var(--span) - 1) * var(--seq-gap)) / (var(--span) * 2)); background: var(--arrow); }
+.fig-seq-line.reply { background: repeating-linear-gradient(90deg, var(--arrow) 0 6px, transparent 6px 10px); }
+.fig-seq-line::after { content: ""; position: absolute; top: 50%; right: -1px; transform: translateY(-50%); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 9px solid var(--arrow); }
+.fig-seq-line.to-left::after { right: auto; left: -1px; border-left: 0; border-right: 9px solid var(--arrow); }
+.fig-seq-step.on { --arrow: var(--accent-ink, var(--accent)); }
+.fig-seq-step.on :is(.fig-seq-label, .fig-seq-self) { font-weight: 600; }
+.fig-marked .fig-seq-step:not(.on) { --arrow: var(--fig-faint); color: var(--muted); }
+.fig-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
