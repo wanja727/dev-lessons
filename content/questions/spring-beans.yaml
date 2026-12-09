@@ -10,7 +10,8 @@
 # 2026-12-08에 핵심 질문 q5(빈을 만드는 순서, 화면의 질문 2)를 더하고 sb-creation-order를 q5로 옮겼다.
 # 2026-12-09에 직접 해 보기를 없애고 그 임무를 문제로 옮겼다. `new`로 만든 객체의 null은 새 문제 sb-new-in-controller로,
 # 후보가 둘인 에러는 sb-read-error가, 스캔 범위 밖은 sb-scan-range와 sb-outside-package가 이미 묻는다 (판정 문제는 레슨마다 12개까지).
-# 새 문제 sb-eager-create, sb-read-error, sb-new-in-controller는 draft다. 핵심 질문의 순서는 화면의 순서(q1, q5, q2, q3, q4)다.
+# 2026-12-09에 sb-eager-create, sb-read-error, sb-new-in-controller를 검수해 reviewed로 바꿨다 (근거 링크와 레슨 본문, 검증 테스트에 대조).
+# 핵심 질문의 순서는 화면의 순서(q1, q5, q2, q3, q4)다.
 subject:
   key: dev
   name: 개발자 면접
@@ -141,7 +142,7 @@ questions:
     concept: core
     coreQuestion: q5
     type: multiple_choice
-    status: draft
+    status: reviewed
     difficulty: 2
     body: 관리자 화면에서만 쓰는 AdminReportService에 @Service가 붙어 있고, 스코프는 따로 정하지 않았어요. 앱을 띄운 뒤 아직 아무도 관리자 화면을 열지 않았어요. AdminReportService의 객체는 언제 만들어졌을까요?
     choices:
@@ -211,7 +212,7 @@ questions:
     concept: core
     coreQuestion: q2
     type: code_predict
-    status: draft
+    status: reviewed
     difficulty: 2
     body: 아래 앱은 에러 없이 떴어요. 그런데 컨트롤러로 주문을 넣으면 sender가 null이라는 NullPointerException이 나요. 원인은 무엇일까요?
     code: |-
@@ -310,7 +311,7 @@ questions:
     concept: core
     coreQuestion: q3
     type: multiple_choice
-    status: draft
+    status: reviewed
     difficulty: 2
     body: 앱을 띄웠더니 아래 에러가 나며 뜨지 않았어요. 에러가 말하는 원인은 무엇일까요?
     code: |-
