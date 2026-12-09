@@ -95,7 +95,7 @@ const steps = (figure.steps ?? [])
     )}
     {kind === 'tree' && <Astro.self figure={figure} links={links} mark={mark} part="branch" />}
     {kind === 'sequence' && (
-      <div class="fig-seq" style={`--lanes:${lanes.length}`}>
+      <div class={`fig-seq${lanes.length >= 4 ? " fig-seq-tight" : ""}`} style={`--lanes:${lanes.length}`}>
         <div class="fig-seq-lanes">
           {lanes.map((l) => (
             <div class:list={['fig-seq-lane', { on: on(l.key) }]}>
