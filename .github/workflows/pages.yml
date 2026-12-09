@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 보통 7~10분 걸린다. 테스트가 멈추면 기본 제한인 6시간 동안 뒤의 실행을 막으므로 짧게 끊는다
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       # 검증 테스트를 돌려 실제 출력(CiOutput)을 만들고, 사이트의 /ci/에 넣는다

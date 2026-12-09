@@ -21,6 +21,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # 보통 7~10분 걸린다. 테스트가 멈추면 기본 제한인 6시간 동안 뒤의 실행을 막으므로 짧게 끊는다
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: verification
