@@ -134,16 +134,25 @@ const REPO = 'wanja727/dev-lessons';
             <pre class="wrap" set:text={`./gradlew test --tests "*${b.try.test}*"`} />
           </li>
           <li>
-            <p class="try-step-title">한 곳씩 바꾸고 같은 명령으로 다시 돌려요</p>
-            <p>고칠 파일은 <a href={`https://github.com/${REPO}/blob/main/${b.try.file}`}><code>{b.try.file.split('/').pop()}</code></a>이에요. 돌리기 전에 결과를 먼저 예상해 보고, 다음 실험 전에는 고친 곳을 되돌려요.</p>
+            <p class="try-step-title">임무를 하나씩 고치고 같은 명령으로 다시 돌려요</p>
+            <p>고칠 파일은 <a href={`https://github.com/${REPO}/blob/main/${b.try.file}`}><code>{b.try.file.split('/').pop()}</code></a>이에요. 처음에는 임무가 모두 FAILED로 나와요. 임무 안의 코드를 고쳐 PASSED로 바꿔요.</p>
             {b.try.code && <pre set:html={codeOf(b.try.code)} />}
             <ul class="try-steps">
               {b.try.steps.map((s: any) => (
                 <li>
                   <p><strong class="try-name">{s.name}</strong>{' '}<Fragment set:html={md(s.do)} /></p>
+                  {s.code && <pre set:html={codeOf(s.code)} />}
+                  {s.symptom && <pre class="wrap" set:text={s.symptom} />}
+                  {(s.hints ?? []).map((h: string, i: number) => (
+                    <details class="more">
+                      <summary>힌트 {i + 1}</summary>
+                      <p set:html={md(h)} />
+                    </details>
+                  ))}
                   <details class="more">
-                    <summary>결과 보기</summary>
+                    <summary>풀이 보기</summary>
                     <p set:html={md(s.result)} />
+                    {s.answer && <pre set:html={codeOf(s.answer)} />}
                     {s.output && <pre class="wrap" set:text={s.output} />}
                     {s.why && <p set:html={md(s.why)} />}
                   </details>

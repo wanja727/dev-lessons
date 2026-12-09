@@ -176,24 +176,93 @@ codes:
             LocalDate.now(clock));
       }
     }
-  practice: |-
+  mission1: |-
     @Component("smsNoticeSender")
-    @Primary
     static class SmsNoticeSender ...
 
     @Component("mailNoticeSender")
-    [[// @Primary]] // 직접 해 보기 1-가
     static class MailNoticeSender ...
 
     @Service("coffeeService")
     static class CoffeeService {
-      CoffeeService(
-          [[// @Qualifier("kakaoNoticeSender")]]
-          NoticeSender sender) { ... }
+      final NoticeSender sender;
+
+      CoffeeService(NoticeSender sender) {
+        this.sender = sender;
+      }
+    }
+  answer1: |-
+    // 방법 1: 기본으로 쓸 구현에 표시해요
+    @Component("smsNoticeSender")
+    [[@Primary]]
+    static class SmsNoticeSender ...
+
+    // 방법 2: 받는 쪽에서 이름으로 골라요
+    CoffeeService(
+        [[@Qualifier("smsNoticeSender")]]
+        NoticeSender sender) { ... }
+
+    // 방법 3: 매개변수 이름을 빈 이름과 같게 해요
+    CoffeeService(NoticeSender [[smsNoticeSender]]) { ... }
+  mission2: |-
+    @Service("coffeeService")
+    static class CoffeeService {
+      @Autowired
+      NoticeSender sender;
+
+      String order(String name) {
+        return sender.send(name, "주문 완료");
+      }
     }
 
-    [[@Configuration]] // 직접 해 보기 2
-    static class ClockConfig { ... }
+    @Controller("coffeeController")
+    static class CoffeeController {
+      private final CoffeeService coffeeService =
+          new CoffeeService();
+
+      String order(String name) {
+        return coffeeService.order(name);
+      }
+    }
+  answer2: |-
+    @Controller("coffeeController")
+    static class CoffeeController {
+      private final CoffeeService coffeeService;
+
+      [[CoffeeController(CoffeeService coffeeService)]] {
+        this.coffeeService = coffeeService;
+      }
+      ...
+    }
+  mission3: |-
+    // scan/shop/ShopApp.java
+    package ...practice.scan.shop;
+
+    @Configuration
+    @ComponentScan
+    public class ShopApp { }
+
+    // scan/shop/OrderService.java
+    package ...practice.scan.shop;
+
+    @Service
+    public class OrderService {
+      public OrderService(MailSender mailSender) { ... }
+    }
+
+    // scan/common/MailSender.java
+    package ...practice.scan.common;
+
+    @Component
+    public class MailSender { ... }
+  answer3: |-
+    // 방법 1: MailSender를 shop 아래로 옮겨요
+    // scan/shop/common/MailSender.java
+    package ...practice.scan.[[shop.common]];
+
+    // 방법 2: 설정 클래스를 한 단계 위로 올려요
+    // scan/ShopApp.java
+    package ...practice.[[scan]];
 figures:
   flow:
     caption: 컨테이너가 앱을 띄울 때 하는 일. 위에서 아래로 일어나요.
@@ -618,7 +687,7 @@ practice:
   says:
     - '프로젝트의 모양: 생성자 하나인 `@Service`, 라이브러리 객체는 `@Bean`, `Clock`을 받는 서비스(고정한 시계는 테스트로 확인)'
     - '흔한 실수 둘: 필드 주입과 `new`(질문 3), 스캔 밖의 패키지(스프링 부트 문서)'
-    - '직접 해 보기(try 블록): `practice` 테스트 둘. 1-가 `@Primary` 둘, 1-나 없는 이름의 `@Qualifier`, 2 `proxyBeanMethods = false`. 직접 돌려 확인한 실패 메시지를 접어 둔다'
+    - '직접 해 보기(try 블록): 고장 난 코드 셋을 고쳐 테스트를 통과시킨다. 임무 1 후보가 둘(질문 4), 임무 2 `new`로 만든 객체의 null(질문 3), 임무 3 스캔 범위 밖(질문 1, 2). 시작 상태의 실패 메시지와 풀이의 통과를 직접 돌려 확인했다'
   body:
     - h3: 서비스는 생성자 하나, 라이브러리 객체는 @Bean
     - p: '질문 3의 생성자 주입 코드가 실제 프로젝트의 모양 그대로예요. `final` 필드와 생성자 하나로 받고 `@Autowired`는 붙이지 않아요. `Clock` 같은 라이브러리 객체를 빈으로 받으면, 테스트에서 고정된 시각을 넣을 수 있어요.'
@@ -636,31 +705,41 @@ practice:
     - p: '메인 클래스가 `com.shop.ShopApplication`인데 공통 클래스를 `com.common`에 만들었어요. 주입하려는 곳에서 `expected at least 1 bean`으로 끝나는 에러가 나요. `com.common`은 스캔 밖이라 빈 정의 목록에 없어요(질문 1, 2).'
     - p: '클래스를 `com.shop` 아래로 옮기는 것이 가장 간단해요. 스프링 부트 문서도 메인 클래스를 다른 클래스들보다 위의 패키지(루트 패키지)에 두라고 권해요. `@ComponentScan`으로 범위를 넓히면 `@SpringBootApplication`이 정한 스캔 설정을 덮어써서 생각지 못한 클래스가 빠지거나 들어오기도 해요([근거](link:structuring)).'
     - try:
-        title: 후보 고르기와 @Configuration을 한 줄씩 바꿔 봐요
-        intro: '이 레슨의 출력을 만든 검증 코드를 받아서 직접 돌려 봐요. 질문 4와 5에서 배운 순서로 결과를 먼저 예상해 보세요. 결과는 테스트가 실패하며 보여 주는 메시지예요.'
-        test: SpringBeansLessonTest.practice
-        file: verification/src/test/java/lab/devlessons/springbeans/SpringBeansLessonTest.java
-        code: practice
+        title: 고장 난 코드 셋을 고쳐 봐요
+        intro: '받아서 돌리면 테스트 셋이 모두 실패해요. 실패 메시지를 읽고 원인을 찾아, 테스트가 통과하게 코드를 직접 고쳐요. 셋 다 이 레슨에서 배운 것으로 풀 수 있어요. 받지 않고 아래 코드와 메시지만 보고 원인을 맞혀 봐도 좋아요.'
+        test: SpringBeansPracticeTest
+        file: verification/src/test/java/lab/devlessons/springbeans/practice/SpringBeansPracticeTest.java
         steps:
-          - name: 1-가
-            do: '`// @Primary`에서 맨 앞의 `//`를 지워 둘 다 `@Primary`로 만들어요. 무엇이 들어갈까요?'
-            result: '앱이 뜨지 않아요. 후보가 둘일 때와 같은 `NoUniqueBeanDefinitionException`인데, 이유가 "primary가 둘"이에요. 이 실험의 생성자는 매개변수가 하나라 번호가 0이에요.'
-            output: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'lab.devlessons.springbeans.SpringBeansLessonTest$NoticeSender' available: more than one 'primary' bean found among candidates: [smsNoticeSender, mailNoticeSender]"
-          - name: 1-나
-            do: '`// @Qualifier("kakaoNoticeSender")`의 `//`를 지워요. 그 이름의 빈은 없고 문자 쪽의 `@Primary`는 그대로예요. 문자가 들어갈까요?'
-            result: '문자가 들어가지 않고 `NoSuchBeanDefinitionException`으로 앱이 뜨지 않아요. `@Qualifier`가 후보를 맨 먼저 걸러 0개가 되니, `@Primary`를 볼 차례가 오지 않아요.'
-            output: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'lab.devlessons.springbeans.SpringBeansLessonTest$NoticeSender' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@org.springframework.beans.factory.annotation.Qualifier(\"kakaoNoticeSender\")}"
-          - name: '2'
-            do: '`@Configuration`을 `@Configuration(proxyBeanMethods = false)`로 바꿔요. 테스트는 `daily`와 `weekly`의 `Clock`이 같은 객체라고 단언해요. 단언이 지켜질까요?'
-            result: '같은 객체라는 단언이 깨져요(시간대는 컴퓨터마다 달라요).'
-            output: |-
-              java.lang.AssertionError: [daily와 weekly의 Clock이 같은 객체인가 (설정 클래스의 실제 타입: ClockConfig)]
-              Expecting actual:
-                SystemClock[Asia/Seoul]
-              and:
-                SystemClock[Asia/Seoul]
-              to refer to the same object
-            why: '실제 타입에서 `$$SpringCGLIB$$0`이 사라졌어요. 감싸는 하위 클래스가 없으니 `clock()`은 평범한 메서드 호출이라 부를 때마다 새 `Clock`이에요. 그래서 공식 문서는 이때 `@Bean` 메서드끼리 부르지 말고 매개변수로 받으라고 해요([근거](link:configuration)).'
+          - name: 임무 1
+            do: '**앱이 뜨지 않아요.** 알림을 문자로만 보내다가 메일 구현을 하나 더 만들었더니 이렇게 됐어요. `CoffeeService`에 문자(`SmsNoticeSender`)가 들어가게 고쳐요. 두 구현은 모두 빈으로 남겨 둬요.'
+            code: mission1
+            symptom: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type '...NoticeSender' available: expected single matching bean but found 2: smsNoticeSender,mailNoticeSender"
+            hints:
+              - '메시지의 끝을 읽어요. 하나를 기대했는데 둘을 찾았다고 해요. 컨테이너가 둘 가운데 하나를 고를 수 있게 알려 줘야 해요.'
+              - '질문 4에서 후보를 좁히는 방법이 셋 나왔어요. 구현 쪽에 붙이는 것 하나, 받는 쪽에 붙이는 것 하나, 아무것도 붙이지 않는 것 하나예요.'
+            result: '타입이 `NoticeSender`인 빈이 둘이라 컨테이너가 고르지 못했어요. 고르는 방법은 셋이고 어느 것으로도 통과해요. 하나로 통과시켰다면 되돌리고 다른 방법으로도 해 보세요.'
+            answer: answer1
+            why: '실무에서는 "대부분 이것을 쓴다"면 `@Primary`를, "이 자리에서는 꼭 이것"이면 `@Qualifier`를 써요. 매개변수 이름에 기대는 방법은 누가 그 이름을 바꾸는 순간 앱이 다시 뜨지 않아요.'
+          - name: 임무 2
+            do: '**앱은 뜨는데 주문하면 죽어요.** 컨트롤러로 주문을 넣으면 `NullPointerException`이 나요. 주문이 문자로 나가게 고쳐요.'
+            code: mission2
+            symptom: 'java.lang.NullPointerException: Cannot invoke "...NoticeSender.send(String, String)" because "this.sender" is null'
+            hints:
+              - '`sender`는 `@Autowired`가 붙은 필드예요. 이 필드는 누가, 언제 채워 주나요? 그리고 임무 1과 달리 왜 앱이 뜰 때는 아무 에러도 없었을까요?'
+              - '`CoffeeService` 객체가 몇 개 만들어지는지 세어 보세요. 컨테이너가 만든 것 말고 하나가 더 있어요.'
+            result: '`CoffeeController`가 `new CoffeeService()`로 객체를 직접 만들었어요. `new`로 만든 객체는 컨테이너를 거치지 않아서 `@Autowired` 필드를 채우는 처리기가 돌지 않아요(질문 3). 컨테이너가 만든 `CoffeeService`는 멀쩡하지만 컨트롤러는 그것을 쓰지 않았어요. `new`를 지우고 생성자로 받아요.'
+            answer: answer2
+            why: '앱이 뜰 때 에러가 없었던 까닭은, 컨테이너가 보기에는 빠진 빈이 없기 때문이에요. 그래서 이 실수는 요청이 들어온 뒤에야 드러나요. `CoffeeService`도 생성자 주입으로 바꿔 두면 `new CoffeeService()`가 컴파일에서 막혀 같은 실수를 할 수 없어요.'
+          - name: 임무 3
+            do: '**`@Component`를 붙였는데 빈이 없대요.** 이번에는 고칠 코드가 옆의 `scan` 폴더에 파일 셋으로 있어요. `MailSender`에 `@Component`가 붙어 있는데도 앱이 뜨지 않아요. 앱이 뜨게 고쳐요.'
+            code: mission3
+            symptom: "Error creating bean with name 'orderService' ...: Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type '...practice.scan.common.MailSender' available: expected at least 1 bean which qualifies as autowire candidate."
+            hints:
+              - '임무 1은 빈이 너무 많았고, 이번에는 하나도 없대요. `@Component`가 붙은 클래스가 빈 정의 목록에 들어가려면 무엇에 걸려야 했나요?'
+              - '세 파일의 `package` 줄을 비교해 보세요. `@ComponentScan`은 따로 적지 않으면 자기가 있는 패키지와 그 아래만 찾아요.'
+            result: '`ShopApp`은 `scan.shop` 패키지에 있어서 `scan.shop`과 그 아래만 스캔해요. `MailSender`는 옆 패키지인 `scan.common`에 있어 빈 정의 목록에 들어가지 못했어요. `MailSender`를 `scan.shop` 아래로 옮기거나, `ShopApp`을 두 패키지보다 위인 `scan`으로 올려요. 파일을 옮기면 `package` 줄과 `import` 줄도 같이 고쳐요.'
+            answer: answer3
+            why: '`@ComponentScan("...practice.scan")`처럼 범위를 직접 적어도 통과해요. 다만 스프링 부트에서는 그렇게 하면 `@SpringBootApplication`이 정한 스캔 설정을 덮어쓰게 돼요. 그래서 메인 클래스를 맨 위 패키지에 두는 쪽을 권해요([근거](link:structuring)).'
 interview:
   question: 스프링의 의존성 주입은 어떻게 동작하나요?
   model:
@@ -684,4 +763,4 @@ claims:
   - {claim: '빠진 빈은 띄우는 자리에서 실패, 생성자 순환은 `BeanCurrentlyInCreationException`', how: '예외 메시지', test: SpringBeansLessonTest.missingAndCircular}
   - {claim: '스캔 범위 밖의 `@Component`는 빈이 되지 않는다', how: '패키지 하나만 스캔', test: SpringBeansLessonTest.scanRange}
   - {claim: '`@Configuration`은 CGLIB 하위 클래스라 `@Bean` 메서드를 여러 번 불러도 같은 객체. `proxyBeanMethods = false`면 아니다', how: '비교', test: SpringBeansLessonTest.singletonAndConfiguration}
-  - {claim: '직접 해 보기의 세 결과(primary 둘, 없는 이름의 qualifier, proxyBeanMethods)', how: '한 줄씩 바꿔 돌리고 되돌렸다(2026-12-08)', test: SpringBeansLessonTest.practiceChoosing}
+  - {claim: '직접 해 보기의 세 임무는 처음에 적어 둔 메시지로 실패하고, 풀이대로 고치면 통과한다', how: '시작 상태로 돌려 메시지를 받고, 풀이를 넣어 통과를 본 뒤 되돌렸다(2026-12-09). 평소 CI는 이 테스트를 돌리지 않는다', test: SpringBeansPracticeTest}
