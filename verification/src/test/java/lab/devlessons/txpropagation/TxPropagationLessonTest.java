@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -642,13 +644,21 @@ class TxPropagationLessonTest {
             TransactionTemplate innerTx = new TransactionTemplate(tm);
             innerTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
             CyclicBarrier allHoldOne = new CyclicBarrier(threads);
+            CountDownLatch innerTried = new CountDownLatch(threads);
             List<Future<String>> results = new ArrayList<>();
             for (int i = 0; i < threads; i++) {
                 results.add(pool.submit(() -> {
                     try {
                         outerTx.executeWithoutResult(s -> {
                             await(allHoldOne); // 모두 바깥 커넥션을 하나씩 쥘 때까지 기다린다
-                            innerTx.executeWithoutResult(s2 -> { });
+                            try {
+                                innerTx.executeWithoutResult(s2 -> { });
+                            } finally {
+                                // 모두의 안쪽 시도가 끝날 때까지 바깥 커넥션을 쥐고 있는다.
+                                // 먼저 실패한 스레드가 바깥 커넥션을 돌려주면, 아직 기다리던 스레드가 그것을 받아 성공해 버린다 (CI에서 한 번 그랬다)
+                                innerTried.countDown();
+                                awaitQuietly(innerTried);
+                            }
                         });
                         return "성공";
                     } catch (RuntimeException e) {
@@ -665,6 +675,14 @@ class TxPropagationLessonTest {
             return out;
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

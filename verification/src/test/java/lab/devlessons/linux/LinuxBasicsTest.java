@@ -73,10 +73,14 @@ class LinuxBasicsTest {
                 .withCopyToContainer(Transferable.of(LOG), "/app/app.log")
                 .withStartupTimeout(Duration.ofMinutes(3));
         box.start();
-        // 이미지에 없을 수 있는 명령을 깐다 (ps는 procps, ss는 iproute2)
+        // 이미지에 없을 수 있는 명령을 깐다 (ps는 procps, ss는 iproute2).
+        // 우분투 패키지 서버가 파일을 바꾸는 중이면 apt-get update가 실패한다 ("File has unexpected size").
+        // CI에서 여러 번 그랬으므로 20초 간격으로 다섯 번까지 다시 해 본다
+        String have = "command -v ps >/dev/null && command -v ss >/dev/null && command -v curl >/dev/null";
         ExecResult apt = box.execInContainer("sh", "-c",
-                "command -v ps >/dev/null && command -v ss >/dev/null && command -v curl >/dev/null"
-                        + " || (apt-get update -qq && apt-get install -y -qq procps iproute2 curl >/dev/null)");
+                have + " || { for i in 1 2 3 4 5; do"
+                        + " apt-get update -qq && apt-get install -y -qq procps iproute2 curl >/dev/null && break;"
+                        + " sleep 20; done; " + have + "; }");
         assertThat(apt.getExitCode()).as(apt.getStderr()).isZero();
         // 서버를 뒤에서 띄우고 8080을 들을 때까지 기다린다
         sh("cd /app; nohup java Server.java > out.log 2>&1 &");
