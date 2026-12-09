@@ -7,6 +7,9 @@
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
 # 2026-11-25에 예전 레슨 "AOP와 감사 로그"의 문제를 지우고 AOP 레슨의 문제로 새로 썼다.
+# 2026-12-09에 레슨을 프록시 안의 동작으로 고치며 질문 q5를 더했다. 화면의 순서는 q1, q5, q2, q3, q4다.
+# aop-final-tx(@Transactional final)는 트랜잭션 레슨(S10)이 맡는 예라 지우고, q2에 에러를 읽는 문제 둘을 더했다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 5개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -28,6 +31,15 @@ coreQuestions:
     blanks:
       - "스프링이 서비스 빈 대신 {프록시|프락시|proxy}를 넣어 둬요 (다른 빈이 받는 것은 원래 객체가 아니라 프록시예요)"
       - "대신 들어간 객체가 {어드바이스|advice|부가 기능}를 먼저 실행하고 원래 메서드를 불러요 (끼워 넣을 코드를 어드바이스라고 해요)"
+  - key: q5
+    text: "스프링 AOP의 프록시는 누가, 언제 만들어 빈 자리에 넣나요?"
+    answer: "처리기인 자동 프록시 생성기(AnnotationAwareAspectJAutoProxyCreator)가 만듭니다. 빈의 초기화(@PostConstruct)가 끝난 뒤 그 빈을 프록시로 바꿔 돌려주고, 컨테이너는 그 프록시를 보관함에 넣습니다."
+    points:
+      - "처리기(자동 프록시 생성기)가 빈을 프록시로 바꿔 돌려줘요 (`AnnotationAwareAspectJAutoProxyCreator`, `BeanPostProcessor`. 컨테이너는 돌려받은 프록시를 보관함에 넣어요)"
+      - "빈의 초기화가 끝난 뒤에 바꿔요 (`@PostConstruct` 다음이에요. 그래서 `@PostConstruct` 안의 `this`는 원래 객체예요)"
+    blanks:
+      - "빈을 프록시로 바꿔 돌려주는 것은 {처리기|BeanPostProcessor|빈 후처리기|후처리기|자동 프록시 생성기}예요 (`AnnotationAwareAspectJAutoProxyCreator`가 그 처리기예요)"
+      - "프록시로 바꾸는 때는 빈의 {초기화|initializeBean|@PostConstruct|PostConstruct}가 끝난 뒤예요 (그래서 `@PostConstruct` 안의 `this`는 원래 객체예요)"
   - key: q2
     text: "스프링은 프록시를 어떻게 만들고, 어디에는 걸지 못하나요?"
     answer: "스프링 부트는 기본으로 원래 클래스를 상속한 하위 클래스(CGLIB 프록시)를 만들어 메서드를 오버라이딩합니다. 그래서 오버라이딩할 수 없는 `final` 메서드와 `private` 메서드에는 걸지 못하고, 에러도 나지 않습니다."
@@ -48,7 +60,7 @@ coreQuestions:
       - "기능이 걸려야 할 메서드는 다른 {빈|bean|클래스}으로 옮겨요"
   - key: q4
     text: "애스펙트가 여럿이면 어떤 순서로 실행되나요?"
-    answer: "`@Order` 값이 작은 애스펙트가 바깥에서 먼저 시작하고, 안쪽 애스펙트가 끝난 뒤 마지막에 끝납니다. 프록시가 어드바이스를 겹겹이 감싸기 때문입니다. 쉽게 말해, 먼저 들어간 것이 나중에 나옵니다."
+    answer: "`@Order` 값이 작은 애스펙트가 바깥에서 먼저 시작하고, 안쪽 애스펙트가 끝난 뒤 마지막에 끝납니다. 프록시가 `@Order` 순서로 정렬한 체인을 앞 칸부터 부르고, 각 칸의 proceed()가 다음 칸을 부르기 때문입니다. 쉽게 말해, 먼저 들어간 것이 나중에 나옵니다."
     points:
       - "`@Order` 값이 작은 애스펙트가 바깥에서 먼저 시작해요"
       - "바깥 애스펙트는 안쪽 애스펙트가 끝난 뒤 마지막에 끝나요 (겹겹이 감싸는 모양이에요)"
@@ -56,7 +68,7 @@ coreQuestions:
       - "{`@Order`|Order|오더} 값이 작은 애스펙트가 바깥에서 먼저 시작해요"
       - "바깥 애스펙트는 안쪽 애스펙트가 끝난 뒤 {마지막|맨 나중|나중}에 끝나요 (겹겹이 감싸는 모양이에요. 먼저 들어간 것이 나중에 나와요)"
 questions:
-  # ── 질문 1 ──
+  # ── 질문 1 (q1) ──
   - key: aop-proceed
     concept: core
     coreQuestion: q1
@@ -74,7 +86,7 @@ questions:
       **바뀌지 않아요.** jp.proceed()가 원래 메서드를 부르는 곳이에요. 부르지 않으면 프록시는 어드바이스만 실행하고 원래 메서드는 실행되지 않아요.
 
       - @Around는 원래 메서드를 부를지, 무엇을 돌려줄지까지 정할 수 있어 조심해서 써요
-    source: https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/ataspectj/advice.adoc
   - key: aop-timed
     concept: core
     coreQuestion: q1
@@ -90,8 +102,60 @@ questions:
     answer: "2"
     explanation: |-
       **프록시가 애스펙트를 실행해요.** 스프링이 OrderService 대신 프록시를 넣어 두고, 호출을 가로채 어드바이스를 실행한 뒤 proceed()로 원래 메서드를 불러요. OrderService 코드에는 시간 재는 코드가 없어요.
-    source: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
-  # ── 질문 2 ──
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc
+  # ── 질문 2 (q5) ──
+  - key: aop-creator-timing
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 'AuditAspect(@Around("@annotation(audited)"))가 빈으로 있는 컨테이너에 두 빈을 등록했어요. LimitService에는 @Audited 메서드와 @PostConstruct가 붙은 init()이 있고, LimitRepository에는 @Audited 메서드가 없어요. 맞는 것은 무엇일까요?'
+    choices:
+      - init() 안의 this는 LimitService이고, 보관함의 LimitService는 프록시다
+      - init() 안의 this부터 이미 프록시다
+      - LimitService와 LimitRepository가 모두 프록시가 된다
+      - 프록시는 changeLimit이 처음 불릴 때 만들어진다
+    answer: "1"
+    explanation: |-
+      **init() 안의 this는 원래 객체이고, 보관함에는 프록시가 들어가요.** 자동 프록시 생성기(AnnotationAwareAspectJAutoProxyCreator)는 @PostConstruct가 끝난 뒤 빈을 받아, 포인트컷에 맞는 메서드가 있을 때만 프록시를 돌려줘요.
+
+      - @Audited 메서드가 없는 LimitRepository는 원래 객체 그대로예요
+      - 프록시는 앱이 뜰 때, 빈을 만드는 자리에서 만들어요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc
+  - key: aop-aspect-component
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 스프링 부트 앱에 아래 애스펙트를 만들고 LimitService.changeLimit에 @Audited를 붙였어요. 앱은 잘 뜨고 에러도 없는데, changeLimit을 불러도 감사 로그가 하나도 남지 않아요. 원인은 무엇일까요?
+    code: |-
+      @Aspect
+      public class AuditAspect {
+
+        @Around("@annotation(audited)")
+        public Object audit(
+            ProceedingJoinPoint jp,
+            Audited audited) throws Throwable {
+          Object result = jp.proceed();
+          logs.success(audited.value());
+          return result;
+        }
+      }
+    choices:
+      - '@Aspect만으로는 컴포넌트 스캔이 찾지 않아 애스펙트 빈이 없다'
+      - '@Around 대신 @Before를 써야 걸린다'
+      - changeLimit이 public이라서 프록시가 가로채지 못한다
+      - 스프링 부트는 JDK 동적 프록시를 써서 클래스에는 걸리지 않는다
+    answer: "1"
+    explanation: |-
+      **@Component가 빠져 애스펙트 빈이 없어요.** 자동 프록시 생성기는 컨테이너 안의 @Aspect 빈에서 어드바이스를 모아요. @Aspect에는 안쪽에 @Component가 없어서 스캔이 찾지 않고, 모을 어드바이스가 없으니 LimitService는 프록시가 되지 않아요.
+
+      - 고치는 법: 애스펙트에 @Component를 함께 붙여요
+      - 에러도 경고도 없이 기록만 빠져요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/ataspectj/at-aspectj.adoc
+  # ── 질문 3 (q2) ──
   - key: aop-final
     concept: core
     coreQuestion: q2
@@ -120,24 +184,67 @@ questions:
       **1줄이에요.** 스프링 부트는 클래스를 상속해 메서드를 오버라이딩한 CGLIB 프록시를 만들어요. final 메서드는 오버라이딩할 수 없어 어드바이스가 걸리지 않아요.
 
       - 그 final 메서드는 필드가 빈 프록시 객체 위에서 돌아 주입받은 필드가 null이기도 해요
-    source: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
-  - key: aop-final-tx
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc
+  - key: aop-final-npe
     concept: core
     coreQuestion: q2
     type: multiple_choice
     status: reviewed
     difficulty: 2
-    body: '@Transactional을 붙인 PaymentService.pay를 public final로 선언했어요. 스프링 부트 기본 설정에서 pay 안에 트랜잭션이 열릴까요?'
+    body: 스프링 부트 기본 설정이에요. LimitService는 생성자로 repository를 받아요. 컨트롤러가 아래 메서드를 불렀더니 예외가 났어요. 원인으로 맞는 것은 무엇일까요?
+    code: |-
+      @Audited("CHANGE_LIMIT")
+      public final void changeLimitFinalSave(
+          long id, int limit) {
+        repository.save(id, limit);
+      }
+
+      // NullPointerException:
+      // Cannot invoke "LimitRepository
+      //   .save(long, int)" because
+      //   "this.repository" is null
     choices:
-      - 열린다
-      - 열리지 않는다. @Transactional도 같은 CGLIB 프록시로 동작한다
-      - 앱이 뜨지 않는다
-      - final이면 JDK 동적 프록시로 바꿔 열린다
-    answer: "2"
+      - final 메서드라 프록시가 오버라이딩하지 못해, 필드가 빈 프록시 객체 위에서 돌았다
+      - 생성자 주입이 끝나기 전에 메서드가 불렸다
+      - LimitRepository 빈이 컨테이너에 없다
+      - 애스펙트가 proceed() 전에 repository를 null로 바꿨다
+    answer: "1"
     explanation: |-
-      **열리지 않아요.** @Transactional도 AOP 프록시로 동작해요. final 메서드는 오버라이딩되지 않아 프록시가 트랜잭션을 열 기회가 없어요. 에러도 경고도 없어요.
-    source: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
-  # ── 질문 3 ──
+      **final 메서드가 프록시 객체 위에서 돌았어요.** CGLIB 프록시는 final 메서드를 오버라이딩하지 못해 원래 객체로 넘기지 못해요. 상속받은 메서드가 프록시 객체에서 그대로 도는데, 프록시 객체는 생성자를 부르지 않고 만들어 repository가 비어 있어요.
+
+      - 고치는 법: final을 떼요. 그러면 프록시가 오버라이딩해 원래 객체로 넘겨요
+      - 빈이 없었다면 앱이 뜰 때 실패했을 거예요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc
+  - key: aop-final-class
+    concept: core
+    coreQuestion: q2
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 스프링 부트 기본 설정이에요. @Audited 메서드가 있는 FinalService를 더했더니 앱이 아래 에러를 내며 뜨지 않아요. 원인과 고치는 법으로 맞는 것은 무엇일까요?
+    code: |-
+      public final class FinalService {
+        @Audited("FINAL")
+        public void run() { }
+      }
+
+      // Could not generate CGLIB subclass
+      // of class FinalService: Common
+      // causes of this problem include
+      // using a final class or a
+      // non-visible class
+    choices:
+      - final 클래스라 하위 클래스(CGLIB 프록시)를 만들 수 없다. final을 뗀다
+      - run()이 public이라 걸 수 없다. private으로 바꾼다
+      - 애스펙트에 @Component가 없다. @Component를 붙인다
+      - 스캔 범위 밖의 클래스다. 패키지를 옮긴다
+    answer: "1"
+    explanation: |-
+      **final 클래스라 프록시를 만들지 못했어요.** CGLIB 프록시는 원래 클래스를 상속한 하위 클래스인데, final 클래스는 상속할 수 없어요. 그래서 자동 프록시 생성기가 빈을 만드는 자리에서 실패하고 앱이 뜨지 않아요.
+
+      - final 메서드와 달리 클래스 전체가 final이면 조용히 빠지지 않고 앱이 멈춰요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc
+  # ── 질문 4 (q3) ──
   - key: aop-self
     concept: core
     coreQuestion: q3
@@ -166,7 +273,7 @@ questions:
       **한도는 바뀌지만 기록은 없어요.** 원래 객체 안에서 this는 원래 객체라 this.changeLimit은 프록시를 거치지 않아요.
 
       - changeLimit을 다른 빈으로 옮겨 그 빈을 받아 부르면 기록돼요
-    source: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc
   - key: aop-self-timed
     concept: core
     coreQuestion: q3
@@ -182,8 +289,8 @@ questions:
     answer: "2"
     explanation: |-
       **기록되지 않아요.** 프록시는 밖에서 들어오는 호출만 가로채요. sendAll 안의 this.send는 원래 객체 안의 호출이에요.
-    source: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
-  # ── 질문 4 ──
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc
+  # ── 질문 5 (q4) ──
   - key: aop-order
     concept: core
     coreQuestion: q4
@@ -199,7 +306,7 @@ questions:
     answer: "1"
     explanation: |-
       **Audit가 Timing을 감싸요.** @Order 값이 작은 애스펙트가 바깥이라 먼저 시작하고 마지막에 끝나요.
-    source: https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/ataspectj/advice.adoc
   - key: aop-order-security
     concept: core
     coreQuestion: q4
@@ -215,7 +322,7 @@ questions:
     answer: "1"
     explanation: |-
       **권한 검사예요.** 작은 값이 바깥이라 먼저 실행돼요. 캐시가 바깥이면 캐시에 값이 있을 때 안쪽의 권한 검사를 거치지 않고 바로 돌려줘요.
-    source: https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/ataspectj/advice.adoc
   - key: aop-swallow
     concept: core
     coreQuestion: q4
@@ -244,7 +351,7 @@ questions:
       **예외를 받지 않아요.** 애스펙트가 예외를 잡고 다시 던지지 않았어요. 트랜잭션 안이었다면 롤백되지 않고 커밋돼요.
 
       - 기록한 뒤 throw e로 다시 던져요
-    source: https://docs.spring.io/spring-framework/reference/core/aop/ataspectj/advice.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/ataspectj/advice.adoc
   # ── 전체 ──
   - key: aop-interview
     concept: core
@@ -256,13 +363,15 @@ questions:
     explanation: |-
       **빈 대신 프록시를 넣어 어드바이스를 실행하고, 프록시를 거치지 않는 호출에는 걸리지 않아요.**
 
-      - **원리:** 애스펙트에 어드바이스와 포인트컷을 두고, 프록시가 어드바이스를 실행한 뒤 proceed()로 원래 메서드를 부른다
+      - **만드는 때:** 처리기인 자동 프록시 생성기가 초기화가 끝난 빈 가운데 포인트컷에 맞는 빈을 프록시로 바꿔 넣는다
+      - **원리:** 프록시가 그 메서드의 어드바이스 체인을 부르고, proceed()가 다음 칸으로 넘겨 마지막에 원래 메서드를 부른다
       - **프록시:** 스프링 부트는 CGLIB(상속과 오버라이딩). final, private 메서드와 final 클래스에는 걸리지 않는다
       - **내부 호출:** this로 부르면 프록시를 거치지 않는다. 다른 빈으로 나눈다
-      - **순서:** @Order가 작은 것이 바깥. @Transactional도 겹쳐 걸리는 애스펙트의 하나다
+      - **순서:** @Order가 작은 것이 바깥 겹이다
     checklist:
       - 스프링이 빈 대신 프록시를 넣어 어드바이스를 실행한다고 말했다
+      - 초기화가 끝난 뒤 처리기(자동 프록시 생성기)가 빈을 프록시로 바꾼다고 말했다
       - CGLIB 프록시라 final이나 private 메서드에 걸리지 않는다고 말했다
       - 같은 클래스 안의 this 호출에는 걸리지 않는다고 말했다
       - '@Order로 애스펙트 순서를 정한다고 말했다'
-    source: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/aop/proxying.adoc

@@ -12,6 +12,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import jakarta.annotation.PostConstruct;
 import lab.devlessons.support.CiOutput;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.After;
@@ -22,7 +24,19 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.Advisor;
+import org.springframework.aop.aspectj.AbstractAspectJAdvice;
+import org.springframework.aop.framework.Advised;
 import org.springframework.aop.support.AopUtils;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.beans.factory.support.AbstractBeanFactory;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.aop.AopAutoConfiguration;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.PriorityOrdered;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Configuration;
@@ -51,6 +65,57 @@ class AopLessonTest {
 
     public static class LimitRepository {
         final Map<Long, Integer> limits = new HashMap<>(Map.of(1L, 100, 2L, 100));
+
+        public void save(long id, int limit) {
+            limits.put(id, limit);
+        }
+    }
+
+    /** 호출 경로를 남길 때만 켠다 */
+    static volatile boolean trace;
+    static final List<String> PATHS = Collections.synchronizedList(new ArrayList<>());
+    /** @PostConstruct 안에서 본 this의 클래스 */
+    static volatile String seenInPostConstruct;
+
+    /** 지금 스택에서 스프링 AOP와 레슨의 클래스만 골라, 부른 쪽부터 차례로 적는다 */
+    static String callPath() {
+        List<String> frames = StackWalker.getInstance().walk(st -> st
+                .filter(f -> f.getClassName().startsWith("org.springframework.aop")
+                        || f.getClassName().startsWith("lab.devlessons.aoplesson"))
+                .map(f -> shortName(f.getClassName()) + "." + f.getMethodName())
+                .filter(n -> !n.endsWith(".callPath") && !n.endsWith(".lambda$changeLimit$0"))
+                .collect(Collectors.toList()));
+        Collections.reverse(frames);
+        List<String> out = new ArrayList<>();
+        for (String f : frames) {
+            if (out.isEmpty() || !out.get(out.size() - 1).equals(f)) {
+                out.add(f);
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < out.size(); i++) {
+            sb.append(i + 1).append(". ").append(out.get(i)).append('\n');
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    static String shortName(String className) {
+        return className.replaceAll("^.*\\.", "").replace("AopLessonTest$", "");
+    }
+
+    /** 프록시의 어드바이저 목록을 읽기 쉬운 이름으로 */
+    static String chainOf(Object proxy) {
+        return java.util.Arrays.stream(((Advised) proxy).getAdvisors())
+                .map(AopLessonTest::adviceName)
+                .collect(Collectors.joining(" → "));
+    }
+
+    static String adviceName(Advisor advisor) {
+        if (advisor.getAdvice() instanceof AbstractAspectJAdvice a) {
+            return shortName(a.getAspectJAdviceMethod().getDeclaringClass().getName()) + "."
+                    + a.getAspectJAdviceMethod().getName();
+        }
+        return shortName(advisor.getAdvice().getClass().getName());
     }
 
     /** 레슨의 코드 predict와 self */
@@ -61,12 +126,26 @@ class AopLessonTest {
             this.repository = repository;
         }
 
+        @PostConstruct
+        void init() {
+            seenInPostConstruct = getClass().getSimpleName();
+        }
+
         @Audited("CHANGE_LIMIT")
         public void changeLimit(long id, int limit) {
+            if (trace) {
+                PATHS.add(callPath());
+            }
             if (limit < 0) {
                 throw new IllegalArgumentException("한도는 0 이상");
             }
-            repository.limits.put(id, limit);
+            repository.save(id, limit);
+        }
+
+        /** final 메서드에서 주입받은 필드를 바로 쓰는 흔한 모양 */
+        @Audited("CHANGE_LIMIT")
+        public final void changeLimitFinalSave(long id, int limit) {
+            repository.save(id, limit);
         }
 
         @Audited("CHANGE_LIMIT")
@@ -211,6 +290,108 @@ class AopLessonTest {
         }
     }
 
+    /** proceed()를 부르지 않는 애스펙트 */
+    @Aspect
+    public static class SkippingAspect {
+        @Around("@annotation(audited)")
+        public Object audit(ProceedingJoinPoint jp, Audited audited) {
+            LOG.add("proceed() 없이 끝냄");
+            return null;
+        }
+    }
+
+    /** 순서를 바꾼 두 애스펙트: Timing이 1, Audit가 2 */
+    @Aspect
+    @Order(2)
+    public static class AuditAspectOrder2 {
+        @Around("@annotation(audited)")
+        public Object audit(ProceedingJoinPoint jp, Audited audited) throws Throwable {
+            LOG.add("Audit 시작");
+            try {
+                Object result = jp.proceed();
+                LOG.add("감사 로그: " + audited.value() + " SUCCESS");
+                return result;
+            } finally {
+                LOG.add("Audit 끝");
+            }
+        }
+    }
+
+    @Aspect
+    @Order(1)
+    public static class TimingAspectOrder1 {
+        @Around("@annotation(lab.devlessons.aoplesson.AopLessonTest.Audited)")
+        public Object time(ProceedingJoinPoint jp) throws Throwable {
+            LOG.add("Timing 시작");
+            try {
+                return jp.proceed();
+            } finally {
+                LOG.add("Timing 끝");
+            }
+        }
+    }
+
+    /** 흔한 실수: 포인트컷을 이름의 모양으로 넓게 잡았다 */
+    @Aspect
+    public static class WideAspect {
+        @Around("execution(* lab.devlessons.aoplesson.AopLessonTest.Limit*.*(..))")
+        public Object log(ProceedingJoinPoint jp) throws Throwable {
+            LOG.add("걸림: " + jp.getSignature().toShortString().replace("AopLessonTest.", ""));
+            return jp.proceed();
+        }
+    }
+
+    /** 흔한 실수: @Aspect만 붙이고 @Component를 빠뜨렸다 */
+    @Aspect
+    public static class BareAuditAspect {
+        @Around("@annotation(audited)")
+        public Object audit(ProceedingJoinPoint jp, Audited audited) throws Throwable {
+            return jp.proceed();
+        }
+    }
+
+    /** 고친 모양: @Component를 함께 붙였다. 다른 레슨의 @SpringBootTest는 테스트 클래스 안의 클래스를 스캔하지 않는다 */
+    @Aspect
+    @Component
+    public static class ScannedAuditAspect {
+        @Around("@annotation(audited)")
+        public Object audit(ProceedingJoinPoint jp, Audited audited) throws Throwable {
+            return jp.proceed();
+        }
+    }
+
+    /** 자동 프록시 생성기보다 먼저 도는 처리기: 생성기에 들어가기 전의 객체를 본다 */
+    public static class BeforeCreatorRecorder implements BeanPostProcessor, PriorityOrdered {
+        static final Map<String, String> SEEN = new HashMap<>();
+
+        @Override
+        public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
+            SEEN.put(bean.getClass().getSimpleName().replaceAll("\\$\\$.*$", ""), shortName(bean.getClass().getName()));
+            return bean;
+        }
+
+        @Override
+        public int getOrder() {
+            return LOWEST_PRECEDENCE;
+        }
+    }
+
+    /** 자동 프록시 생성기보다 뒤에 도는 처리기: 생성기가 돌려준 객체를 본다 */
+    public static class AfterCreatorRecorder implements BeanPostProcessor {
+        static final Map<String, String> SEEN = new HashMap<>();
+
+        @Override
+        public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
+            SEEN.put(AopUtils.getTargetClass(bean).getSimpleName(), shortName(bean.getClass().getName()));
+            return bean;
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ImportAutoConfiguration(AopAutoConfiguration.class)
+    static class BootAopConfig {
+    }
+
     public interface CouponService {
         void issue();
     }
@@ -218,6 +399,13 @@ class AopLessonTest {
     public static class CouponServiceImpl implements CouponService {
         @Audited("ISSUE_COUPON")
         public void issue() {
+        }
+    }
+
+    /** 인터페이스가 없는 클래스 (JDK 동적 프록시 설정에서 확인) */
+    public static class LimitReport {
+        @Audited("LIMIT_REPORT")
+        public void run() {
         }
     }
 
@@ -301,13 +489,15 @@ class AopLessonTest {
     @Test
     @DisplayName("proxyTargetClass=false면 인터페이스가 있는 빈은 JDK 동적 프록시가 되고 구현 클래스 타입으로 꺼낼 수 없다")
     void jdkProxy() {
-        try (var c = ctx(JdkConfig.class, AuditAspect.class, CouponServiceImpl.class)) {
+        try (var c = ctx(JdkConfig.class, AuditAspect.class, CouponServiceImpl.class, LimitReport.class)) {
             CouponService service = c.getBean(CouponService.class);
+            assertThat(AopUtils.isCglibProxy(c.getBean(LimitReport.class))).isTrue();
 
             assertThat(AopUtils.isJdkDynamicProxy(service)).isTrue();
             assertThatThrownBy(() -> c.getBean(CouponServiceImpl.class)).isInstanceOf(NoSuchBeanDefinitionException.class);
             CiOutput.record(LESSON, "jdk", "proxyTargetClass=false\ngetBean(CouponService) → " + service.getClass().getSimpleName()
-                    + " (JDK 동적 프록시)\ngetBean(CouponServiceImpl) → NoSuchBeanDefinitionException");
+                    + " (JDK 동적 프록시)\ngetBean(CouponServiceImpl) → NoSuchBeanDefinitionException"
+                    + "\n\n인터페이스가 없는 LimitReport\n  → " + shortName(c.getBean(LimitReport.class).getClass().getName()));
         }
     }
 
@@ -353,14 +543,49 @@ class AopLessonTest {
     }
 
     @Test
-    @DisplayName("@Order(1) 애스펙트가 @Order(2)를 감싼다")
+    @DisplayName("@Order(1) 애스펙트가 @Order(2)를 감싸고, 체인도 그 차례다. 값을 바꾸면 겹도 바뀐다")
     void aspectOrder() {
         try (var c = ctx(CglibConfig.class, TimingAspect.class, AuditAspect.class, LimitRepository.class, LimitService.class)) {
             LOG.clear();
             c.getBean(LimitService.class).changeLimit(1, 200);
 
             assertThat(LOG).containsExactly("Audit 시작", "Timing 시작", "Timing 끝", "감사 로그: CHANGE_LIMIT SUCCESS", "Audit 끝");
-            CiOutput.record(LESSON, "order", "@Order(1) AuditAspect, @Order(2) TimingAspect\n" + String.join("\n", LOG));
+            String chain = chainOf(c.getBean(LimitService.class));
+            assertThat(chain).isEqualTo("ExposeInvocationInterceptor → AuditAspect.audit → TimingAspect.time");
+            CiOutput.record(LESSON, "order", "@Order(1) AuditAspect, @Order(2) TimingAspect\n" + String.join("\n", LOG)
+                    + "\n\n프록시의 체인:\n  " + chain);
+        }
+        try (var c = ctx(CglibConfig.class, AuditAspectOrder2.class, TimingAspectOrder1.class, LimitRepository.class,
+                LimitService.class)) {
+            LOG.clear();
+            c.getBean(LimitService.class).changeLimit(1, 200);
+
+            assertThat(LOG).containsExactly("Timing 시작", "Audit 시작", "감사 로그: CHANGE_LIMIT SUCCESS", "Audit 끝", "Timing 끝");
+            CiOutput.record(LESSON, "order-swapped", "@Order(2) AuditAspect, @Order(1) TimingAspect\n" + String.join("\n", LOG)
+                    + "\n\n프록시의 체인:\n  " + chainOf(c.getBean(LimitService.class)).replaceAll("Order\\d", ""));
+        }
+    }
+
+    @Test
+    @DisplayName("같은 클래스 안의 호출 경로에는 프록시가 없다")
+    void selfInvocationPath() {
+        try (var c = ctx(CglibConfig.class, AuditAspect.class, LimitRepository.class, LimitService.class)) {
+            LimitService service = c.getBean(LimitService.class);
+            PATHS.clear();
+            trace = true;
+            try {
+                service.resetLimit(1);
+            } finally {
+                trace = false;
+            }
+            String path = PATHS.get(0);
+            List<String> lines = path.lines().toList();
+
+            assertThat(lines.get(lines.size() - 1)).endsWith("LimitService.changeLimit");
+            assertThat(lines.get(lines.size() - 2)).endsWith("LimitService.resetLimit");
+            assertThat(path).doesNotContainPattern("SpringCGLIB\\$\\$\\d+\\.changeLimit").doesNotContain("AuditAspect");
+            CiOutput.record(LESSON, "self-path", "resetLimit(1)에서 this.changeLimit\n"
+                    + "원래 changeLimit 안에서 본 호출 경로\n(부른 쪽부터):\n" + path);
         }
     }
 
@@ -373,6 +598,172 @@ class AopLessonTest {
 
             assertThat(LOG).containsExactly("기록만 하고 삼킴: 한도는 0 이상");
             CiOutput.record(LESSON, "swallow", "changeLimit(1, -1)\n" + String.join("\n", LOG) + "\n호출한 쪽: 예외 없음 (성공한 줄 안다)");
+        }
+    }
+    @Test
+    @DisplayName("프록시를 거친 호출은 DynamicAdvisedInterceptor가 체인을 돌려 애스펙트를 부르고, 체인 끝에서 원래 메서드를 부른다")
+    void callGoesThroughChain() {
+        try (var c = ctx(CglibConfig.class, AuditAspect.class, LimitRepository.class, LimitService.class)) {
+            LimitService service = c.getBean(LimitService.class);
+            PATHS.clear();
+            trace = true;
+            try {
+                service.changeLimit(1, 500);
+            } finally {
+                trace = false;
+            }
+            String path = PATHS.get(0);
+
+            assertThat(path).containsPattern("LimitService\\$\\$SpringCGLIB\\$\\$\\d+\\.changeLimit");
+            assertThat(path).contains("CglibAopProxy$DynamicAdvisedInterceptor.intercept",
+                    "ExposeInvocationInterceptor.invoke", "AspectJAroundAdvice.invoke", "AuditAspect.audit",
+                    "MethodInvocationProceedingJoinPoint.proceed", "LimitService.changeLimit");
+            assertThat(path.indexOf("AuditAspect.audit")).isLessThan(path.indexOf("MethodInvocationProceedingJoinPoint.proceed"));
+            assertThat(path.lastIndexOf("LimitService.changeLimit")).isGreaterThan(path.indexOf("AuditAspect.audit"));
+            CiOutput.record(LESSON, "call-path", "changeLimit(1, 500)의 체인:\n  " + chainOf(service)
+                    + "\n\n원래 changeLimit 안에서 본 호출 경로\n(부른 쪽부터):\n" + path);
+        }
+    }
+
+    @Test
+    @DisplayName("proceed()를 부르지 않으면 원래 메서드가 실행되지 않는다")
+    void noProceedSkipsTarget() {
+        try (var c = ctx(CglibConfig.class, SkippingAspect.class, LimitRepository.class, LimitService.class)) {
+            LOG.clear();
+            c.getBean(LimitService.class).changeLimit(1, 500);
+
+            assertThat(c.getBean(LimitRepository.class).limits.get(1L)).isEqualTo(100);
+            CiOutput.record(LESSON, "no-proceed", "changeLimit(1, 500)\n" + String.join("\n", LOG)
+                    + "\n한도: " + c.getBean(LimitRepository.class).limits.get(1L) + " (그대로)");
+        }
+    }
+
+    @Test
+    @DisplayName("AnnotationAwareAspectJAutoProxyCreator가 초기화가 끝난 뒤 포인트컷에 걸리는 빈만 프록시로 바꾼다")
+    void creatorWrapsAfterInit() {
+        BeforeCreatorRecorder.SEEN.clear();
+        AfterCreatorRecorder.SEEN.clear();
+        seenInPostConstruct = null;
+        try (var c = ctx(CglibConfig.class, BeforeCreatorRecorder.class, AfterCreatorRecorder.class,
+                AuditAspect.class, LimitRepository.class, LimitService.class)) {
+            List<String> processors = ((AbstractBeanFactory) c.getBeanFactory()).getBeanPostProcessors().stream()
+                    .map(p -> shortName(p.getClass().getName())).toList();
+            int before = processors.indexOf("BeforeCreatorRecorder");
+            int after = processors.indexOf("AfterCreatorRecorder");
+
+            assertThat(processors.subList(before + 1, after)).containsExactly("AnnotationAwareAspectJAutoProxyCreator");
+            assertThat(seenInPostConstruct).isEqualTo("LimitService");
+            assertThat(BeforeCreatorRecorder.SEEN.get("LimitService")).isEqualTo("LimitService");
+            assertThat(AfterCreatorRecorder.SEEN.get("LimitService")).matches("LimitService\\$\\$SpringCGLIB\\$\\$\\d+");
+            assertThat(AfterCreatorRecorder.SEEN.get("LimitRepository")).isEqualTo("LimitRepository");
+            assertThat(c.getBean(LimitService.class).getClass().getSimpleName()).contains("SpringCGLIB");
+            assertThat(AopUtils.isAopProxy(c.getBean(AuditAspect.class))).isFalse();
+            CiOutput.record(LESSON, "creator", "처리기 목록의 한 토막 (차례대로):\n  "
+                    + String.join("\n  ", processors.subList(before, after + 1))
+                    + "\n\nLimitService 빈\n"
+                    + "  @PostConstruct 안의 this: " + seenInPostConstruct + "\n"
+                    + "  생성기 앞: " + BeforeCreatorRecorder.SEEN.get("LimitService") + "\n"
+                    + "  생성기 뒤: " + AfterCreatorRecorder.SEEN.get("LimitService") + "\n"
+                    + "LimitRepository 빈 (@Audited 없음)\n"
+                    + "  생성기 앞: " + BeforeCreatorRecorder.SEEN.get("LimitRepository") + "\n"
+                    + "  생성기 뒤: " + AfterCreatorRecorder.SEEN.get("LimitRepository") + "\n"
+                    + "AuditAspect 빈\n"
+                    + "  프록시인가: " + AopUtils.isAopProxy(c.getBean(AuditAspect.class)) + "\n\n"
+                    + "getBean(LimitService): " + shortName(c.getBean(LimitService.class).getClass().getName())
+                    + "\n\n" + withoutEnable());
+        }
+    }
+
+    /** @EnableAspectJAutoProxy가 없으면 생성기도 없고 프록시도 없다 */
+    private static String withoutEnable() {
+        try (var c = ctx(AuditAspect.class, LimitRepository.class, LimitService.class)) {
+            boolean hasCreator = ((AbstractBeanFactory) c.getBeanFactory()).getBeanPostProcessors().stream()
+                    .anyMatch(p -> p.getClass().getSimpleName().equals("AnnotationAwareAspectJAutoProxyCreator"));
+            assertThat(hasCreator).isFalse();
+            assertThat(AopUtils.isAopProxy(c.getBean(LimitService.class))).isFalse();
+            return "@EnableAspectJAutoProxy 없이 띄우면\n  생성기: 없음\n  getBean(LimitService): "
+                    + shortName(c.getBean(LimitService.class).getClass().getName());
+        }
+    }
+
+    @Test
+    @DisplayName("포인트컷을 넓게 잡으면 생각지 못한 빈까지 프록시가 되고 그 메서드에도 걸린다")
+    void widePointcut() {
+        try (var c = ctx(CglibConfig.class, WideAspect.class, LimitRepository.class, LimitService.class)) {
+            LOG.clear();
+            c.getBean(LimitService.class).changeLimit(1, 500);
+
+            assertThat(AopUtils.isAopProxy(c.getBean(LimitRepository.class))).isTrue();
+            assertThat(LOG).containsExactly("걸림: LimitService.changeLimit(..)", "걸림: LimitRepository.save(..)");
+            CiOutput.record(LESSON, "wide", "포인트컷: execution(* ..Limit*.*(..))\n"
+                    + "프록시가 된 빈: LimitService, LimitRepository\n\n"
+                    + "changeLimit(1, 500) 한 번에\n" + String.join("\n", LOG));
+        }
+    }
+
+    @Test
+    @DisplayName("@Aspect만 붙인 클래스는 컴포넌트 스캔이 찾지 않아, 애스펙트 빈이 없으면 프록시도 기록도 없다")
+    void aspectNeedsComponent() {
+        var scanner = new ClassPathScanningCandidateComponentProvider(true);
+        List<String> found = scanner.findCandidateComponents("lab.devlessons.aoplesson").stream()
+                .map(d -> shortName(d.getBeanClassName())).sorted().toList();
+
+        assertThat(found).contains("ScannedAuditAspect").doesNotContain("BareAuditAspect");
+        try (var c = ctx(CglibConfig.class, LimitRepository.class, LimitService.class)) {
+            LimitService service = c.getBean(LimitService.class);
+            LOG.clear();
+            service.changeLimit(1, 500);
+
+            assertThat(AopUtils.isAopProxy(service)).isFalse();
+            assertThat(LOG).isEmpty();
+            CiOutput.record(LESSON, "no-component", "패키지를 스캔해 찾은 애스펙트:\n"
+                    + "  ScannedAuditAspect (@Aspect, @Component)\n"
+                    + "찾지 못한 애스펙트:\n"
+                    + "  BareAuditAspect (@Aspect만)\n\n"
+                    + "애스펙트 빈 없이 띄운 컨테이너\n"
+                    + "  LimitService 빈의 클래스: " + service.getClass().getSimpleName() + "\n"
+                    + "  changeLimit(1, 500) 뒤 감사 로그: 없음");
+        }
+    }
+
+    @Test
+    @DisplayName("final 메서드에서 주입받은 필드를 쓰면 NullPointerException이 난다")
+    void finalMethodNpe() {
+        try (var c = ctx(CglibConfig.class, AuditAspect.class, LimitRepository.class, LimitService.class)) {
+            LimitService service = c.getBean(LimitService.class);
+            assertThatThrownBy(() -> service.changeLimitFinalSave(1, 300))
+                    .isInstanceOf(NullPointerException.class)
+                    .satisfies(e -> {
+                        String msg = e.getMessage().replace("lab.devlessons.aoplesson.AopLessonTest$", "");
+                        assertThat(msg).contains("\"this.repository\" is null");
+                        CiOutput.record(LESSON, "final-npe", "changeLimitFinalSave(1, 300)\n"
+                                + "NullPointerException:\n" + msg);
+                    });
+        }
+    }
+
+    @Test
+    @DisplayName("스프링 부트의 AOP 자동 설정은 인터페이스가 있어도 CGLIB 프록시를 만들고, spring.aop.proxy-target-class=false면 JDK 동적 프록시를 만든다")
+    void bootDefaultIsCglib() {
+        String byDefault;
+        try (var c = ctx(BootAopConfig.class, AuditAspect.class, CouponServiceImpl.class)) {
+            Object bean = c.getBean(CouponService.class);
+            assertThat(AopUtils.isCglibProxy(bean)).isTrue();
+            byDefault = shortName(bean.getClass().getName());
+        }
+        var c = new AnnotationConfigApplicationContext();
+        c.getEnvironment().getPropertySources().addFirst(
+                new MapPropertySource("lesson", Map.of("spring.aop.proxy-target-class", "false")));
+        c.register(BootAopConfig.class, AuditAspect.class, CouponServiceImpl.class);
+        c.refresh();
+        try (c) {
+            Object bean = c.getBean(CouponService.class);
+            assertThat(AopUtils.isJdkDynamicProxy(bean)).isTrue();
+            CiOutput.record(LESSON, "boot-default", "스프링 부트 AOP 자동 설정\n"
+                    + "CouponServiceImpl implements CouponService\n\n"
+                    + "설정 없음 → " + byDefault + "\n"
+                    + "spring.aop.proxy-target-class=false\n  → " + bean.getClass().getSimpleName()
+                    + " (JDK 동적 프록시)");
         }
     }
 }
