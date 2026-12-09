@@ -626,7 +626,7 @@ terms:
   - key: security-filter-chain
     name: SecurityFilterChain
     aliases: [스프링 시큐리티, Spring Security, 시큐리티 필터 체인, FilterChainProxy, springSecurityFilterChain, ExceptionTranslationFilter, AuthorizationFilter, AuthenticationEntryPoint, AccessDeniedHandler]
-    summary: '스프링 시큐리티는 `DispatcherServlet` 앞의 서블릿 필터 하나(`FilterChainProxy`)로 등록되고, 그 안의 시큐리티 필터들을 차례로 불러요. `AuthorizationFilter`가 규칙을 검사해 예외를 던지면 `ExceptionTranslationFilter`가 401이나 403으로 응답해요. 막힌 요청은 컨트롤러와 `@ControllerAdvice`에 닿지 않아서, 그 응답 모양은 `AuthenticationEntryPoint`와 `AccessDeniedHandler`로 바꿔요.'
+    summary: '스프링 시큐리티는 `DispatcherServlet` 앞의 서블릿 필터 하나(`DelegatingFilterProxy`)로 등록되고, 이것이 일을 넘긴 `FilterChainProxy`가 시큐리티 필터들을 차례로 불러요. `AuthorizationFilter`가 규칙을 검사해 예외를 던지면 `ExceptionTranslationFilter`가 401이나 403으로 응답해요. 막힌 요청은 컨트롤러와 `@ControllerAdvice`에 닿지 않아서, 그 응답 모양은 `AuthenticationEntryPoint`와 `AccessDeniedHandler`로 바꿔요.'
     lesson: spring-security
     at: q2
     status: reviewed

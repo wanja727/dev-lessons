@@ -6,6 +6,10 @@
 # 동작에 관한 정답은 verification의 SpringSecurityLessonTest로 확인했다 (스프링 시큐리티 6.5).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
+# 2026-12-09에 레슨을 크게 고치며 q5(아이디와 비밀번호를 확인하는 길)를 더했다. 화면의 차례는
+# q1, q2, q5, q3, q4라서 q5가 화면의 질문 3, q3이 질문 4, q4가 질문 5다.
+# 새로 쓴 문제는 draft다. 에러 메시지와 응답은 SpringSecurityLessonTest의 실제 출력에서 옮겼다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 6개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -30,22 +34,38 @@ coreQuestions:
       - "인증 실패는 {401|사백일}, 인가 실패는 {403|사백삼}이에요 (인증이 먼저이고 인가는 그 결과를 써요)"
   - key: q2
     text: "스프링 시큐리티는 요청을 어디에서 막나요?"
-    answer: "`DispatcherServlet` 앞의 서블릿 필터에서 막습니다. 그래서 막힌 요청은 컨트롤러에 닿지 않고, `@RestControllerAdvice`로는 그 401과 403의 모양을 바꿀 수 없습니다."
+    answer: "`DispatcherServlet` 앞의 서블릿 필터에서 막습니다. 톰캣에 등록된 `DelegatingFilterProxy`가 빈 `FilterChainProxy`에 넘기고, 그 안의 시큐리티 필터들이 차례로 검사합니다. `AuthorizationFilter`가 던진 예외를 `ExceptionTranslationFilter`가 받아 익명 사용자면 401, 로그인한 사용자면 403으로 응답하므로, 막힌 요청은 컨트롤러와 `@RestControllerAdvice`에 닿지 않습니다."
     points:
-      - "서블릿 필터에서 막아요 (시큐리티 필터 체인. `DispatcherServlet` 앞이라 막힌 요청은 컨트롤러에 닿지 않아요)"
+      - "`DispatcherServlet` 앞의 서블릿 필터에서 막아요 (톰캣의 `DelegatingFilterProxy`가 빈 `FilterChainProxy`에 넘기고, 그 안의 시큐리티 필터들이 차례로 검사해요)"
+      - "`ExceptionTranslationFilter`가 뒤에서 난 예외를 401이나 403으로 바꿔요 (익명 사용자면 `AuthenticationEntryPoint`가 401, 로그인한 사용자면 `AccessDeniedHandler`가 403)"
+      - "막힌 요청은 컨트롤러와 `@RestControllerAdvice`에 닿지 않아요 (응답 모양은 `AuthenticationEntryPoint`와 `AccessDeniedHandler`로 바꿔요)"
     blanks:
       - "막는 곳은 DispatcherServlet 앞의 {서블릿 필터|필터|filter|시큐리티 필터 체인|필터 체인|security filter chain}예요 (시큐리티 필터 체인이에요)"
-      - "막힌 요청은 {컨트롤러|controller}에 닿지 않아요"
+      - "톰캣에 등록되는 것은 {`DelegatingFilterProxy`|DelegatingFilterProxy|델리게이팅 필터 프록시|딜리게이팅 필터 프록시} 하나예요 (빈 FilterChainProxy에 넘겨요)"
+      - "401과 403을 정하는 건 {`ExceptionTranslationFilter`|ExceptionTranslationFilter|익셉션 트랜슬레이션 필터|익셉션 트랜스레이션 필터}예요"
       - "시큐리티의 401과 403은 {`@RestControllerAdvice`|RestControllerAdvice|레스트 컨트롤러 어드바이스|ControllerAdvice|컨트롤러 어드바이스}로 못 바꿔요"
+  - key: q5
+    text: "스프링 시큐리티는 아이디와 비밀번호를 어떻게 확인하나요?"
+    answer: "인증 필터가 요청에서 꺼낸 아이디와 비밀번호를 `AuthenticationManager`(흔히 `ProviderManager`)에 넘깁니다. 그 안의 `DaoAuthenticationProvider`가 `UserDetailsService`로 회원의 저장된 해시와 권한을 찾고, `PasswordEncoder`의 `matches`로 비교합니다. 맞으면 비밀번호를 지운 인증된 `Authentication`을 돌려주고, 필터가 그것을 `SecurityContextHolder`에 넣습니다."
+    points:
+      - "인증 필터가 아이디와 비밀번호를 `AuthenticationManager`에 넘겨요 (흔한 구현은 `ProviderManager`. 필터는 꺼내기만 해요)"
+      - "`UserDetailsService`로 회원을 찾아요 (저장된 비밀번호 해시와 권한을 돌려줘요)"
+      - "`PasswordEncoder`의 `matches`로 비교해요 (맞으면 인증된 `Authentication`을 `SecurityContextHolder`에 넣어요)"
+    blanks:
+      - "인증 필터는 아이디와 비밀번호를 {`AuthenticationManager`|AuthenticationManager|어센티케이션 매니저|인증 관리자|ProviderManager|프로바이더 매니저}에 넘겨요"
+      - "아이디로 회원을 찾는 것은 {`UserDetailsService`|UserDetailsService|유저 디테일스 서비스|유저디테일스서비스}예요"
+      - "비밀번호는 PasswordEncoder의 {`matches`|matches|매치스|매치즈}로 비교해요"
   - key: q3
     text: "로그인한 사용자 정보는 요청 동안 어디에 있나요?"
-    answer: "`SecurityContextHolder`에 있습니다. 요청을 처리하는 스레드에 묶인 저장소라서, 같은 요청 안의 어디서든 꺼낼 수 있지만 새 스레드로는 따라가지 않습니다."
+    answer: "`SecurityContextHolder`에 있습니다. 요청을 처리하는 스레드에 묶인 저장소라서, 같은 요청 안의 어디서든 꺼낼 수 있지만 새 스레드로는 따라가지 않습니다. 시큐리티 필터 안쪽에서만 채워지고, 요청이 끝나면 `FilterChainProxy`가 비웁니다."
     points:
       - "`SecurityContextHolder`에 있어요"
       - "요청을 처리하는 스레드에 묶인 저장소예요 (`ThreadLocal`이라 같은 요청 안의 어디서든 꺼낼 수 있어요)"
+      - "요청이 끝나면 `FilterChainProxy`가 비워요 (시큐리티 필터 바깥에서는 비어 있어요)"
     blanks:
       - "로그인 정보는 {`SecurityContextHolder`|SecurityContextHolder|시큐리티 컨텍스트 홀더|시큐리티컨텍스트홀더|SecurityContext|시큐리티 컨텍스트}에 있어요"
       - "로그인 정보 저장소는 요청을 처리하는 {스레드|쓰레드|thread}에 묶여 있어요 (`ThreadLocal`이라 같은 요청 안의 어디서든 꺼낼 수 있어요)"
+      - "요청이 끝나면 {`FilterChainProxy`|FilterChainProxy|필터 체인 프록시}가 로그인 정보를 비워요"
   - key: q4
     text: "스프링 시큐리티에서 토큰 방식은 세션 방식과 설정이 어떻게 다른가요?"
     answer: "세션을 만들지 않게 `STATELESS`로 두고, 요청마다 헤더의 토큰을 검증해 로그인 정보를 채우는 필터를 체인에 넣습니다. 서버가 로그인 상태를 기억하지 않아서, 클라이언트가 요청마다 토큰을 보냅니다."
@@ -84,25 +104,30 @@ questions:
 
       - 비밀번호가 틀리면 인증부터 실패해서 401이에요
     source: https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html
-  - key: sec-401-403
+  - key: sec-role-prefix
     concept: core
     coreQuestion: q1
-    type: multiple_choice
+    type: code_predict
     status: reviewed
     difficulty: 2
-    body: 사내 시스템에서 사원 lee가 로그인한 뒤 다른 부서의 급여 화면을 열자 "권한이 없습니다"가 나와요. 이것은 무엇의 실패이고 상태 코드는 몇이 맞을까요?
+    body: 관리자 계정을 아래처럼 등록했어요. 규칙은 .requestMatchers("/admin/**").hasRole("ADMIN")이에요. admin이 올바른 비밀번호로 GET /admin/stats를 요청하면 응답은 몇일까요?
+    code: |-
+      User.withUsername("admin")
+          .password(encoder.encode("admin-pw"))
+          .authorities("ADMIN")
+          .build()
     choices:
-      - 인증 실패, 401
-      - 인가 실패, 403
-      - 인증 실패, 403
-      - 인가 실패, 401
-    answer: "2"
+      - "200"
+      - "401"
+      - "403"
+      - 앱이 뜨지 않는다
+    answer: "3"
     explanation: |-
-      **인가 실패, 403이에요.** lee가 누구인지는 알아요(로그인함). 그 화면을 볼 권한이 없을 뿐이에요.
+      **403이에요.** 로그인(인증)은 됐어요. 하지만 hasRole("ADMIN")은 앞에 ROLE_을 붙인 권한 이름 ROLE_ADMIN을 찾는데, 이 계정의 권한은 ADMIN뿐이라 인가에서 막혀요.
 
-      - 401은 누구인지 모를 때(인증 실패)예요. 다시 로그인하면 해결될 수 있어요
-      - 403은 다시 로그인해도 소용없어요
-    source: https://www.rfc-editor.org/rfc/rfc9110
+      - .roles("ADMIN")으로 등록하면 권한이 ROLE_ADMIN이 돼요
+      - 권한 이름을 그대로 쓰려면 규칙을 hasAuthority("ADMIN")으로 적어요
+    source: https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html
   # ── 질문 2 ──
   - key: sec-filter-401
     concept: core
@@ -138,7 +163,66 @@ questions:
 
       - 바꾸려면 시큐리티의 AuthenticationEntryPoint(401)와 AccessDeniedHandler(403)를 설정해요
     source: https://docs.spring.io/spring-security/reference/6.5/servlet/architecture.html
-  # ── 질문 3 ──
+  - key: sec-preauth-advice
+    concept: core
+    coreQuestion: q2
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: "@RestControllerAdvice에 모든 예외를 500으로 바꾸는 @ExceptionHandler(Exception.class) 하나만 둔 앱이에요. 서비스 메서드에 @PreAuthorize(\"hasRole('ADMIN')\")를 붙였고, URL 규칙은 로그인만 요구해요. USER인 kim이 이 메서드를 부르는 GET /reports를 요청하면 응답은 몇일까요?"
+    choices:
+      - 403. ExceptionTranslationFilter가 바꾼다
+      - 500. 거절 예외가 DispatcherServlet 안에서 나서 어드바이스의 그물이 먼저 받는다
+      - 401. 다시 로그인을 요구한다
+      - 200. 메서드 보안은 URL 규칙보다 약하다
+    answer: "2"
+    explanation: |-
+      **500이에요.** @PreAuthorize는 필터가 아니라 서비스를 감싼 프록시에서 검사해요. 거절하면 AccessDeniedException(정확히는 하위 클래스 AuthorizationDeniedException)을 던지는데, 이 자리는 DispatcherServlet 안이라 필터로 올라가기 전에 어드바이스의 Exception 그물이 받아요.
+
+      - 어드바이스가 없으면 예외가 필터까지 올라가 ExceptionTranslationFilter가 403으로 바꿔요
+      - 어드바이스에 AccessDeniedException 핸들러를 더하면 그물보다 가까운 타입이라 그쪽이 골라져요
+    source: https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/method-security.html
+  # ── 질문 5 (화면의 질문 3) ──
+  - key: sec-who-compares
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 1
+    body: HTTP 기본 인증으로 kim이 아이디와 비밀번호를 보냈어요. 보낸 비밀번호를 저장된 해시와 비교하는 것은 무엇일까요?
+    choices:
+      - BasicAuthenticationFilter가 직접 비교한다
+      - UserDetailsService의 loadUserByUsername
+      - DaoAuthenticationProvider가 부르는 PasswordEncoder의 matches
+      - SecurityContextHolder
+    answer: "3"
+    explanation: |-
+      **PasswordEncoder의 matches예요.** BasicAuthenticationFilter는 헤더에서 아이디와 비밀번호를 꺼내 AuthenticationManager(ProviderManager)에 넘길 뿐이에요. 그 안의 DaoAuthenticationProvider가 UserDetailsService로 회원(저장된 해시와 권한)을 받아 오고, PasswordEncoder의 matches로 비교해요.
+
+      - UserDetailsService는 회원을 돌려줄 뿐 비교하지 않아요
+      - SecurityContextHolder는 인증이 끝난 결과를 두는 곳이에요
+    source: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/passwords/dao-authentication-provider.html
+  - key: sec-no-encoder-id
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: "PasswordEncoder 빈은 PasswordEncoderFactories.createDelegatingPasswordEncoder()예요. 옛 DB에서 옮긴 회원으로 로그인하자 응답이 500이고, 로그에 \"IllegalArgumentException: Given that there is no default password encoder configured, each password must have a password encoding prefix.\"가 찍혀요. 원인은 무엇일까요?"
+    choices:
+      - 보낸 비밀번호가 틀렸다
+      - 저장된 비밀번호 앞에 {bcrypt} 같은 {id} 표시가 없다
+      - UserDetailsService 빈이 없다
+      - 그 아이디의 회원이 없다
+    answer: "2"
+    explanation: |-
+      **저장된 값 앞에 {id}가 없어요.** 이 인코더는 저장된 값을 {id}해시 모양으로 보고, 앞의 표시로 비교할 방식을 골라요. 표시가 없으면 고를 수 없어 IllegalArgumentException을 던져요.
+
+      - 인증 실패를 뜻하는 예외가 아니라서 401이 아니라 500이에요
+      - 틀린 비밀번호나 없는 회원이면 BadCredentialsException으로 401이에요
+      - 가입할 때 encode로 해시해 저장하면 값이 {bcrypt}로 시작해요
+    source: https://docs.spring.io/spring-security/reference/6.5/features/authentication/password-storage.html
+  # ── 질문 3 (화면의 질문 4) ──
   - key: sec-new-thread
     concept: core
     coreQuestion: q3
@@ -173,7 +257,7 @@ questions:
     explanation: |-
       **로그인이 필요하다고 응답해요.** 세션 방식은 로그인 정보를 서버의 세션에 두고, 요청의 JSESSIONID 쿠키로 그 세션을 찾아 SecurityContextHolder에 넣어요. 쿠키가 없으면 찾을 수 없어요.
     source: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/persistence.html
-  # ── 질문 4 ──
+  # ── 질문 4 (화면의 질문 5) ──
   - key: sec-stateless
     concept: core
     coreQuestion: q4
@@ -209,22 +293,35 @@ questions:
       - 쿠키는 브라우저가 다른 사이트의 요청에도 자동으로 붙여서 CSRF를 막아야 해요
       - 인증 토큰을 헤더로 보내는 API에서는 브라우저가 그 헤더를 자동으로 붙이지 않아 CSRF 보호를 끄는 경우가 많아요
     source: https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html
-  - key: sec-bcrypt
+  - key: sec-token-line
     concept: core
-    coreQuestion: q3
-    type: multiple_choice
+    coreQuestion: q4
+    type: line_pick
     status: reviewed
     difficulty: 2
-    body: PasswordEncoderFactories.createDelegatingPasswordEncoder()로 같은 비밀번호 "kim-pw"를 두 번 encode했어요. 결과로 맞는 것은 무엇일까요?
-    choices:
-      - 두 결과가 같다. 같은 입력이면 같은 해시다
-      - 두 결과가 다르고, matches("kim-pw", 결과)는 둘 다 true다
-      - 두 결과가 다르고, 처음 것만 matches가 true다
-      - 원래 비밀번호로 되돌릴 수 있다
-    answer: "2"
+    body: STATELESS 체인에 넣은 토큰 필터예요. 이 가운데 한 문장을 빠뜨리면 토큰 검증은 그대로 되는데 맞는 토큰을 보내도 401이 돼요. 그 문장의 줄을 모두 고르세요.
+    code: |-
+      @Override
+      protected void doFilterInternal(
+          HttpServletRequest req,
+          HttpServletResponse res,
+          FilterChain chain)
+          throws ServletException, IOException {
+        String h = req.getHeader("Authorization");
+        if (h != null && h.startsWith("Bearer ")) {
+          Authentication a =
+              tokens.verify(h.substring(7));
+          SecurityContextHolder.getContext()
+              .setAuthentication(a);
+        }
+        chain.doFilter(req, res);
+      }
+    answer: "11, 12"
     explanation: |-
-      **결과는 다르고 둘 다 matches가 true예요.** bcrypt는 무작위 값(소금)을 섞어 매번 다른 해시를 만들고, 소금은 해시와 함께 저장돼서, matches가 그 소금으로 다시 계산해 비교할 수 있어요. 앞의 {bcrypt}는 방식을 알려 주는 표시예요.
-    source: https://docs.spring.io/spring-security/reference/6.5/features/authentication/password-storage.html
+      **11, 12번 줄이에요.** 검증한 사용자를 SecurityContextHolder에 넣는 문장이에요. 이것을 빠뜨리면 저장소가 비어 있어서, 뒤의 AuthorizationFilter에게는 로그인하지 않은 요청이에요. 그래서 401이에요.
+
+      - 14번 줄(chain.doFilter)을 빠뜨리면 요청이 컨트롤러까지 가지 않아요. 401이 아니라 빈 응답이에요
+    source: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/architecture.html
   # ── 전체 ──
   - key: sec-interview
     concept: core
@@ -237,12 +334,14 @@ questions:
       **DispatcherServlet 앞의 필터 체인에서 인증하고 인가하며, 로그인 상태를 세션에 두는지 토큰으로 받는지가 달라요.**
 
       - **인증과 인가:** 누구인지 확인(실패 401), 해도 되는지 확인(실패 403)
-      - **필터 체인:** 인증 필터가 사용자를 SecurityContextHolder에 넣고, AuthorizationFilter가 검사, ExceptionTranslationFilter가 로그인한 사용자가 없으면 401, 있으면 403으로 응답. 컨트롤러에 닿지 않는다
+      - **필터 체인:** 톰캣의 DelegatingFilterProxy가 빈 FilterChainProxy에 넘기고, 그 안의 시큐리티 필터들이 차례로 돈다. AuthorizationFilter가 규칙을 검사하고, ExceptionTranslationFilter가 익명이면 401, 로그인한 사용자면 403으로 응답. 컨트롤러와 어드바이스에 닿지 않는다
+      - **인증:** 인증 필터가 AuthenticationManager에 넘기면 UserDetailsService로 회원을 찾고 PasswordEncoder로 비교해, 결과를 SecurityContextHolder(스레드에 묶인 저장소)에 넣는다
       - **세션 방식:** 로그인 정보를 세션에 저장하고 JSESSIONID로 꺼낸다. CSRF 보호를 켠다
       - **토큰 방식:** STATELESS, 요청마다 헤더의 토큰을 필터가 검증. 서버를 늘리기 쉽다
     checklist:
       - 인증과 인가의 차이와 401, 403을 말했다
-      - 시큐리티가 DispatcherServlet 앞의 필터 체인에서 동작한다고 말했다
+      - 시큐리티가 DispatcherServlet 앞의 필터(DelegatingFilterProxy, FilterChainProxy)에서 동작한다고 말했다
+      - AuthenticationManager, UserDetailsService, PasswordEncoder가 아이디와 비밀번호를 확인한다고 말했다
       - 로그인한 사용자가 SecurityContextHolder에 놓인다고 말했다
       - 세션 방식과 토큰 방식의 차이(세션 저장과 STATELESS, CSRF)를 말했다
     source: https://docs.spring.io/spring-security/reference/6.5/servlet/architecture.html
