@@ -1,33 +1,42 @@
 # 빈의 생명주기와 스코프
 # 자료 파일의 칸은 docs/lesson-data-format.md에 있다. 문제는 content/questions/bean-lifecycle-scope.yaml에 있다.
+# 2026-12-09에 겉 동작을 컨테이너 안의 동작(누가 어떤 순서로 하는지)으로 설명하게 크게 고쳤다.
+# 질문 q5(싱글톤 빈이 request 스코프 빈을 프록시로 쓰는 원리)를 더했다. 예전 질문 4의 더 알아보기를 키운 것이다.
 title: 빈의 생명주기와 스코프
-description: 빈이 만들어지고 사라지는 순서, 초기화 코드를 @PostConstruct에 두는 이유, 싱글톤 빈에 상태를 두면 생기는 일, 요청마다 새 객체가 필요할 때의 스코프. 네 가지 질문에 스스로 답할 수 있게 컨테이너를 열고 닫으며 순서를 찍고 동시에 올린 숫자가 사라지는 것을 보는 대화형 레슨.
+description: 빈이 만들어지고 사라지는 순서와 그 일을 하는 컨테이너 안의 코드, 초기화 코드를 @PostConstruct에 두는 이유, 싱글톤 빈에 상태를 두면 생기는 일, 스코프에 따라 빈을 꺼내는 길, 싱글톤 빈이 request 스코프 빈을 프록시로 쓰는 원리. 컨테이너를 열고 닫으며 호출 경로를 찍고, 동시에 올린 숫자가 사라지는 것을 보는 대화형 레슨.
 unit: 스프링
-minutes: 20
+minutes: 35
 roadmap: S3
 type: 동작 확인
 prerequisites:
+  - {slug: servlet-tomcat, title: 서블릿과 톰캣}
   - {slug: spring-beans, title: 스프링 빈과 의존성 주입}
-assume: '자바 21, 스프링 부트 3.5. 빈은 기본으로 하나만 만들어 모든 곳에 같은 객체를 넣는다는 것(스프링 빈과 의존성 주입 레슨). static 필드와 객체 필드의 차이(static과 초기화 순서 레슨). 스레드는 깊이 몰라도 돼요. 여러 스레드가 같은 변수를 함께 바꾸면 생기는 일은 이 레슨에서 직접 봐요.'
-example: '자주 바뀌지 않는 쿠폰 정책을 시작할 때 읽어 두는 `CouponPolicyCache`와, 하루 주문 수를 세는 `OrderCounter`. 캐시로 생명주기를, 카운터로 싱글톤 빈의 상태 문제를, 장바구니 `Cart`로 스코프를 본다.'
+assume: '자바 21, 스프링 부트 3.5(스프링 프레임워크 6.2). 컨테이너가 빈 정의를 모두 모은 뒤 객체를 만들어 보관함에 넣고, 빈은 기본으로 하나만 만들어 모든 곳에 같은 객체를 넣는다는 것. 처리기(`BeanPostProcessor`)가 만든 객체를 손본다는 것(스프링 빈과 의존성 주입 레슨). 요청 하나를 톰캣 스레드 하나가 맡고, `ThreadLocal`은 스레드마다 따로 가지는 변수라는 것(서블릿과 톰캣 레슨). static 필드와 객체 필드의 차이(static과 초기화 순서 레슨).'
+example: '자주 바뀌지 않는 쿠폰 정책을 시작할 때 읽어 두는 `CouponPolicyCache`와, 하루 주문 수를 세는 `OrderCounter`. 캐시로 생명주기를, 카운터로 싱글톤 빈의 상태 문제를, 장바구니 `Cart`로 스코프를, 요청마다 id를 갖는 `TraceContext`로 스코프 프록시를 본다.'
 intro:
-  - '스프링 빈이 언제 만들어지고 언제 사라지는지(생명주기), 그리고 몇 개가 만들어져 얼마나 사는지(스코프)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '주문 수를 세려고 서비스에 `int count` 필드를 두었어요. 혼자 눌러 볼 때는 누를 때마다 하나씩 잘 올라요. 그런데 운영에서 하루를 보낸 뒤 결제 기록과 맞춰 보니 숫자가 달라요. 또 시작할 때 설정 값이 맞는지 확인하려고 생성자에서 `@Value` 필드를 읽었더니 0이 나와요.'
-  - '스프링 빈은 컨테이너가 정한 때에 만들어지고, 정한 순서로 값이 채워지고, 앱이 끝날 때 정리돼요. 기본으로는 빈을 하나만 만들어 필요한 곳에 같은 객체를 넣고, 이런 빈을 싱글톤 빈이라고 불러요. 시작할 때 할 일을 어디에 둘지, 빈의 필드에 무엇을 두어도 되는지는 이 생명주기와 스코프에서 정해져요.'
-  - '이 레슨에서는 생성자, 주입, `@PostConstruct`, `@PreDestroy`가 불리는 순서를 출력으로 보고, 싱글톤 빈의 필드를 여러 스레드(코드를 실행하는 흐름)가 함께 올린 뒤 숫자가 몇이 되는지 세요.'
+  - '스프링 빈이 언제 만들어지고 언제 사라지는지(생명주기), 그리고 몇 개가 만들어져 얼마나 사는지(스코프)를 다루는 레슨이에요. 겉으로 보이는 순서에 더해, 그 순서를 컨테이너 안의 어느 코드가 정하는지까지 봐요. 실무에서는 이런 장면으로 만나요.'
+  - '주문 수를 세려고 서비스에 `int count` 필드를 두었어요. 혼자 눌러 볼 때는 누를 때마다 하나씩 잘 올라요. 그런데 운영에서 하루를 보낸 뒤 결제 기록과 맞춰 보니 숫자가 달라요. 또 시작할 때 캐시를 채우려고 생성자에서 리포지토리를 불렀더니 앱이 `NullPointerException`을 내며 뜨지 않아요.'
+  - '스프링 빈은 컨테이너가 정한 때에 만들어지고, 정한 순서로 값이 채워지고, 앱이 끝날 때 정리돼요. 기본으로는 빈을 하나만 만들어 필요한 곳에 같은 객체를 넣고, 이런 빈을 싱글톤 빈이라고 불러요. 시작할 때 할 일을 어디에 둘지, 빈의 필드에 무엇을 두어도 되는지, 요청마다 다른 객체를 어떻게 쓸지는 이 생명주기와 스코프에서 정해져요.'
+  - '이 레슨에서는 생성자, 주입, `@PostConstruct`, `@PreDestroy`가 불리는 순서를 출력으로 보고, 그 일을 부른 스프링 코드를 호출 경로로 확인해요. 싱글톤 빈의 필드를 여러 스레드(코드를 실행하는 흐름)가 함께 올린 뒤 숫자가 몇이 되는지 세고, 싱글톤 컨트롤러가 요청마다 다른 객체를 쓰는 길을 따라가요.'
 covers:
   - topic: '빈의 생명주기: 객체 생성(생성자) → 의존성 주입(필드, 세터) → 초기화 콜백(`@PostConstruct`) → 사용 → 컨테이너 종료 때 소멸 콜백(`@PreDestroy`)'
     where: '질문 1'
-  - topic: '소멸은 만든 순서의 반대로 한다. 나를 쓰는 빈이 먼저 정리된다'
+  - topic: '누가 하나: 빈 팩토리의 `doCreateBean`이 `createBeanInstance`, `populateBean`, `initializeBean`을 차례로 부른다. 주입은 `AutowiredAnnotationBeanPostProcessor`, 두 콜백은 `CommonAnnotationBeanPostProcessor`'
     where: '질문 1'
-  - topic: '`@PostConstruct`는 모든 주입이 끝난 뒤에 불린다. 필드 주입이나 세터 주입 값은 생성자에서 아직 null이다'
+  - topic: '`@PostConstruct`가 끝나야 보관함에 넣는다. 프록시는 초기화가 끝난 뒤에 감싼다'
+    where: '질문 1과 실무에서는'
+  - topic: '소멸은 만든 순서의 반대다. 정리 목록을 뒤에서부터 돌고, 쓰는 빈부터 정리한다'
+    where: '질문 1'
+  - topic: '스프링 부트의 종료 훅이 컨테이너를 닫는다. 강제 종료(`kill -9`)에서는 `@PreDestroy`가 불린다는 보장이 없다'
+    where: '질문 1'
+  - topic: '`@Bean(initMethod, destroyMethod)`와 `InitializingBean`, `DisposableBean`도 같은 자리에서 불린다. 셋의 순서. 라이브러리 객체를 정리할 때 `@Bean`의 `destroyMethod`를 쓴다'
+    where: '질문 1의 더 알아보기'
+  - topic: '`@PostConstruct`는 모든 주입이 끝난 뒤에 불린다. 필드 주입이나 세터 주입 값, `@Value` 필드는 생성자에서 아직 비어 있다. 생성자에서 쓰면 `NullPointerException`으로 앱이 뜨지 않는다'
     where: '질문 2'
-  - topic: '생성자 주입이면 생성자에서 받은 값을 바로 쓸 수 있다. 그래도 받은 설정의 확인과 자료 구조 준비는 `@PostConstruct`에 두고, 다른 빈을 불러 하는 일(리포지토리로 캐시 채우기)은 모든 빈이 만들어진 뒤(`ApplicationRunner`)로 미룬다(스프링 문서의 권고)'
+  - topic: '생성자 주입이면 생성자에서 받은 값을 바로 쓸 수 있다. 그래도 받은 설정의 확인과 자료 구조 준비는 `@PostConstruct`에 두고, 다른 빈을 불러 하는 일(리포지토리로 캐시 채우기)은 모든 빈이 만들어진 뒤(`ApplicationRunner`)로 미룬다. `@PostConstruct`는 싱글톤을 만드는 잠금 안에서 돈다(스프링 문서)'
     where: '질문 2와 실무에서는'
   - topic: '`@PostConstruct`에서 예외가 나면 앱이 뜨지 않는다'
     where: '질문 2'
-  - topic: '`@Bean(initMethod, destroyMethod)`와 `InitializingBean`, `DisposableBean`도 같은 자리에서 불린다. 라이브러리 객체를 정리할 때 `@Bean`의 `destroyMethod`를 쓴다'
-    where: '질문 1의 더 알아보기'
   - topic: '싱글톤 빈은 모든 요청 스레드가 함께 쓴다. 필드에 바뀌는 값을 두면 동시에 바꿀 때 값이 사라지거나 다른 사용자의 값이 섞인다'
     where: '질문 3'
   - topic: '싱글톤 빈은 상태가 없게 만든다: 요청마다 다른 값은 매개변수와 지역 변수로, 꼭 함께 세야 하는 값은 `AtomicLong`이나 DB로'
@@ -36,23 +45,34 @@ covers:
     where: '질문 3'
   - topic: '스코프: 싱글톤(기본), 프로토타입(꺼낼 때마다 새 객체), 웹의 request와 session 스코프'
     where: '질문 4'
+  - topic: '빈을 꺼낼 때 `doGetBean`이 스코프에 따라 길을 나눈다: 싱글톤은 보관함, 프로토타입은 매번 새로, 그 밖은 스코프 객체'
+    where: '질문 4'
   - topic: '프로토타입 빈을 싱글톤 빈에 주입하면 주입할 때 한 번만 만들어져 늘 같은 객체가 쓰인다. 꺼낼 때마다 새로 받으려면 `ObjectProvider`'
     where: '질문 4'
   - topic: '컨테이너는 프로토타입 빈의 `@PreDestroy`를 부르지 않는다'
     where: '질문 4'
-  - topic: 'request 스코프 빈을 싱글톤에 넣을 때 프록시를 쓴다(`proxyMode`)'
-    where: '질문 4의 더 알아보기. 프록시는 AOP(S9)'
+  - topic: 'request 스코프 빈을 싱글톤에 넣을 때는 프록시가 들어간다. 빈 정의가 `traceContext`(프록시)와 `scopedTarget.traceContext`(진짜)로 나뉜다. 프록시는 부를 때마다 `RequestContextHolder`로 지금 요청을 찾아 그 요청의 객체로 넘긴다. 프록시의 일반 원리는 AOP(S9)'
+    where: '질문 5'
+  - topic: '프록시 없이 넣으면 앱이 뜰 때, 요청이 없는 스레드에서 부르면 그때 `Scope ''request'' is not active` 에러'
+    where: '질문 5와 실무에서는'
+  - topic: '`@PostConstruct`에서 부른 `@Transactional` 메서드에는 트랜잭션이 없다. 트랜잭션 프록시의 원리는 @Transactional 동작 원리(S10)'
+    where: '실무에서는'
   - topic: '여러 스레드가 함께 쓰는 값을 안전하게 바꾸는 법(락, 원자 변수)의 원리'
     where: '다루지 않음: 운영체제와 동시성 과정(C3, C6)'
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/beanlifecycle/BeanLifecycleTest.java
-  callbacks: https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
-  scopes: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+  callbacks: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc
+  annotations: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/annotation-config/postconstruct-and-predestroy-annotations.adoc
+  scopes: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc
+  value: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/annotation-config/value-annotations.adoc
+  autowiredBpp: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/beans/factory/annotation/AutowiredAnnotationBeanPostProcessor.html
+  registry: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/beans/factory/support/DefaultSingletonBeanRegistry.html
+  holder: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/request/RequestContextHolder.html
+  requestScope: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/annotation/RequestScope.html
   runner: https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.command-line-runner
   graceful: https://docs.spring.io/spring-boot/3.5/reference/web/graceful-shutdown.html
   exit: https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.application-exit
   hook: https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runtime.html
-  value: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/value-annotations.html
 codes:
   predict: |-
     @Service
@@ -89,6 +109,17 @@ codes:
       [[@PreDestroy]]
       void close() {
         log("@PreDestroy");
+      }
+    }
+  ctorNpe: |-
+    @Component
+    public class CouponPolicyCache {
+      @Autowired
+      private CouponRepository repository;
+      private final List<Policy> policies;
+
+      public CouponPolicyCache() {
+        policies = [[repository.findAll()]];
       }
     }
   ctorInjection: |-
@@ -198,6 +229,35 @@ codes:
         return id;
       }
     }
+
+    @RestController
+    public class TraceController {
+      private final TraceContext trace;
+
+      public TraceController(⤷
+          TraceContext trace) {
+        this.trace = trace;
+      }
+
+      @GetMapping("/trace")
+      public String trace() {
+        return trace.id();
+      }
+    }
+  noProxy: |-
+    @Component
+    [[@Scope("request")]]
+    public class TraceContext { ... }
+
+    @RestController
+    public class TraceController {
+      private final TraceContext trace;
+
+      public TraceController(⤷
+          TraceContext trace) {
+        this.trace = trace;
+      }
+    }
   runner: |-
     @Component
     class CouponCacheLoader⤶
@@ -215,11 +275,123 @@ codes:
         [[cache.reload();]]
       }
     }
+  postConstructTx: |-
+    @Component
+    public class CouponPolicyCache {
+      @PostConstruct
+      void init() {
+        [[reload();]]
+      }
+
+      @Transactional(readOnly = true)
+      public void reload() {
+        // 리포지토리로 정책을 읽어 채운다
+      }
+    }
+  appYml: |-
+    server:
+      shutdown: graceful
+    spring:
+      lifecycle:
+        timeout-per-shutdown-phase: 20s
+  passId: |-
+    @GetMapping("/orders")
+    public String order() {
+      String traceId = [[trace.id()]];
+      executor.submit(() ->⤶
+          audit.write(traceId));
+      return traceId;
+    }
   destroy: |-
     @Bean(destroyMethod = "shutdown")
     ExecutorService mailExecutor() {
-      return Executors.newFixedThreadPool(4);
+      return Executors⤷
+          .newFixedThreadPool(4);
     }
+figures:
+  lifecycle:
+    caption: '싱글톤 빈 하나가 만들어지고 사라지기까지. ①~③은 빈 팩토리의 `doCreateBean` 메서드 하나가 차례로 해요.'
+    nodes:
+      - key: create
+        title: ① 생성
+        tag: createBeanInstance
+        text: 생성자를 불러 객체를 만들어요. 생성자로 받는 빈은 이때 들어와요.
+      - key: inject
+        title: ② 주입
+        tag: populateBean
+        text: '처리기 `AutowiredAnnotationBeanPostProcessor`가 `@Autowired` 필드와 세터, `@Value` 필드를 채워요.'
+      - key: init
+        title: ③ 초기화
+        tag: initializeBean
+        inside:
+          - key: post
+            title: '`@PostConstruct`'
+            text: '처리기 `CommonAnnotationBeanPostProcessor`가 불러요.'
+          - key: proxy
+            title: 프록시로 감싸기
+            text: '`@Transactional` 같은 표시가 있는 빈만 이 자리에서 감싸요.'
+        arrow: 초기화가 끝난 뒤
+      - key: store
+        title: ④ 보관함에 넣기
+        text: 이제야 다 만든 빈으로 보고 보관함에 넣어요. 정리할 일이 있는 빈은 정리 목록에도 올려요.
+      - key: use
+        title: ⑤ 사용
+        text: 컨테이너가 닫힐 때까지 주입되고 꺼내 쓰여요.
+      - key: destroy
+        title: ⑥ 소멸
+        tag: close → destroySingletons
+        text: '컨테이너가 닫힐 때 정리 목록을 뒤에서부터 돌며 `@PreDestroy`를 불러요.'
+  lostUpdate:
+    kind: sequence
+    caption: '두 요청 스레드가 같은 `count` 필드를 거의 같은 때에 올리면 한 번이 사라져요.'
+    lanes:
+      - {key: a, title: 스레드 A, tag: 요청 하나}
+      - {key: field, title: count 필드, tag: 빈이 하나라 하나}
+      - {key: b, title: 스레드 B, tag: 다른 요청}
+    steps:
+      - {key: r1, from: a, to: field, text: '읽기 → 7'}
+      - {key: r2, from: b, to: field, text: '읽기 → 7', note: 'A가 쓰기 전에 B도 같은 값을 읽어요.'}
+      - {key: c1, from: a, to: a, text: '7 + 1 = 8'}
+      - {key: c2, from: b, to: b, text: '7 + 1 = 8'}
+      - {key: w1, from: a, to: field, text: '8 쓰기'}
+      - {key: w2, from: b, to: field, text: '8 쓰기', note: '두 번 올렸는데 8이에요. 한 번이 사라졌어요.'}
+  scopePath:
+    kind: tree
+    caption: '빈을 꺼낼 때(주입, `getBean`, `getObject`) 컨테이너는 빈 정의의 스코프를 보고 길을 나눠요.'
+    nodes:
+      - key: get
+        title: 빈 꺼내기
+        tag: doGetBean
+        text: 빈 정의의 스코프를 봐요.
+        children:
+          - key: singleton
+            title: singleton
+            tag: getSingleton
+            text: 보관함에 있으면 그 객체를 줘요. 없을 때만 만들어 넣어요.
+          - key: prototype
+            title: prototype
+            tag: createBean
+            text: 보관함을 거치지 않고 꺼낼 때마다 새로 만들어요. 정리 목록에도 올리지 않아요.
+          - key: scoped
+            title: request, session
+            tag: Scope.get
+            text: 그 스코프를 맡은 객체에 물어요. 지금 요청에 있으면 그것을, 없으면 만들어 요청에 넣어요.
+  scopedProxy:
+    kind: sequence
+    caption: '싱글톤 컨트롤러가 `trace.id()`를 부를 때마다 프록시가 지금 요청의 `TraceContext`를 찾아 넘겨요.'
+    lanes:
+      - {key: ctrl, title: TraceController, tag: 싱글톤}
+      - {key: proxy, title: 프록시, tag: 컨트롤러가 받은 것}
+      - {key: scope, title: RequestScope, tag: request 스코프를 맡음}
+      - {key: target, title: TraceContext, tag: 진짜 객체}
+    steps:
+      - {key: s1, from: ctrl, to: proxy, text: '`trace.id()`'}
+      - {key: s2, from: proxy, to: scope, text: 지금 요청의 진짜 객체 요청, note: '프록시는 `id()`를 스스로 하지 않고, 컨테이너에 `scopedTarget.traceContext`를 달라고 해요. 컨테이너는 request 갈래로 가서 `RequestScope`에 물어요.'}
+      - {key: s3, from: scope, to: scope, text: 지금 요청의 속성에서 찾기, note: '`RequestContextHolder`로 이 스레드에 묶인 요청을 찾아요. 그 요청에 없으면 새로 만들어 넣어요.'}
+      - {key: s4, from: scope, to: proxy, text: 진짜 객체, reply: true}
+      - {key: s5, from: proxy, to: target, text: '`id()`', note: 여기서 진짜 메서드가 실행돼요.}
+      - {key: s6, from: target, to: proxy, text: 'id', reply: true}
+      - {key: s7, from: proxy, to: ctrl, text: 'id', reply: true}
 predict:
   title: 두 스레드가 1만 번씩 올리면 몇이 될까요?
   text: '아래 코드의 `OrderCounter`는 싱글톤 빈이에요. 스레드 두 개가 같은 빈의 `increase()`를 각각 1만 번 부르고 둘 다 끝난 뒤 `count()`를 읽어요. 몇이 나올까요? 답은 질문 3에 나와요.'
@@ -239,16 +411,17 @@ questions:
     title: 스프링 빈은 어떤 순서로 만들어지고 사라지나요?
     conclusion:
       lead: '생성자로 만들고, 의존성을 넣고, `@PostConstruct`를 붙인 메서드를 부른 뒤에 쓰이기 시작해요. 앱이 끝날 때 `@PreDestroy`를 붙인 메서드를 부르고 사라져요.'
-      sub: '사라질 때는 만든 순서의 반대예요. 다른 빈을 쓰는 빈이 먼저 정리돼요. 그래서 그 빈이 정리하는 동안 자기가 쓰는 빈은 아직 살아 있어요.'
+      sub: '이 순서는 컨테이너가 정해요. 빈 팩토리가 생성, 주입, 초기화를 차례로 하고, 주입과 두 콜백은 처리기가 맡아요. 사라질 때는 만든 순서의 반대라서, 다른 빈을 쓰는 빈이 먼저 정리돼요.'
     says:
-      - '코드 lifecycle을 띄웠다가 닫으며 찍은 출력을 보인다. 생성자, `@PostConstruct`, (사용), `@PreDestroy` 순서다'
-      - '네 단계를 한 줄씩: 생성(생성자, 생성자 주입이면 이때 받는다), 주입(`@Autowired` 필드와 세터), 초기화 콜백(`@PostConstruct`), 소멸 콜백(`@PreDestroy`, 컨테이너가 닫힐 때)'
-      - '`A`가 `B`를 쓰면 만들 때는 `B`가 먼저, 정리할 때는 `A`가 먼저다. 두 빈의 `@PreDestroy` 출력 순서로 보인다'
-      - '컨테이너는 앱이 정상으로 끝날 때 닫힌다(`main`이 끝나거나 종료 신호를 받을 때). 스프링 부트가 JVM에 등록한 종료 훅이 닫는다(스프링 부트 문서). 프로세스를 강제로 죽이면(`kill -9`, SIGKILL) 종료 훅이 돈다는 보장이 없어 `@PreDestroy`도 불린다는 보장이 없다(자바 17의 `Runtime` 문서)'
-      - '더 알아보기: `@PostConstruct` 대신 `@Bean(initMethod = "start", destroyMethod = "stop")`, `InitializingBean`과 `DisposableBean`도 같은 자리에서 불린다. 내 코드에 어노테이션을 붙일 수 없는 라이브러리 객체는 `destroyMethod`를 쓴다. `@Bean`은 `close`나 `shutdown` 메서드가 있으면 따로 적지 않아도 종료 때 부른다'
+      - '코드 lifecycle을 띄웠다가 닫으며 찍은 출력을 보인다. 생성자, `@PostConstruct`, (사용), `@PreDestroy` 순서다. 위젯 steps로 두 빈의 상태와 보관함을 단계마다 본다'
+      - '그림 lifecycle: 빈 하나의 여섯 단계. ①~③은 빈 팩토리의 `doCreateBean`이 `createBeanInstance`, `populateBean`, `initializeBean`으로 차례로 한다. 주입은 `AutowiredAnnotationBeanPostProcessor`, 두 콜백은 `CommonAnnotationBeanPostProcessor`(공식 문서). 둘 다 S2의 "스프링이 넣은 것"이다'
+      - '실제 출력 who-calls: 생성자, 필드 주입, `@PostConstruct`, `@PreDestroy` 안에서 찾은 호출 경로가 그림과 같다. `@PostConstruct`가 불릴 때 빈은 아직 보관함에 없다'
+      - '정리 순서: 다 만든 빈 가운데 정리할 일이 있는 것을 정리 목록에 올린다(javadoc). 주입할 때 누가 누구를 쓰는지 적는다(`getDependentBeans`). 닫을 때 목록을 뒤에서부터 돌고 쓰는 빈부터 정리한다(javadoc)'
+      - '컨테이너는 앱이 정상으로 끝날 때 닫힌다. 스프링 부트가 JVM에 등록한 종료 훅이 닫는다(스프링 부트 문서). 자식 JVM 실험: 정상 종료에서는 `SpringApplicationShutdownHook` 스레드가 `@PreDestroy`를 부르고, `Runtime.halt`에서는 불리지 않는다(실제 출력 shutdown). `kill -9`(SIGKILL)에서도 종료 훅이 돈다는 보장이 없다(자바 17의 `Runtime` 문서)'
+      - '더 알아보기: `@PostConstruct`, `afterPropertiesSet`, `initMethod` 순서(실제 출력 combined, 공식 문서). 라이브러리 객체는 `@Bean`의 `destroyMethod`. `@Bean`은 `close`나 `shutdown`이 있으면 적지 않아도 부른다(테스트로 확인)'
     widget:
       kind: steps
-      note: '`CouponRepository`와 `CouponPolicyCache` 두 빈을 놓고 컨테이너의 단계를 하나씩 넘긴다: Repository 생성, Cache 생성(repository 칸은 null), Cache에 주입(repository 칸이 채워짐), Cache의 `@PostConstruct`, 사용 중, 종료 신호, Cache의 `@PreDestroy`, Repository 정리. 단계마다 두 빈의 상태 칸을 바꾼다'
+      note: '`CouponRepository`와 `CouponPolicyCache` 두 빈을 놓고 컨테이너의 단계를 하나씩 넘긴다. 단계마다 두 빈의 단계, repository 칸, 보관함에 있는지를 바꾼다. 줄은 실제 출력 lifecycle과 같다'
     asks:
       - '본문의 예시: 코드 lifecycle의 출력에서 `@PostConstruct` 줄과 생성자 줄 가운데 무엇이 먼저 나오나 (생성자 줄)'
       - '옮긴 상황: `ReportService`가 `MailClient`를 쓴다. 둘 다 `@PreDestroy`가 있다. 앱을 정상 종료하면 어느 것의 `@PreDestroy`가 먼저 불리나 (`ReportService`. 만든 순서의 반대다)'
@@ -262,7 +435,12 @@ questions:
           - mark: '@PreDestroy'
             as: anno
             text: '컨테이너가 닫힐 때 불러 달라는 표시예요.'
-      - p: '먼저 한 단계씩 따라가 보세요.'
+      - p: '컨테이너를 열고 닫으며 찍은 출력이에요. `CouponRepository`에도 생성자와 `@PreDestroy`에 같은 로그를 넣었어요.'
+      - ci:
+          key: lifecycle
+          label: 실제 출력 보기
+          source: BeanLifecycleTest.lifecycleOrder
+      - p: '생성자에서는 `repository`가 null이고, `@PostConstruct`에서는 채워져 있어요. 정리는 캐시가 먼저예요. 단계마다 두 빈이 어떻게 바뀌는지 넘겨 보세요.'
       - widget:
           kind: steps
           layout: [duo, log, buttons, verdict]
@@ -272,50 +450,77 @@ questions:
               - {label: CouponPolicyCache, state: dim, text: 아직 없음}
           scenarios:
             default:
-              - log: 'CouponRepository 생성자 (Cache가 받을 것이라 먼저)'
+              - log: 'CouponRepository 생성자'
                 duo:
-                  - {label: CouponRepository, rows: [{k: 상태, v: 만들어짐, mark: changed}]}
+                  - {label: CouponRepository, rows: [{k: 단계, v: '①~③ 끝', mark: changed}, {k: 보관함, v: 있음, mark: changed}]}
                   - {label: CouponPolicyCache, state: dim, text: 아직 없음}
+                verdict: '목록에서 앞에 있는 리포지토리부터 만들어요. 받을 것이 없어서 바로 다 만들어지고 보관함에 들어가요.'
               - log: 'CouponPolicyCache 생성자 repository=null'
                 duo:
-                  - {label: CouponRepository, rows: [{k: 상태, v: 만들어짐}]}
-                  - {label: CouponPolicyCache, rows: [{k: repository, v: 'null', mark: bad}]}
-              - log: '(컨테이너가 @Autowired 필드에 주입)'
+                  - {label: CouponRepository, rows: [{k: 단계, v: '①~③ 끝'}, {k: 보관함, v: 있음}]}
+                  - {label: CouponPolicyCache, rows: [{k: 단계, v: ① 생성, mark: changed}, {k: repository, v: 'null', mark: bad}, {k: 보관함, v: 없음}]}
+                verdict: '① 생성이에요. 생성자가 도는 동안 repository 필드는 비어 있어요.'
+              - log: '(AutowiredAnnotationBeanPostProcessor가 repository를 채움)'
                 duo:
-                  - {label: CouponRepository, rows: [{k: 상태, v: 만들어짐}]}
-                  - {label: CouponPolicyCache, rows: [{k: repository, v: CouponRepository, mark: changed}]}
+                  - {label: CouponRepository, rows: [{k: 단계, v: '①~③ 끝'}, {k: 보관함, v: 있음}]}
+                  - {label: CouponPolicyCache, rows: [{k: 단계, v: ② 주입, mark: changed}, {k: repository, v: CouponRepository, mark: changed}, {k: 보관함, v: 없음}]}
+                verdict: '② 주입이에요. 처리기가 보관함의 리포지토리를 꺼내 필드에 넣어요.'
               - log: 'CouponPolicyCache @PostConstruct repository=CouponRepository'
-              - log: '(사용 중: 요청을 받는다)'
-              - log: '(종료 신호. 컨테이너를 닫는다)'
-              - log: 'CouponPolicyCache @PreDestroy (나중에 만든 것부터)'
                 duo:
-                  - {label: CouponRepository, rows: [{k: 상태, v: 아직 살아 있음}]}
-                  - {label: CouponPolicyCache, rows: [{k: 상태, v: 정리됨, mark: changed}]}
+                  - {label: CouponRepository, rows: [{k: 단계, v: '①~③ 끝'}, {k: 보관함, v: 있음}]}
+                  - {label: CouponPolicyCache, rows: [{k: 단계, v: ③ 초기화, mark: changed}, {k: repository, v: CouponRepository}, {k: 보관함, v: 없음}]}
+                verdict: '③ 초기화예요. 처리기가 @PostConstruct를 불러요. 캐시는 아직 보관함에 없어요.'
+              - log: '(사용 중)'
+                duo:
+                  - {label: CouponRepository, rows: [{k: 단계, v: ⑤ 사용}, {k: 보관함, v: 있음}]}
+                  - {label: CouponPolicyCache, rows: [{k: 단계, v: ⑤ 사용, mark: changed}, {k: repository, v: CouponRepository}, {k: 보관함, v: 있음, mark: changed}]}
+                verdict: '@PostConstruct가 끝나 보관함에 들어갔어요. 이제 주입되고 꺼내 쓰여요.'
+              - log: '(종료 신호. 컨테이너를 닫는다)'
+                verdict: '⑥ 소멸이 시작돼요. 정리 목록을 뒤에서부터 돌아요.'
+              - log: 'CouponPolicyCache @PreDestroy'
+                duo:
+                  - {label: CouponRepository, rows: [{k: 단계, v: 아직 살아 있음}]}
+                  - {label: CouponPolicyCache, rows: [{k: 단계, v: 정리됨, mark: changed}]}
+                verdict: '리포지토리를 쓰는 캐시가 먼저 정리돼요. 이때 리포지토리는 아직 살아 있어요.'
               - log: 'CouponRepository @PreDestroy'
                 duo:
-                  - {label: CouponRepository, rows: [{k: 상태, v: 정리됨, mark: changed}]}
-                  - {label: CouponPolicyCache, rows: [{k: 상태, v: 정리됨}]}
-                verdict: '만들 때는 받을 것이 먼저, 정리할 때는 쓰는 쪽이 먼저예요. 캐시가 정리되는 동안 리포지토리는 아직 살아 있어요.'
-      - p: '실제로 컨테이너를 열고 닫은 출력이에요. `CouponRepository`에도 생성자와 `@PreDestroy`에 같은 로그를 넣었어요.'
+                  - {label: CouponRepository, rows: [{k: 단계, v: 정리됨, mark: changed}]}
+                  - {label: CouponPolicyCache, rows: [{k: 단계, v: 정리됨}]}
+                verdict: '정리는 만든 순서의 반대예요. 캐시가 정리를 마칠 때까지 리포지토리는 살아 있었어요.'
+      - h3: 컨테이너 안에서는 누가 하나요
+      - p: '[스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 컨테이너가 빈 정의 목록을 모두 모은 뒤 객체를 만들어 보관함에 넣는 것을 봤어요. 그 "객체 만들기"를 빈 하나에 대해 펼치면 아래 여섯 단계예요.'
+      - figure: lifecycle
+      - p: '①~③은 **빈 팩토리**(컨테이너 안에서 빈을 실제로 만드는 부분)의 `doCreateBean` 메서드 하나가 차례로 해요. 생성자를 부르는 `createBeanInstance`, 필드를 채우는 `populateBean`, 초기화하는 `initializeBean` 순서예요.'
+      - p: '주입과 두 콜백은 빈 팩토리가 직접 하지 않고 **처리기**에 맡겨요. 처리기는 컨테이너가 만든 객체를 손보는 객체(`BeanPostProcessor`)예요. 앞 레슨의 "스프링이 넣은 것" 여섯 가운데 `AutowiredAnnotationBeanPostProcessor`가 ② 주입을, `CommonAnnotationBeanPostProcessor`가 `@PostConstruct`와 `@PreDestroy`를 맡아요(공식 문서 기준, [근거](link:annotations)).'
+      - p: '정말 그런지 보려고, 생성자와 두 콜백 안에서 지금 스택에 있는 스프링 코드를 찾게 했어요. 스택은 지금 실행 중인 메서드를 누가 불렀는지 차례로 쌓인 기록이에요. 이번에는 캐시를 먼저 등록해서, 캐시의 필드를 채우는 도중에 리포지토리가 만들어지게 했어요. 그래서 "필드를 채우러 간 곳"은 리포지토리의 생성자에서 찾았어요.'
       - ci:
-          key: lifecycle
+          key: who-calls
+          label: 실제 호출 경로 보기
+          source: BeanLifecycleTest.whoCallsEachStep
+      - p: '경로가 그림과 같아요. 셋 다 같은 `doCreateBean` 안에서 갈라져요. `postProcessBeforeInitialization`은 처리기가 "초기화 전에 손보는" 자리인데, `CommonAnnotationBeanPostProcessor`는 이 자리에서 `@PostConstruct`를 불러요.'
+      - p: '`@PostConstruct`가 불릴 때 캐시는 아직 보관함에 없어요. 다 뜬 뒤에는 있어요. 컨테이너는 ③ 초기화가 끝나야 다 만든 빈으로 보고 보관함에 넣어요. 이 사실은 질문 2와 실무 구역에서 다시 써요.'
+      - h3: 정리는 왜 거꾸로 하나요
+      - p: '컨테이너는 빈을 다 만들 때, `@PreDestroy`처럼 정리할 일이 있는 빈을 **정리 목록**에 올려 둬요([javadoc](link:registry) 기준). 주입할 때는 누가 누구를 쓰는지도 적어 둬요. 위 출력의 마지막 줄이 그 기록이에요. `couponRepository`를 쓰는 빈은 `couponPolicyCache`예요.'
+      - p: '컨테이너가 닫히면 `destroySingletons`가 정리 목록을 **뒤에서부터** 돌아요. 그리고 어떤 빈을 정리하기 전에 그 빈을 쓰는 빈부터 정리해요(같은 javadoc 기준). 그래서 캐시가 정리를 마칠 때까지 리포지토리는 살아 있어요. 캐시의 `@PreDestroy`에서 리포지토리를 불러도 되는 거예요.'
+      - h3: 컨테이너는 언제 닫히나요
+      - p: '앱이 정상으로 끝날 때예요. `main`이 끝나거나 운영체제가 종료 신호를 보낼 때예요. 스프링 부트는 앱을 띄울 때 JVM에 **종료 훅**(JVM이 꺼지기 전에 돌리는 스레드)을 등록해 두고, 이 훅이 컨테이너를 닫아요([공식 문서](link:exit) 기준).'
+      - p: '작은 스프링 부트 앱을 JVM 하나에 따로 띄워 두 가지로 끝냈어요. 하나는 `main`이 끝나게 두고, 하나는 `main` 끝에서 `Runtime.halt`로 JVM을 멈춰요. `halt`는 종료 훅을 돌리지 않고 멈춰요([자바 17 Runtime 문서](link:hook) 기준).'
+      - ci:
+          key: shutdown
           label: 실제 출력 보기
-          source: BeanLifecycleTest.lifecycleOrder
-          code: lifecycle
-      - p: '컨테이너가 빈 하나에 하는 일은 차례로 네 가지예요.'
-      - ol:
-          - '**생성:** 생성자를 불러 객체를 만들어요. 생성자로 받는 의존성은 이때 들어와요.'
-          - '**주입:** `@Autowired`가 붙은 필드와 세터에 값을 넣어요.'
-          - '**초기화 콜백:** `@PostConstruct` 메서드를 한 번 불러요. 이 메서드가 끝나야 빈이 다 만들어진 것으로 보고, 그때부터 컨테이너가 닫힐 때까지 쓰여요.'
-          - '**소멸 콜백:** 컨테이너가 닫힐 때 `@PreDestroy` 메서드를 불러요.'
-      - p: '정리 순서는 만든 순서의 **반대**예요. `CouponPolicyCache`가 `CouponRepository`를 쓰니까, 캐시가 정리를 마칠 때까지 리포지토리는 살아 있어야 해요.'
-      - p: '컨테이너는 앱이 정상으로 끝날 때 닫혀요. `main`이 끝나거나 운영체제가 종료 신호를 보낼 때예요. 스프링 부트는 앱을 띄울 때 JVM에 종료 훅(JVM이 꺼지기 전에 돌리는 코드)을 등록해 두고, 이 훅이 컨테이너를 닫아요([공식 문서](link:exit) 기준). 그래서 `@PreDestroy`는 이 훅이 돌아야 불려요. 프로세스를 강제로 죽이면(`kill -9`, 곧 SIGKILL 신호) JVM이 종료 절차 없이 멈출 수 있고, 그때는 종료 훅이 돈다는 보장이 없어요([자바 17의 Runtime 문서](link:hook) 기준). `@PreDestroy`도 불린다는 보장이 없는 거예요.'
+          source: BeanLifecycleTest.shutdownHookCallsPreDestroy
+      - p: '정상 종료에서는 `SpringApplicationShutdownHook`라는 스레드가 `@PreDestroy`를 불렀어요. `halt`에서는 아무도 부르지 않았어요. 프로세스를 강제로 죽이는 `kill -9`(SIGKILL 신호)도 JVM이 종료 절차 없이 멈출 수 있어서, 종료 훅이 돈다는 보장이 없어요(같은 문서 기준). `@PreDestroy`도 불린다는 보장이 없는 거예요.'
       - more:
           summary: '더 알아보기: 어노테이션을 붙일 수 없는 객체는'
           body:
-            - p: '`InitializingBean`과 `DisposableBean` 인터페이스를 구현하거나, `@Bean`에 `initMethod`와 `destroyMethod`를 적어도 같은 자리에서 불려요. `@Bean`은 [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 본, 메서드가 돌려준 객체를 빈으로 만드는 표시예요. 라이브러리 객체는 코드를 고칠 수 없으니 `@Bean`의 `destroyMethod`를 써요.'
+            - p: '`InitializingBean`과 `DisposableBean` 인터페이스를 구현하거나, `@Bean`에 `initMethod`와 `destroyMethod`를 적어도 ③과 ⑥의 같은 자리에서 불려요. `@Bean`은 [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 본, 메서드가 돌려준 객체를 빈으로 만드는 표시예요. 한 빈에 셋을 모두 두고 열고 닫았어요.'
+            - ci:
+                key: combined
+                label: 실제 출력 보기
+                source: BeanLifecycleTest.combinedCallbacks
+            - p: '어노테이션, 인터페이스, `@Bean`에 적은 메서드 순서예요. 정리도 같은 순서예요([근거](link:callbacks)). 라이브러리 객체는 코드를 고칠 수 없으니 `@Bean`의 `destroyMethod`를 써요.'
             - code: destroy
-            - p: '`@Bean`은 돌려준 객체에 `close`나 `shutdown` 메서드가 있으면 적지 않아도 종료 때 불러 줘요([근거](link:callbacks)). 위 예도 적지 않아도 불리지만, 무엇이 불리는지 보이게 적었어요.'
+            - p: '`@Bean`은 돌려준 객체에 `close`나 `shutdown` 메서드가 있으면 적지 않아도 종료 때 불러 줘요([근거](link:callbacks)). 위 출력의 마지막 줄이 `destroyMethod`를 적지 않은 `ExecutorService`예요. 위 코드는 무엇이 불리는지 보이게 적었어요.'
       - quiz:
           q: '`ReportService`가 `MailClient`를 써요. 둘 다 `@PreDestroy`가 있어요. 앱을 정상 종료하면 어느 쪽이 먼저 불릴까요?'
           options:
@@ -323,27 +528,43 @@ questions:
             - '`MailClient`'
             - 정해지지 않는다
           answer: 1
-          explain: '정리는 만든 순서의 반대예요. `MailClient`를 먼저 만들어 `ReportService`에 넣었으니, 정리는 `ReportService`가 먼저예요.'
+          explain: '정리는 만든 순서의 반대예요. 컨테이너는 `MailClient`를 쓰는 `ReportService`부터 정리해요.'
       - next: '생성자에서 `repository`는 null이었어요. 그러면 시작할 때 할 일은 어디에 둬야 할까요?'
-    recall: '빈은 생성자로 만들고, @Autowired 필드와 세터에 주입하고, @PostConstruct를 한 번 부른 뒤 쓰여요. 컨테이너가 닫힐 때 @PreDestroy를 불러요. 만들 때는 받을 빈이 먼저, 정리할 때는 만든 순서의 반대라서 다른 빈을 쓰는 쪽이 먼저 정리돼요. 강제로 죽이면(kill -9) 종료 훅이 돈다는 보장이 없어 @PreDestroy도 불린다는 보장이 없어요.'
+    recall: '빈 팩토리가 생성자로 객체를 만들고, @Autowired 필드와 세터에 주입하고, @PostConstruct를 한 번 부른 뒤 보관함에 넣어요. 주입은 AutowiredAnnotationBeanPostProcessor가, 두 콜백은 CommonAnnotationBeanPostProcessor가 맡아요. 컨테이너가 닫힐 때 정리 목록을 거꾸로 돌며 @PreDestroy를 불러서, 다른 빈을 쓰는 쪽이 먼저 정리돼요. 컨테이너는 스프링 부트의 종료 훅이 닫아서, 강제로 죽이면(kill -9) @PreDestroy가 불린다는 보장이 없어요.'
   - id: q2
     title: 초기화 코드는 생성자가 아니라 왜 @PostConstruct에 두나요?
     conclusion:
       lead: '생성자가 불릴 때는 필드 주입이 아직 끝나지 않았고, `@PostConstruct`는 모든 주입이 끝난 뒤에 불리기 때문이에요.'
       sub: '생성자 주입이면 생성자에서 받은 값은 쓸 수 있어요. 그래도 받은 설정을 확인하고 자료 구조를 준비하는 일은 `@PostConstruct`에 두고, 다른 빈을 불러 하는 일은 모든 빈이 만들어진 뒤로 미뤄요. `@PostConstruct`에서 예외가 나면 앱이 뜨지 않아요.'
     says:
-      - '코드 lifecycle의 출력에서 생성자 줄은 `repository=null`, `@PostConstruct` 줄은 객체가 찍힌다. 필드 주입은 객체를 만든 뒤에 하기 때문이다'
-      - '생성자 주입으로 바꾸면 생성자에서도 `repository`를 쓸 수 있다. 받은 매개변수이기 때문이다. 이 레슨이 생성자 주입을 쓰라는 S2의 이유를 하나 더한다'
-      - '`@Value`로 받는 설정 값과 세터 주입도 필드 주입과 같다. 생성자 밖에서 받은 값은 `@PostConstruct`에서부터 쓸 수 있다'
-      - '코드 ctorInjection의 `@PostConstruct`는 스프링 문서가 권하는 일만 한다: 받은 설정(`coupon.max`)을 확인하고 빈 맵을 준비한다. 리포지토리를 불러 맵을 채우는 `reload()`는 따로 두고 모든 빈이 만들어진 뒤 부른다(실무 구역의 `ApplicationRunner`). 문서는 초기화 메서드에서 다른 빈을 불러 일하면 초기화가 서로를 기다리며 멈출 위험이 있다고 한다'
-      - '`@PostConstruct`에서 예외를 던지면 컨텍스트가 뜨지 않는다. 설정이 틀린 채 요청을 받는 것보다 낫다. `coupon.max=0`으로 띄워 원인 예외가 `BeanCreationException`으로 감싸져 나오는 것을 보인다'
+      - '그림 lifecycle의 ①②③: 필드 주입(②)은 생성자(①)가 끝난 뒤다. 그래서 생성자에서 필드 주입한 것을 쓰면 `NullPointerException`으로 앱이 뜨지 않는다(실제 에러 ctor-npe). 에러 읽기: Constructor threw exception, "this.repository" is null'
+      - '`@Value`로 받는 설정 값도 ②에서 같은 처리기가 채운다(javadoc). 생성자에서는 0, `@PostConstruct`에서는 50(실제 출력 value). 생성자 매개변수로 받으면 생성자에서도 쓴다(공식 문서)'
+      - '코드 ctorInjection의 `@PostConstruct`는 스프링 문서가 권하는 일만 한다: 받은 설정(`coupon.max`)을 확인하고 빈 맵을 준비한다. 리포지토리를 불러 맵을 채우는 `reload()`는 따로 두고 모든 빈이 만들어진 뒤 부른다(실무 구역의 `ApplicationRunner`). 문서: 초기화 메서드는 싱글톤을 만드는 잠금 안에서 돌고, 끝나야 다 만든 빈으로 본다. 다른 빈을 불러 일하면 초기화가 서로를 기다리며 멈출 위험이 있다. 스프링 부트 문서도 시작할 때 할 일은 `ApplicationRunner`에 두라고 한다'
+      - '`@PostConstruct`에서 예외를 던지면 컨텍스트가 뜨지 않는다. `coupon.max=0`으로 띄워 원인 예외가 `BeanCreationException`으로 감싸져 나오는 것을 보인다'
     asks:
       - '본문의 예시: 필드에 `@Value("${coupon.max}") int max`를 두고 생성자에서 `max`를 읽으면 무엇이 나오나 (0. 아직 주입 전이라 int의 기본값이다)'
       - '옮긴 상황: 시작할 때 외부 파일에서 금칙어 목록을 읽는 `@PostConstruct`가 파일이 없어 예외를 던진다. 앱은 뜨나 (뜨지 않는다. 빈 생성이 실패한다)'
+      - '구현 코드: 필드 주입한 리포지토리를 생성자에서 쓰는 줄 고르기 (그 줄에서 `NullPointerException`)'
     body:
-      - p: '질문 1의 출력에서 생성자 줄은 `repository=null`이었어요. 컨테이너는 객체 바깥에서 `@Autowired` 필드에 값을 넣어요. 그러려면 객체가 먼저 있어야 하니, **생성자가 끝난 뒤에** 필드를 채워요. 그래서 생성자 안에서 필드 주입한 것을 쓰면 null이에요.'
-      - p: '`@Value`로 받는 설정 값도 필드에 받으면 생성자에서는 아직 비어 있어요. 설정에 `coupon.max=50`을 두고 `@Value("${coupon.max}") int max` 필드를 생성자에서 읽으면 int의 기본값 **0**이고, `@PostConstruct`에서 읽으면 50이에요. 테스트로 확인했어요. `@Value`를 생성자의 매개변수에 붙여 받으면 생성자 안에서도 그 값을 쓸 수 있어요([공식 문서](link:value)의 예).'
-      - p: '`@PostConstruct`는 **모든 주입이 끝난 뒤** 한 번 불려요. 그래서 받은 값을 처음 쓰는 일은 여기에 둬요. 받은 설정 값이 맞는지 확인하고, 그 값으로 이 빈이 쓸 자료 구조를 준비하는 일이에요.'
+      - p: '질문 1의 출력에서 생성자 줄은 `repository=null`이었어요. 그림의 순서로 보면 이유가 보여요. 필드를 채우는 ②는 생성자를 부르는 ①이 끝난 뒤에 와요. 컨테이너가 객체 바깥에서 필드에 값을 넣으려면 객체가 먼저 있어야 하니까요.'
+      - figure: lifecycle
+        only: [create, inject, init]
+        mark: [inject, init]
+        again: true
+      - p: '그래서 생성자 안에서 필드 주입한 것을 쓰면 앱이 뜨지 않아요. 캐시가 생성자에서 정책을 바로 읽게 바꿔 띄웠어요.'
+      - ci:
+          key: ctor-npe
+          label: 실제 에러 보기
+          source: BeanLifecycleTest.constructorUsesFieldInjection
+          code: ctorNpe
+      - p: '`Failed to instantiate ... Constructor threw exception`은 ① 생성에서, 곧 생성자 안에서 예외가 났다는 뜻이에요. 원인 줄의 `"this.repository" is null`이 그 필드가 아직 비어 있었다고 말해 줘요. 넣을 빈이 없어서 난 에러(`No qualifying bean`)가 아니에요. 빈은 있는데, 넣기 전에 썼어요.'
+      - p: '`@Value`로 받는 설정 값도 필드에 받으면 같아요. `@Value` 필드도 ② 주입에서 같은 처리기가 채우기 때문이에요([javadoc](link:autowiredBpp) 기준). 설정에 `coupon.max=50`을 두고 `@Value("${coupon.max}") int max` 필드를 두 곳에서 읽었어요.'
+      - ci:
+          key: value
+          label: 실제 결과 보기
+          source: BeanLifecycleTest.valueFieldIsLaterThanConstructor
+      - p: '생성자에서는 int의 기본값 **0**이에요. `@Value`를 생성자의 매개변수에 붙여 받으면 생성자 안에서도 그 값을 쓸 수 있어요([공식 문서](link:value)의 예).'
+      - p: '`@PostConstruct`는 ③ 초기화라서 **모든 주입이 끝난 뒤** 한 번 불려요. 그래서 받은 값을 처음 쓰는 일은 여기에 둬요. 받은 설정 값이 맞는지 확인하고, 그 값으로 이 빈이 쓸 자료 구조를 준비하는 일이에요.'
       - h3: 생성자 주입이면 생성자에서도 쓸 수 있어요
       - code: ctorInjection
         notes:
@@ -353,8 +574,12 @@ questions:
           - mark: 'public void reload()'
             as: code
             text: '리포지토리를 불러 맵을 채우는 일은 따로 둬요. 모든 빈이 만들어진 뒤에 불러요.'
-      - p: '생성자로 받으면 `repository`와 `max`는 매개변수라서 생성자 안에서 이미 있어요. [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 생성자 주입을 권한 이유가 하나 더 생긴 셈이에요. 그래도 설정을 확인하고 자료 구조를 준비하는 일은 `@PostConstruct`에 두는 편이 읽기 쉬워요. 생성자는 받은 것을 필드에 담는 일만 하고, 준비하는 곳은 따로 두는 거예요. `ConcurrentHashMap`은 여러 스레드가 함께 읽고 써도 되게 만든 맵이에요. 왜 필요한지는 질문 3에서 봐요.'
-      - p: '캐시를 채우는 `reload()`는 `@PostConstruct`에 넣지 않았어요. 리포지토리라는 **다른 빈을 불러 하는 일**이라서예요. `@PostConstruct`가 불릴 때 준비된 것은 이 빈이 받은 빈뿐이고, 컨테이너는 아직 다른 빈들을 만드는 중이에요. 스프링 공식 문서도 초기화 메서드는 설정이 맞는지 확인하고 그 설정으로 자료 구조를 준비하는 데만 쓰고, 다른 빈을 불러 일하지 말라고 해요. 그러면 초기화가 서로를 기다리며 멈출 위험이 있다는 거예요([근거](link:callbacks)). 이런 일은 모든 빈이 만들어진 뒤로 미뤄요. 스프링 부트에서는 실무 구역의 `ApplicationRunner`가 그 자리예요.'
+      - p: '생성자로 받으면 `repository`와 `max`는 매개변수라서 생성자 안에서 이미 있어요. 생성자 주입은 ① 생성 때 넣을 빈을 구해 생성자에 넘기기 때문이에요. [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 생성자 주입을 권한 이유가 하나 더 생긴 셈이에요.'
+      - p: '그래도 설정을 확인하고 자료 구조를 준비하는 일은 `@PostConstruct`에 두는 편이 읽기 쉬워요. 생성자는 받은 것을 필드에 담는 일만 하고, 준비하는 곳은 따로 두는 거예요. `ConcurrentHashMap`은 여러 스레드가 함께 읽고 써도 되게 만든 맵이에요. 왜 필요한지는 질문 3에서 봐요.'
+      - h3: 다른 빈을 부르는 일은 미뤄요
+      - p: '캐시를 채우는 `reload()`는 `@PostConstruct`에 넣지 않았어요. 리포지토리라는 **다른 빈을 불러 하는 일**이라서예요.'
+      - p: '공식 문서 기준으로, `@PostConstruct`는 컨테이너가 싱글톤을 만드는 동안 거는 **잠금**(lock, 한 번에 한 스레드만 들어가게 막는 장치) 안에서 돌아요. 그리고 이 메서드가 끝나야 빈을 다 만든 것으로 보고 다른 곳에 내놓아요. 질문 1에서 `@PostConstruct` 때 캐시가 보관함에 없던 것이 이것이에요. 그래서 문서는 초기화 메서드에서는 설정을 확인하고 자료 구조를 준비하는 데까지만 하고, 다른 빈을 불러 일하지 말라고 해요. 초기화가 서로를 기다리며 멈출 위험이 있다는 거예요([근거](link:callbacks)).'
+      - p: '스프링 부트 문서도 시작할 때 할 일은 `@PostConstruct` 대신 `ApplicationRunner`에 두라고 해요([근거](link:runner)). 모든 빈이 만들어진 뒤에 불리는 자리예요. 실무 구역에서 코드로 봐요.'
       - h3: 여기서 실패하면 앱이 뜨지 않아요
       - p: '위 캐시를 설정 `coupon.max=0`으로 띄웠어요. `@PostConstruct`의 확인에 걸려 예외를 던져요.'
       - ci:
@@ -369,20 +594,21 @@ questions:
             - '0'
             - '예외가 난다'
           answer: 2
-          explain: '필드 주입은 생성자가 끝난 뒤에 해요. 생성자 안에서는 아직 int의 기본값 0이에요. `@PostConstruct`에서 읽으면 50이에요.'
+          explain: '`@Value` 필드도 필드 주입이라 생성자가 끝난 뒤에 채워요. 생성자 안에서는 아직 int의 기본값 0이에요. `@PostConstruct`에서 읽으면 50이에요.'
       - next: '빈은 하나만 만들어져 모든 요청이 함께 써요. 그 빈의 필드에 값을 두면 어떻게 될까요?'
-    recall: '필드 주입과 @Value 필드는 생성자가 끝난 뒤에 채워져서 생성자 안에서는 null이나 0이에요. @PostConstruct는 모든 주입이 끝난 뒤 한 번 불려서, 받은 설정을 확인하고 자료 구조를 준비하는 일을 둬요. 다른 빈을 불러 하는 일(캐시 채우기)은 모든 빈이 만들어진 뒤 ApplicationRunner로 미뤄요. 생성자 주입이면 생성자에서도 쓸 수 있어요. @PostConstruct에서 예외가 나면 BeanCreationException으로 앱이 뜨지 않아요.'
+    recall: '필드 주입과 @Value 필드는 생성자가 끝난 뒤 처리기가 채워서, 생성자 안에서는 null이나 0이에요. 생성자에서 쓰면 NullPointerException으로 앱이 뜨지 않아요. @PostConstruct는 모든 주입이 끝난 뒤 한 번 불려서, 받은 설정을 확인하고 자료 구조를 준비하는 일을 둬요. @PostConstruct는 싱글톤을 만드는 잠금 안에서 돌아서, 다른 빈을 불러 하는 일(캐시 채우기)은 모든 빈이 만들어진 뒤 ApplicationRunner로 미뤄요. 생성자 주입이면 생성자에서도 쓸 수 있어요. @PostConstruct에서 예외가 나면 BeanCreationException으로 앱이 뜨지 않아요.'
   - id: q3
     title: 싱글톤 빈의 필드에 값을 두면 무슨 일이 생기나요?
     conclusion:
       lead: '모든 요청 스레드가 같은 객체의 같은 필드를 함께 바꿔서, 숫자가 사라지거나 다른 사용자의 값이 섞여요.'
       sub: '싱글톤 빈은 상태가 없게, 곧 바뀌는 값을 필드에 두지 않게 만들어요. 요청마다 다른 값은 매개변수와 지역 변수로 넘기고, 꼭 함께 세야 하는 값은 `AtomicLong`(여러 스레드가 함께 올려도 빠뜨리지 않는 숫자 객체)이나 DB에 둬요.'
     says:
+      - '요청 하나는 톰캣 스레드 하나가 맡고(S1), 컨테이너는 어디에 주입하든 보관함의 같은 객체를 준다(S2). 그래서 동시에 온 요청은 같은 객체를 함께 쓴다'
       - '코드 predict를 돌린다. 스레드 두 개가 1만 번씩 올려도 결과가 20000보다 작다. 예측의 답을 밝힌다. 다섯 번 돌린 실제 결과를 보인다'
-      - '`count++`는 한 걸음이 아니다. 필드를 읽고, 1을 더하고, 필드에 쓴다. 두 스레드가 같은 값 7을 읽고 둘 다 8을 쓰면 한 번이 사라진다. 원리는 C3에서 자세히 본다'
+      - '`count++`는 한 걸음이 아니다. 필드를 읽고, 1을 더하고, 필드에 쓴다. 두 스레드가 같은 값 7을 읽고 둘 다 8을 쓰면 한 번이 사라진다(그림 lostUpdate). 원리는 C3에서 자세히 본다'
       - '숫자만이 아니다. 코드 stateful은 요청의 사용자 이름을 필드에 둔다. 두 요청이 동시에 오면 kim의 요청이 lee의 이름으로 인사를 받을 수 있다. 두 스레드를 엇갈리게 멈춰 그 순간을 만든 테스트를 보인다'
-      - '고치는 법: 요청마다 다른 값은 필드에 두지 않고 매개변수와 지역 변수로 넘긴다. 지역 변수는 스레드마다 따로다(S1의 질문 4와 같은 이유). 꼭 함께 세야 하면 코드 atomic의 `AtomicLong`을 쓴다. 고친 코드로 다시 돌리면 늘 20000이다'
-      - '`final` 필드에 다른 빈이나 바뀌지 않는 설정을 두는 것은 괜찮다. 바뀌지 않으니 함께 써도 된다. 문제는 바뀌는 값이다'
+      - '고치는 법: 요청마다 다른 값은 필드에 두지 않고 매개변수와 지역 변수로 넘긴다. 지역 변수는 그 스레드의 스택에 생기고 필드는 힙의 객체 안에 하나다(J14). 꼭 함께 세야 하면 코드 atomic의 `AtomicLong`을 쓴다. 고친 코드로 다시 돌리면 늘 20000이다'
+      - '`final` 필드에 다른 빈이나 바뀌지 않는 설정을 두는 것은 괜찮다. 문제는 바뀌는 값이다. `final List`는 안의 내용이 바뀐다'
       - '`static` 필드도 같다. 클래스에 딸린 값 하나를 모든 스레드가 함께 쓴다(J5)'
       - 'O7의 전략 빈(할인 정책 구현들)도 싱글톤이다. 전략 객체에 계산 중간값을 필드로 두면 같은 문제가 생긴다. 전략은 입력을 받아 결과를 돌려주기만 하게 만든다'
     asks:
@@ -390,7 +616,7 @@ questions:
       - '옮긴 상황: 싱글톤 `@Service`에 `private List<String> errors = new ArrayList<>()` 필드를 두고 요청마다 검증 오류를 담았다가 응답에 쓰고 비운다. 동시에 두 요청이 오면 무엇이 생길 수 있나 (한 요청의 응답에 다른 요청의 오류가 섞인다. 리스트도 깨질 수 있다)'
       - '실무 구역: 코드 stateful의 `userName` 필드를 지우고 `name`을 지역 변수로만 쓰면 섞이는 문제가 사라지나 (사라진다)'
     body:
-      - p: '웹 서버는 요청 하나를 스레드 하나에 맡겨요([서블릿과 톰캣](lesson:servlet-tomcat) 레슨). 요청 둘이 같은 때에 오면 스레드 둘이 같은 빈의 메서드를 함께 돌려요. 아래 실험의 스레드 두 개는 같은 때에 온 요청 두 개와 같아요.'
+      - p: '웹 서버는 요청 하나를 스레드 하나에 맡겨요([서블릿과 톰캣](lesson:servlet-tomcat) 레슨). 그리고 컨테이너는 어디에 주입하든 보관함의 같은 객체를 줘요([스프링 빈과 의존성 주입](lesson:spring-beans) 레슨). 그래서 요청 둘이 같은 때에 오면 스레드 둘이 **같은 객체**의 메서드를 함께 돌려요. 아래 실험의 스레드 두 개는 같은 때에 온 요청 두 개와 같아요.'
       - p: '예측한 코드를 다섯 번 돌렸어요. 매번 새 컨테이너를 띄우고 스레드 두 개가 같은 `OrderCounter` 빈을 1만 번씩 올렸어요. 같은 횟수를 `AtomicLong`으로 센 결과도 함께 남겼어요.'
       - ci:
           key: counter
@@ -399,7 +625,9 @@ questions:
           code: predict
       - p: '`int` 쪽은 20000이 안 될 때가 많아요. {{predict-result}} 몇 번이 사라질지는 돌릴 때마다 달라요. 운 좋게 20000이 나오는 판도 있어서 혼자 테스트할 때는 못 찾아요.'
       - h3: count++는 세 걸음이에요
-      - p: '`count++`는 필드를 **읽고**, 1을 **더하고**, 필드에 **쓰는** 세 걸음이에요. 두 스레드가 같은 순간에 7을 읽으면 둘 다 8을 써요. 두 번 올렸는데 한 번만 오른 거예요. 빈이 하나라서 필드도 하나이고, 모든 요청 스레드가 이 필드를 함께 써요. 원리는 [경쟁 상태와 동기화](lesson:synchronization) 레슨에서 자세히 봐요.'
+      - p: '`count++`는 필드를 **읽고**, 1을 **더하고**, 필드에 **쓰는** 세 걸음이에요. 두 스레드가 이 걸음을 엇갈려 밟으면 이렇게 돼요.'
+      - figure: lostUpdate
+      - p: '두 번 올렸는데 한 번만 올랐어요. 빈이 하나라서 필드도 하나이고, 모든 요청 스레드가 이 필드를 함께 써요. 원리는 [경쟁 상태와 동기화](lesson:synchronization) 레슨에서 자세히 봐요.'
       - h3: 숫자만이 아니에요
       - code: stateful
         notes:
@@ -414,7 +642,7 @@ questions:
       - p: 'kim이 lee의 인사를 받았어요. 주문 화면이었다면 남의 주문 내역이 보였을 거예요. [서블릿과 톰캣](lesson:servlet-tomcat) 레슨의 서블릿 필드와 똑같은 문제예요.'
       - h3: 상태가 없게 만들어요
       - code: stateless
-      - p: '요청마다 다른 값은 필드에 두지 않고 **매개변수와 지역 변수**로 넘겨요. 지역 변수는 스레드마다 따로 생겨서 섞이지 않아요. 고친 코드는 같은 테스트에서 자기 이름을 돌려줬어요.'
+      - p: '요청마다 다른 값은 필드에 두지 않고 **매개변수와 지역 변수**로 넘겨요. 지역 변수는 메서드를 부른 스레드의 스택(스레드마다 따로 가진 메모리)에 생기고, 필드는 힙의 객체 안에 하나 있어요([JVM 메모리 구조](lesson:jvm-memory) 레슨). 그래서 지역 변수는 섞이지 않아요. 고친 코드는 같은 테스트에서 자기 이름을 돌려줬어요.'
       - code: atomic
         notes:
           - mark: count.incrementAndGet();
@@ -440,12 +668,12 @@ questions:
       lead: '스코프를 바꿔요. 프로토타입 스코프는 꺼낼 때마다 새 객체를, request 스코프는 HTTP 요청마다 새 객체를 만들어요.'
       sub: '프로토타입 빈을 싱글톤 빈의 생성자로 받으면 그때 한 번만 만들어져서 늘 같은 객체가 쓰여요. 쓸 때마다 새로 받으려면 `ObjectProvider`(필요할 때 컨테이너에서 빈을 꺼내 주는 객체)로 꺼내요.'
     says:
-      - '`@Scope("prototype")`을 붙인 `Cart`는 `getBean`할 때마다 다른 객체다. 테스트로 보인다'
-      - '함정: 싱글톤 `CartService`가 생성자로 `Cart`를 받으면 `CartService`를 만들 때 한 번 만들어 넣는다. 그 뒤로는 늘 같은 `Cart`다. 프로토타입이라는 표시가 무색해진다. 테스트로 보인다'
-      - '고친 코드: 코드 provider처럼 `ObjectProvider<Cart>`를 받고 쓸 때마다 `getObject()`로 꺼낸다. 매번 다른 객체다'
+      - '스코프 표. 빈을 꺼낼 때 `doGetBean`이 스코프를 보고 갈린다(그림 scopePath): 싱글톤은 `getSingleton`(보관함), 프로토타입은 매번 `createBean`, 그 밖은 `Scope.get`'
+      - '함정: 싱글톤 `CartService`가 생성자로 `Cart`를 받으면 `CartService`를 만들 때 한 번 꺼내 넣는다. 그 뒤로는 늘 같은 `Cart`다. 테스트로 보인다'
+      - '고친 코드: 코드 provider처럼 `ObjectProvider<Cart>`를 받고 쓸 때마다 `getObject()`로 꺼낸다. 주입된 것은 `DependencyObjectProvider`이고 `getObject()`마다 `doGetBean`으로 간다(실제 출력 scope-path)'
+      - '프로토타입은 보관함에 없고 `@PostConstruct`는 불리지만 `@PreDestroy`는 불리지 않는다(실제 출력 scope-path, 공식 문서)'
       - '웹 앱에는 request 스코프(HTTP 요청 하나 동안 하나)와 session 스코프(세션 하나 동안 하나)가 있다. 요청 두 개에서 request 스코프 빈의 id가 다른 것을 작은 웹 앱으로 보인다'
       - '스코프가 필요한 일은 드물다. 장바구니는 대개 세션이나 DB에 두고, 서비스는 싱글톤으로 둔다. 질문 3처럼 값을 매개변수로 넘기면 대부분 해결된다'
-      - '더 알아보기: request 스코프 빈은 앱이 뜰 때 아직 요청이 없어서 싱글톤에 바로 넣을 수 없다. `@RequestScope`는 프록시를 넣어 두고 메서드를 부를 때 그 요청의 객체를 찾아 넘긴다(S9). 컨테이너는 프로토타입 빈을 만들어 넘긴 뒤 관리하지 않아 `@PreDestroy`를 부르지 않는다'
     asks:
       - '본문의 예시: 프로토타입 `Cart`를 싱글톤 `CartService`가 생성자로 받았다. `CartService`의 메서드를 두 번 불러 각각 `cart`에 상품을 담으면 같은 `Cart`에 담기나 (같은 `Cart`에 담긴다)'
       - '옮긴 상황: 요청마다 고유한 추적 id를 갖는 `TraceContext`를 만들고 싶다. 싱글톤 빈에 담아 두는 것과 `@RequestScope` 빈으로 두는 것 가운데 요청마다 다른 값이 보장되는 것은 무엇인가 (`@RequestScope` 빈)'
@@ -458,7 +686,9 @@ questions:
             - ['prototype', '컨테이너에서 꺼낼 때마다']
             - ['request', 'HTTP 요청마다']
             - ['session', 'HTTP 세션마다. 세션은 같은 사용자의 요청들을 서버가 하나로 묶어 기억하는 것']
-      - p: '"꺼낸다"는 컨테이너에 빈을 달라고 하는 것이에요. 코드에서 `getBean(Cart.class)`로 직접 달라고 할 때도, 다른 빈이 생성자로 주입받을 때도 한 번 꺼내는 거예요.'
+      - p: '"꺼낸다"는 컨테이너에 빈을 달라고 하는 것이에요. 코드에서 `getBean(Cart.class)`로 직접 달라고 할 때도, 다른 빈이 생성자로 주입받을 때도 한 번 꺼내는 거예요. 컨테이너는 꺼낼 때마다 `doGetBean`이라는 같은 메서드를 지나고, 여기서 빈 정의의 스코프를 보고 길을 나눠요.'
+      - figure: scopePath
+      - p: 'singleton 갈래는 앞 레슨의 보관함이에요. prototype 갈래는 보관함을 거치지 않아서, 꺼낼 때마다 질문 1의 ①~③을 새로 해요. request와 session 갈래는 질문 5에서 따라가요.'
       - h3: 프로토타입을 싱글톤에 넣으면
       - code: prototype
         notes:
@@ -471,14 +701,19 @@ questions:
           label: 실제 결과 보기
           source: BeanLifecycleTest.prototypeInSingleton
       - p: '첫 줄은 컨테이너에서 `getBean`으로 두 번 꺼낸 결과예요. 서로 다른 객체예요. 둘째 줄은 `CartService`가 생성자로 받은 `Cart`에 latte와 mocha를 따로 한 번씩 담은 결과예요. 두 번 다 같은 객체라서 한 장바구니에 둘 다 들어 있어요.'
-      - p: '`CartService`는 한 번 만들어지고, 그때 생성자에 `Cart`를 **한 번** 넣어요. 그 뒤로는 그 `Cart` 하나를 계속 써요. 모든 사용자의 상품이 한 장바구니에 담겨요. 프로토타입으로 표시했는데도 `CartService` 안에서는 객체가 하나뿐이에요.'
+      - p: '`CartService`는 싱글톤 갈래로 한 번 만들어지고, 그때 생성자에 넣을 `Cart`를 **한 번** 꺼내요. 그 뒤로는 그 `Cart` 하나를 계속 써요. 모든 사용자의 상품이 한 장바구니에 담겨요. 프로토타입으로 표시했는데도 `CartService` 안에서는 객체가 하나뿐이에요.'
       - code: provider
         notes:
           - mark: carts.getObject()
             as: code
             text: '부를 때마다 컨테이너에서 새 `Cart`를 꺼내요.'
-      - p: '쓸 때마다 새로 받으려면 `Cart` 대신 `ObjectProvider<Cart>`를 받고 필요할 때 `getObject()`로 꺼내요. 위 결과의 셋째 줄처럼 매번 다른 객체예요.'
-      - p: '프로토타입 빈은 정리도 달라요. 컨테이너는 프로토타입 빈을 만들어 넘긴 뒤에는 더 관리하지 않아요. 그래서 `@PostConstruct`는 불리지만, 컨테이너가 닫혀도 `@PreDestroy`는 불리지 않아요. 닫아야 할 것을 쥔 프로토타입 빈은 꺼내 쓴 코드가 직접 정리해야 해요. 이 문단은 테스트가 아니라 공식 문서가 근거예요([근거](link:scopes)).'
+      - p: '쓸 때마다 새로 받으려면 `Cart` 대신 `ObjectProvider<Cart>`를 받고 필요할 때 `getObject()`로 꺼내요. 위 결과의 셋째 줄처럼 매번 다른 객체예요. 이 서비스로 두 빈이 만들어진 길을 찍었어요.'
+      - ci:
+          key: scope-path
+          label: 실제 호출 경로 보기
+          source: BeanLifecycleTest.scopeDecidesThePath
+      - p: '`CartService`는 앱이 뜰 때 `getSingleton`(보관함)을 거쳐 한 번 만들어졌고, 세 번 꺼내도 생성자는 한 번 불렸어요. 생성자로 받은 것은 `Cart`가 아니라 컨테이너가 넣어 준 `DependencyObjectProvider`예요. 이 객체의 `getObject()`는 부를 때마다 `doGetBean`으로 가서, prototype 갈래로 새 `Cart`를 만들어요. `getSingleton`을 거치지 않았고 보관함에도 없어요.'
+      - p: '그래서 프로토타입 빈은 정리도 달라요. 공식 문서 기준으로, 컨테이너는 프로토타입 빈을 만들어 넘긴 뒤 기록을 남기지 않아요([근거](link:scopes)). 정리 목록에도 올리지 않아서, `@PostConstruct`는 두 번 불렸지만 컨테이너를 닫아도 `@PreDestroy`는 한 번도 불리지 않았어요. 닫아야 할 것을 쥔 프로토타입 빈은 꺼내 쓴 코드가 직접 정리해야 해요.'
       - h3: 요청마다 하나는 request 스코프
       - code: requestScope
         notes:
@@ -491,11 +726,6 @@ questions:
           label: 실제 결과 보기
           source: BeanLifecycleTest.requestScopePerRequest
       - p: '요청마다 달라요. 하지만 이런 스코프가 필요한 일은 드물어요. 장바구니는 대개 세션이나 DB에 두고, 서비스는 싱글톤으로 두고, 요청의 값은 질문 3처럼 매개변수로 넘겨요.'
-      - more:
-          summary: '더 알아보기: 싱글톤 컨트롤러가 어떻게 요청마다 다른 TraceContext를 쓰나요'
-          body:
-            - p: '앱이 뜰 때는 아직 요청이 없어서 진짜 `TraceContext`를 만들 수 없어요. `@RequestScope`는 컨트롤러에 **프록시**를 대신 넣어 둬요. 메서드를 부르면 프록시가 지금 요청의 진짜 객체를 찾아 넘겨요. 프록시는 [AOP](lesson:aop-audit) 레슨에서 다뤄요.'
-            - p: '그래서 `id` 필드를 바로 읽지 않고 `id()` 메서드를 불러야 해요. 프록시의 필드를 바로 읽으면 진짜 객체로 넘어가지 않아요. 프록시는 진짜 객체가 아니라서 그 필드에 id가 들어 있지 않아요. 이 레슨의 테스트도 처음에 필드를 바로 읽었다가 빈 문자열이 나와서 메서드로 바꿨어요.'
       - quiz:
           q: '프로토타입 `Cart`를 싱글톤 `CartService`가 생성자로 받았어요. kim과 lee가 차례로 상품을 담으면?'
           options:
@@ -504,14 +734,72 @@ questions:
             - 두 번째 사용자는 예외가 난다
           answer: 2
           explain: '`CartService`를 만들 때 `Cart`를 한 번 넣고 계속 써요. 매번 새로 받으려면 `ObjectProvider<Cart>`로 꺼내요.'
-    recall: '스코프는 빈이 몇 개 만들어지고 얼마나 사는지예요. 기본은 싱글톤이고, prototype은 꺼낼 때마다, request는 HTTP 요청마다, session은 세션마다 새로 만들어요. 프로토타입 빈을 싱글톤의 생성자로 받으면 한 번만 만들어져 계속 같은 객체를 쓰니, 매번 새로 받으려면 ObjectProvider.getObject()로 꺼내요. 대부분은 값을 매개변수로 넘기면 스코프가 필요 없어요.'
+      - next: '그런데 `TraceController`도 싱글톤이고, 생성자로 `TraceContext`를 한 번 받았어요. `Cart`처럼 하나로 굳어야 할 텐데 어떻게 요청마다 달랐을까요?'
+    recall: '스코프는 빈이 몇 개 만들어지고 얼마나 사는지예요. 기본은 싱글톤이고, prototype은 꺼낼 때마다, request는 HTTP 요청마다, session은 세션마다 새로 만들어요. 컨테이너는 꺼낼 때 스코프를 보고, 싱글톤은 보관함에서, 프로토타입은 매번 새로 만들어요. 프로토타입 빈을 싱글톤의 생성자로 받으면 한 번만 꺼내 계속 같은 객체를 쓰니, 매번 새로 받으려면 ObjectProvider.getObject()로 꺼내요. 프로토타입의 @PreDestroy는 불리지 않아요.'
+  - id: q5
+    title: 싱글톤 빈은 request 스코프 빈을 어떻게 요청마다 다르게 쓰나요?
+    conclusion:
+      lead: '싱글톤 빈에는 진짜 객체 대신 프록시가 들어가고, 메서드를 부를 때마다 프록시가 지금 요청의 진짜 객체를 찾아 그 메서드를 불러요.'
+      sub: '진짜 객체는 요청에 담겨 있고, 지금 요청은 요청을 처리하는 스레드에 묶어 둔 것(`ThreadLocal`)으로 찾아요. 그래서 프록시 없이 넣으면 앱이 뜰 때, 요청이 없는 스레드에서 부르면 그때 실패해요.'
+    says:
+      - '컨트롤러가 받은 것은 `TraceContext$$SpringCGLIB$$0`, 곧 프록시다(S2의 CGLIB 하위 클래스). 빈 정의가 `traceContext`(싱글톤, `ScopedProxyFactoryBean`)와 `scopedTarget.traceContext`(request)로 나뉜다(실제 출력 scoped-proxy)'
+      - '그림 scopedProxy: 프록시가 부를 때마다 컨테이너에 진짜 객체를 달라고 하고, 컨테이너는 request 갈래로 가서 `RequestScope`에 묻는다. 호출 경로: `CglibAopProxy`, `SimpleBeanTargetSource.getTarget`, `doGetBean`, `AbstractRequestAttributesScope.get`, `createBean`'
+      - '`RequestScope`는 `RequestContextHolder`(스레드에 묶인 요청, javadoc)로 지금 요청을 찾고, 진짜 객체를 요청 속성 `scopedTarget.traceContext`에 둔다. `DispatcherServlet`이 요청을 그 스레드에 묶는다(공식 문서). 요청이 끝나면 버려지고 `@PreDestroy`가 불린다'
+      - '프록시 없이(`@Scope("request")`) 싱글톤에 넣으면 앱이 뜰 때 `Scope ''request'' is not active for the current thread` 에러(실제 에러 no-proxy). `@RequestScope`는 `@Scope("request")`에 `proxyMode = TARGET_CLASS`를 더한 것(javadoc). `ObjectProvider`로 받아도 된다(공식 문서)'
+      - '더 알아보기: 프록시의 필드를 바로 읽으면 진짜 객체로 가지 않는다(테스트를 쓰다 겪음). CGLIB 프록시는 private 메서드를 가로채지 않는다(공식 문서)'
+    asks:
+      - '본문의 예시: `@Scope("request")`만 붙인 빈을 싱글톤 컨트롤러가 받아 앱이 뜨지 않는다. 에러를 보고 고치는 법 (`@RequestScope`로 프록시를 넣는다)'
+      - '옮긴 상황(실무 구역): 컨트롤러가 새 스레드에 맡긴 일에서 request 스코프 빈을 부르면 `ScopeNotActiveException`. 원인 (그 스레드에는 묶인 요청이 없다)'
+    body:
+      - p: '질문 4의 `TraceController`는 싱글톤이고, 생성자로 `TraceContext`를 한 번 받았어요. 질문 4의 `Cart`라면 그 하나로 굳었을 거예요. 그런데 요청마다 id가 달랐어요. 컨트롤러가 받은 것과 그 뒤에서 일어난 일을 찍었어요.'
+      - ci:
+          key: scoped-proxy
+          label: 실제 출력 보기
+          source: BeanLifecycleTest.scopedProxyFindsTheRequestObject
+      - p: '컨트롤러가 받은 것은 `TraceContext`가 아니라 `TraceContext$$SpringCGLIB$$0`이에요. 앞 레슨에서 `@Configuration` 클래스를 감싼 것과 같은 CGLIB 하위 클래스, 곧 **프록시**예요. 프록시는 진짜 객체 대신 불려서, 부른 쪽 모르게 일을 더하는 객체예요.'
+      - p: '`@RequestScope`를 붙이면 스프링은 빈 정의를 둘로 나눠요. 원래 이름 `traceContext`에는 프록시를 만드는 정의(`ScopedProxyFactoryBean`)를 싱글톤으로 두고, 진짜 `TraceContext`의 정의는 `scopedTarget.traceContext`라는 이름에 request 스코프로 둬요. 컨트롤러에 들어간 것은 싱글톤인 프록시예요. 그래서 컨트롤러를 만들 때 요청이 없어도 돼요.'
+      - figure: scopedProxy
+      - p: '프록시는 `id()`를 스스로 하지 않아요. 부를 때마다 컨테이너에 `scopedTarget.traceContext`를 달라고 하고, 컨테이너는 질문 4 그림의 request 갈래로 가서 `RequestScope`에 물어요(②). 출력의 호출 경로가 그 길이에요. `RequestScope`의 `get`은 부모 클래스 `AbstractRequestAttributesScope`에 있어서 그 이름으로 찍혔어요.'
+      - figure: scopePath
+        mark: [scoped]
+        again: true
+      - p: '`RequestScope`는 지금 요청을 `RequestContextHolder`에서 찾아요(③). 스레드에 묶인 요청을 꺼내 주는 클래스예요([javadoc](link:holder) 기준). 공식 문서 기준으로 `DispatcherServlet`은 요청이 들어오면 그 요청을 처리하는 스레드에 묶어 둬요([근거](link:scopes)). [서블릿과 톰캣](lesson:servlet-tomcat) 레슨에서 본 `ThreadLocal`이 그 자리예요.'
+      - p: '진짜 객체는 그 요청의 **속성**(요청 하나에 딸린 이름과 값의 저장소)에 `scopedTarget.traceContext`라는 이름으로 들어가요. 출력의 "요청 속성"이 그것이에요. 같은 요청에서 다시 부르면 그것을 주고, 새 요청이면 새로 만들어요. 요청이 끝나면 그 객체도 버려지고 `@PreDestroy`가 불려요. 프로토타입과 달리 request 스코프 빈은 요청이 끝날 때 정리돼요.'
+      - h3: 프록시 없이 넣으면 앱이 뜨지 않아요
+      - code: noProxy
+        notes:
+          - mark: '@Scope("request")'
+            as: anno
+            text: 'request 스코프로만 정하고 프록시는 쓰지 않았어요.'
+      - ci:
+          key: no-proxy
+          label: 실제 에러 보기
+          source: BeanLifecycleTest.requestScopeWithoutProxyFailsAtStartup
+      - p: '앱이 뜰 때 컨테이너가 컨트롤러를 만들며 생성자에 넣을 `traceContext`를 꺼내러 갔어요. request 갈래로 갔는데, 앱을 띄우는 스레드에는 묶인 요청이 없어요(`No thread-bound request found`). 그래서 "이 스레드에서 request 스코프가 살아 있지 않다"는 에러예요.'
+      - p: '메시지 끝의 "consider defining a scoped proxy"가 고치는 법이에요. `@RequestScope`는 `@Scope("request")`에 프록시를 쓰라는 설정(`proxyMode = ScopedProxyMode.TARGET_CLASS`)을 더한 것이에요([javadoc](link:requestScope) 기준). 프록시를 넣지 않고 `ObjectProvider<TraceContext>`로 받아, 요청을 처리하는 중에 `getObject()`로 꺼내도 돼요([근거](link:scopes)).'
+      - more:
+          summary: '더 알아보기: 프록시의 필드를 바로 읽으면'
+          body:
+            - p: '프록시는 메서드 호출을 가로채 진짜 객체로 넘겨요. 필드를 바로 읽으면 가로챌 수 없어서 프록시 자신의 필드를 읽어요. 프록시는 진짜 객체가 아니라서 그 필드에 id가 들어 있지 않아요. 이 레슨의 테스트도 처음에 필드를 바로 읽었다가 빈 문자열이 나와서 메서드로 바꿨어요.'
+            - p: '같은 이유로 CGLIB 프록시는 private 메서드를 가로채지 못해요. 공식 문서는 private 메서드를 부르면 진짜 객체로 넘어가지 않는다고 적어 둬요([근거](link:scopes)). request 스코프 빈의 값은 public 메서드로 꺼내요.'
+      - quiz:
+          q: '`@Scope("request")`만 붙인 `TraceContext`를 싱글톤 컨트롤러가 생성자로 받아요. 앱을 띄우면?'
+          options:
+            - 요청마다 다른 TraceContext가 들어간다
+            - 앱이 뜰 때 request 스코프가 살아 있지 않다는 에러로 뜨지 않는다
+            - 첫 요청의 TraceContext 하나로 굳는다
+          answer: 2
+          explain: '컨트롤러를 만들 때 진짜 `TraceContext`를 꺼내러 가는데, 앱을 띄우는 스레드에는 요청이 없어요. `@RequestScope`로 바꾸면 프록시가 들어가 요청이 없어도 컨트롤러를 만들 수 있어요.'
+    recall: '싱글톤 빈에는 request 스코프 빈의 프록시(CGLIB 하위 클래스)가 들어가요. 빈 정의는 프록시인 traceContext와 진짜인 scopedTarget.traceContext로 나뉘어요. 메서드를 부를 때마다 프록시가 컨테이너에 진짜 객체를 달라고 하고, RequestScope가 RequestContextHolder(스레드에 묶인 요청, ThreadLocal)로 지금 요청을 찾아 그 요청의 속성에서 꺼내거나 새로 만들어요. 프록시 없이 @Scope("request")만 쓰면 앱이 뜰 때, 요청이 없는 스레드에서 부르면 그때 Scope ''request'' is not active 에러가 나요.'
 practice:
   title: 스프링 부트에서는 이렇게 다뤄요
   says:
-    - '시작할 때 할 일: 설정 확인과 자료 구조 준비는 `@PostConstruct`, 다른 빈을 불러 하는 일(리포지토리로 캐시 채우기)은 코드 runner의 `ApplicationRunner`. 캐시가 `@PostConstruct`에서 정책 0개로 준비되고 `ApplicationRunner`에서 2개로 채워지는 순서를 테스트로 보인다'
-    - '정리할 일: 스레드 풀이나 외부 연결을 직접 만든 빈은 `@PreDestroy`에서 닫는다. 스프링 부트는 종료 신호를 받으면 컨텍스트를 닫는다. 스프링 부트 3.5는 정상 종료(graceful shutdown)가 기본으로 켜져 있어 처리 중인 요청을 기다린 뒤 닫는다. 끄려면 `server.shutdown=immediate`(스프링 부트 문서 근거)'
-    - '흔한 실수: 코드 stateful처럼 싱글톤 서비스의 필드에 요청의 값을 둔다. 혼자 테스트할 때는 맞고 동시 요청에서만 틀린다. 고친 코드: 필드를 지우고 매개변수로 넘긴다(질문 3을 가리킨다)'
-    - '흔한 실수 둘: 하루 주문 수 같은 값을 빈 필드에 센다. 서버가 두 대면 각자 센다. 재시작하면 0이 된다. 함께 세야 하는 값은 DB나 Redis에 둔다고 적는다'
+    - '시작할 때 할 일: 설정 확인과 자료 구조 준비는 `@PostConstruct`, 다른 빈을 불러 하는 일(리포지토리로 캐시 채우기)은 코드 runner의 `ApplicationRunner`. 캐시가 `@PostConstruct`에서 정책 0개로 준비되고 `ApplicationRunner`에서 2개로 채워지는 순서를 테스트로 보인다. 스프링 부트 문서 근거'
+    - '흔한 실수 1: `@PostConstruct`에서 `@Transactional` 메서드를 부른다. 프록시로 감싸기 전이라 트랜잭션이 없다. `ApplicationRunner`가 받은 프록시로 부르면 있다(실제 출력 post-construct-tx, 공식 문서)'
+    - '정리할 일: 스레드 풀이나 외부 연결을 직접 만든 빈은 `@PreDestroy`에서 닫는다. 스프링 부트 3.5는 정상 종료(graceful shutdown)가 기본으로 켜져 있어 처리 중인 요청을 기다린 뒤 닫는다. 설정 `application.yml`. 끄려면 `server.shutdown=immediate`(스프링 부트 문서 근거)'
+    - '흔한 실수 2: 코드 stateful처럼 싱글톤 서비스의 필드에 요청의 값을 둔다. 고친 코드: 필드를 지우고 매개변수로 넘긴다(질문 3을 가리킨다)'
+    - '흔한 실수 3: 하루 주문 수 같은 값을 빈 필드에 센다. 서버가 두 대면 각자 센다. 재시작하면 0이 된다. 함께 세야 하는 값은 DB나 Redis에 둔다고 적는다'
+    - '흔한 실수 4: 요청이 아닌 스레드(새 스레드, `@Async`)에서 request 스코프 빈을 부른다. `ScopeNotActiveException`(실제 출력 other-thread). 고친 코드: 요청 스레드에서 값을 꺼내 넘긴다'
   body:
     - h3: 시작할 때 할 일은 두 자리
     - p: '질문 2에서 본 것처럼, 이 빈이 받은 것만으로 끝나는 준비(설정 값 확인, 자료 구조 준비)는 `@PostConstruct`에 둬요. 다른 빈을 불러 하는 일(리포지토리로 캐시 채우기, 외부 서버 연결 확인)은 스프링 부트의 `ApplicationRunner`에 둬요. 아래는 질문 2의 쿠폰 정책 캐시를 채우는 예예요.'
@@ -524,10 +812,26 @@ practice:
         key: runner
         label: 실제 순서 보기
         source: BeanLifecycleTest.runnerAfterPostConstruct
-    - p: '캐시는 `@PostConstruct`에서 빈 맵으로 준비되고(정책 0개), `ApplicationRunner`의 `run`에서 채워져요(정책 2개). `run`은 모든 빈의 `@PostConstruct`가 끝나고 컨테이너가 다 뜬 뒤, 맨 마지막에 불려요. 공식 문서는 이 자리를 앱이 뜬 뒤, 요청을 받기 시작하기 전에 할 일에 알맞다고 해요([근거](link:runner)).'
+    - p: '캐시는 `@PostConstruct`에서 빈 맵으로 준비되고(정책 0개), `ApplicationRunner`의 `run`에서 채워져요(정책 2개). `run`은 모든 빈의 `@PostConstruct`가 끝나고 컨테이너가 다 뜬 뒤, 맨 마지막에 불려요. 스프링 부트 문서는 이 자리를 앱이 뜬 뒤, 요청을 받기 시작하기 전에 할 일에 알맞다고 하고, 시작할 때 할 일은 `@PostConstruct` 대신 여기에 두라고 해요([근거](link:runner)).'
+    - h3: '흔한 실수 1: @PostConstruct에서 @Transactional 메서드'
+    - p: '캐시를 채우는 `reload()`에 `@Transactional`을 붙이고 `@PostConstruct`에서 불렀어요. 리포지토리를 읽는 동안 트랜잭션이 있을 거라 기대한 코드예요.'
+    - code: postConstructTx
+      notes:
+        - mark: reload();
+          as: code
+          text: '흔한 실수예요. 이 호출에는 트랜잭션이 걸리지 않아요.'
+    - p: '같은 `reload()`를 `@PostConstruct`와, 위의 `ApplicationRunner`에서 각각 불렀어요. 트랜잭션 매니저는 DB 없이 시작과 끝만 하는 것을 썼어요.'
+    - ci:
+        key: post-construct-tx
+        label: 실제 결과 보기
+        source: BeanLifecycleTest.postConstructRunsBeforeProxy
+    - p: '`@Transactional`은 빈을 프록시로 감싸서 트랜잭션을 열고 닫아요([@Transactional 동작 원리](lesson:transactional-proxy) 레슨). 질문 1의 그림에서 감싸는 자리는 ③ 초기화의 끝, `@PostConstruct` 다음이에요. 공식 문서 기준으로 초기화 콜백은 감싸기 전의 객체에서 불려요([근거](link:callbacks)). 그래서 `@PostConstruct` 안의 `this`는 프록시가 아닌 `CouponPolicyCache`이고, 트랜잭션이 없어요.'
+    - p: '`ApplicationRunner`가 생성자로 받은 것은 감싼 뒤의 `CouponPolicyCache$$SpringCGLIB$$0`이에요. 그래서 그쪽에서 부른 `reload()`에는 트랜잭션이 있어요. 고치는 법은 위의 두 자리 그대로예요. 다른 빈을 부르는 일은 `ApplicationRunner`로 옮겨요. 같은 클래스 안에서 자기 메서드를 부르면 프록시를 거치지 않는 문제는 [AOP](lesson:aop-audit) 레슨에서 다뤄요.'
     - h3: 정리할 일은 @PreDestroy
-    - p: '빈이 직접 만든 스레드 풀(스레드를 미리 만들어 두고 돌려쓰는 것)이나 외부 연결은 `@PreDestroy`에서 닫아요. 스프링 부트는 종료 신호를 받으면 컨테이너를 닫으며 이 메서드들을 불러요. 스프링 부트 3.5에서는 정상 종료(graceful shutdown)가 기본으로 켜져 있어서, 처리 중인 요청이 끝날 때까지 기다린 뒤 닫아요. 끄려면 `server.shutdown=immediate`로 적어요([근거](link:graceful)). 기다리는 시간의 한도는 `spring.lifecycle.timeout-per-shutdown-phase`예요.'
-    - h3: '흔한 실수 1: 서비스 필드에 요청의 값'
+    - p: '빈이 직접 만든 스레드 풀(스레드를 미리 만들어 두고 돌려쓰는 것)이나 외부 연결은 `@PreDestroy`에서 닫아요. 스프링 부트는 종료 신호를 받으면 종료 훅이 컨테이너를 닫으며 이 메서드들을 불러요(질문 1). 스프링 부트 3.5에서는 정상 종료(graceful shutdown)가 기본으로 켜져 있어서, 처리 중인 요청이 끝날 때까지 기다린 뒤 닫아요([근거](link:graceful)). 설정은 이렇게 적어요.'
+    - code: appYml
+    - p: '`server.shutdown`은 기본값이 `graceful`이라 적지 않아도 되지만, 무엇을 기대하는지 보이게 적었어요. 기다리는 시간의 한도는 `spring.lifecycle.timeout-per-shutdown-phase`예요. 끄려면 `server.shutdown=immediate`로 적어요. 공식 문서는 IDE가 종료 신호(SIGTERM)를 제대로 보내지 않으면 정상 종료가 되지 않을 수 있다고 적어 둬요. `kill -9`로 내리면 질문 1처럼 `@PreDestroy`가 불린다는 보장이 없어요.'
+    - h3: '흔한 실수 2: 서비스 필드에 요청의 값'
     - p: '질문 3의 `GreetingService`예요. 혼자 테스트하면 늘 맞고, 사용자가 몰릴 때만 남의 값이 보여요. 필드를 지우고 매개변수로 넘기면 고쳐져요. 코드 리뷰에서 서비스와 컨트롤러에 `final`이 아닌 필드가 보이면 의심해요. `final`이어도 리스트나 맵처럼 안의 내용이 바뀌는 필드면 같이 의심해요.'
     - code: stateful
       again: true
@@ -541,31 +845,55 @@ practice:
         - mark: String name
           as: code
           text: '고친 코드예요. 요청의 값을 필드에 두지 않고 매개변수로 받아요.'
-    - h3: '흔한 실수 2: 함께 세야 하는 값을 빈 필드에'
+    - h3: '흔한 실수 3: 함께 세야 하는 값을 빈 필드에'
     - p: '`AtomicLong`으로 바꾸면 한 서버 안에서는 정확해요. 하지만 서버가 두 대면 각자 세고, 배포로 재시작하면 0이 돼요. 하루 주문 수처럼 모두가 함께 봐야 하는 값은 DB나 Redis에 둬요.'
+    - h3: '흔한 실수 4: 요청 밖의 스레드에서 request 스코프 빈'
+    - p: '컨트롤러가 오래 걸리는 기록 작업을 다른 스레드에 넘기고(`@Async`나 스레드 풀), 그 작업에서 `trace.id()`를 불러요. 검증 코드는 컨트롤러 안에서 새 스레드를 만들어 같은 일을 했어요.'
+    - ci:
+        key: other-thread
+        label: 실제 결과 보기
+        source: BeanLifecycleTest.scopedProxyFindsTheRequestObject
+    - p: '프록시는 부를 때마다 지금 스레드에 묶인 요청을 찾아요(질문 5). 새 스레드에는 묶인 요청이 없어서 `ScopeNotActiveException`이 나요. 고치는 법은 요청을 처리하는 스레드에서 값을 꺼내 넘기는 거예요.'
+    - code: passId
+      notes:
+        - mark: trace.id()
+          as: code
+          text: '고친 코드예요. 요청 스레드에서 id를 꺼내 값으로 넘겨요. 위 출력의 둘째 부분처럼 같은 id를 받아요.'
 interview:
   question: 스프링 빈의 생명주기와 스코프를 설명해 주세요
   model:
     - label: 정의
       text: 빈은 생성자로 만들어지고, 필드와 세터에 의존성이 주입된 뒤 @PostConstruct가 불리고, 컨테이너가 닫힐 때 @PreDestroy가 불립니다. 스코프는 빈이 몇 개 만들어지고 얼마나 사는지로, 기본은 컨테이너에 하나인 싱글톤입니다.
     - label: 원리
-      text: 필드 주입은 생성자가 끝난 뒤라 생성자 안에서는 null이고, @PostConstruct는 주입이 모두 끝난 뒤라 초기화를 둡니다. 정리는 만든 순서의 반대입니다. 프로토타입은 꺼낼 때마다, request 스코프는 요청마다 새로 만듭니다.
+      text: 빈 팩토리가 생성, 주입, 초기화를 차례로 하고, 주입과 두 콜백은 처리기가 맡습니다. 필드 주입은 생성자 뒤라 생성자 안에서는 null이고, @PostConstruct가 끝나야 보관함에 넣습니다. 닫을 때는 정리 목록을 거꾸로 돌아 쓰는 빈부터 정리합니다. 꺼낼 때는 스코프를 보고, 싱글톤은 보관함에서, 프로토타입은 매번 새로, request는 지금 요청에서 찾습니다.
     - label: 주의할 점
-      text: 싱글톤 빈은 모든 요청 스레드가 함께 쓰므로 바뀌는 필드를 두면 값이 사라지거나 섞입니다. 요청의 값은 매개변수로 넘기고, 함께 세는 값은 AtomicLong이나 DB에 둡니다. 프로토타입을 싱글톤에 생성자로 넣으면 한 번만 만들어지므로 ObjectProvider로 꺼냅니다.
+      text: 싱글톤 빈은 모든 요청 스레드가 함께 쓰므로 바뀌는 필드를 두면 값이 사라지거나 섞입니다. 요청의 값은 매개변수로 넘기고, 함께 세는 값은 AtomicLong이나 DB에 둡니다. 프로토타입을 싱글톤에 생성자로 넣으면 한 번만 만들어지므로 ObjectProvider로 꺼내고, request 스코프 빈은 프록시로 넣으며 요청이 없는 스레드에서는 쓰지 않습니다.
     - label: 경험
       text: '(내 프로젝트로 채우기) 예: 서비스 필드에 요청 값을 두어 동시 요청에서 다른 사용자의 값이 섞이던 것을 매개변수로 넘기게 고쳤습니다.'
-verified: 이 레슨의 순서와 숫자는 짐작이 아니라 스프링 프레임워크 6.2의 컨테이너를 열고 닫고, 스레드를 돌려 받은 값이에요. 코드가 바뀔 때마다 테스트([BeanLifecycleTest](link:test))가 다시 돌아요.
-footer: '근거: 초기화와 소멸 콜백은 스프링 프레임워크 문서([링크](link:callbacks)), 스코프는 [링크](link:scopes), `ApplicationRunner`는 스프링 부트 문서([링크](link:runner)), 정상 종료는 [링크](link:graceful). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
+verified: 이 레슨의 순서, 호출 경로, 숫자, 에러 메시지는 짐작이 아니라 스프링 프레임워크 6.2의 컨테이너를 열고 닫고, 스레드를 돌리고, JVM을 따로 띄워 받은 값이에요. 코드가 바뀔 때마다 테스트([BeanLifecycleTest](link:test))가 다시 돌아요.
+footer: '근거: 스프링 프레임워크 6.2 문서([초기화와 소멸 콜백](link:callbacks), [@PostConstruct와 @PreDestroy](link:annotations), [스코프](link:scopes)), javadoc([정리 목록](link:registry), [RequestContextHolder](link:holder)), 스프링 부트 3.5 문서([ApplicationRunner](link:runner), [종료 훅](link:exit), [정상 종료](link:graceful)). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
 claims:
   - claim: '필드 주입 빈의 생성자에서 주입 필드는 null이고, `@PostConstruct`에서는 채워져 있다. 순서는 생성자, `@PostConstruct`, `@PreDestroy`다. `A`가 `B`를 쓰면 `@PreDestroy`는 `A`가 먼저다'
     how: '`AnnotationConfigApplicationContext`에 두 빈을 등록하고 열고 닫으며 기록을 남긴다'
     test: BeanLifecycleTest.lifecycleOrder
+  - claim: '생성자는 `doCreateBean`의 `createBeanInstance`, 필드 주입은 `populateBean`의 `AutowiredAnnotationBeanPostProcessor`, `@PostConstruct`는 `initializeBean`의 `CommonAnnotationBeanPostProcessor`, `@PreDestroy`는 `close`의 `destroySingletons`가 부른다. `@PostConstruct` 때 빈은 보관함에 없다. 주입한 관계가 `getDependentBeans`에 남는다'
+    how: '생성자와 콜백 안에서 StackWalker로 스프링 코드의 호출 경로를 찾고, 정해 둔 순서대로 있는지 확인한다. 없으면 실패한다'
+    test: BeanLifecycleTest.whoCallsEachStep
+  - claim: '생성자에서 필드 주입한 빈을 쓰면 `BeanCreationException`(Constructor threw exception)과 `NullPointerException`("this.repository" is null)으로 뜨지 않는다. 문제 bl-ctor-npe의 예도 생성자의 그 줄에서 난다'
+    how: '컨텍스트를 띄워 예외와 원인, 원인의 첫 스택 프레임을 본다'
+    test: BeanLifecycleTest.constructorUsesFieldInjection
   - claim: '`@PostConstruct`에서 예외가 나면 컨텍스트가 `BeanCreationException`으로 뜨지 않는다'
     how: '생성자 주입 캐시를 `coupon.max=0`으로 띄워 `@PostConstruct`의 설정 확인에서 예외를 던지게 한다'
     test: BeanLifecycleTest.postConstructFailureStopsStartup
   - claim: '`@Value` 필드는 생성자에서 기본값이다'
     how: '`MapPropertySource`로 값을 주고 생성자에서 읽은 값을 기록한다'
     test: BeanLifecycleTest.valueFieldIsLaterThanConstructor
+  - claim: '콜백 셋의 순서는 `@PostConstruct`, `afterPropertiesSet`, `initMethod`이고 소멸도 같은 순서다. `@Bean`은 `destroyMethod`를 적지 않아도 `ExecutorService`를 닫는다'
+    how: '세 가지를 모두 둔 빈과 `destroyMethod` 없는 `ExecutorService` 빈을 열고 닫는다'
+    test: BeanLifecycleTest.combinedCallbacks
+  - claim: '`main`이 끝나 JVM이 정상 종료하면 `SpringApplicationShutdownHook` 스레드가 `@PreDestroy`를 부른다. `Runtime.halt`로 멈추면 부르지 않는다'
+    how: 'ChildJvm으로 작은 스프링 부트 앱을 띄워 두 가지로 끝내고 출력을 비교한다'
+    test: BeanLifecycleTest.shutdownHookCallsPreDestroy
   - claim: '싱글톤 빈의 `int` 필드를 스레드 두 개가 1만 번씩 `++`하면 20000보다 작은 값이 나오곤 한다. `AtomicLong`은 늘 20000이다'
     how: '다섯 번 돌려 결과를 기록한다. 다섯 번 가운데 한 번 이상 작으면 통과'
     test: BeanLifecycleTest.singletonStateLosesUpdates
@@ -575,17 +903,33 @@ claims:
   - claim: '프로토타입 빈은 꺼낼 때마다 다르지만, 싱글톤에 생성자로 넣으면 늘 같다. `ObjectProvider.getObject()`는 매번 다르다'
     how: '작은 컨텍스트에서 비교한다'
     test: BeanLifecycleTest.prototypeInSingleton
-  - claim: 'request 스코프 빈은 요청마다 다른 객체다. 주입된 프록시의 필드를 바로 읽으면 진짜 객체로 가지 않는다'
+  - claim: '싱글톤은 `doGetBean`에서 `getSingleton`을 거쳐 한 번 만들어진다. `ObjectProvider.getObject()`는 `DependencyObjectProvider`에서 `doGetBean`으로 가서 `getSingleton` 없이 프로토타입을 만든다. 프로토타입은 보관함에 없고, `@PostConstruct`는 불리지만 `@PreDestroy`는 불리지 않는다'
+    how: '생성자 안의 호출 경로, 생성자를 부른 수, 보관함, 콜백을 부른 수를 센다'
+    test: BeanLifecycleTest.scopeDecidesThePath
+  - claim: 'request 스코프 빈은 요청마다 다른 객체다'
     how: '`MiniWeb`에 request 스코프 빈과 그 id를 돌려주는 컨트롤러를 넣고 두 번 요청한다. 처음에 필드를 바로 읽어 빈 문자열이 나왔고, 메서드로 바꿔 통과했다'
     test: BeanLifecycleTest.requestScopePerRequest
+  - claim: '싱글톤 컨트롤러에 든 것은 `TraceContext$$SpringCGLIB$$0`이다. 빈 정의는 `traceContext`(싱글톤, `ScopedProxyFactoryBean`)와 `scopedTarget.traceContext`(request)다. 진짜 객체는 프록시, `SimpleBeanTargetSource.getTarget`, `doGetBean`, `AbstractRequestAttributesScope.get`의 길로 만들어지고 요청 속성 `scopedTarget.traceContext`에 든다. 요청이 끝나면 `@PreDestroy`가 불린다. 새 스레드에서 부르면 `ScopeNotActiveException`이고, 요청 스레드에서 꺼낸 값을 넘기면 된다'
+    how: '`MiniWeb`의 컨트롤러가 요청 속성과 받은 객체의 타입을 돌려주고, 새 스레드에서 프록시를 불러 본다'
+    test: BeanLifecycleTest.scopedProxyFindsTheRequestObject
+  - claim: '`@Scope("request")`만 붙인 빈을 싱글톤 컨트롤러에 넣으면 `Scope ''request'' is not active for the current thread`로 앱이 뜨지 않는다'
+    how: '`MiniWeb`을 띄워 예외 메시지를 본다'
+    test: BeanLifecycleTest.requestScopeWithoutProxyFailsAtStartup
   - claim: '모든 `@PostConstruct`가 끝난 뒤 `ApplicationRunner`가 돈다. 캐시는 `@PostConstruct`에서 비어 있고 `ApplicationRunner`가 부른 `reload()`에서 채워진다'
     how: '`SpringApplicationBuilder`로 리포지토리, 캐시, 캐시를 채우는 `ApplicationRunner`만 둔 작은 앱을 띄워 기록 순서와 캐시의 크기를 본다'
     test: BeanLifecycleTest.runnerAfterPostConstruct
+  - claim: '`@PostConstruct` 안의 `this`는 프록시가 아니고 거기서 부른 `@Transactional` 메서드에는 트랜잭션이 없다. `ApplicationRunner`가 받은 것은 `CouponPolicyCache$$SpringCGLIB$$0`이고 거기서 부르면 있다'
+    how: 'DB 없이 시작과 끝만 하는 트랜잭션 매니저를 두고 `TransactionSynchronizationManager.isActualTransactionActive()`를 본다'
+    test: BeanLifecycleTest.postConstructRunsBeforeProxy
 sources:
-  - '초기화와 소멸 콜백, 소멸 순서: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html'
-  - '빈 스코프와 프로토타입의 소멸 콜백, 스코프 프록시: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html'
-  - '`ApplicationRunner`: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.command-line-runner'
+  - '초기화와 소멸 콜백, 콜백 셋의 순서, 초기화 콜백은 감싸기 전의 객체에서 불림, 싱글톤 생성 잠금: 스프링 프레임워크 6.2 문서 https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc'
+  - '`@PostConstruct`와 `@PreDestroy`는 `CommonAnnotationBeanPostProcessor`가 맡음: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/annotation-config/postconstruct-and-predestroy-annotations.adoc'
+  - '빈 스코프, 프로토타입의 소멸 콜백, 스코프 프록시, DispatcherServlet이 요청을 스레드에 묶음, ObjectProvider: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc'
+  - '정리 목록과 쓰는 빈부터 정리: javadoc https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/beans/factory/support/DefaultSingletonBeanRegistry.html'
+  - '`@Value` 필드도 `AutowiredAnnotationBeanPostProcessor`가 채움: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/beans/factory/annotation/AutowiredAnnotationBeanPostProcessor.html'
+  - '`RequestContextHolder`, `@RequestScope`: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/request/RequestContextHolder.html, https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/annotation/RequestScope.html'
+  - '`ApplicationRunner`, 시작할 때 할 일은 `@PostConstruct` 대신 러너에: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.command-line-runner'
   - '정상 종료(graceful shutdown), 스프링 부트 3.5에서 기본으로 켜짐: https://docs.spring.io/spring-boot/3.5/reference/web/graceful-shutdown.html'
-  - '강제 종료(SIGKILL)에서는 종료 훅이 돈다는 보장이 없음: 자바 17 `Runtime.addShutdownHook` 문서 https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runtime.html'
+  - '강제 종료(SIGKILL)에서는 종료 훅이 돈다는 보장이 없음, `halt`는 종료 훅을 시작하지 않음: 자바 17 `Runtime` 문서 https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runtime.html'
   - '종료 훅으로 컨테이너를 닫는 것: 스프링 부트 문서 https://docs.spring.io/spring-boot/3.5/reference/features/spring-application.html#features.spring-application.application-exit'
-  - '`@Value`를 생성자의 매개변수로 받는 예: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/value-annotations.html'
+  - '`@Value`를 생성자의 매개변수로 받는 예: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/annotation-config/value-annotations.adoc'

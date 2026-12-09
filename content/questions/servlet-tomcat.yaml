@@ -6,6 +6,10 @@
 # 동작에 관한 정답은 verification의 ServletTomcatTest로 확인했다 (자바 21, 스프링 부트 3.5).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
+# 2026-12-09에 레슨을 톰캣 안의 구성 요소로 설명하게 다시 쓰면서 문제를 고쳤다. 판정 문제는 질문마다 셋이다.
+# st-threadlocal은 새 에러 문제 st-no-thread-bound와, st-read-timeout은 새 스레드 덤프 문제 st-thread-dump와 묻는 것이 겹쳐 지웠다.
+# 새 문제(draft): st-port-before-ready, st-no-thread-bound, st-threadlocal-leak, st-thread-dump, st-first-request-log.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 5개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -30,20 +34,21 @@ coreQuestions:
       - "개발자 대신 {소켓|socket|연결}과 HTTP 해석을 맡아요 (개발자는 요청을 처리하는 코드만 써요)"
   - key: q2
     text: "요청 하나는 어느 스레드에서 처리되나요?"
-    answer: "톰캣 스레드 풀의 스레드 하나가 요청 하나를 받아 응답을 보낼 때까지 맡습니다. 그래서 한 요청 안의 필터, 컨트롤러, 서비스는 모두 같은 스레드에서 돕니다."
+    answer: "톰캣 스레드 풀의 스레드 하나가 요청 하나를 받아 응답을 보낼 때까지 맡습니다. 그래서 한 요청 안의 필터, 컨트롤러, 서비스는 모두 같은 스레드에서 돌고, 스프링은 요청 정보를 ThreadLocal에 둡니다."
     points:
       - "톰캣 스레드 풀의 스레드 하나가 요청 하나를 맡아요"
-      - "그 스레드가 요청을 받아 응답을 보낼 때까지 처음부터 끝까지 처리해요 (필터, 컨트롤러, 서비스가 같은 스레드에서 돌아요)"
+      - "그 스레드가 요청을 받아 응답을 보낼 때까지 처음부터 끝까지 처리해요 (필터, 컨트롤러, 서비스가 같은 스레드에서 돌아요. 그래서 스프링은 요청 정보를 ThreadLocal에 둬요)"
     blanks:
       - "톰캣 {스레드 풀|쓰레드 풀|thread pool|스레드풀}의 스레드 하나가 요청 하나를 맡아요"
       - "한 스레드가 요청을 받아 {응답|response|리스폰스}을 보낼 때까지 처리해요 (필터, 컨트롤러, 서비스가 같은 스레드에서 돌아요)"
   - key: q3
     text: "톰캣의 스레드가 모두 바쁘면 새 요청은 어떻게 되나요?"
-    answer: "바로 실패하지 않고, 스레드 하나가 풀릴 때까지 기다립니다. 그래서 느린 일로 스레드가 모두 묶이면 빨리 끝날 요청도 함께 느려집니다. 쉽게 말해, 에러 대신 느려집니다."
+    answer: "바로 실패하지 않고, 스레드 하나가 풀릴 때까지 스레드 풀의 대기 줄에서 기다립니다. 톰캣은 스레드를 최대 수까지 먼저 늘리고, 그래도 모자랄 때만 기다리게 합니다. 그래서 느린 일로 스레드가 모두 묶이면 빨리 끝날 요청도 함께 느려집니다."
     points:
-      - "스레드 하나가 풀릴 때까지 기다려요 (바로 실패하지 않아요. 에러가 나지 않아요)"
+      - "스레드 하나가 풀릴 때까지 기다려요 (바로 실패하지 않아요. 에러가 나지 않아요. 스레드 풀의 대기 줄에서 기다려요)"
     blanks:
       - "새 요청은 바로 {실패|에러|오류|거절}하지 않고 스레드가 풀리기를 기다려요 (에러 대신 느려져요)"
+      - "새 요청은 스레드 풀의 {대기 줄|큐|queue|대기열|작업 큐}에서 기다려요 (톰캣은 그 전에 스레드를 최대 수까지 늘려요)"
   - key: q4
     text: "서블릿 객체는 요청마다 새로 만들어지나요?"
     answer: "아닙니다. 서블릿 객체는 하나만 만들어지고, 요청을 처리하는 모든 스레드가 그 객체 하나를 함께 씁니다. 그래서 서블릿의 필드에 요청마다 다른 값을 두면 다른 요청과 섞입니다."
@@ -72,7 +77,7 @@ questions:
       **둘 다 DispatcherServlet이 받아요.** 스프링 MVC는 서블릿을 하나만 모든 경로(/)에 등록하고, 그 서블릿이 컨트롤러 메서드를 골라 불러요.
 
       - 컨트롤러는 서블릿이 아니라 DispatcherServlet이 부르는 보통 객체예요
-    source: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet.adoc
   - key: st-container-role
     concept: core
     coreQuestion: q1
@@ -92,6 +97,25 @@ questions:
       - 컨테이너는 모든 웹 앱이 똑같이 해야 하는 일을 맡아요
       - 개발자는 요청을 처리하는 코드만 써요
     source: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0
+  - key: st-port-before-ready
+    concept: core
+    coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 스프링 부트 앱을 띄우는 중이에요. 톰캣은 이미 만들어졌고, 스프링이 아직 컨트롤러 같은 빈을 만들고 있어요. 이때 누군가 앱의 포트로 GET /orders/7을 보내면 어떻게 될까요?
+    choices:
+      - 톰캣이 요청을 받아 두었다가 빈을 다 만든 뒤 처리한다
+      - 연결이 거절된다. 포트는 빈을 다 만든 뒤에 열린다
+      - DispatcherServlet이 404를 돌려준다. 컨트롤러가 아직 없다
+      - 톰캣이 503 응답을 돌려준다
+    answer: "2"
+    explanation: |-
+      **연결부터 거절돼요.** 스프링 부트는 톰캣을 만들고 DispatcherServlet을 등록한 뒤 다른 빈을 만들고, 빈을 다 만든 뒤에야 포트를 열어요.
+
+      - 빈을 만드는 동안 포트는 닫혀 있어서 요청이 톰캣에 닿지 않아요
+      - 포트가 열리면 로그에 Tomcat started on port 8080이 찍혀요
+    source: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.embedded-container.application-context
   # ── 질문 2 ──
   - key: st-concurrent-threads
     concept: core
@@ -112,25 +136,71 @@ questions:
       - 스레드 이름은 http-nio-포트-exec-번호 꼴이에요
       - 스레드는 요청마다 만들지 않고 풀에서 빌려 쓰고 돌려줘요
     source: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
-  - key: st-threadlocal
+  - key: st-no-thread-bound
     concept: core
     coreQuestion: q2
     type: multiple_choice
     status: reviewed
     difficulty: 2
-    body: 필터에서 ThreadLocal에 요청 id를 넣었어요. 같은 요청의 서비스 메서드가 이 값을 읽으면 어떻게 될까요? 그 서비스가 일을 new Thread(...)로 만든 새 스레드에 맡기고, 새 스레드에서 읽으면 어떻게 될까요?
+    body: 컨트롤러가 오래 걸리는 기록을 new Thread(...)로 만든 스레드에 맡겼어요. 그 스레드 안에서 RequestContextHolder.currentRequestAttributes()로 지금 요청을 꺼내려 하자 아래 예외가 났어요. 왜일까요?
+    code: |-
+      java.lang.IllegalStateException:
+      No thread-bound request found:
+      Are you referring to request attributes
+      outside of an actual web request,
+      or processing a request outside of
+      the originally receiving thread? ...
     choices:
-      - 서비스에서는 읽히고, 새 스레드에서는 읽히지 않는다
-      - 둘 다 읽힌다
-      - 둘 다 읽히지 않는다
-      - 서비스에서는 읽히지 않고, 새 스레드에서는 읽힌다
-    answer: "1"
+      - 요청이 이미 끝나 요청 객체가 지워졌다
+      - 지금 요청은 요청을 받은 스레드의 ThreadLocal에 들어 있어서, 새 스레드에서는 보이지 않는다
+      - RequestContextFilter가 등록되지 않았다
+      - 컨트롤러가 아니라 서비스에서 불러야 한다
+    answer: "2"
     explanation: |-
-      **서비스에서는 읽히고 새 스레드에서는 읽히지 않아요.** 요청 하나는 필터부터 서비스까지 같은 스레드에서 돌고, ThreadLocal은 스레드마다 따로 값을 가져요.
+      **지금 요청이 요청을 받은 스레드에 묶여 있기 때문이에요.** 스프링은 요청을 RequestContextHolder의 ThreadLocal에 두고, RequestContextFilter와 DispatcherServlet이 요청을 받은 스레드에 넣어요. 새 스레드의 ThreadLocal에는 넣은 적이 없어요.
 
-      - 그래서 스프링은 트랜잭션과 로그인 정보를 ThreadLocal에 둬요
-      - 다른 스레드로 넘기면 이 값은 따라가지 않아요
-    source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html
+      - 메시지도 원래 요청을 받은 스레드 밖에서 처리하고 있지 않느냐고 물어요
+      - 같은 요청의 필터, 컨트롤러, 서비스는 한 스레드라 어디서나 보여요
+      - @Async로 다른 스레드에서 돌려도 같아요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/request/RequestContextHolder.html
+  - key: st-threadlocal-leak
+    concept: core
+    coreQuestion: q2
+    type: code_predict
+    status: reviewed
+    difficulty: 2
+    body: 요청 헤더의 사용자를 ThreadLocal에 넣는 필터와, 그 값을 돌려주는 컨트롤러예요. USER는 static ThreadLocal<String>이고, 앱의 스레드는 하나뿐이에요. X-User 헤더가 kim인 요청을 보낸 뒤, 헤더 없이 둘째 요청을 보냈어요. 둘째 요청의 응답은 무엇일까요?
+    code: |-
+      // server.tomcat.threads.max=1
+      public void doFilter(ServletRequest req,
+          ServletResponse res, FilterChain chain)
+          throws IOException, ServletException {
+        String user = ((HttpServletRequest) req)
+            .getHeader("X-User");
+        if (user != null) {
+          USER.set(user);
+        }
+        chain.doFilter(req, res);
+      }
+
+      // 컨트롤러
+      @GetMapping("/me")
+      String me() {
+        return String.valueOf(USER.get());
+      }
+    choices:
+      - "null"
+      - kim
+      - 예외가 나서 500 응답
+      - 빈 문자열
+    answer: "2"
+    explanation: |-
+      **kim이에요.** 스레드가 하나라 둘째 요청도 첫 요청을 처리한 그 스레드가 받아요. 헤더가 없으면 필터가 값을 넣지 않으니, 스레드에 남은 kim이 그대로 보여요.
+
+      - 스레드는 요청이 끝나도 없어지지 않고 풀로 돌아가요
+      - chain.doFilter를 try로 감싸고 finally에서 USER.remove()를 부르면 둘째 요청은 null이에요
+      - 스레드가 많으면 어느 스레드에 갈지 몰라서, 가끔 남의 이름이 보이는 버그가 돼요
+    source: https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/architecture.html
   # ── 질문 3 ──
   - key: st-pool-four
     concept: core
@@ -169,25 +239,35 @@ questions:
       - 기다리기만 해도 스레드는 쓰이고 있는 거예요
       - 그 뒤로 들어온 요청은 빨리 끝날 일이어도 줄을 서요
     source: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
-  - key: st-read-timeout
+  - key: st-thread-dump
     concept: core
     coreQuestion: q3
     type: multiple_choice
     status: reviewed
-    difficulty: 2
-    body: 외부 결제 API를 부르는 RestClient에 읽기 타임아웃 2초를 줬어요(JdkClientHttpRequestFactory.setReadTimeout). 결제 서버가 멈춰 응답을 주지 않으면, 이 호출을 한 톰캣 스레드는 얼마 동안 묶일까요?
+    difficulty: 3
+    body: 외부 결제 API가 느려진 날, 결제와 상관없는 상품 조회까지 몇 초씩 걸려요. 서버의 CPU는 한가해요. 스레드 덤프를 떠 보니 요청 처리 스레드가 모두 아래와 같아요(줄임). 원인과 고치는 법으로 맞는 것은?
+    code: |-
+      "http-nio-8080-exec-1" WAITING
+        at Unsafe.park
+        at CompletableFuture.get
+        at JdkClientHttpRequest.executeInternal
+        at PayController.pay
+        at DispatcherServlet.doDispatch
+        at ThreadPoolExecutor.runWorker
     choices:
-      - 결제 서버가 응답할 때까지 끝없이
-      - 약 2초. 그 뒤 예외가 나고 스레드가 풀린다
-      - 톰캣의 connection-timeout만큼. 그 시간이 지나야 풀린다
-      - 묶이지 않는다. RestClient는 다른 스레드에서 돈다
-    answer: "2"
+      - 결제 호출에 읽기 타임아웃이 없어 요청 처리 스레드가 응답을 기다리며 묶였다. RestClient의 요청 팩토리에 읽기 타임아웃을 준다
+      - 톰캣이 클라이언트를 너무 오래 기다린다. server.tomcat.connection-timeout을 줄인다
+      - CPU가 모자라다. 서버의 CPU를 늘린다
+      - DispatcherServlet이 하나뿐이라 요청이 한 줄로 처리된다. 서블릿을 늘린다
+    answer: "1"
     explanation: |-
-      **약 2초예요.** 읽기 타임아웃이 지나면 ResourceAccessException이 나고, 요청을 처리하던 톰캣 스레드는 그 예외를 처리하고 풀려요.
+      **결제 호출에 타임아웃이 없어 스레드가 묶였어요.** 덤프는 위쪽이 지금 하는 일이에요. PayController.pay가 부른 HTTP 클라이언트가 결제 서버의 응답을 기다리고 있어요(CompletableFuture.get). 스레드가 모두 묶이면 상품 조회는 스레드 풀의 대기 줄에서 기다려요.
 
-      - 타임아웃이 없으면 상대가 멈춘 동안 스레드도 함께 멈춰요
-      - connection-timeout은 클라이언트가 톰캣에 연결한 뒤 요청을 보내기까지 기다리는 시간이라 상관없어요
-    source: https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+      - 요청 팩토리를 정하지 않은 RestClient는 자바의 HttpClient를 쓸 수 있고, 타임아웃을 정하지 않은 요청은 끝없이 기다려요
+      - connection-timeout은 톰캣이 클라이언트의 요청을 기다리는 시간이라 상관없어요
+      - WAITING 스레드는 CPU를 쓰지 않아요
+      - DispatcherServlet은 하나지만 여러 스레드가 함께 불러요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/integration/rest-clients.adoc
   # ── 질문 4 ──
   - key: st-servlet-count
     concept: core
@@ -241,6 +321,33 @@ questions:
       - currentUser를 doGet 안의 지역 변수로 바꾸면 스레드마다 따로라 안전해요
       - 스프링의 컨트롤러와 서비스도 기본으로 하나라서 같은 문제가 생겨요
     source: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0
+  - key: st-first-request-log
+    concept: core
+    coreQuestion: q4
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: 스프링 부트 앱을 띄우고 첫 요청을 보내자 로그에 아래 줄이 찍혔어요. 둘째 요청부터는 찍히지 않아요. 무슨 뜻일까요?
+    code: |-
+      [nio-8080-exec-1]
+        o.s.web.servlet.DispatcherServlet
+        : Initializing Servlet 'dispatcherServlet'
+      [nio-8080-exec-1]
+        o.s.web.servlet.DispatcherServlet
+        : Completed initialization in 0 ms
+    choices:
+      - 요청마다 DispatcherServlet 객체를 새로 만들기 시작했다
+      - DispatcherServlet이 첫 요청 때 init됐다. 따로 정하지 않은 서블릿은 처음 쓸 때 준비된다
+      - 첫 요청 때문에 스프링 앱이 다시 시작됐다
+      - 톰캣이 요청 처리 스레드를 처음 만들었다
+    answer: "2"
+    explanation: |-
+      **DispatcherServlet이 첫 요청 때 init된 거예요.** 서블릿 객체는 하나이고 init은 한 번만 불려요. 명세는 언제 준비할지를 컨테이너에 맡기고, 톰캣은 따로 정하지 않은 서블릿을 첫 요청 때 준비해요.
+
+      - 대괄호 안은 로그를 남긴 스레드예요. 요청 처리 스레드 http-nio-8080-exec-1의 끝부분이에요
+      - 요청 처리 스레드는 앱이 뜰 때 이미 10개 만들어 둬요
+      - 앱이 뜰 때 준비하게 하려면 spring.mvc.servlet.load-on-startup을 0 이상으로 줘요 (기본값 -1)
+    source: https://docs.spring.io/spring-boot/3.5/appendix/application-properties/index.html
   # ── 전체 ──
   - key: st-interview
     concept: core

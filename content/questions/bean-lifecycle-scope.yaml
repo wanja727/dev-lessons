@@ -6,6 +6,10 @@
 # 동작에 관한 정답은 verification의 BeanLifecycleTest로 확인했다 (스프링 프레임워크 6.2).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
+# 2026-12-09: 레슨에 질문 5(스코프 프록시)를 더하고 문제 셋을 draft로 더했다(bl-ctor-npe, bl-scope-not-active, bl-other-thread).
+# 에러 메시지는 BeanLifecycleTest의 실제 출력(ci-output의 ctor-npe, no-proxy, other-thread)을 줄인 것이다.
+# 근거 링크를 스프링 프레임워크 6.2.x 문서로 바꿨다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 3개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -20,10 +24,11 @@ concepts:
 coreQuestions:
   - key: q1
     text: "스프링 빈은 어떤 순서로 만들어지고 사라지나요?"
-    answer: "생성자로 만들고, 의존성을 넣고, `@PostConstruct`를 부른 뒤에 쓰입니다. 컨테이너가 닫힐 때 `@PreDestroy`를 부르고 사라지는데, 사라지는 순서는 만든 순서의 반대입니다."
+    answer: "생성자로 만들고, 의존성을 넣고, `@PostConstruct`를 부른 뒤에 쓰입니다. 이 순서는 빈 팩토리가 정하고, 주입과 두 콜백은 처리기(`BeanPostProcessor`)가 맡습니다. 컨테이너가 닫힐 때 `@PreDestroy`를 부르고 사라지는데, 사라지는 순서는 만든 순서의 반대라 다른 빈을 쓰는 빈이 먼저 정리됩니다."
     points:
       - "생성자로 만들고, 의존성을 넣고, `@PostConstruct`(초기화 콜백)를 부른 뒤에 쓰여요"
       - "`@PreDestroy`(소멸 콜백)를 부르고 사라져요 (컨테이너가 닫힐 때, 곧 앱이 끝날 때 불러요)"
+      - "사라지는 순서는 만든 순서의 반대라서 다른 빈을 쓰는 빈이 먼저 정리돼요"
     blanks:
       - "{생성자|constructor|컨스트럭터}로 객체를 만들고 {의존성|의존 객체|dependency|디펜던시}을 넣어요"
       - "빈은 주입이 끝난 뒤 {`@PostConstruct`|PostConstruct|포스트컨스트럭트|포스트 컨스트럭트|초기화 콜백}가 불리고 쓰여요"
@@ -31,13 +36,15 @@ coreQuestions:
       - "빈이 사라지는 순서는 만든 순서의 {반대|역순|거꾸로}예요"
   - key: q2
     text: "초기화 코드는 생성자가 아니라 왜 @PostConstruct에 두나요?"
-    answer: "생성자가 불릴 때는 필드 주입이 아직 끝나지 않았기 때문입니다. `@PostConstruct`는 모든 주입이 끝난 뒤에 불려서, 주입받은 값을 안심하고 쓸 수 있습니다."
+    answer: "생성자가 불릴 때는 필드 주입이 아직 끝나지 않았기 때문입니다. `@PostConstruct`는 모든 주입이 끝난 뒤에 불려서, 받은 설정을 확인하고 자료 구조를 준비하는 데 씁니다. 다른 빈을 불러 하는 일은 모든 빈이 만들어진 뒤 `ApplicationRunner`로 미룹니다."
     points:
       - "생성자가 불릴 때는 필드 주입이 아직 끝나지 않았어요 (컨테이너는 생성자가 끝난 뒤에 필드를 채워서, 생성자 안에서는 그 필드가 null이에요)"
       - "`@PostConstruct`는 모든 주입이 끝난 뒤에 불려요"
+      - "다른 빈을 불러 하는 일(캐시 채우기)은 모든 빈이 만들어진 뒤 `ApplicationRunner`로 미뤄요 (`@PostConstruct`는 싱글톤을 만드는 잠금 안에서 돌아요)"
     blanks:
       - "생성자가 불릴 때는 {필드 주입|주입|의존성 주입}이 아직 끝나지 않았어요 (생성자 안에서는 그 필드가 null이에요)"
       - "`@PostConstruct`는 모든 주입이 끝난 {뒤|후|다음|이후}에 불려요 (주입받은 값을 안심하고 쓸 수 있어요)"
+      - "다른 빈을 부르는 시작 작업은 {`ApplicationRunner`|ApplicationRunner|애플리케이션 러너|러너|CommandLineRunner}에 둬요"
   - key: q3
     text: "싱글톤 빈의 필드에 값을 두면 무슨 일이 생기나요?"
     answer: "모든 요청 스레드가 같은 객체의 같은 필드를 함께 써서, 값이 사라지거나 다른 요청의 값과 섞입니다. 그래서 싱글톤 빈은 상태 없이 만들고, 요청마다 다른 값은 매개변수와 지역 변수로 넘깁니다."
@@ -58,6 +65,17 @@ coreQuestions:
       - "빈의 {스코프|scope|범위}를 기본인 싱글톤에서 다른 것으로 바꿔요"
       - "빈을 {프로토타입|prototype}으로 두면 꺼낼 때마다 새 객체를 만들어요"
       - "빈을 {request|리퀘스트|요청}로 두면 HTTP 요청마다 새 객체를 만들어요"
+  - key: q5
+    text: "싱글톤 빈은 request 스코프 빈을 어떻게 요청마다 다르게 쓰나요?"
+    answer: "싱글톤 빈에는 진짜 객체 대신 프록시가 들어가고, 메서드를 부를 때마다 프록시가 지금 요청의 진짜 객체를 찾아 그 메서드를 부릅니다. 지금 요청은 요청을 처리하는 스레드에 묶어 둔 것(`ThreadLocal`)으로 찾습니다. 그래서 프록시 없이 넣으면 앱이 뜰 때, 요청이 없는 스레드에서 부르면 그때 실패합니다."
+    points:
+      - "싱글톤 빈에는 진짜 객체 대신 프록시가 들어가요"
+      - "메서드를 부를 때마다 프록시가 지금 요청의 진짜 객체를 찾아 넘겨요"
+      - "지금 요청은 요청을 처리하는 스레드에 묶어 둔 것(`ThreadLocal`)으로 찾아요 (그래서 요청이 없는 스레드에서는 실패해요)"
+    blanks:
+      - "싱글톤 빈에는 {프록시|proxy|대리 객체}가 들어가요 (request 스코프 빈 대신)"
+      - "메서드를 부를 때마다 지금 요청의 {진짜 객체|실제 객체|타깃|target}를 찾아 넘겨요"
+      - "지금 요청은 요청을 처리하는 {스레드|쓰레드|thread}에 묶어 둔 것으로 찾아요 (`ThreadLocal`)"
 questions:
   # ── 질문 1 ──
   - key: bl-order
@@ -77,7 +95,7 @@ questions:
       **생성자, 필드 주입, @PostConstruct, @PreDestroy 순서예요.** 컨테이너는 객체가 만들어진 뒤에야 필드에 값을 넣을 수 있고, @PostConstruct는 주입이 모두 끝난 뒤 불려요.
 
       - @PreDestroy는 컨테이너가 닫힐 때 불려요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc
   - key: bl-destroy-order
     concept: core
     coreQuestion: q1
@@ -96,7 +114,7 @@ questions:
 
       - 그래서 ReportService가 정리하는 동안 MailClient는 아직 살아 있어요
       - 프로세스를 강제로 죽이면(kill -9) 종료 훅이 돈다는 보장이 없어 @PreDestroy도 불린다는 보장이 없어요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc
   # ── 질문 2 ──
   - key: bl-value-in-ctor
     concept: core
@@ -126,7 +144,7 @@ questions:
 
       - @PostConstruct 메서드에서 읽으면 50이에요
       - 생성자의 매개변수로 @Value를 받으면 생성자 안에서도 50이에요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/annotation-config/value-annotations.adoc
   - key: bl-postconstruct-fail
     concept: core
     coreQuestion: q2
@@ -144,7 +162,44 @@ questions:
       **앱이 뜨지 않아요.** @PostConstruct에서 난 예외는 빈 생성의 실패라서 BeanCreationException으로 감싸져 컨테이너 시작이 멈춰요.
 
       - 준비가 덜 된 채로 요청을 받는 것보다 시작할 때 실패하는 편이 나아요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc
+  - key: bl-ctor-npe
+    concept: core
+    coreQuestion: q2
+    type: line_pick
+    status: reviewed
+    difficulty: 2
+    body: 시작할 때 금칙어를 읽어 두는 빈이에요. 앱을 띄우면 BeanCreationException과 NullPointerException으로 뜨지 않아요. 예외가 나는 줄은 몇 번째 줄일까요?
+    code: |-
+      @Component
+      class BannedWords {
+        @Autowired
+        WordRepository repository;
+        @Value("${words.max}")
+        int max;
+        Set<String> words;
+
+        BannedWords() {
+          words = new HashSet<>();
+          words.addAll(repository.findAll());
+        }
+
+        @PostConstruct
+        void check() {
+          if (words.size() > max) {
+            throw new IllegalStateException(
+                "금칙어가 너무 많아요");
+          }
+        }
+      }
+    answer: "11"
+    explanation: |-
+      **11번 줄, 생성자에서 repository를 쓰는 줄이에요.** 필드 주입은 생성자가 끝난 뒤에 해서, 생성자 안에서 repository는 아직 null이에요.
+
+      - 에러 메시지에 Constructor threw exception과 "this.repository" is null이 나와요
+      - 16번 줄의 max는 @PostConstruct에서 읽으니 이미 채워져 있어요
+      - 고치려면 repository를 생성자로 받거나, 단어를 채우는 일을 @PostConstruct 뒤로 옮겨요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-nature.adoc
   # ── 질문 3 ──
   - key: bl-atomic
     concept: core
@@ -197,7 +252,7 @@ questions:
 
       - final은 errors가 다른 리스트를 가리키지 못하게 할 뿐, 리스트 안의 내용은 바뀌어요
       - errors를 validate 안의 지역 변수로 만들면 요청마다 따로예요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc
   - key: bl-stateless-fix
     concept: core
     coreQuestion: q3
@@ -216,7 +271,7 @@ questions:
 
       - 프로토타입으로 바꿔도 싱글톤 컨트롤러가 생성자로 받으면 한 번만 만들어져 같은 객체를 써요
       - static은 클래스에 하나라 문제가 그대로예요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc
   # ── 질문 4 ──
   - key: bl-prototype-in-singleton
     concept: core
@@ -235,7 +290,7 @@ questions:
       **같은 Cart에 담겨요.** CartService는 한 번 만들어지고, 그때 생성자에 Cart를 한 번 넣어요. 그 뒤로는 그 Cart 하나를 계속 써요.
 
       - 쓸 때마다 새로 받으려면 ObjectProvider<Cart>를 받고 getObject()로 꺼내요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc
   - key: bl-request-scope
     concept: core
     coreQuestion: q4
@@ -254,7 +309,73 @@ questions:
 
       - 싱글톤 필드와 static은 모든 요청이 함께 써서 섞여요
       - 프로토타입을 생성자로 받으면 한 번만 만들어져요
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc
+  # ── 질문 5 ──
+  - key: bl-scope-not-active
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: TraceContext에 @Component와 @Scope("request")를 붙이고, 싱글톤 TraceController가 생성자로 받게 했어요. 앱을 띄우자 아래 에러로 뜨지 않아요. 요청마다 다른 TraceContext를 쓰면서 고치는 방법은 무엇일까요?
+    code: |-
+      UnsatisfiedDependencyException:
+      Error creating bean with name
+      'traceController': Unsatisfied
+      dependency expressed through
+      constructor parameter 0:
+      Error creating bean with name
+      'traceContext': Scope 'request' is
+      not active for the current thread;
+      consider defining a scoped proxy for
+      this bean if you intend to refer to
+      it from a singleton
+      원인: IllegalStateException:
+      No thread-bound request found
+    choices:
+      - '@Scope("request") 대신 @RequestScope를 붙인다'
+      - '@Scope("prototype")으로 바꾼다'
+      - TraceController의 생성자에 @Autowired를 붙인다
+      - TraceContext의 필드를 static으로 바꾼다
+    answer: "1"
+    explanation: |-
+      **@RequestScope를 붙여요.** @RequestScope는 @Scope("request")에 프록시를 쓰라는 설정(proxyMode = TARGET_CLASS)을 더한 것이에요. 컨트롤러에는 프록시가 들어가고, 메서드를 부를 때마다 프록시가 지금 요청의 객체를 찾아요.
+
+      - 프록시가 없으면 앱이 뜰 때 진짜 TraceContext를 꺼내러 가는데, 앱을 띄우는 스레드에는 요청이 없어요
+      - 프로토타입은 컨트롤러를 만들 때 한 번만 만들어져 요청마다 다르지 않아요
+      - ObjectProvider<TraceContext>로 받아 요청 중에 getObject()로 꺼내도 돼요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/annotation/RequestScope.html
+  - key: bl-other-thread
+    concept: core
+    coreQuestion: q5
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: 컨트롤러가 요청을 받아 기록 작업을 새 스레드에 맡겼어요. 그 작업이 @RequestScope 빈 trace의 trace.id()를 부르자 아래 에러가 났어요. 같은 trace.id()를 컨트롤러 메서드 안에서 부를 때는 잘 돼요. 원인은 무엇일까요?
+    code: |-
+      ScopeNotActiveException:
+      Error creating bean with name
+      'scopedTarget.traceContext':
+      Scope 'request' is not active for
+      the current thread
+      원인: IllegalStateException:
+      No thread-bound request found: Are
+      you referring to request attributes
+      outside of an actual web request, or
+      processing a request outside of the
+      originally receiving thread?
+    choices:
+      - 요청이 이미 끝나 TraceContext가 정리됐다
+      - 새 스레드에는 묶인 요청이 없어서 프록시가 진짜 객체를 찾지 못한다
+      - '@RequestScope 빈은 컨트롤러 밖에서 주입할 수 없다'
+      - 두 스레드가 같은 TraceContext를 함께 써서 충돌했다
+    answer: "2"
+    explanation: |-
+      **새 스레드에는 묶인 요청이 없어요.** 프록시는 부를 때마다 RequestContextHolder로 지금 스레드에 묶인 요청을 찾고, 그 요청에서 진짜 객체를 꺼내요. 요청은 그 요청을 받은 스레드에만 묶여 있어요.
+
+      - 에러는 요청이 끝나기 전, 컨트롤러가 기다리는 동안에도 나요. 끝나서가 아니에요
+      - 고치려면 요청 스레드에서 trace.id()로 값을 꺼내 새 스레드에 넘겨요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/context/request/RequestContextHolder.html
   # ── 전체 ──
   - key: bl-interview
     concept: core
@@ -269,10 +390,10 @@ questions:
       - **생명주기:** 생성자 → 필드와 세터 주입 → @PostConstruct → 사용 → 컨테이너가 닫힐 때 @PreDestroy. 정리는 만든 순서의 반대다
       - **초기화 위치:** 필드 주입은 생성자 뒤라서 초기화는 @PostConstruct에 둔다. 실패하면 앱이 뜨지 않는다
       - **싱글톤의 상태:** 모든 요청 스레드가 함께 써서 바뀌는 필드는 값이 사라지거나 섞인다. 매개변수로 넘긴다
-      - **스코프:** 프로토타입은 꺼낼 때마다, request는 요청마다 새로 만든다. 싱글톤에 넣을 때는 ObjectProvider나 프록시를 쓴다
+      - **스코프:** 프로토타입은 꺼낼 때마다, request는 요청마다 새로 만든다. 싱글톤에 넣을 때는 ObjectProvider나 프록시를 쓴다. 프록시는 부를 때마다 지금 요청의 객체를 찾는다
     checklist:
       - 생성자, 주입, @PostConstruct, @PreDestroy 순서를 말했다
       - 필드 주입한 값은 생성자에서 쓸 수 없어 @PostConstruct에 초기화를 둔다고 말했다
       - 싱글톤 빈에 바뀌는 필드를 두면 동시 요청에서 값이 섞인다고 말했다
       - 프로토타입이나 request 스코프가 무엇인지 말했다
-    source: https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/core/beans/factory-scopes.adoc
