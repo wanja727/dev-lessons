@@ -7,6 +7,11 @@
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
 # 2026-11-25에 핵심 질문 구조로 다시 썼다. 예전 문제는 지웠다.
+# 2026-12-09에 레슨을 크게 고치며 핵심 질문 q5(같은 커넥션을 쓰는 이유)를 더했다. 레슨 화면의 순서는 q1, q5, q2, q3, q4다.
+#   tp-same-connection을 q1에서 q5로 옮겼다. tp-private은 지웠다(내부 호출과 오버라이딩은 AOP 레슨과 tp-self, tp-protected가 묻는다).
+#   새 문제(tp-new-not-proxy, tp-other-thread, tp-self-log, tp-readonly-write, tp-external-line)와 고친 tp-interview는 draft다.
+#   근거 링크를 스프링 프레임워크 6.2.x 문서로 바꿨다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제와 고친 문제 6개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -21,24 +26,32 @@ concepts:
 coreQuestions:
   - key: q1
     text: "@Transactional을 붙이면 누가 트랜잭션을 여닫나요?"
-    answer: "빈 대신 주입된 프록시가 여닫습니다. 메서드를 부르기 전에 트랜잭션을 시작하고, 정상으로 끝나면 커밋, 예외가 나면 롤백합니다. 시작할 때 커넥션을 스레드에 묶어 두어서, 메서드 안의 리포지토리들이 한 트랜잭션을 씁니다."
+    answer: "빈 대신 주입된 프록시의 TransactionInterceptor가 여닫습니다. 메서드를 부르기 전에 트랜잭션 매니저로 트랜잭션을 시작하고, 정상으로 끝나면 커밋, 런타임 예외가 나면 롤백합니다."
     points:
-      - "빈 대신 주입된 프록시가 여닫아요 (프록시의 트랜잭션 어드바이스)"
-      - "메서드를 부르기 전에 트랜잭션을 시작하고, 메서드가 끝나면 커밋하거나 롤백해요 (정상으로 끝나면 커밋, 예외가 나면 롤백해요. 기본은 런타임 예외)"
+      - "빈 대신 주입된 프록시가 여닫아요 (프록시의 TransactionInterceptor예요. @Transactional은 표시일 뿐이에요)"
+      - "메서드를 부르기 전에 트랜잭션을 시작하고, 메서드가 끝나면 커밋하거나 롤백해요 (정상이면 커밋, 런타임 예외나 Error면 롤백해요. 실제 시작과 커밋은 트랜잭션 매니저가 해요)"
     blanks:
-      - "빈 대신 주입된 {프록시|프락시|proxy}가 여닫아요 (프록시의 트랜잭션 어드바이스예요)"
-      - "메서드를 부르기 {전|이전|앞}에 트랜잭션을 시작해요"
-      - "메서드가 정상으로 끝나면 {커밋|commit}, 예외가 나면 {롤백|rollback}해요 (기본은 런타임 예외에 롤백해요)"
-      - "시작할 때 {커넥션|connection|컨넥션|DB 커넥션}을 스레드에 묶어 둬요 (메서드 안의 리포지토리들이 한 트랜잭션을 써요)"
+      - "빈 대신 주입된 {프록시|프락시|proxy}가 여닫아요 (프록시의 TransactionInterceptor예요)"
+      - "메서드를 부르기 {전|이전|앞}에 트랜잭션을 시작해요 (트랜잭션 매니저의 getTransaction을 불러요)"
+      - "메서드가 정상으로 끝나면 {커밋|commit}, 예외가 나면 {롤백|rollback}해요 (기본은 런타임 예외와 Error에 롤백해요)"
+  - key: q5
+    text: "@Transactional 메서드 안의 SQL들은 어떻게 같은 커넥션을 쓰나요?"
+    answer: "트랜잭션 매니저가 빌린 커넥션을 지금 스레드에 묶어 두고, 리포지토리와 JdbcTemplate이 거기서 꺼내 쓰기 때문입니다. 그래서 메서드 안에서 새로 시작한 스레드는 그 트랜잭션 밖입니다."
+    points:
+      - "트랜잭션의 커넥션은 지금 스레드에 묶여 있어요 (트랜잭션 매니저가 시작할 때 빌려 TransactionSynchronizationManager의 ThreadLocal에 넣어요)"
+      - "메서드 안의 SQL은 스레드에 묶인 커넥션을 꺼내 써요 (리포지토리와 JdbcTemplate 모두 그래요. 커넥션을 인자로 넘기지 않아요)"
+    blanks:
+      - "트랜잭션 매니저는 빌린 커넥션을 스레드별 보관함 {ThreadLocal|스레드로컬|쓰레드로컬|스레드 로컬}에 넣어요 (리포지토리와 JdbcTemplate이 거기서 꺼내 써요)"
+      - "메서드 안에서 새로 시작한 스레드는 그 트랜잭션의 {밖|바깥}이에요 (보관함이 스레드마다 따로예요)"
   - key: q2
     text: "같은 클래스 안에서 @Transactional 메서드를 부르면 왜 트랜잭션이 빠지나요?"
-    answer: "같은 클래스 안의 호출은 프록시를 거치지 않기 때문입니다. `this`로 부르면 원래 객체의 메서드를 바로 불러서 트랜잭션을 여는 코드가 실행되지 않습니다. 고치려면 다른 빈으로 나눠 프록시를 거치게 합니다."
+    answer: "같은 클래스 안의 호출은 프록시를 거치지 않기 때문입니다. `this`로 부르면 원래 객체의 메서드를 바로 불러서 트랜잭션을 여는 인터셉터가 실행되지 않습니다. 고치려면 바깥 메서드에 붙이거나 다른 빈으로 나눕니다."
     points:
       - "같은 클래스 안의 호출은 프록시를 거치지 않아요 (그래서 프록시가 하는 트랜잭션 열기가 실행되지 않아요. `this`로 부르는 호출이라 원래 객체의 메서드를 바로 불러요)"
     blanks:
       - "같은 클래스 안의 호출은 {프록시|프락시|proxy}를 거치지 않아요 (트랜잭션을 여는 코드가 실행되지 않아요)"
       - "{`this`|this|디스}로 부르면 원래 객체의 메서드를 바로 불러요"
-      - "트랜잭션이 걸려야 할 메서드는 다른 {빈|bean|클래스}으로 나눠요 (그래야 프록시를 거쳐요)"
+      - "트랜잭션이 걸려야 할 메서드는 다른 {빈|bean|클래스}으로 나눠요 (그래야 프록시를 거쳐요. 바깥 메서드에 붙여도 돼요)"
   - key: q3
     text: "@Transactional은 어디에 붙여야 걸리나요?"
     answer: "다른 빈에서 프록시를 거쳐 부르는, 오버라이딩할 수 있는 메서드에 붙여야 걸립니다. `private` 메서드와 `final` 메서드에는 붙여도 걸리지 않고, 에러도 나지 않습니다."
@@ -74,10 +87,30 @@ questions:
     answer: "3"
     explanation: |-
       **프록시의 트랜잭션 어드바이스예요.** @Transactional이 붙은 빈은 프록시로 바뀌어 주입되고, 프록시가 메서드 전에 트랜잭션을 열고 정상이면 커밋, 런타임 예외면 롤백해요.
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html
-  - key: tp-same-connection
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/tx-decl-explained.adoc
+  - key: tp-new-not-proxy
     concept: core
     coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '@Transactional placeOrder에서 런타임 예외가 났는데 앞에서 넣은 행이 롤백되지 않았어요. 트랜잭션 인터셉터의 로그(TRACE)를 켜도 placeOrder의 Getting transaction for 줄이 없고, 호출하는 쪽에서 찍은 객체의 클래스 이름은 $$SpringCGLIB$$ 없이 OrderService예요. 가장 그럴듯한 원인은?'
+    choices:
+      - OrderService를 new로 만들어 써서 프록시가 아니다
+      - 런타임 예외에는 기본으로 커밋한다
+      - 트랜잭션 매니저가 커밋 전에 커넥션을 돌려줬다
+      - 인터셉터 로그는 롤백할 때만 남는다
+    answer: "1"
+    explanation: |-
+      **new로 만든 객체라 프록시가 아니에요.** 트랜잭션을 여는 것은 컨테이너가 빈 대신 넣어 주는 프록시의 TransactionInterceptor예요. new로 만든 객체는 컨테이너를 거치지 않아 감싸지지 않고, 인터셉터가 없으니 로그도 트랜잭션도 없어요. 에러도 경고도 나지 않아요.
+
+      - 주입받은 빈의 클래스 이름에는 $$SpringCGLIB$$가 붙어요
+      - 기본 규칙은 런타임 예외에 롤백이에요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/tx-decl-explained.adoc
+  # ── 질문 5 (레슨 화면의 질문 2) ──
+  - key: tp-same-connection
+    concept: core
+    coreQuestion: q5
     type: multiple_choice
     status: reviewed
     difficulty: 2
@@ -90,7 +123,34 @@ questions:
     answer: "2"
     explanation: |-
       **남지 않아요.** 트랜잭션 매니저가 빌린 커넥션을 스레드에 묶어 두고, 메서드 안의 JdbcTemplate과 리포지토리가 그 커넥션을 함께 써요. 프록시가 예외를 보고 롤백하면 함께 사라져요.
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/tx-resource-synchronization.adoc
+  - key: tp-other-thread
+    concept: core
+    coreQuestion: q5
+    type: code_predict
+    status: reviewed
+    difficulty: 2
+    body: 아래 메서드는 회원을 넣고, 감사 기록은 다른 스레드에서 넣은 뒤 그 일이 끝나기를 기다려요. 그 뒤 런타임 예외가 났어요. 끝난 뒤 DB에 남은 행은?
+    code: |-
+      @Transactional
+      public void join(Member m) {
+        jdbc.update(INSERT_MEMBER, m.name());
+        CompletableFuture.runAsync(() ->
+            jdbc.update(INSERT_AUDIT, m.name()))
+            .join();
+        throw new IllegalStateException();
+      }
+    choices:
+      - 둘 다 없다. 한 트랜잭션이라 함께 롤백된다
+      - 감사 기록만 남는다
+      - 회원만 남는다
+      - 둘 다 남는다
+    answer: "2"
+    explanation: |-
+      **감사 기록만 남아요.** 트랜잭션의 커넥션은 메서드를 부른 스레드의 보관함(ThreadLocal)에 묶여 있어요. 새로 시작한 스레드에서 보면 보관함이 비어 있어서, 그 SQL은 풀에서 다른 커넥션을 빌려 자동 커밋으로 바로 확정돼요. 회원 행은 예외를 본 인터셉터가 롤백해요.
+
+      - @Async로 넘긴 일도 같아요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/tx-decl-explained.adoc
   # ── 질문 2 ──
   - key: tp-self
     concept: core
@@ -122,7 +182,7 @@ questions:
     answer: "2"
     explanation: |-
       **주문은 저장되고 포인트는 그대로예요.** this.addPoint는 프록시를 거치지 않아 트랜잭션이 열리지 않고, 트랜잭션이 없으니 커밋할 때 변경을 반영하는 일(변경 감지)도 없어요. 예외도 나지 않아요.
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/annotations.adoc
   - key: tp-split
     concept: core
     coreQuestion: q2
@@ -141,23 +201,26 @@ questions:
 
       - 주문과 적립을 함께 롤백하려면 placeOrder에 @Transactional을 붙여요
     source: https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/transactions.html
-  # ── 질문 3 ──
-  - key: tp-private
+  - key: tp-self-log
     concept: core
-    coreQuestion: q3
+    coreQuestion: q2
     type: multiple_choice
     status: reviewed
-    difficulty: 1
-    body: OrderService의 private void savePoint()에 @Transactional을 붙이고, public placeOrder(어노테이션 없음)에서 불러요. savePoint 안에 트랜잭션이 열릴까요?
+    difficulty: 2
+    body: '포인트가 쌓이지 않는다는 문의가 왔어요. @Transactional은 OrderService.addPoint에만 있고, placeOrder가 그것을 불러요. 트랜잭션 로그를 켜고 placeOrder를 부르니 SimpleJpaRepository.save의 Getting transaction for와 Completing transaction for 줄은 있는데, OrderService.addPoint의 줄은 없고 UPDATE도 나가지 않았어요. 원인은?'
     choices:
-      - 열린다
-      - 열리지 않는다. private은 오버라이딩할 수 없고 늘 내부 호출이다
-      - 앱이 뜨지 않는다
-      - placeOrder가 public이라 열린다
-    answer: "2"
+      - placeOrder가 같은 클래스의 addPoint를 불러서 프록시를 거치지 않았다
+      - save가 연 트랜잭션이 addPoint의 트랜잭션을 막았다
+      - addPoint의 트랜잭션이 롤백됐다
+      - 인터셉터 로그는 리포지토리 메서드만 남긴다
+    answer: "1"
     explanation: |-
-      **열리지 않아요.** CGLIB 프록시는 오버라이딩으로 끼어드는데 private 메서드는 오버라이딩할 수 없어요. 같은 클래스 안에서만 부르니 늘 내부 호출이기도 해요. 에러도 경고도 없어요.
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+      **addPoint의 인터셉터가 불리지 않았어요.** 인터셉터는 트랜잭션 메서드를 받을 때마다 Getting transaction for [클래스.메서드]를 남겨요. 그 줄이 없으면 호출이 프록시를 거치지 않은 것이고, 같은 클래스 안의 this 호출이 그래요. 트랜잭션이 없으니 커밋할 때 나가는 변경 감지의 UPDATE도 없어요.
+
+      - 롤백됐다면 Rolling back 줄이 남아요
+      - 바깥 placeOrder에 @Transactional을 붙이거나 addPoint를 다른 빈으로 나눠요
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/annotations.adoc
+  # ── 질문 3 ──
   - key: tp-protected
     concept: core
     coreQuestion: q3
@@ -175,7 +238,26 @@ questions:
       **열려요.** 스프링 6.0부터 클래스 기반(CGLIB) 프록시는 protected와 패키지 접근 메서드에도 트랜잭션을 걸어요. "public에만 걸린다"는 5.x까지의 설명이에요.
 
       - private과 final 메서드에는 여전히 걸리지 않아요
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/annotations.adoc
+  - key: tp-readonly-write
+    concept: core
+    coreQuestion: q3
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '클래스에 @Transactional(readOnly = true)가 붙은 OrderQueryService에, 주문을 저장하는 saveOrder 메서드를 새로 더했어요. 메서드에는 아무것도 붙이지 않았어요. 부르면 JpaSystemException이 나고, 원인에 PostgreSQL의 ERROR: cannot execute INSERT in a read-only transaction이 보여요. 어떻게 고칠까요?'
+    choices:
+      - saveOrder에 @Transactional을 붙인다
+      - 리포지토리의 save에 @Transactional이 있으니 save를 한 번 더 부른다
+      - saveOrder를 private으로 바꾼다
+      - save 뒤에 flush를 부른다
+    answer: "1"
+    explanation: |-
+      **saveOrder에 @Transactional을 붙여요.** 메서드에 표시가 없으면 클래스의 읽기 전용 트랜잭션에서 돌고, PostgreSQL은 읽기 전용 트랜잭션의 INSERT를 거절해요. 메서드에 붙인 설정이 클래스의 것보다 먼저라 읽기 전용이 풀려요.
+
+      - 리포지토리 save의 @Transactional은 이미 열린 읽기 전용 트랜잭션에 들어가서 쓰이지 않아요
+      - 변경 감지로 값만 바꾸는 메서드는 예외 없이 반영되지 않아서 더 늦게 알아채요
+    source: https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/transactions.html
   # ── 질문 4 ──
   - key: tp-template-commit
     concept: core
@@ -201,7 +283,7 @@ questions:
     answer: "1"
     explanation: |-
       **남아요.** TransactionTemplate은 넘긴 람다만 트랜잭션 안에서 돌리고, 람다가 정상으로 끝나면 그 자리에서 커밋해요. 그 뒤의 예외는 이미 끝난 트랜잭션과 상관없어요.
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/programmatic.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/programmatic.adoc
   - key: tp-external-hold
     concept: core
     coreQuestion: q4
@@ -219,7 +301,29 @@ questions:
       **커넥션 풀이에요.** 트랜잭션이 열려 있는 동안 커넥션은 스레드에 묶여 있어요. 5초씩 쥐고 있으면 요청이 조금만 몰려도 풀이 바닥나요.
 
       - TransactionTemplate으로 DB 작업만 짧게 묶고 외부 호출은 밖에 둬요
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/programmatic.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/programmatic.adoc
+  - key: tp-external-line
+    concept: core
+    coreQuestion: q4
+    type: line_pick
+    status: reviewed
+    difficulty: 2
+    body: '@Transactional을 떼고 TransactionTemplate(tx)으로 고친 결제 코드예요. 그런데 결제 API가 느려지면 여전히 커넥션 풀이 모자라요. 외부 API를 기다리는 동안 커넥션을 쥐고 있게 만드는 줄을 고르세요.'
+    code: |-
+      public void pay(Order o) {
+        tx.executeWithoutResult(s -> {
+          orders.markPaying(o.id());
+          pgClient.approve(o);
+        });
+        tx.executeWithoutResult(s ->
+            orders.markPaid(o.id()));
+      }
+    answer: "4"
+    explanation: |-
+      **4번 줄, 람다 안의 pgClient.approve예요.** 람다 안은 트랜잭션 안이라, 결제 API를 기다리는 동안에도 커넥션이 스레드에 묶여 있어요. 첫 람다를 3번 줄에서 닫고 approve를 두 람다 사이로 옮겨요.
+
+      - 두 람다 사이에서 부르면 기다리는 동안 커넥션은 풀에 돌아가 있어요
+    source: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/transaction/support/TransactionTemplate.html
   # ── 전체 ──
   - key: tp-interview
     concept: core
@@ -231,13 +335,15 @@ questions:
     explanation: |-
       **프록시가 트랜잭션을 여닫고, 프록시를 거치지 않는 호출에는 걸리지 않아요.**
 
-      - **원리:** 프록시의 TransactionInterceptor가 트랜잭션 매니저를 불러, 커넥션을 빌려 자동 커밋을 끄고 스레드에 묶는다. 정상이면 커밋, 런타임 예외면 롤백
+      - **원리:** 프록시의 TransactionInterceptor가 트랜잭션 매니저를 불러, 커넥션을 빌려 자동 커밋을 끄고 스레드에 묶는다. 정상이면 커밋, 런타임 예외면 롤백(체크 예외는 커밋)
+      - **같은 커넥션:** 메서드 안의 리포지토리와 JdbcTemplate은 스레드에 묶인 커넥션을 꺼내 쓴다. 새로 시작한 스레드는 트랜잭션 밖
       - **내부 호출:** this 호출은 원래 객체라 프록시를 거치지 않는다. 바깥에 붙이거나 다른 빈으로 나눈다(범위가 달라진다)
       - **붙이는 곳:** final, private에는 안 걸린다. 메서드 설정이 클래스 설정보다 먼저다
       - **TransactionTemplate:** 프록시 없이 일부만 묶는다. 외부 호출은 트랜잭션 밖에 둔다
     checklist:
       - 프록시가 트랜잭션을 열고 커밋이나 롤백한다고 말했다
+      - 커넥션이 스레드에 묶여 메서드 안의 SQL이 한 트랜잭션을 쓴다고 말했다
       - 같은 클래스 안의 this 호출은 프록시를 거치지 않아 빠진다고 말했다
       - final이나 private 메서드에는 걸리지 않는다고 말했다
       - 바깥 메서드에 붙이거나 빈을 나누거나 TransactionTemplate으로 고친다고 말했다
-    source: https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html
+    source: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/tx-decl-explained.adoc
