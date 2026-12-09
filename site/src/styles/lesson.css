@@ -233,3 +233,31 @@ pre .sb-w { display: none; }
   pre .sb-n { display: none; }
   pre .sb-w { display: inline; }
 }
+
+/* 그림: 상자를 화살표로 이은 흐름 (Blocks.astro의 figure). 모양은 Retrievo의 lesson.css와 같다 */
+.fig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.fig-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fig-node { display: flex; flex-direction: column; min-width: 0; }
+.fig-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fig-box.on { background: var(--accent-soft); border-color: var(--accent); }
+.fig-marked .fig-box:not(.on) > :is(.fig-head, .fig-text, .fig-rows) { color: var(--muted); }
+.fig-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
+.fig-title { font-size: 16px; font-weight: 600; }
+.fig-tag { font-size: 13px; background: var(--accent-soft); border-radius: 999px; padding: 1px 10px; }
+.fig-text { font-size: 15px; margin: 0; }
+.fig-rows { list-style: none; margin: 0; padding: 0; font-family: var(--font-code, monospace); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.fig-inside { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 4px; }
+.fig-arrow { display: flex; align-items: center; gap: 12px; height: 34px; padding-left: 28px; }
+.fig-line { position: relative; flex: none; width: 2px; height: calc(100% - 8px); background: var(--muted); }
+.fig-line::after { content: ""; position: absolute; left: -4px; bottom: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--muted); }
+.fig-arrow-label, .fig figcaption { font-size: 13px; color: var(--muted); }
+
+/* 직접 해 보기 (Blocks.astro의 try) */
+.try { border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.try-flow { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 20px; }
+.try-flow > li > * + * { margin-top: 10px; }
+.try-step-title { font-weight: 600; }
+.try-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.try-steps > li { border-top: 1px solid var(--line); padding-top: 12px; }
+.try-steps > li > * + * { margin-top: 8px; }
+.run-note { font-size: 14px; }

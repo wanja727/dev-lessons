@@ -16,6 +16,11 @@ repositories {
     mavenCentral()
 }
 
+// 직접 해 보기를 Docker로 돌릴 때(저장소 맨 위의 compose.yaml): 컨테이너의 빌드 결과를 내 컴퓨터의 build 폴더와 섞지 않는다
+if (System.getenv('LAB_BUILD_DIR')) {
+    layout.buildDirectory = file(System.getenv('LAB_BUILD_DIR'))
+}
+
 // Docker Engine 29 이상과 호환되는 Testcontainers 버전
 ext['testcontainers.version'] = '1.21.4'
 

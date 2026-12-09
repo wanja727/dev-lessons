@@ -91,48 +91,6 @@ codes:
     @Component
     class SmsNoticeSender⤶
         implements NoticeSender {}
-  flow: |-
-    ① 스캔
-       @Component가 붙은 클래스를 찾아요
-            │
-            ▼
-    ② 빈 정의 목록 (객체는 아직 0개)
-       coffeeController → CoffeeController
-       coffeeService → CoffeeService
-       ...
-            │ 목록을 다 모은 뒤
-            ▼
-    ③ 목록 순서대로 객체 만들기
-       생성자에 넣을 빈이 없으면 그것부터
-       처리기가 @Autowired 필드를 채워요
-            │
-            ▼
-    ④ 보관함 (빈 이름 → 객체)
-       coffeeService → 객체 하나
-            │
-            ▼
-    ⑤ 꺼내 쓰기 (주입, getBean)
-       늘 보관함의 그 객체
-  flowInject: |-
-    ② 빈 정의 목록 (객체는 아직 0개)
-            │
-            ▼
-    ③ 목록 순서대로 객체 만들기
-       [[생성자에 넣을 빈이 없으면 그것부터]]
-       [[처리기가 @Autowired 필드를 채워요]]
-            │
-            ▼
-    ④ 보관함 (빈 이름 → 객체)
-  flowStore: |-
-    ③ 목록 순서대로 객체 만들기
-            │
-            ▼
-    [[④ 보관함 (빈 이름 → 객체)]]
-       coffeeService → 객체 하나
-            │
-            ▼
-    [[⑤ 꺼내 쓰기 (주입, getBean)]]
-       늘 보관함의 그 객체
   service: |-
     @Service
     public class CoffeeService {
@@ -236,6 +194,41 @@ codes:
 
     [[@Configuration]] // 직접 해 보기 2
     static class ClockConfig { ... }
+figures:
+  flow:
+    caption: 컨테이너가 앱을 띄울 때 하는 일. 위에서 아래로 일어나요.
+    nodes:
+      - key: scan
+        title: ① 스캔
+        text: '`@Component`가 붙은 클래스를 찾아요.'
+      - key: defs
+        title: ② 빈 정의 목록
+        tag: 객체는 아직 0개
+        text: 어떤 클래스를 어떤 이름으로 만들지 적은 목록이에요. 객체가 아니라 설계도예요.
+        rows:
+          - coffeeController → CoffeeController
+          - coffeeService → CoffeeService
+          - ...
+        arrow: 목록을 다 모은 뒤
+      - key: create
+        title: ③ 목록 순서대로 객체 만들기
+        inside:
+          - key: ctor
+            title: 생성자 주입
+            text: 생성자에 넣을 빈이 없으면 그것부터 만들어요.
+          - key: field
+            title: 필드 주입
+            text: '객체를 만든 뒤 처리기가 `@Autowired` 필드를 채워요.'
+      - key: store
+        title: ④ 보관함
+        tag: 빈 이름 → 객체
+        text: 다 만든 빈을 이름 하나에 객체 하나로 넣어 두는 곳이에요.
+        rows:
+          - coffeeService → 객체 하나
+      - key: use
+        title: ⑤ 꺼내 쓰기
+        tag: 주입, getBean
+        text: '주입할 때도, `getBean`으로 꺼낼 때도 늘 보관함의 그 객체를 줘요.'
 predict:
   title: 알림 구현이 둘이 되면 어떻게 될까요?
   text: '`NoticeSender`를 구현한 `@Component`가 둘이고, `CoffeeService`는 생성자로 `NoticeSender` 하나를 받아요. `@Component`와 `@Service`는 스프링이 그 클래스의 객체를 대신 만들게 하는 표시예요. 앱을 띄우면 어떻게 될까요? 코드는 알림과 관련된 부분만 남겼어요. 답은 질문 4에 나와요.'
@@ -299,7 +292,7 @@ questions:
       lead: '먼저 만들 빈의 목록(빈 정의)을 모두 모으고, 그다음 목록 순서대로 객체를 만들어 보관함에 넣어요. 생성자에 넣을 빈이 아직 없으면 그것부터 만들어요.'
       sub: '객체는 요청이 올 때가 아니라 앱이 뜰 때 미리 만들어요. 그래서 넣을 빈이 없으면 앱이 뜨는 순간 실패해요.'
     says:
-      - '전체 그림(코드 flow): 스캔, 빈 정의 목록, 객체 만들기, 보관함, 꺼내 쓰기'
+      - '전체 그림(그림 flow): 스캔, 빈 정의 목록, 객체 만들기, 보관함, 꺼내 쓰기'
       - '빈 정의는 설계도(공식 문서). 스캔은 정의를 등록하는 일(javadoc). 1단계 끝에 예제 빈의 객체는 0개, 스프링이 넣은 처리기 여섯(실제 출력 startup)'
       - '2단계: 첫 빈부터 시작하지만 넣을 빈이 없으면 그것부터. 완성은 리포지토리, 알림, 서비스, 컨트롤러 순(실제 출력, 위젯 steps)'
       - '싱글톤은 앱이 뜰 때 미리 만든다(공식 문서). 그래서 빠진 빈은 뜨는 자리에서 실패(실제 에러 missing). 더 알아보기: 순환 참조'
@@ -311,12 +304,7 @@ questions:
       - '옮긴 상황: 아무도 쓰지 않은 빈의 객체는 언제(앱이 뜰 때)'
     body:
       - p: '컨테이너가 앱이 뜰 때 하는 일을 한 장으로 그렸어요. 아래에서 단계마다 실제 출력으로 확인해요.'
-      - code: flow
-        notes:
-          - mark: '② 빈 정의 목록'
-            text: '어떤 클래스를 어떤 이름으로 만들지 적은 목록이에요. 객체가 아니라 설계도예요.'
-          - mark: '④ 보관함'
-            text: '다 만든 빈을 이름으로 넣어 두는 곳이에요. 질문 5에서 다시 봐요.'
+      - figure: flow
       - h3: '1단계: 빈 정의를 모두 모아요'
       - p: '**빈 정의**는 어떤 클래스의 객체를 어떤 이름과 스코프로, 무엇을 넣어 만들지 적은 설계도예요(공식 문서 기준, [근거](link:definition)). 스캔은 찾은 클래스마다 빈 정의를 목록에 올리는 일이에요([근거](link:scanner)). 질문 1의 `MailSender`가 빈이 되지 않은 것도 이것으로 설명돼요. 목록에 정의가 없으니 컨테이너는 그런 클래스가 있는지도 몰라요.'
       - h3: '2단계: 목록 순서대로 객체를 만들어요'
@@ -425,8 +413,10 @@ questions:
             as: anno
             text: '필드에 직접 넣어 달라는 표시예요. private 필드라도 컨테이너가 리플렉션으로 넣어요.'
       - h3: 누가, 언제 넣나요
-      - p: '질문 2의 그림에서 ③의 두 줄이 두 주입 방법이에요.'
-      - code: flowInject
+      - p: '질문 2의 그림에서 ③ 안의 두 상자가 두 주입 방법이에요.'
+      - figure: flow
+        only: [defs, create, store]
+        mark: [create]
         again: true
       - p: '**생성자 주입**은 컨테이너가 넣을 빈을 먼저 구하고, 그것을 인자로 넣어 생성자를 부르는 순간 끝나요. 객체가 `sender` 없이 존재하는 순간이 없어요.'
       - p: '**필드 주입**은 두 번에 나눠 일어나요. 컨테이너가 매개변수 없는 생성자로 객체를 만들고(이때 `sender`는 null), 그다음 **처리기**가 `@Autowired` 필드를 채워요. 처리기는 컨테이너가 객체를 만든 뒤 그 객체를 손보는 객체(`BeanPostProcessor`)예요. `@Autowired`를 맡는 것은 `AutowiredAnnotationBeanPostProcessor`이고, 질문 2의 목록에서 본 "스프링이 넣은 것" 가운데 하나예요(공식 문서 기준, [근거](link:extension)).'
@@ -589,13 +579,10 @@ questions:
       - '옮긴 상황: `@Bean` 메서드 둘이 `clock()`을 부르면 `Clock`은 몇 개(하나)'
     body:
       - p: '컨테이너에서 `CoffeeService`를 두 번 꺼내도, 컨트롤러와 다른 서비스가 받아도 **같은 객체**예요. 질문 2의 실제 출력 마지막 줄이 이것을 확인했어요. 그림의 ④와 ⑤예요.'
-      - code: flowStore
+      - figure: flow
+        only: [create, store, use]
+        mark: [store, use]
         again: true
-        notes:
-          - mark: '④ 보관함 (빈 이름 → 객체)'
-            text: '다 만든 빈은 이름 하나에 객체 하나로 들어가요.'
-          - mark: '⑤ 꺼내 쓰기 (주입, getBean)'
-            text: '주입할 때도, `getBean`으로 꺼낼 때도 보관함의 그 객체를 줘요.'
       - p: '공식 문서 기준으로, 컨테이너는 싱글톤 빈을 정의 하나에 객체 하나만 만들어 **캐시**(보관함)에 두고, 그 이름을 찾는 모든 요청과 주입에 그 객체를 돌려줘요([근거](link:scopes)). 이것이 **싱글톤 스코프**예요. 스코프는 빈이 몇 개 만들어지고 얼마나 사는지이고, 기본은 싱글톤이에요.'
       - p: '서비스와 리포지토리는 요청마다 달라지는 값을 갖지 않아서 하나면 돼요. 대신 여러 요청이 같은 객체를 **동시에** 써서, 필드에 요청마다 바뀌는 값(지금 요청의 사용자 이름)을 두면 다른 요청이 덮어써요. 값이 섞이는 모습과 다른 스코프는 [빈의 생명주기와 스코프](lesson:bean-lifecycle-scope)에서 봐요.'
       - h3: '@Bean 메서드를 두 번 불러도 같은 객체인 이유'
@@ -631,7 +618,7 @@ practice:
   says:
     - '프로젝트의 모양: 생성자 하나인 `@Service`, 라이브러리 객체는 `@Bean`, `Clock`을 받는 서비스(고정한 시계는 테스트로 확인)'
     - '흔한 실수 둘: 필드 주입과 `new`(질문 3), 스캔 밖의 패키지(스프링 부트 문서)'
-    - '직접 해 보기: `practice` 테스트 둘. 1-가 `@Primary` 둘, 1-나 없는 이름의 `@Qualifier`, 2 `proxyBeanMethods = false`. 직접 돌려 확인한 실패 메시지를 접어 둔다'
+    - '직접 해 보기(try 블록): `practice` 테스트 둘. 1-가 `@Primary` 둘, 1-나 없는 이름의 `@Qualifier`, 2 `proxyBeanMethods = false`. 직접 돌려 확인한 실패 메시지를 접어 둔다'
   body:
     - h3: 서비스는 생성자 하나, 라이브러리 객체는 @Bean
     - p: '질문 3의 생성자 주입 코드가 실제 프로젝트의 모양 그대로예요. `final` 필드와 생성자 하나로 받고 `@Autowired`는 붙이지 않아요. `Clock` 같은 라이브러리 객체를 빈으로 받으면, 테스트에서 고정된 시각을 넣을 수 있어요.'
@@ -648,43 +635,32 @@ practice:
     - h3: '흔한 실수 2: 스캔 범위 밖의 패키지'
     - p: '메인 클래스가 `com.shop.ShopApplication`인데 공통 클래스를 `com.common`에 만들었어요. 주입하려는 곳에서 `expected at least 1 bean`으로 끝나는 에러가 나요. `com.common`은 스캔 밖이라 빈 정의 목록에 없어요(질문 1, 2).'
     - p: '클래스를 `com.shop` 아래로 옮기는 것이 가장 간단해요. 스프링 부트 문서도 메인 클래스를 다른 클래스들보다 위의 패키지(루트 패키지)에 두라고 권해요. `@ComponentScan`으로 범위를 넓히면 `@SpringBootApplication`이 정한 스캔 설정을 덮어써서 생각지 못한 클래스가 빠지거나 들어오기도 해요([근거](link:structuring)).'
-    - h3: '직접 해 보기: 검증 코드를 고쳐 돌려 봐요'
-    - p: '이 레슨의 출력을 만든 검증 코드는 [공개 저장소](link:repo)에 있어요. 한 줄씩 바꿔 돌리기 전에, 질문 4와 5에서 배운 순서로 결과를 먼저 예상해 보세요. JDK 21과 git만 있으면 되고 Docker는 필요 없어요.'
-    - ol:
-        - '아래 명령으로 저장소를 받고, 바꾸기 전에 한 번 돌려요. 직접 해 보기 테스트 둘이 `PASSED`로 나와요. 처음에는 의존성을 받고 컴파일하느라 몇 분 걸려요. 윈도에서는 `./gradlew` 대신 `.\gradlew.bat`을 써요.'
-        - '`src/test/java/lab/devlessons/springbeans/SpringBeansLessonTest.java`를 열고 "직접 해 보기"를 찾아요.'
-        - '실험마다 한 줄을 바꾸고 같은 명령으로 돌려요. 결과는 테스트가 실패하며 보여 주는 메시지예요. 다음 실험 전에 되돌려요.'
-    - prewrap: |-
-        git clone https://github.com/wanja727/dev-lessons.git
-        cd dev-lessons/verification
-        ./gradlew test --tests "*SpringBeansLessonTest.practice*"
-    - code: practice
-      notes:
-        - mark: '// @Primary'
-          as: code
-          text: '**1-가.** 맨 앞의 `//`를 지워 둘 다 `@Primary`로 만들어요. 무엇이 들어갈까요?'
-        - mark: '// @Qualifier("kakaoNoticeSender")'
-          as: code
-          text: '**1-나.** `//`를 지워요. 그 이름의 빈은 없고 문자 쪽의 `@Primary`는 그대로예요. 문자가 들어갈까요?'
-        - mark: '@Configuration'
-          as: anno
-          text: '**2.** `@Configuration(proxyBeanMethods = false)`로 바꿔요. 테스트는 `daily`와 `weekly`의 `Clock`이 같은 객체라고 단언해요.'
-    - more:
-        summary: '결과 보기: 먼저 예상하고 돌려 본 뒤에 여세요'
-        body:
-          - p: '**1-가.** 앱이 뜨지 않아요. 후보가 둘일 때와 같은 `NoUniqueBeanDefinitionException`인데, 이유가 "primary가 둘"이에요. 이 실험의 생성자는 매개변수가 하나라 번호가 0이에요.'
-          - prewrap: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'lab.devlessons.springbeans.SpringBeansLessonTest$NoticeSender' available: more than one 'primary' bean found among candidates: [smsNoticeSender, mailNoticeSender]"
-          - p: '**1-나.** 문자가 들어가지 않고 `NoSuchBeanDefinitionException`으로 앱이 뜨지 않아요. `@Qualifier`가 후보를 맨 먼저 걸러 0개가 되니, `@Primary`를 볼 차례가 오지 않아요.'
-          - prewrap: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'lab.devlessons.springbeans.SpringBeansLessonTest$NoticeSender' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@org.springframework.beans.factory.annotation.Qualifier(\"kakaoNoticeSender\")}"
-          - p: '**2.** 같은 객체라는 단언이 깨져요(시간대는 컴퓨터마다 달라요).'
-          - prewrap: |-
+    - try:
+        title: 후보 고르기와 @Configuration을 한 줄씩 바꿔 봐요
+        intro: '이 레슨의 출력을 만든 검증 코드를 받아서 직접 돌려 봐요. 질문 4와 5에서 배운 순서로 결과를 먼저 예상해 보세요. 결과는 테스트가 실패하며 보여 주는 메시지예요.'
+        test: SpringBeansLessonTest.practice
+        file: verification/src/test/java/lab/devlessons/springbeans/SpringBeansLessonTest.java
+        code: practice
+        steps:
+          - name: 1-가
+            do: '`// @Primary`에서 맨 앞의 `//`를 지워 둘 다 `@Primary`로 만들어요. 무엇이 들어갈까요?'
+            result: '앱이 뜨지 않아요. 후보가 둘일 때와 같은 `NoUniqueBeanDefinitionException`인데, 이유가 "primary가 둘"이에요. 이 실험의 생성자는 매개변수가 하나라 번호가 0이에요.'
+            output: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'lab.devlessons.springbeans.SpringBeansLessonTest$NoticeSender' available: more than one 'primary' bean found among candidates: [smsNoticeSender, mailNoticeSender]"
+          - name: 1-나
+            do: '`// @Qualifier("kakaoNoticeSender")`의 `//`를 지워요. 그 이름의 빈은 없고 문자 쪽의 `@Primary`는 그대로예요. 문자가 들어갈까요?'
+            result: '문자가 들어가지 않고 `NoSuchBeanDefinitionException`으로 앱이 뜨지 않아요. `@Qualifier`가 후보를 맨 먼저 걸러 0개가 되니, `@Primary`를 볼 차례가 오지 않아요.'
+            output: "Error creating bean with name 'coffeeService': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'lab.devlessons.springbeans.SpringBeansLessonTest$NoticeSender' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@org.springframework.beans.factory.annotation.Qualifier(\"kakaoNoticeSender\")}"
+          - name: '2'
+            do: '`@Configuration`을 `@Configuration(proxyBeanMethods = false)`로 바꿔요. 테스트는 `daily`와 `weekly`의 `Clock`이 같은 객체라고 단언해요. 단언이 지켜질까요?'
+            result: '같은 객체라는 단언이 깨져요(시간대는 컴퓨터마다 달라요).'
+            output: |-
               java.lang.AssertionError: [daily와 weekly의 Clock이 같은 객체인가 (설정 클래스의 실제 타입: ClockConfig)]
               Expecting actual:
                 SystemClock[Asia/Seoul]
               and:
                 SystemClock[Asia/Seoul]
               to refer to the same object
-          - p: '실제 타입에서 `$$SpringCGLIB$$0`이 사라졌어요. 감싸는 하위 클래스가 없으니 `clock()`은 평범한 메서드 호출이라 부를 때마다 새 `Clock`이에요. 그래서 공식 문서는 이때 `@Bean` 메서드끼리 부르지 말고 매개변수로 받으라고 해요([근거](link:configuration)).'
+            why: '실제 타입에서 `$$SpringCGLIB$$0`이 사라졌어요. 감싸는 하위 클래스가 없으니 `clock()`은 평범한 메서드 호출이라 부를 때마다 새 `Clock`이에요. 그래서 공식 문서는 이때 `@Bean` 메서드끼리 부르지 말고 매개변수로 받으라고 해요([근거](link:configuration)).'
 interview:
   question: 스프링의 의존성 주입은 어떻게 동작하나요?
   model:

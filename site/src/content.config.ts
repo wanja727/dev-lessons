@@ -84,6 +84,12 @@ const fullPage = z.object({
   intro: intro.optional(),
   covers: covers.optional(),
   codes: z.record(z.string()).default({}),
+  // 그림: 상자를 화살표로 이은 흐름. 본문의 figure 블록이 이름으로 가져다 쓴다 (docs/lesson-data-format.md "그림")
+  figures: z.record(z.object({
+    caption: text.optional(),
+    dir: z.enum(['down', 'right']).optional(),
+    nodes: z.array(z.record(z.any())).min(1),
+  })).default({}),
   links: z.record(z.string().url()).default({}),
   predict: z.object({
     title: text,

@@ -20,7 +20,7 @@ interface Props {
   data: Record<string, any>;
 }
 const { slug, data } = Astro.props;
-const { codes, links, predict, questions, practice, interview, verified } = data;
+const { codes, links, figures, predict, questions, practice, interview, verified } = data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const md = (text: string) => inline(text, { links });
 const count = countWord(questions.length);
@@ -127,7 +127,7 @@ const order = interview.model.map((m: { label: string }) => (m.label === '경험
                 </div>
               </>
             )}
-            <Blocks blocks={g.blocks} lesson={slug} codes={codes} links={links} questionId={q.id} />
+            <Blocks blocks={g.blocks} lesson={slug} codes={codes} links={links} figures={figures} questionId={q.id} />
           </div>
         ))}
     </section>
@@ -145,7 +145,7 @@ const order = interview.model.map((m: { label: string }) => (m.label === '경험
                 <h2>{practice.title ?? '스프링에서는 이렇게 써요'}</h2>
               </>
             )}
-            <Blocks blocks={g.blocks} lesson={slug} codes={codes} links={links} questionId="practice" />
+            <Blocks blocks={g.blocks} lesson={slug} codes={codes} links={links} figures={figures} questionId="practice" />
           </div>
         ))}
     </section>
