@@ -1,54 +1,73 @@
 # 필터와 인터셉터
 # 자료 파일의 칸은 docs/lesson-data-format.md에 있다. 문제는 content/questions/filter-interceptor.yaml에 있다.
+# 2026-12-09에 겉 동작을 누가 부르는지(톰캣의 필터 체인, DispatcherServlet의 실행 체인)로 설명하게 크게 고쳤다.
 title: 필터와 인터셉터
-description: 필터와 인터셉터가 실행되는 위치, 등록하는 법과 여러 개일 때의 순서, 공통 기능을 어디에 둘지, 컨트롤러에서 예외가 났을 때 불리는 것. 네 가지 질문에 스스로 답할 수 있게 한 요청의 실행 순서를 출력으로 찍어 보는 대화형 레슨.
+description: 필터와 인터셉터를 누가 어떤 순서로 부르는지, 등록하는 법과 여러 개일 때의 순서, 공통 기능을 어디에 둘지, 컨트롤러에서 예외가 났을 때 불리는 것. 톰캣의 필터 체인과 DispatcherServlet의 실행 체인을 호출 경로와 실제 기록으로 확인하는 대화형 레슨.
 unit: 스프링
-minutes: 18
+minutes: 28
 roadmap: S7
 type: 동작 확인
 prerequisites:
   - {slug: spring-mvc-flow, title: 스프링 MVC 요청 흐름}
-assume: '자바 21, 스프링 부트 3.5. 톰캣이 요청을 `DispatcherServlet`에 넘기고, `DispatcherServlet`이 핸들러 매핑으로 메서드를 찾아 부른다는 것(스프링 MVC 요청 흐름 레슨). 어노테이션을 실행 중에 읽을 수 있다는 것(리플렉션과 어노테이션 레슨).'
+assume: '자바 21, 스프링 부트 3.5(스프링 프레임워크 6.2, 톰캣 10.1). 톰캣이 필터 체인을 거쳐 `DispatcherServlet`을 부르고, 요청 하나를 스레드 하나가 처리한다는 것(서블릿과 톰캣 레슨). `DispatcherServlet`이 핸들러 매핑으로 부를 메서드를 찾고 핸들러 어댑터로 부른다는 것(스프링 MVC 요청 흐름 레슨). 빈과 `@Bean`(스프링 빈과 의존성 주입 레슨). 어노테이션을 실행 중에 읽을 수 있다는 것(리플렉션과 어노테이션 레슨).'
 example: '주문 API에 두 가지 공통 기능을 붙인다. 모든 요청의 앞뒤를 남기는 기록과, `@LoginRequired`가 붙은 메서드에만 로그인을 확인하는 검사. 둘을 필터와 인터셉터 가운데 어디에 둘지 정한다.'
 intro:
   - '요청이 컨트롤러에 닿기 전후에 공통 기능을 끼워 넣는 두 자리, 필터와 인터셉터를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '모든 API의 응답 시간을 남기려고 컨트롤러마다 시작 시각을 재는 코드를 복사했어요. 컨트롤러가 서른 개가 되자 빠진 곳이 생겨요. 로그인 확인도 메서드마다 첫 줄에 넣었다가 하나를 빠뜨려 아무나 주문 내역을 보게 됐어요.'
-  - '여러 요청에 똑같이 할 일은 컨트롤러 밖에 한 번만 둬요. 스프링 웹 앱에는 그런 자리가 둘 있어요. 톰캣이 `DispatcherServlet`을 부르기 전후의 필터, `DispatcherServlet`이 컨트롤러를 부르기 전후의 인터셉터예요. 둘은 실행되는 위치가 달라서 볼 수 있는 것과 걸리는 요청이 달라요.'
-  - '이 레슨에서는 필터와 인터셉터를 등록하고 한 요청에서 실행 순서를 출력으로 봐요. 없는 경로와 예외가 난 요청에서 무엇이 불리고 무엇이 빠지는지도 확인해요.'
+  - '여러 요청에 똑같이 할 일은 컨트롤러 밖에 한 번만 둬요. 스프링 웹 앱에는 그런 자리가 둘 있어요. 톰캣이 `DispatcherServlet`을 부르기 전후의 필터, `DispatcherServlet`이 컨트롤러를 부르기 전후의 인터셉터예요. 둘은 부르는 주인이 달라서 볼 수 있는 것과 걸리는 요청이 달라요. 이 차이를 알면 공통 기능을 어디에 둘지 정하고, 기록이 빠지거나 두 번 남는 이유를 찾을 수 있어요.'
+  - '이 레슨에서는 필터와 인터셉터를 등록하고 한 요청에서 실행 순서를 기록으로 봐요. 각 메서드를 부른 스프링과 톰캣의 코드를 찍어 누가 부르는지 확인하고, 없는 경로와 예외가 난 요청에서 무엇이 불리고 무엇이 빠지는지도 봐요.'
 covers:
-  - topic: '필터는 서블릿 규약의 기능이라 톰캣이 `DispatcherServlet`보다 먼저 부른다. 인터셉터는 스프링 MVC의 기능이라 `DispatcherServlet` 안에서 컨트롤러 전후에 불린다'
+  - topic: '필터는 서블릿 규약의 기능이라 톰캣이 부른다. 톰캣의 필터 체인(`ApplicationFilterChain`)이 `chain.doFilter`마다 다음 필터를, 마지막에는 `DispatcherServlet`을 부른다'
     where: '질문 1'
-  - topic: '한 요청의 순서: 필터 앞 → 인터셉터 `preHandle` → 컨트롤러 → `postHandle` → `afterCompletion` → 필터 뒤'
+  - topic: '인터셉터는 스프링 MVC의 기능이다. 핸들러 매핑이 핸들러와 인터셉터 목록을 묶은 실행 체인(`HandlerExecutionChain`)을 돌려주고, `DispatcherServlet`이 그것으로 세 메서드를 부른다'
     where: '질문 1'
-  - topic: '필터는 `chain.doFilter`를 부르지 않으면 요청을 멈출 수 있다. 인터셉터는 `preHandle`이 `false`를 돌려주면 멈춘다'
-    where: '질문 1과 질문 3'
-  - topic: '필터를 등록하는 법: `Filter`를 빈으로 두거나 `FilterRegistrationBean`으로 경로와 순서를 정한다. 스프링 부트는 `Filter` 빈을 톰캣에 등록해 준다'
+  - topic: '한 요청의 순서: 필터 앞 → `preHandle` → 컨트롤러 → `postHandle` → `afterCompletion` → 필터 뒤. 모두 같은 요청 스레드'
+    where: '질문 1'
+  - topic: '`chain.doFilter`를 부르지 않으면 요청이 거기서 멈춘다(빈 200). `preHandle`이 `false`면 컨트롤러로 가지 않는다'
+    where: '질문 1과 질문 2'
+  - topic: '`@RestController`는 `postHandle` 전에 응답을 다 써서 `postHandle`에서 헤더를 더하기에 늦다'
+    where: '질문 1의 더 알아보기'
+  - topic: '필터 등록: `Filter` 빈은 스프링 부트가 톰캣에 `/*`로 등록한다. 경로와 순서는 `FilterRegistrationBean`, `@Order`'
     where: '질문 2'
-  - topic: '인터셉터를 등록하는 법: `WebMvcConfigurer.addInterceptors`에 `addPathPatterns`, `excludePathPatterns`와 함께 등록한다. 인터셉터는 빈으로 두기만 해서는 동작하지 않는다'
+  - topic: '인터셉터 등록: `WebMvcConfigurer.addInterceptors`. 핸들러 매핑에 넘겨지는 것은 여기 넣은 것뿐이라 빈으로 두기만 해서는 불리지 않는다. `MappedInterceptor` 빈은 핸들러 매핑이 찾는다'
+    where: '질문 2. `MappedInterceptor`는 더 알아보기'
+  - topic: '`addPathPatterns`, `excludePathPatterns`는 요청마다 실행 체인을 만들 때 맞춰 본다'
+    where: '질문 2와 질문 3'
+  - topic: '여러 개일 때의 순서: 필터는 `chain.doFilter` 안에 다음 필터가 든 겹이라 뒤쪽이 반대다. 인터셉터는 `DispatcherServlet`이 목록을 앞에서부터, 뒤에서부터 돈다. `afterCompletion`은 `preHandle`을 통과한 것만'
     where: '질문 2'
-  - topic: '여러 개일 때의 순서: 필터는 `setOrder`나 `@Order`, 인터셉터는 등록한 순서. 뒤쪽 처리(`postHandle`, `afterCompletion`)는 반대 순서'
-    where: '질문 2'
-  - topic: '인터셉터는 부를 메서드(`HandlerMethod`)를 알아서 메서드의 어노테이션을 읽을 수 있다. 필터는 모른다'
+  - topic: '인터셉터는 `handler`로 부를 메서드(`HandlerMethod`)와 어노테이션을 안다. 필터는 모른다'
     where: '질문 3'
-  - topic: '필터는 매핑이 없는 경로, 정적 자원, 스프링 MVC 밖의 서블릿까지 모든 요청에 걸린다. 인터셉터는 `DispatcherServlet`이 부를 대상(핸들러)을 찾은 요청에만 걸린다. 컨트롤러에 없는 주소는 정적 자원 핸들러가 받아 인터셉터가 불리고, 405에는 불리지 않는다'
+  - topic: '필터는 없는 경로, 405까지 모든 요청에 걸린다. 인터셉터는 실행 체인이 만들어진 요청에만: 컨트롤러에 없는 주소는 정적 자원 핸들러가 받아 불리고, 405는 매핑 단계에서 끝나 불리지 않는다'
     where: '질문 3'
-  - topic: '필터는 요청과 응답 객체를 감싸 바꿀 수 있다(본문 다시 읽기, 인코딩). 인터셉터는 바꿀 수 없다'
-    where: '질문 3'
-  - topic: '무엇을 어디에 두나: 모든 요청의 기록, 인코딩, 보안은 필터, 메서드에 따라 다른 검사는 인터셉터'
+  - topic: '필터는 요청 객체를 감싸 넘길 수 있다(`ContentCachingRequestWrapper`). 본문은 한 번만 읽힌다'
+    where: '질문 3과 실무에서는'
+  - topic: '무엇을 어디에 두나: 모든 요청의 기록, 추적 id, 본문 기록, 인증은 필터. 메서드에 따라 다른 검사는 인터셉터'
     where: '질문 3'
   - topic: '컨트롤러에서 예외가 나면 `postHandle`은 불리지 않고 `afterCompletion`은 예외와 함께 불린다'
     where: '질문 4'
-  - topic: '예외가 `@ExceptionHandler`에서 응답으로 바뀌면 필터는 예외를 보지 못하고 정상 응답을 본다. 바뀌지 않으면 필터까지 예외가 올라온다'
-    where: '질문 4. @ExceptionHandler는 예외 처리와 검증(S8)'
+  - topic: '예외가 응답으로 바뀌면 필터는 예외를 보지 못한다. 바뀌지 않으면 `FrameworkServlet`이 `ServletException`으로 감싸 필터까지 올라오고, 톰캣이 필터 줄 밖에서 500으로 정한 뒤 `/error`로 다시 보낸다'
+    where: '질문 4. 예외를 응답으로 바꾸는 법은 예외 처리와 검증(S8)'
+  - topic: '필터의 `finally`에서 본 상태는 아직 200이다. `OncePerRequestFilter`, 에러 디스패치, 스프링 부트가 거는 디스패치 종류'
+    where: '실무에서는'
   - topic: '스프링 시큐리티는 필터로 동작한다'
     where: '다루지 않음: 인증과 인가(S12)'
   - topic: 'AOP로 공통 기능을 넣는 것과의 차이'
     where: '다루지 않음: AOP(S9). 실무에서는에 웹 요청이 아닌 메서드 호출에 걸 때는 AOP라고 한 줄 적는다'
 links:
   test: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/filterinterceptor/FilterInterceptorTest.java
-  servletSpec: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0
-  interceptor: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html
-  interceptorConfig: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+  servletSpec: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0.html#filtering
+  filterChain: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0.html#filter-lifecycle
+  wrapping: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0.html#wrapping-requests-and-responses
+  dispatcherTypes: https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0.html#filters-and-the-requestdispatcher
+  interceptor: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/handlermapping-interceptor.adoc
+  interceptorConfig: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-config/interceptors.adoc
+  sequence: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/sequence.adoc
+  exceptions: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/exceptionhandlers.adoc
+  handlerInterceptor: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html
+  executionChain: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/HandlerExecutionChain.html
+  handlerMapping: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/handler/AbstractHandlerMapping.html
+  onceFilter: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/filter/OncePerRequestFilter.html
+  caching: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/util/ContentCachingRequestWrapper.html
   bootFilters: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.embedded-container.servlets-filters-listeners
   bootStatic: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.static-content
 codes:
@@ -80,6 +99,14 @@ codes:
         FilterChain chain) ... {
       log("필터 앞");
       [[chain.doFilter(req, res);]]
+      log("필터 뒤");
+    }
+  noChain: |-
+    public void doFilter(
+        ServletRequest req,
+        ServletResponse res,
+        FilterChain chain) ... {
+      log("필터 앞");
       log("필터 뒤");
     }
   interceptor: |-
@@ -160,6 +187,33 @@ codes:
                 [["/orders/public"]]);
       }
     }
+  bodyCache: |-
+    @Component
+    class BodyLogFilter⤶
+        extends OncePerRequestFilter {
+      @Override
+      protected void doFilterInternal(
+          HttpServletRequest req,
+          HttpServletResponse res,
+          FilterChain chain) ... {
+        var wrapped =
+            new ContentCachingRequestWrapper(⤶
+                req, 10_000);
+        try {
+          chain.doFilter([[wrapped]], res);
+        } finally {
+          log.info("본문 {}", new String(⤶
+              [[wrapped.getContentAsByteArray()]],⤶
+              UTF_8));
+        }
+      }
+    }
+  bodyRead: |-
+    String body = new String(⤶
+        req.getInputStream()⤶
+            [[.readAllBytes()]], UTF_8);
+    log.info("본문 {}", body);
+    chain.doFilter(req, res);
   filterTry: |-
     log("필터 앞");
     try {
@@ -181,18 +235,97 @@ codes:
           HttpServletResponse res,
           FilterChain chain) ... {
         long start = System.nanoTime();
+        boolean failed = true;
         try {
           chain.doFilter(req, res);
-        } [[finally]] {
+          [[failed = false;]]
+        } finally {
+          int status = failed
+              ? 500 : res.getStatus();
           log.info("{} {} {} {}ms",
               req.getMethod(),
               req.getRequestURI(),
-              res.getStatus(),
+              status,
               (System.nanoTime() - start)
                   / 1_000_000);
         }
       }
     }
+  timingNaive: |-
+    try {
+      chain.doFilter(req, res);
+    } finally {
+      log.info("{} {}",
+          req.getRequestURI(),
+          [[res.getStatus()]]);
+    }
+figures:
+  dispatch:
+    kind: sequence
+    caption: 필터는 톰캣의 필터 체인이 부르고, 인터셉터의 세 메서드는 `DispatcherServlet`이 불러요.
+    lanes:
+      - {key: filter, title: 필터, tag: 톰캣이 부름}
+      - {key: ds, title: DispatcherServlet, tag: 스프링 MVC}
+      - {key: ic, title: 인터셉터}
+    steps:
+      - {key: s1, from: filter, to: filter, text: '필터 앞', note: '톰캣의 `ApplicationFilterChain`이 필터의 `doFilter`를 불렀어요.'}
+      - {key: s2, from: filter, to: ds, text: '`chain.doFilter`', note: '마지막 필터라면 체인이 `DispatcherServlet`을 불러요.'}
+      - {key: s3, from: ds, to: ds, text: 실행 체인 받기, note: '핸들러 매핑이 부를 대상(핸들러)과 이 요청에 걸 인터셉터 목록을 묶어 돌려줘요.'}
+      - {key: s4, from: ds, to: ic, text: '`preHandle`'}
+      - {key: s5, from: ds, to: ds, text: 컨트롤러 호출, note: '핸들러 어댑터가 불러요. `@RestController`는 여기서 응답 본문까지 써요.'}
+      - {key: s6, from: ds, to: ic, text: '`postHandle`'}
+      - {key: s7, from: ds, to: ic, text: '`afterCompletion`', note: 요청 처리를 마무리하는 자리에서 불러요.}
+      - {key: s8, from: ds, to: filter, text: 돌아가기, reply: true, note: '`chain.doFilter`가 끝나고 "필터 뒤"가 실행돼요.'}
+  reach:
+    kind: layers
+    caption: 바깥일수록 많은 요청이 지나가고, 안쪽일수록 그 요청을 누가 맡는지 많이 알아요.
+    nodes:
+      - key: filter
+        title: 필터
+        tag: 톰캣이 부름
+        text: 없는 경로와 405까지 모든 요청이 지나가요. 받은 요청 객체를 감싸 바꿔 넘길 수 있어요.
+        rows: ['doFilter(req, res, chain)']
+      - key: ds
+        title: '`DispatcherServlet`'
+        tag: 스프링 MVC
+        text: 핸들러 매핑으로 부를 대상을 찾아요. 못 찾으면(405) 실행 체인 없이 끝나요.
+      - key: interceptor
+        title: 인터셉터
+        tag: 실행 체인에 담긴 것만
+        text: '부를 대상을 찾은 요청에만 불려요. 부를 메서드를 `handler`로 받아요.'
+        rows: ['preHandle(req, res, handler)']
+      - key: controller
+        title: 컨트롤러
+        rows: ['@LoginRequired', 'GET /orders/mine → mine()']
+  failure:
+    caption: 컨트롤러가 예외를 던지면 위에서 아래로 일어나요. ③부터는 예외를 응답으로 바꾸지 못한 경우예요.
+    nodes:
+      - key: throw
+        title: ① 컨트롤러가 예외를 던져요
+        text: '`postHandle`은 컨트롤러가 성공했을 때만 부르는 자리라 건너뛰어요.'
+        arrow: DispatcherServlet이 잡아요
+      - key: resolve
+        title: ② 예외를 응답으로 바꿀 처리기를 찾아요
+        text: '`@ExceptionHandler` 같은 처리기에 차례로 물어요.'
+        inside:
+          - key: handled
+            title: 바꾼 경우
+            text: '응답(예: 404)을 쓰고 `afterCompletion`을 예외 없이 불러요. 필터는 응답만 봐요.'
+          - key: unhandled
+            title: 바꾸지 못한 경우
+            text: '`afterCompletion`에 예외를 넘겨 부르고 다시 던져요.'
+      - key: wrap
+        title: ③ ServletException으로 감싸요
+        tag: 바꾸지 못한 경우
+        text: '`DispatcherServlet`의 부모 클래스 `FrameworkServlet`이 감싸 던져요.'
+        rows: ['Request processing failed: ...']
+      - key: filter
+        title: ④ 필터의 chain.doFilter에서 나와요
+        tag: 상태는 아직 200
+        text: '필터는 예외를 잡을 수 있지만, 응답 상태는 아직 정해지지 않았어요.'
+      - key: tomcat
+        title: ⑤ 톰캣이 500으로 정해요
+        text: '필터 체인 밖에서 예외를 받아 500을 정하고, 요청을 `/error`로 다시 보내요(에러 디스패치).'
 predict:
   title: 없는 경로에는 무엇이 기록될까요?
   text: '아래 코드의 필터와 인터셉터(`/orders/**`에 등록)를 두고, 어떤 컨트롤러에도 없는 경로 `GET /no-such-path`를 보내요. 기록에 무엇이 남을까요? 답은 질문 3에 나와요.'
@@ -206,55 +339,45 @@ predict:
   answer: b
   storageKey: fi-predict
   wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
-  explain: '필터는 경로가 있든 없든 모든 요청에 걸려서 "필터 앞"과 "필터 뒤"가 남아요. 인터셉터는 건 경로(`/orders/**`)에 드는 요청에만 불리는데, `/no-such-path`는 그 경로에 들지 않아요. 건 경로 안의 없는 주소라면 결과가 달라요. 질문 3에서 봐요.'
+  explain: '필터는 경로가 있든 없든 모든 요청에 걸려서 "필터 앞"과 "필터 뒤"가 남아요. 인터셉터는 건 경로(`/orders/**`)에 드는 요청에만 불리는데, `/no-such-path`는 그 경로에 들지 않아요. 건 경로 안의 없는 주소라면 결과가 달라요.'
 questions:
   - id: q1
     title: 필터와 인터셉터는 어디에서 실행되나요?
     conclusion:
       lead: '필터는 톰캣이 `DispatcherServlet`을 부르기 전후에, 인터셉터는 `DispatcherServlet`이 컨트롤러를 부르기 전후에 실행돼요.'
-      sub: '그래서 한 요청에서 필터 앞, 인터셉터의 `preHandle`, 컨트롤러, 인터셉터의 `postHandle`과 `afterCompletion`, 필터 뒤 순서로 불려요. 필터는 서블릿의 기능이고 인터셉터는 스프링 MVC의 기능이에요.'
+      sub: '필터는 톰캣의 필터 체인이 `chain.doFilter`마다 다음 차례를 부르는 겹이고, 인터셉터는 `DispatcherServlet`이 핸들러 매핑에게 받은 실행 체인(부를 대상과 인터셉터 목록을 묶은 것)으로 불러요. 그래서 필터 앞, `preHandle`, 컨트롤러, `postHandle`, `afterCompletion`, 필터 뒤 순서예요.'
     says:
-      - '정상 요청 하나에서 남은 기록을 실제 출력으로 보인다. 필터 앞, preHandle, 컨트롤러, postHandle, afterCompletion, 필터 뒤'
-      - '필터는 서블릿 규약(`jakarta.servlet.Filter`)이다. 톰캣이 서블릿을 부르기 전에 필터 줄(`FilterChain`)을 차례로 지나게 한다. `chain.doFilter`를 부르는 곳이 다음 필터, 마지막에는 `DispatcherServlet`으로 넘어가는 지점이다. 그 앞이 "필터 앞", 그 뒤가 "필터 뒤"다'
-      - '인터셉터는 스프링 MVC의 `HandlerInterceptor`다. `DispatcherServlet`이 핸들러 매핑으로 메서드를 찾은 뒤, 부르기 전에 `preHandle`, 부른 뒤 `postHandle`, 응답을 다 쓴 뒤 `afterCompletion`을 부른다'
-      - '필터, `DispatcherServlet`, 인터셉터, 컨트롤러는 모두 같은 요청 스레드에서 돈다(S1)'
-    widget:
-      kind: steps
-      note: '톰캣, 필터, `DispatcherServlet`, 인터셉터, 컨트롤러를 상자로 그리고 정상 요청이 안으로 들어갔다 나오는 길을 한 단계씩 밝힌다. 단계마다 남는 기록 한 줄을 로그에 더한다'
+      - '정상 요청 하나의 기록(실제 기록 normal): 필터 앞, preHandle, 컨트롤러, postHandle, afterCompletion, 필터 뒤'
+      - '필터는 서블릿 규약(`jakarta.servlet.Filter`)이라 톰캣이 부른다. 톰캣의 `ApplicationFilterChain`이 다음 차례를 찾아 부르고, 마지막에는 서블릿을 부른다(명세). `chain.doFilter`를 빼면 요청이 멈추고 응답은 빈 200이다(실제 결과 no-chain, 명세)'
+      - '인터셉터는 `HandlerInterceptor`다. 핸들러 매핑이 `HandlerExecutionChain`(핸들러와 인터셉터 목록)을 돌려주고, `DispatcherServlet.doDispatch`가 그것으로 세 메서드를 부른다(javadoc, 그림 dispatch). 부른 코드를 찍어 확인한다(실제 출력 who-calls)'
+      - '모두 같은 요청 스레드(S1). 더 알아보기: `@RestController`는 `postHandle` 전에 응답이 확정된다(공식 문서)'
     asks:
-      - '본문의 예시: 정상 요청에서 `preHandle`과 "필터 앞" 가운데 무엇이 먼저 기록되나 ("필터 앞")'
-      - '옮긴 상황: 요청 처리 시간을 필터의 `chain.doFilter` 앞뒤에서 재면, 그 시간에 인터셉터의 `afterCompletion`이 걸린 시간도 들어가나 (들어간다. 인터셉터는 필터 안쪽에서 돈다)'
+      - '본문의 예시: 정상 요청에서 기록되는 순서 (필터 앞 → preHandle → 컨트롤러 → postHandle → afterCompletion → 필터 뒤)'
+      - '옮긴 상황: 필터의 `chain.doFilter` 앞뒤에서 잰 시간에 인터셉터가 쓴 시간도 들어가나 (들어간다)'
+      - '구현 코드: 빠뜨리면 컨트롤러가 실행되지 않는 줄 (`chain.doFilter`, line_pick)'
     body:
-      - p: '[스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 요청이 톰캣, `DispatcherServlet`, 컨트롤러 순서로 간다고 했어요. 공통 기능을 끼울 자리는 그 길에 두 군데 있어요. 한 단계씩 따라가 보세요.'
-      - widget:
-          kind: steps
-          layout: [log, buttons, verdict]
-          initial: {}
-          scenarios:
-            default:
-              - log: '톰캣: 요청을 받아 첫 필터를 부름'
-              - log: '필터 앞 (chain.doFilter 전)'
-              - log: 'DispatcherServlet: 핸들러 매핑으로 메서드를 찾음'
-              - log: '인터셉터 preHandle (컨트롤러 전)'
-              - log: '컨트롤러 실행'
-              - log: '인터셉터 postHandle (컨트롤러 뒤)'
-              - log: '인터셉터 afterCompletion (요청 처리를 마친 뒤, 필터로 돌아가기 전)'
-              - log: '필터 뒤 (chain.doFilter가 돌아온 뒤)'
-                verdict: '필터가 바깥, 인터셉터가 안쪽이에요. 컨트롤러는 가장 안쪽이에요.'
-      - p: '필터 하나와 인터셉터 하나를 등록하고 요청을 보낸 실제 기록이에요.'
+      - p: '[스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 `DispatcherServlet`이 핸들러 매핑으로 부를 메서드를 찾고 핸들러 어댑터로 부른다고 했어요. 공통 기능을 끼울 자리는 그 길의 바깥과 안쪽에 하나씩 있어요. 필터 하나와 인터셉터 하나를 등록하고 요청을 보낸 실제 기록이에요.'
       - ci:
           key: normal
           label: 실제 기록 보기
           source: FilterInterceptorTest.normalOrder
-      - h3: 필터는 서블릿의 기능이에요
+      - p: '필터가 바깥, 인터셉터가 안쪽이에요. 둘이 왜 이 순서로 불리는지는 **누가 부르는지**를 보면 알 수 있어요.'
+      - h3: 필터는 톰캣의 필터 체인이 불러요
       - code: filter
         notes:
           - mark: chain.doFilter(req, res);
             as: code
-            text: '다음 필터를 불러요. 마지막 필터라면 여기서 `DispatcherServlet`이 불려요. 이 줄의 앞과 뒤가 필터가 끼어드는 자리예요.'
-      - p: '필터는 자바 웹의 표준(서블릿 규약)이 정한 것이라 **톰캣**이 불러요. 요청은 `DispatcherServlet`에 닿기 전에 등록된 필터들을 차례로 지나요. 이 필터들의 줄을 필터 체인(`FilterChain`)이라고 해요([근거](link:servletSpec)). `chain.doFilter`를 부르지 않고 응답을 쓰면 요청이 거기서 멈춰요.'
+            text: '다음 차례를 불러요. 마지막 필터라면 여기서 `DispatcherServlet`이 불려요. 이 줄의 앞과 뒤가 필터가 끼어드는 자리예요.'
+      - p: '필터는 자바 웹의 표준(서블릿 규약)이 정한 것이라 **톰캣**이 불러요. 톰캣은 요청을 받으면 그 요청에 걸 필터들을 줄 세운 **필터 체인**(`FilterChain`, 톰캣의 클래스는 `ApplicationFilterChain`)을 만들고 첫 필터에 넘겨요. 필터가 `chain.doFilter`를 부르면 체인이 다음 차례를 찾아 부르고, 필터가 다 지나가면 서블릿을 불러요([근거](link:filterChain)). [서블릿과 톰캣](lesson:servlet-tomcat) 레슨의 호출 경로에서 필터 사이마다 보인 `ApplicationFilterChain.doFilter`가 이것이에요.'
+      - p: '그래서 "필터 뒤"는 `chain.doFilter`가 돌아온 뒤, 곧 안쪽의 모든 일이 끝난 뒤에 실행돼요. 반대로 `chain.doFilter`를 부르지 않으면 체인이 다음 차례로 넘어가지 않아요. 명세 기준으로, 이때 응답은 그 필터가 채워야 해요([근거](link:filterChain)). 위 필터에서 그 줄만 지우고 요청을 보냈어요.'
+      - ci:
+          key: no-chain
+          label: 실제 결과 보기
+          source: FilterInterceptorTest.filterWithoutChain
+          code: noChain
+      - p: '컨트롤러도 인터셉터도 불리지 않았고, 응답은 본문이 없는 **200**이에요. 에러가 아니라서 로그만 봐서는 알아채기 어려워요.'
       - p: '코드의 `...`은 `throws IOException, ServletException`을 줄인 자리예요. 아래 인터셉터 코드의 `(...)`는 인자를 줄인 것이고, 인자는 질문 3에서 봐요.'
-      - h3: 인터셉터는 스프링 MVC의 기능이에요
+      - h3: 인터셉터는 DispatcherServlet이 불러요
       - code: interceptor
         notes:
           - mark: preHandle
@@ -266,11 +389,21 @@ questions:
           - mark: afterCompletion
             as: code
             text: '`DispatcherServlet`이 요청 처리를 다 마친 뒤. 아직 필터로 돌아가기 전이에요. 예외가 났으면 그 예외를 받아요.'
-      - p: '인터셉터는 **`DispatcherServlet`**이 불러요. `DispatcherServlet`은 핸들러 매핑(경로와 메서드의 표)에서 부를 메서드를 찾은 다음, 그 메서드를 부르기 전과 후에 인터셉터를 불러요([근거](link:interceptor)). `DispatcherServlet`이 필터 안쪽에서 도니 인터셉터도 필터 안쪽이에요. 모두 같은 요청 스레드에서 돌아요([서블릿과 톰캣](lesson:servlet-tomcat)).'
+      - p: '인터셉터는 스프링 MVC의 `HandlerInterceptor`예요. 톰캣은 인터셉터를 몰라요. `DispatcherServlet`이 핸들러 매핑에게 "이 요청은 누가 맡나요?"라고 물으면, 핸들러 매핑은 부를 대상(핸들러)만 돌려주지 않고 **이 요청에 걸 인터셉터 목록을 함께 묶어** 돌려줘요. 이 묶음이 `HandlerExecutionChain`, 곧 **실행 체인**이에요([근거](link:executionChain)). `DispatcherServlet`은 실행 체인을 들고 아래 순서로 일해요.'
+      - figure: dispatch
+      - p: '정말 이렇게 불리는지, 필터와 인터셉터의 메서드 안에서 자기를 부른 스프링과 톰캣의 메서드를 찍었어요(자바의 `StackWalker`로 호출 경로를 읽었어요).'
+      - ci:
+          key: who-calls
+          label: 실제 호출 경로 보기
+          source: FilterInterceptorTest.whoCalls
+      - ul:
+          - '**필터**를 부른 것은 톰캣의 `ApplicationFilterChain`이에요.'
+          - '**인터셉터의 세 메서드**를 부른 것은 모두 실행 체인(`HandlerExecutionChain`)이고, 그것을 부른 것은 `DispatcherServlet`이에요. `doDispatch`는 요청 하나를 처리하는 `DispatcherServlet`의 메서드이고, `processDispatchResult`는 그 끝에서 결과를 마무리하는 메서드예요.'
+      - p: '필터와 인터셉터는 서로를 모르고, 각자 다른 주인이 불러요. `DispatcherServlet`이 필터 체인의 맨 끝에서 불리니, 그 안에서 부르는 인터셉터는 자연히 필터 안쪽이에요. 모두 같은 요청 스레드에서 돌아요([서블릿과 톰캣](lesson:servlet-tomcat)).'
       - more:
           summary: '더 알아보기: postHandle에서 응답을 고치려면'
           body:
-            - p: '`postHandle`은 "컨트롤러 뒤"라서 응답에 헤더를 더하기 좋은 자리로 보여요. 하지만 `@RestController`의 메서드처럼 반환 값을 바로 응답 본문으로 쓰는 메서드에서는 맞지 않아요. 공식 문서 기준으로, 이런 메서드의 응답은 `postHandle`이 불리기 전에 이미 쓰이고 확정돼요. 그래서 `postHandle`에서 헤더를 더하기에는 늦어요([근거](link:interceptor)).'
+            - p: '`postHandle`은 "컨트롤러 뒤"라서 응답에 헤더를 더하기 좋은 자리로 보여요. 하지만 `@RestController`의 메서드처럼 반환 값을 바로 응답 본문으로 쓰는 메서드에서는 맞지 않아요. 공식 문서 기준으로, 이런 메서드의 응답은 핸들러 어댑터 안에서 쓰이고 확정돼요. 그림의 ⑤예요. 그래서 `postHandle`에서 헤더를 더하기에는 늦어요([근거](link:interceptor)).'
             - p: '문서는 이럴 때 `ResponseBodyAdvice`를 구현하라고 알려 줘요. 이 레슨에서는 다루지 않아요.'
       - quiz:
           q: '처리 시간을 필터의 `chain.doFilter` 앞뒤에서 재요. 그 시간에 인터셉터의 `afterCompletion`이 걸린 시간도 들어갈까요?'
@@ -279,80 +412,164 @@ questions:
             - 들어가지 않는다
             - 인터셉터가 있으면 필터가 불리지 않는다
           answer: 1
-          explain: '인터셉터는 `DispatcherServlet` 안에서, 즉 필터의 `chain.doFilter` 안쪽에서 돌아요. 그래서 필터가 재는 시간에 모두 들어가요.'
+          explain: '인터셉터는 `DispatcherServlet` 안에서, 곧 필터의 `chain.doFilter` 안쪽에서 돌아요. 그래서 필터가 재는 시간에 모두 들어가요.'
       - next: '필터와 인터셉터는 어떻게 등록하고, 여러 개면 어떤 순서로 불릴까요?'
-    recall: '필터는 서블릿 규약의 기능이라 톰캣이 DispatcherServlet을 부르기 전후(chain.doFilter의 앞뒤)에 부르고, 인터셉터는 스프링 MVC의 기능이라 DispatcherServlet이 메서드를 찾은 뒤 컨트롤러 전후에 불러요. 한 요청에서 필터 앞, preHandle, 컨트롤러, postHandle, afterCompletion, 필터 뒤 순서예요. 모두 같은 요청 스레드에서 돌아요.'
+    recall: '필터는 서블릿 규약의 기능이라 톰캣의 필터 체인(ApplicationFilterChain)이 불러요. 필터가 chain.doFilter를 부르면 체인이 다음 필터를, 마지막에는 DispatcherServlet을 불러요. 인터셉터는 스프링 MVC의 기능이라, DispatcherServlet이 핸들러 매핑에게 받은 실행 체인(HandlerExecutionChain, 핸들러와 인터셉터 목록)으로 컨트롤러 전후에 불러요. 한 요청에서 필터 앞, preHandle, 컨트롤러, postHandle, afterCompletion, 필터 뒤 순서예요.'
   - id: q2
     title: 필터와 인터셉터는 어떻게 등록하고, 여러 개면 순서는 어떻게 되나요?
     conclusion:
       lead: '필터는 빈(스프링이 만들어 관리하는 객체)으로 두거나 `FilterRegistrationBean`으로, 인터셉터는 `WebMvcConfigurer.addInterceptors`로 등록해요. 인터셉터는 빈으로 두기만 하면 동작하지 않아요.'
-      sub: '여러 개면 컨트롤러로 들어갈 때는 정한 순서대로, 나올 때는 반대 순서로 불려요. 필터는 `setOrder`의 수가 작은 것부터, 인터셉터는 등록한 순서예요. 바깥 것이 안쪽 것을 감싸는 모양이에요.'
+      sub: '여러 개면 컨트롤러로 들어갈 때는 정한 순서대로, 나올 때는 반대 순서로 불려요. 필터는 `chain.doFilter` 안에 다음 필터가 든 겹이고, 인터셉터는 `DispatcherServlet`이 목록을 앞에서부터 돌고 나올 때는 뒤에서부터 돌아요. `afterCompletion`은 `preHandle`을 통과한 인터셉터만 받아요.'
     says:
-      - '필터: `@Component`를 붙인 `Filter`는 스프링 부트가 모든 경로(`/*`)에 등록한다. 경로나 순서를 정하려면 코드 filterBean의 `FilterRegistrationBean`을 쓴다'
-      - '인터셉터: 코드 register처럼 `WebMvcConfigurer`를 구현한 설정 클래스에서 `addInterceptors`로 등록하고 `addPathPatterns`, `excludePathPatterns`로 걸 경로를 정한다. 인터셉터 클래스에 `@Component`만 붙이고 등록하지 않으면 불리지 않는다. 테스트로 보인다'
-      - '필터 A(순서 1)와 B(순서 2), 인터셉터 X와 Y(이 순서로 등록)를 두고 요청 하나의 기록을 보인다: A 앞, B 앞, X pre, Y pre, 컨트롤러, Y post, X post, Y after, X after, B 뒤, A 뒤. 실제 출력'
-      - '뒤쪽이 반대인 이유: 필터는 `chain.doFilter` 안에 다음 필터가 들어 있는 겹 구조다. 인터셉터도 같은 규칙을 따른다'
-      - '`excludePathPatterns("/orders/public")`이면 그 경로에는 인터셉터가 불리지 않는다. 경로 패턴의 `**`는 아래 모든 경로다'
+      - '필터: `Filter` 빈은 스프링 부트가 톰캣에 `/*`로 등록한다(공식 문서, 실제 결과 component-filter). 경로나 순서는 `FilterRegistrationBean`, 순서는 `@Order`(공식 문서)'
+      - '인터셉터: `addInterceptors`에 넣은 것만 핸들러 매핑에 넘겨진다(공식 문서). `@Component`만 붙이면 불리지 않는다(실제 결과 forgotten). 더 알아보기: `MappedInterceptor` 빈은 핸들러 매핑이 찾는다(javadoc, 실제 결과 mapped-bean). 경로 패턴은 요청마다 실행 체인을 만들 때 맞춰 본다(javadoc)'
+      - '필터 A, B와 인터셉터 X, Y의 기록(실제 기록 two-of-each). 필터는 겹이라 뒤쪽이 반대. 인터셉터는 `DispatcherServlet`이 목록을 돈다: `preHandle`은 앞에서부터, `postHandle`과 `afterCompletion`은 뒤에서부터(javadoc). 위젯 steps'
+      - '`preHandle`이 `false`면 그 뒤의 인터셉터, 컨트롤러, `postHandle`은 건너뛰고, 앞에서 통과한 인터셉터의 `afterCompletion`만 불린다(javadoc, 실제 기록 second-false)'
+    widget:
+      kind: steps
+      note: '상황(둘 다 통과, Y가 false)을 고르고 넘기면 실행 체인의 목록(X, Y)과 preHandle을 통과한 인터셉터가 단계마다 바뀌고, 불린 메서드가 로그에 쌓인다. 순서는 실제 기록 two-of-each, second-false와 같다'
     asks:
       - '본문의 예시: 인터셉터 X, Y를 이 순서로 등록했다. `afterCompletion`은 어느 것이 먼저 불리나 (Y)'
-      - '옮긴 상황: `AuthInterceptor`에 `@Component`를 붙였지만 `addInterceptors`에 등록하지 않았다. `/orders`에 요청하면 `preHandle`이 불리나 (불리지 않는다)'
+      - '실수와 에러: `AuthInterceptor`에 `@Component`를 붙였지만 `addInterceptors`에 등록하지 않았다. `/orders`에 요청하면 `preHandle`이 불리나 (불리지 않는다)'
+      - '구현 코드: 인터셉터 A, B, C를 이 순서로 등록하고 B의 `preHandle`이 `false`. 남는 기록 (A pre, B pre, A after)'
     body:
       - h3: 필터 등록
-      - p: '클래스에 `@Component`를 붙이면 스프링이 그 클래스의 객체를 하나 만들어 관리해요. 스프링이 이렇게 만들어 관리하는 객체를 **빈**이라고 해요([스프링 빈과 의존성 주입](lesson:spring-beans)). `Filter`를 구현한 클래스를 빈으로 두면 스프링 부트가 톰캣에 모든 경로(`/*`)로 등록해 줘요.'
-      - p: '걸 경로나 순서를 정하려면 `FilterRegistrationBean`으로 등록해요([근거](link:bootFilters)). 아래 코드의 `@Bean`은 이 메서드가 돌려준 객체를 빈으로 두라는 표시예요.'
+      - p: '`Filter`를 구현한 클래스에 `@Component`를 붙여 빈으로 두면, 스프링 부트가 내장 톰캣을 띄우면서 그 빈을 톰캣에 모든 경로(`/*`)로 등록해 줘요([근거](link:bootFilters)). [서블릿과 톰캣](lesson:servlet-tomcat)에서 본, 서블릿을 등록하는 단계에서 함께 해요. 톰캣에 실제로 등록된 경로와 불린 횟수를 꺼내 봤어요.'
+      - ci:
+          key: component-filter
+          label: 실제 결과 보기
+          source: FilterInterceptorTest.componentFilterIsRegistered
+      - p: '컨트롤러에 없는 `/no-such-path`에도 불려서 두 번이에요. 걸 경로나 순서를 정하려면 `FilterRegistrationBean`으로 등록해요([근거](link:bootFilters)).'
       - code: filterBean
         notes:
           - mark: b.setOrder(1);
             as: code
             text: '작은 수가 바깥(먼저)이에요.'
-      - p: '`@Component`로 둔 필터가 여럿이고 순서가 필요하면, 공식 문서 기준으로 필터 클래스에 `@Order`를 붙이거나 `Ordered`를 구현해요. 순서가 상관없으면 정하지 않아도 돼요.'
+      - p: '`@Component`로 둔 필터가 여럿이고 순서가 필요하면, 공식 문서 기준으로 필터 클래스에 `@Order`를 붙이거나 `Ordered`를 구현해요. `@Bean` 메서드에 `@Order`를 붙이는 것으로는 순서가 정해지지 않아요([근거](link:bootFilters)).'
       - h3: 인터셉터 등록
       - p: '아래는 로그인을 검사하는 인터셉터 `LoginInterceptor`를 등록하는 코드예요. 이 인터셉터의 내용은 질문 3에서 봐요.'
       - code: register
         notes:
           - mark: addInterceptors
             as: code
-            text: '여기에 넣어야 `DispatcherServlet`이 이 인터셉터를 불러요. 걸 경로와 뺄 경로도 여기서 정해요.'
+            text: '여기에 넣은 인터셉터를 스프링 MVC가 핸들러 매핑들에 넘겨요. 걸 경로와 뺄 경로도 여기서 정해요.'
       - p: '인터셉터는 **반드시 `addInterceptors`에 등록**해야 해요. 필터처럼 `@Component`만 붙여 빈으로 두면 될 것 같지만 그렇지 않아요. `@Component`만 붙이고 등록하지 않은 인터셉터 `ForgottenInterceptor`를 두고 요청을 보냈어요.'
       - ci:
           key: forgotten
           label: 실제 결과 보기
           source: FilterInterceptorTest.forgottenInterceptor
-      - p: '빈은 만들어졌지만 한 번도 불리지 않았어요. 에러도 경고도 없어서 "검사가 돌고 있겠지" 하고 넘어가기 쉬워요([근거](link:interceptorConfig)).'
+      - p: '빈은 만들어졌지만 한 번도 불리지 않았어요. 질문 1에서 본 대로 인터셉터를 부르는 것은 실행 체인이고, 실행 체인에 인터셉터를 담는 것은 핸들러 매핑이에요. 공식 문서 기준으로, 스프링 MVC 설정은 `addInterceptors`에 넣은 인터셉터를 자기가 만든 핸들러 매핑들에 넘겨 줄 뿐이에요([근거](link:interceptorConfig)). 아무도 빈을 찾아 목록에 넣지 않으니 에러도 경고도 없이 조용히 빠져요.'
+      - p: '`addPathPatterns`와 `excludePathPatterns`도 핸들러 매핑이 써요. 요청이 올 때마다 실행 체인을 만들면서, 경로가 맞는 인터셉터만 담아요([근거](link:handlerMapping)). 그래서 뺀 경로의 요청에는 인터셉터가 아예 담기지 않아요.'
+      - more:
+          summary: '더 알아보기: 빈으로 두어도 찾아 주는 MappedInterceptor'
+          body:
+            - p: '핸들러 매핑이 빈 가운데서 직접 찾는 타입이 하나 있어요. 인터셉터와 경로 패턴을 함께 감싼 `MappedInterceptor`예요([근거](link:handlerMapping)). 이것을 `@Bean`으로 두면 `addInterceptors` 없이도 불려요.'
+            - ci:
+                key: mapped-bean
+                label: 실제 결과 보기
+                source: FilterInterceptorTest.forgottenInterceptor
+            - p: '공식 문서는 스프링 MVC 밖의 핸들러 매핑과 같은 인터셉터를 나눠 쓸 때 이 방법을 알려 줘요([근거](link:interceptorConfig)). 보통은 `addInterceptors`에 등록해요.'
       - h3: 여러 개면 감싸는 순서
       - p: '필터 A(순서 1), B(순서 2), 인터셉터 X, Y(이 순서로 등록)를 두고 요청을 보냈어요.'
       - ci:
           key: two-of-each
           label: 실제 기록 보기
           source: FilterInterceptorTest.twoOfEachOrder
-      - p: '컨트롤러로 들어갈 때는 A, B, X, Y 순서이고, 나올 때는 Y, X, B, A로 **반대**예요. 필터 A의 `chain.doFilter` 안에 필터 B가, 그 안에 `DispatcherServlet`이 들어 있는 겹 구조라서 그래요. 상자 안에 상자가 든 모양이에요.'
-      - p: '인터셉터는 서로를 직접 부르지 않아요. `DispatcherServlet`이 차례로 불러요. 먼저 `preHandle`을 등록한 순서로 모두 부르고, 컨트롤러가 끝나면 `postHandle`을 반대 순서로 모두 불러요. 그다음에 `afterCompletion`을 반대 순서로 모두 불러요. 그래서 기록에서 Y와 X의 `postHandle`이 먼저 나오고, Y와 X의 `afterCompletion`이 그 뒤에 나와요. 먼저 등록한 것이 바깥이라는 점은 필터와 같아요.'
+      - p: '컨트롤러로 들어갈 때는 A, B, X, Y 순서이고, 나올 때는 Y, X, B, A로 **반대**예요. 둘이 반대가 되는 까닭은 서로 달라요.'
+      - p: '**필터**는 질문 1의 필터 체인 때문이에요. A의 `chain.doFilter` 안에서 B가 불리고, B의 `chain.doFilter` 안에서 `DispatcherServlet`이 불려요. 안쪽 호출이 끝나야 바깥의 "필터 뒤"가 실행되니, 들어간 순서의 반대로 나와요.'
+      - p: '**인터셉터**는 서로를 부르지 않아요. `DispatcherServlet`이 실행 체인의 목록을 직접 돌아요. `preHandle`은 앞에서부터, `postHandle`과 `afterCompletion`은 뒤에서부터 불러요([근거](link:handlerInterceptor)). 그래서 기록에서 Y와 X의 `postHandle`이 먼저 다 나오고, `afterCompletion`이 그 뒤에 나와요.'
+      - p: '목록을 도는 동안 `DispatcherServlet`은 **어디까지 `preHandle`을 통과했는지** 적어 둬요. `afterCompletion`은 통과한 인터셉터에게만 불러요([근거](link:handlerInterceptor)). 그래서 중간에 `false`가 나오면 결과가 달라져요. 상황을 골라 넘겨 보세요.'
+      - widget:
+          kind: steps
+          layout: [selector, duo, log, buttons, verdict]
+          selector:
+            label: 상황
+            options:
+              - {value: pass, label: X와 Y 모두 통과}
+              - {value: stop, label: Y의 preHandle이 false}
+          initial:
+            duo: [{label: 실행 체인, state: dim, text: 아직 없음}, {label: preHandle을 통과함, state: dim, text: 없음}]
+          scenarios:
+            pass:
+              - log: '핸들러 매핑: 실행 체인을 돌려줌'
+                duo:
+                  - {label: 실행 체인, rows: [{k: 인터셉터, v: 'X, Y', mark: changed}, {k: 핸들러, v: 'order()', mark: changed}]}
+                  - {label: preHandle을 통과함, text: 없음}
+                verdict: '/orders/**에 맞는 인터셉터 X, Y가 등록한 순서대로 담겼어요.'
+              - log: 'X preHandle → true'
+                duo:
+                  - {label: 실행 체인, rows: [{k: 인터셉터, v: 'X, Y'}, {k: 핸들러, v: 'order()'}]}
+                  - {label: preHandle을 통과함, rows: [{k: X, v: 통과, mark: changed}]}
+                verdict: '목록의 앞에서부터 불러요. 통과하면 여기까지 왔다고 적어 둬요.'
+              - log: 'Y preHandle → true'
+                duo:
+                  - {label: 실행 체인, rows: [{k: 인터셉터, v: 'X, Y'}, {k: 핸들러, v: 'order()'}]}
+                  - {label: preHandle을 통과함, rows: [{k: X, v: 통과}, {k: Y, v: 통과, mark: changed}]}
+                verdict: '둘 다 통과했어요.'
+              - log: '컨트롤러 order() 실행'
+                verdict: '모두 통과해서 핸들러 어댑터가 컨트롤러를 불러요.'
+              - log: 'Y postHandle'
+                verdict: 'postHandle은 목록의 뒤에서부터 불러요.'
+              - log: 'X postHandle'
+                verdict: 'postHandle을 모두 부른 뒤에 afterCompletion으로 넘어가요.'
+              - log: 'Y afterCompletion'
+                verdict: 'afterCompletion은 통과한 인터셉터 가운데 마지막 것부터 거꾸로 불러요.'
+              - log: 'X afterCompletion'
+                verdict: '먼저 들어간 X가 가장 나중에 나와요. 그다음 필터로 돌아가요.'
+            stop:
+              - log: '핸들러 매핑: 실행 체인을 돌려줌'
+                duo:
+                  - {label: 실행 체인, rows: [{k: 인터셉터, v: 'X, Y', mark: changed}, {k: 핸들러, v: 'order()', mark: changed}]}
+                  - {label: preHandle을 통과함, text: 없음}
+                verdict: '실행 체인은 같아요. 이번에는 Y가 요청을 막아요.'
+              - log: 'X preHandle → true'
+                duo:
+                  - {label: 실행 체인, rows: [{k: 인터셉터, v: 'X, Y'}, {k: 핸들러, v: 'order()'}]}
+                  - {label: preHandle을 통과함, rows: [{k: X, v: 통과, mark: changed}]}
+                verdict: 'X는 통과했어요.'
+              - log: 'Y preHandle → false'
+                duo:
+                  - {label: 실행 체인, rows: [{k: 인터셉터, v: 'X, Y'}, {k: 핸들러, v: 'order()', mark: bad}]}
+                  - {label: preHandle을 통과함, rows: [{k: X, v: 통과}, {k: Y, v: 막음, mark: bad}]}
+                verdict: 'Y가 false를 돌려줬어요. 응답은 Y가 이미 썼다고 보고, 컨트롤러와 postHandle은 건너뛰어요.'
+              - log: 'X afterCompletion'
+                verdict: '통과한 X만 afterCompletion을 받아요. Y는 통과하지 못해서 받지 않아요.'
+              - log: '필터로 돌아감'
+                verdict: 'DispatcherServlet이 여기서 돌아가고, 필터 뒤가 실행돼요.'
+      - p: '실제로 Y가 `false`를 돌려주게 하고 요청을 보낸 기록도 같아요. 응답은 Y가 상태를 정하지 않아서 200이에요.'
+      - ci:
+          key: second-false
+          label: 실제 기록 보기
+          source: FilterInterceptorTest.secondInterceptorStops
       - quiz:
-          q: '인터셉터 X, Y를 이 순서로 등록했어요. `afterCompletion`은 어느 쪽이 먼저 불릴까요?'
+          q: '인터셉터 X, Y를 이 순서로 등록했어요. 정상 요청에서 `afterCompletion`은 어느 쪽이 먼저 불릴까요?'
           options:
             - X
             - Y
             - 동시에
           answer: 2
-          explain: '들어갈 때(`preHandle`)는 X, Y 순서이고 나올 때는 반대라서 Y가 먼저예요.'
+          explain: '`DispatcherServlet`은 `preHandle`을 목록의 앞에서부터(X, Y), `afterCompletion`을 뒤에서부터(Y, X) 불러요.'
       - next: '그러면 같은 공통 기능을 필터와 인터셉터 가운데 어디에 두는 게 맞을까요?'
-    recall: '필터는 @Component를 붙인 Filter 빈이면 모든 경로에, FilterRegistrationBean이면 정한 경로와 순서로 등록돼요. 인터셉터는 WebMvcConfigurer.addInterceptors에서 addPathPatterns, excludePathPatterns와 함께 등록해야 하고, @Component만 붙이면 불리지 않아요. 여러 개면 컨트롤러로 들어갈 때는 정한 순서, 나올 때는 반대 순서로 불려요.'
+    recall: '필터는 Filter 빈이면 스프링 부트가 톰캣에 /*로 등록하고, FilterRegistrationBean이면 정한 경로와 순서로 등록해요. 인터셉터는 WebMvcConfigurer.addInterceptors에 넣어야 핸들러 매핑에 넘겨지고, @Component만 붙이면 불리지 않아요. 여러 개면 들어갈 때는 정한 순서, 나올 때는 반대 순서예요. 필터는 chain.doFilter 안에 다음 필터가 든 겹이라서, 인터셉터는 DispatcherServlet이 목록을 뒤에서부터 다시 돌아서 그래요. afterCompletion은 preHandle을 통과한 인터셉터만 받아요.'
   - id: q3
     title: 공통 기능은 필터와 인터셉터 가운데 어디에 두나요?
     conclusion:
       lead: '모든 요청에 똑같이 할 일은 필터에, 부를 메서드를 보고 다르게 할 일은 인터셉터에 둬요.'
-      sub: '필터는 매핑이 없는 경로까지 모든 요청에 걸리고 요청 객체를 감쌀 수 있어요. 인터셉터는 `DispatcherServlet`이 부를 대상(핸들러)을 찾은 요청에만 걸려서 405 같은 요청은 빠지지만, 부를 메서드와 그 어노테이션을 알아요.'
+      sub: '필터는 매핑이 없는 경로까지 모든 요청에 걸리고 요청 객체를 감싸 넘길 수 있어요. 인터셉터는 실행 체인이 만들어진 요청, 곧 `DispatcherServlet`이 부를 대상(핸들러)을 찾은 요청에만 걸려서 405 같은 요청은 빠지지만, 부를 메서드와 그 어노테이션을 알아요.'
     says:
-      - '코드 predict의 없는 경로 요청을 보낸다. 필터 앞, 필터 뒤만 남는다. 예측의 답을 밝힌다. 이 경로는 인터셉터를 건 경로 밖이다'
-      - '인터셉터의 경로 안의 없는 주소(`/orders/nope/nope`)와 405 요청을 보낸다. 404에는 정적 자원 핸들러(`ResourceHttpRequestHandler`)가 잡혀 `preHandle`이 불리고, 405에는 불리지 않는다'
-      - '인터셉터의 `preHandle`은 세 번째 인자 `handler`로 부를 메서드(`HandlerMethod`)를 받는다. 코드 annotation처럼 메서드에 `@LoginRequired`가 있는지 보고 검사한다(J17에서 본 어노테이션 읽기). 필터는 아직 어느 메서드로 갈지 모른다'
-      - '`preHandle`이 `false`를 돌려주면 컨트롤러와 `postHandle`은 불리지 않고 필터 뒤는 불린다. 테스트로 보인다'
-      - '필터는 `HttpServletRequestWrapper`로 요청을 감싸 다음으로 넘길 수 있다. 본문을 두 번 읽게 하거나 헤더를 더하는 일이다. 인터셉터는 받은 요청 객체를 바꿔 넘길 수 없다'
-      - '정리 표: 처리 시간 기록(필터. 404, 405까지 재야 한다. 인터셉터는 405에 불리지 않는다), 요청 id 붙이기(필터), 인코딩(필터), 로그인 확인(메서드마다 다르면 인터셉터, 전부면 필터. 실제로는 시큐리티 필터, S12), 메서드별 권한 표시(인터셉터)'
+      - '예측의 없는 경로 요청(실제 기록 not-found): 필터만. 예측의 답. 이 경로는 인터셉터를 건 경로 밖이다'
+      - '그림 reach: 바깥일수록 많은 요청, 안쪽일수록 많이 안다'
+      - '건 경로 안의 없는 주소(404)와 405(실제 기록 not-found-inside). 404는 스프링 부트가 `/**`에 둔 정적 자원 핸들러가 받아 실행 체인이 생긴다(공식 문서). 405는 매핑 단계에서 끝나 실행 체인이 없다(공식 문서)'
+      - '인터셉터의 `handler`로 `HandlerMethod`의 어노테이션을 읽는다(코드 annotation, 실제 기록 login, exclude). `false`의 결과는 질문 2'
+      - '필터는 감싼 요청을 넘길 수 있다(명세). 본문은 한 번만 읽혀서, 기록하려면 `ContentCachingRequestWrapper`로 감싸 넘기고 뒤에서 읽는다(javadoc, 실제 기록 body-cached). 인터셉터는 요청 객체를 바꿔 넘길 수 없다'
+      - '위젯 classify: 처리 시간, 추적 id, 본문 기록, 전체 인증은 필터. `@LoginRequired`, `@RateLimit` 같은 메서드 표시를 보는 검사는 인터셉터'
+    widget:
+      kind: classify
+      note: '공통 기능 여섯을 필터와 인터셉터로 나눈다. 고르면 이유를 한 줄로 보인다'
     asks:
       - '본문의 예시: 응답 시간을 404와 405 응답까지 모두 남기고 싶다. 필터와 인터셉터 가운데 어디에 두나 (필터. 인터셉터는 405와 건 경로 밖의 요청에 불리지 않는다)'
       - '옮긴 상황: 관리자 메서드에만 `@AdminOnly`를 붙이고 그 메서드를 부를 때만 관리자인지 보고 싶다. 어디에 두나 (인터셉터. `HandlerMethod`로 어노테이션을 읽는다)'
-      - '실무 구역: 코드 annotation의 인터셉터가 `X-User` 헤더 없는 요청에 `false`를 돌려주면 응답 상태와 컨트롤러 실행 여부는 (401, 실행되지 않는다)'
+      - '실수와 에러(실무 구역): 필터에서 본문을 읽어 기록했더니 `Required request body is missing`으로 400 (필터가 본문을 다 읽었다)'
     body:
       - p: '예측의 요청을 보냈어요.'
       - ci:
@@ -360,45 +577,77 @@ questions:
           label: 실제 기록 보기
           source: FilterInterceptorTest.notFoundOnlyFilter
           code: predict
-      - p: '**필터만 불렸어요.** {{predict-result}} 필터는 `DispatcherServlet`보다 바깥이라 경로가 있든 없든 모든 요청에 걸려요. 인터셉터가 불리지 않은 것은 `/no-such-path`가 인터셉터를 건 경로(`/orders/**`)에 들지 않아서예요.'
-      - p: '그러면 건 경로 안의 없는 주소는 어떨까요? 어떤 컨트롤러에도 없는 `GET /orders/nope/nope`과, GET만 받는 `/orders/1`에 보낸 `POST`를 봤어요. 이번 인터셉터는 받은 `handler`의 종류도 남겨요.'
+      - p: '**필터만 불렸어요.** {{predict-result}} 필터는 `DispatcherServlet`보다 바깥이라 경로가 있든 없든 모든 요청에 걸려요. 인터셉터가 불리지 않은 것은 `/no-such-path`가 인터셉터를 건 경로(`/orders/**`)에 들지 않아 실행 체인에 담기지 않았기 때문이에요(질문 2).'
+      - p: '필터와 인터셉터가 서 있는 자리를 겹으로 그리면 이래요. 바깥일수록 많은 요청이 지나가고, 안쪽일수록 그 요청에 대해 많이 알아요.'
+      - figure: reach
+      - h3: 인터셉터는 실행 체인이 생긴 요청에만
+      - p: '건 경로 안의 없는 주소는 어떨까요? 어떤 컨트롤러에도 없는 `GET /orders/nope/nope`과, GET만 받는 `/orders/1`에 보낸 `POST`를 봤어요. 이번 인터셉터는 받은 `handler`의 종류도 남겨요.'
       - ci:
           key: not-found-inside
           label: 실제 기록 보기
           source: FilterInterceptorTest.unmappedInsideInterceptorPath
-      - p: '**없는 주소(404)에는 인터셉터가 불렸어요.** 인터셉터는 `DispatcherServlet`이 **부를 대상(핸들러)을 찾은 뒤에** 불려요. 그 대상이 컨트롤러 메서드만은 아니에요. 스프링 부트는 정적 파일(이미지, CSS 같은 것)을 내주는 핸들러를 `/**`에 둬서, 컨트롤러에 없는 주소도 이 핸들러가 받아요([근거](link:bootStatic)). 기록의 `ResourceHttpRequestHandler`가 그것이에요. 내줄 파일이 없으니 404가 나가요.'
-      - p: '**메서드가 안 맞는 요청(405)에는 불리지 않았어요.** 경로는 맞지만 `POST`를 받는 메서드가 없어서, 부를 대상을 찾지 못하고 405로 끝났어요.'
+      - p: '**없는 주소(404)에는 인터셉터가 불렸어요.** 스프링 부트는 정적 파일(이미지, CSS 같은 것)을 내주는 핸들러를 `/**`에 둬요([근거](link:bootStatic)). 그래서 컨트롤러에 없는 주소도 핸들러 매핑이 이 핸들러(`ResourceHttpRequestHandler`)를 찾아 실행 체인을 만들고, 그 체인에 경로가 맞는 인터셉터가 담겨요. 내줄 파일이 없으니 응답은 404예요.'
+      - p: '**메서드가 안 맞는 요청(405)에는 불리지 않았어요.** 경로는 맞지만 `POST`를 받는 메서드가 없어서, 핸들러 매핑이 부를 대상을 찾는 단계에서 405로 끝나요([스프링 MVC 요청 흐름](lesson:spring-mvc-flow)). 실행 체인이 만들어지지 않았으니 인터셉터를 부를 일도 없어요. 공식 문서 기준으로, 매핑 단계에서 난 예외도 `DispatcherServlet`이 응답으로 바꿔요([근거](link:exceptions)).'
       - h3: 인터셉터는 부를 메서드를 알아요
       - p: '질문 2에서 등록한 `LoginInterceptor`의 `preHandle`이에요.'
       - code: annotation
         notes:
           - mark: handler
             as: code
-            text: '핸들러 매핑이 찾은 메서드(`HandlerMethod`)가 들어와요. 필터 단계에서는 아직 정해지지 않은 정보예요. 타입이 `Object`인 것은 `DispatcherServlet`이 부를 대상이 컨트롤러 메서드가 아닐 수도 있어서예요. 위 기록의 `ResourceHttpRequestHandler`가 그런 예예요. 그래서 `instanceof HandlerMethod`로 먼저 확인해요.'
+            text: '실행 체인에 든 핸들러가 들어와요. 컨트롤러 메서드라면 `HandlerMethod`예요. 필터 단계에서는 아직 정해지지 않은 정보예요. 타입이 `Object`인 것은 위 기록의 `ResourceHttpRequestHandler`처럼 컨트롤러 메서드가 아닐 수도 있어서예요. 그래서 `instanceof HandlerMethod`로 먼저 확인해요.'
       - p: '메서드에 `@LoginRequired`가 붙었는지 보고, 붙었는데 로그인 정보(`X-User` 헤더)가 없으면 401로 막아요. `@LoginRequired`는 이 예제에서 직접 만든 어노테이션이에요. 어노테이션을 실행 중에 읽는 것은 [리플렉션과 어노테이션](lesson:reflection-annotation) 레슨에서 본 방법이에요.'
       - p: '인터셉터를 둘 등록하고 세 가지 요청을 보냈어요. 로그인 검사 인터셉터가 먼저이고, 앞뒤를 기록하는 인터셉터 X가 그 뒤예요. 둘 다 `/orders/**`에 걸고 `/orders/public`은 뺐어요. 로그인 검사 인터셉터는 막을 때만 "로그인 검사: 막음" 한 줄을 남겨요.'
       - ci:
           key: login
           label: 실제 기록 보기
           source: FilterInterceptorTest.loginInterceptor
-      - p: '`@LoginRequired` 메서드에 헤더 없이 오면 로그인 검사 인터셉터의 `preHandle`이 `false`를 돌려줘요. 컨트롤러도, 뒤에 등록된 인터셉터 X도, `postHandle`도 불리지 않고, 필터 뒤는 불려요. X는 `preHandle`이 불리지 않았으니 `afterCompletion`도 없어요. 어노테이션이 없는 `/orders/1`은 헤더가 없어도 통과해요.'
-      - p: '`excludePathPatterns`로 뺀 경로에는 두 인터셉터 모두 아예 걸리지 않아요.'
+      - p: '헤더 없이 온 요청은 로그인 검사 인터셉터가 첫 `preHandle`에서 막았어요. 통과한 인터셉터가 없으니 X는 아무것도 받지 않고, 필터 뒤만 남아요(질문 2). 어노테이션이 없는 `/orders/1`은 헤더가 없어도 통과해요. `excludePathPatterns`로 뺀 경로에는 두 인터셉터 모두 담기지 않아요.'
       - ci:
           key: exclude
           label: 뺀 경로의 기록 보기
           source: FilterInterceptorTest.loginInterceptor
-      - h3: 필터는 요청을 감쌀 수 있어요
-      - p: '필터는 `HttpServletRequestWrapper`로 요청 객체를 감싸 다음으로 넘길 수 있어요. 필터가 `chain.doFilter(req, res)`에 넘길 객체를 직접 고르기 때문이에요. `req` 자리에 감싼 객체를 넣으면 그 뒤의 필터와 컨트롤러는 감싼 객체를 받아요. 필터가 본문을 먼저 읽어 기록한 뒤에도 컨트롤러가 본문을 다시 읽을 수 있게 하거나, 헤더를 더해 넘길 때 써요.'
-      - p: '인터셉터는 받은 요청 객체를 바꿔 넘길 수 없어요. `preHandle`은 `true`나 `false`만 돌려줄 뿐이고, 컨트롤러에 넘길 요청 객체는 `DispatcherServlet`이 쥐고 있어요.'
+      - h3: 필터는 요청을 감싸 넘길 수 있어요
+      - p: '필터는 `chain.doFilter(req, res)`에 넘길 객체를 직접 골라요. `req` 자리에 원래 요청을 감싼 객체를 넣으면 그 뒤의 필터와 컨트롤러는 감싼 객체를 받아요. 서블릿 명세가 필터의 핵심으로 꼽는 일이에요([근거](link:wrapping)). 인터셉터는 이렇게 못 해요. `preHandle`은 `true`나 `false`만 돌려줄 뿐이고, 컨트롤러에 넘길 요청 객체는 `DispatcherServlet`이 쥐고 있어요.'
+      - p: '감싸기가 꼭 필요한 일이 요청 본문의 기록이에요. 본문은 요청에 딸린 입력 흐름(`getInputStream`)이라 **한 번만** 읽혀요. 필터가 먼저 다 읽으면 컨트롤러에는 남는 것이 없어요(실무에서는에서 봐요). 그래서 스프링의 `ContentCachingRequestWrapper`로 감싸 넘겨요. 이 객체는 누가 본문을 읽을 때 읽힌 내용을 옆에 모아 둬요. 스스로 먼저 읽지는 않아요([근거](link:caching)).'
+      - code: bodyCache
+        notes:
+          - mark: wrapped
+            as: code
+            text: '원래 요청 대신 감싼 객체를 넘겨요. 컨트롤러는 이것으로 본문을 읽어요.'
+          - mark: wrapped.getContentAsByteArray()
+            as: code
+            text: '컨트롤러가 읽은 뒤라 내용이 모여 있어요. `10_000`은 모아 둘 최대 바이트 수예요. 문서는 한도를 정해 두라고 권해요.'
+      - ci:
+          key: body-cached
+          label: 실제 기록 보기
+          source: FilterInterceptorTest.bodyReadInFilter
+      - p: '컨트롤러가 본문을 먼저 받고, 필터는 뒤에서 같은 본문을 남겼어요.'
       - h3: 어디에 둘까
-      - table:
-          head: [하는 일, 자리, 이유]
-          rows:
-            - ['모든 요청의 처리 시간 기록', '필터', '404(없는 경로), 405(경로는 있는데 GET, POST 같은 HTTP 메서드가 안 맞음)까지 재야 한다. 인터셉터는 405에 불리지 않는다']
-            - ['요청마다 추적 id 붙이기', '필터', '모든 요청, 가장 바깥에서']
-            - ['문자 인코딩, 요청 감싸기', '필터', '요청 객체를 바꿔 넘긴다']
-            - ['특정 메서드만 로그인 확인', '인터셉터', '메서드의 어노테이션을 읽는다']
-            - ['모든 요청의 인증', '필터(스프링 시큐리티)', '컨트롤러 전에 모두 막는다']
+      - p: '정리하면 두 가지를 물어요. 모든 요청에 걸어야 하나, 요청 객체를 바꿔 넘겨야 하나? 그렇다면 필터예요. 부를 메서드나 그 표시를 봐야 하나? 그렇다면 인터셉터예요. 공통 기능을 하나씩 나눠 보세요.'
+      - widget:
+          kind: classify
+          categories:
+            - 필터
+            - 인터셉터
+          items:
+            - text: '모든 요청의 처리 시간 기록(404, 405 포함)'
+              answer: 1
+              explain: '405는 실행 체인이 생기지 않아 인터셉터가 불리지 않아요. 필터는 모든 요청에 걸려요.'
+            - text: 요청마다 추적 id를 붙여 로그에 남기기
+              answer: 1
+              explain: '모든 요청에, 가장 바깥에서 붙여야 안쪽의 모든 로그에 남아요.'
+            - text: 요청 본문을 로그에 남기기
+              answer: 1
+              explain: '본문은 한 번만 읽혀서 요청을 감싸 넘겨야 해요. 인터셉터는 요청 객체를 바꿔 넘길 수 없어요.'
+            - text: '@LoginRequired가 붙은 메서드만 로그인 확인'
+              answer: 2
+              explain: 'handler로 부를 메서드의 어노테이션을 읽어요. 필터는 아직 어느 메서드로 갈지 몰라요.'
+            - text: '메서드에 붙인 @RateLimit의 한도로 호출 수 제한'
+              answer: 2
+              explain: '메서드마다 다른 값을 읽어야 해서 인터셉터예요. 넘으면 preHandle에서 응답을 쓰고 false를 돌려줘요.'
+            - text: 모든 요청의 인증(로그인한 사용자 확인)
+              answer: 1
+              explain: '실제로는 스프링 시큐리티의 필터가 해요. 공식 문서도 보안은 필터 쪽에서 되도록 일찍 막으라고 권해요.'
       - p: '실제 프로젝트의 인증과 인가는 스프링 시큐리티가 **필터**로 해요. [인증과 인가](lesson:spring-security) 레슨에서 다뤄요.'
       - quiz:
           q: '응답 시간을 404와 405 응답까지 모두 남기고 싶어요. 어디에 둘까요?'
@@ -407,22 +656,23 @@ questions:
             - 필터의 `chain.doFilter` 앞뒤
             - 컨트롤러마다
           answer: 2
-          explain: '405(경로는 있는데 HTTP 메서드가 안 맞음)는 부를 대상을 찾지 못한 요청이라 인터셉터가 불리지 않아요. 404는 인터셉터를 건 경로 안이면 불리고 밖이면 불리지 않아요. 필터는 모든 요청에 걸려요.'
+          explain: '405(경로는 있는데 HTTP 메서드가 안 맞음)는 매핑 단계에서 끝나 실행 체인이 없어서 인터셉터가 불리지 않아요. 404는 인터셉터를 건 경로 안이면 불리고 밖이면 불리지 않아요. 필터는 모든 요청에 걸려요.'
       - next: '정상 요청의 순서는 봤어요. 컨트롤러에서 예외가 나면 무엇이 불리고 무엇이 빠질까요?'
-    recall: '필터는 DispatcherServlet 바깥이라 없는 경로까지 모든 요청에 걸리고 요청 객체를 감쌀 수 있어서, 처리 시간 기록, 추적 id, 인코딩, 전체 인증을 둬요. 인터셉터는 부를 대상(핸들러)을 찾은 뒤에만 불려서 405에는 빠지고, 컨트롤러에 없는 주소는 정적 자원 핸들러가 받아 불리기도 해요. 대신 preHandle의 handler로 부를 메서드와 어노테이션을 알아서, 메서드마다 다른 검사를 둬요. preHandle이 false면 컨트롤러와 postHandle은 건너뛰고 필터 뒤는 불려요.'
+    recall: '필터는 DispatcherServlet 바깥이라 없는 경로와 405까지 모든 요청에 걸리고, 요청 객체를 감싸 넘길 수 있어요(본문 기록은 ContentCachingRequestWrapper). 그래서 처리 시간 기록, 추적 id, 본문 기록, 전체 인증을 둬요. 인터셉터는 실행 체인이 만들어진 요청에만 불려서 405에는 빠지고, 컨트롤러에 없는 주소는 정적 자원 핸들러가 받아 불리기도 해요. 대신 preHandle의 handler로 부를 메서드와 어노테이션을 알아서, 메서드마다 다른 검사를 둬요.'
   - id: q4
     title: 컨트롤러에서 예외가 나면 필터와 인터셉터의 무엇이 불리나요?
     conclusion:
       lead: '`postHandle`은 건너뛰고 `afterCompletion`은 예외를 받아 불려요. 던진 예외를 응답으로 바꿔 주는 메서드(`@ExceptionHandler`)가 있으면 필터는 그 응답만 보고, 없으면 필터까지 예외가 올라와요.'
-      sub: '그래서 "끝나면 꼭 할 일"(기록 마무리, 정리)은 `postHandle`이 아니라 `afterCompletion`이나 필터의 `finally`에 둬요.'
+      sub: '`DispatcherServlet`이 예외를 잡아 응답으로 바꿀 처리기를 찾고, 못 찾으면 `ServletException`으로 감싸 던져요. 500은 그 예외가 필터를 빠져나간 뒤 톰캣이 정해요. 그래서 "끝나면 꼭 할 일"(기록 마무리, 정리)은 `postHandle`이 아니라 `afterCompletion`이나 필터의 `finally`에 둬요.'
     says:
-      - '컨트롤러가 예외를 던지는 요청의 기록을 보인다: 필터 앞, preHandle, 컨트롤러, afterCompletion(예외 있음), 필터가 예외를 봄, 필터 뒤. postHandle이 없다'
-      - '`postHandle`은 컨트롤러가 정상으로 끝났을 때만 불린다. `afterCompletion`은 성공이든 실패든 `preHandle`이 `true`를 돌려준 인터셉터에 한해 불린다. 네 번째 인자로 예외를 받는다'
-      - '`@ExceptionHandler`가 예외를 응답으로 바꾸면 `DispatcherServlet` 밖으로 예외가 나가지 않는다. 필터는 404 같은 응답을 볼 뿐 예외를 보지 못한다. 이때 `afterCompletion`의 예외 인자도 비어 있다. 처리하지 못한 예외는 필터의 `chain.doFilter`에서 `ServletException`으로 던져진다. 두 경우를 필터에서 잡은 것으로 보인다. `@ExceptionHandler` 자체는 S8에서 본다'
-      - '그래서 필터의 "필터 뒤" 기록은 `try`의 끝이 아니라 `finally`에 둔다. 예외가 올라와도 기록이 남는다'
+      - '예외를 던지는 요청과 `@ExceptionHandler`가 404로 바꾸는 요청의 기록(실제 기록 exception). 처리하지 않은 예외: postHandle 없음, afterCompletion(예외), 필터가 예외를 봄'
+      - '그림 failure: `postHandle`은 성공했을 때만(javadoc). `DispatcherServlet`이 처리기(`HandlerExceptionResolver`)에 묻는다(공식 문서, S8). 바꾸면 `afterCompletion`의 예외 인자는 비어 있고 필터는 응답만 본다'
+      - '바꾸지 못하면 `FrameworkServlet`이 `ServletException: Request processing failed: ...`로 감싼다. 필터의 `finally`에서 본 상태는 200이고 응답은 500이다. 톰캣이 필터 체인 밖에서 500을 정하고 `/error`로 에러 디스패치(실제 기록 servlet-exception, 공식 문서)'
+      - '그래서 "필터 뒤" 기록은 `try`의 끝이 아니라 `finally`에 둔다. 예외가 올라와도 기록이 남는다'
     asks:
       - '본문의 예시: 컨트롤러가 `IllegalStateException`을 던지고 처리하는 곳이 없다. `postHandle`과 `afterCompletion` 가운데 무엇이 불리나 (`afterCompletion`만)'
       - '옮긴 상황: 인터셉터의 `postHandle`에서 요청 처리 시간을 재 로그로 남긴다. 예외가 난 요청의 시간도 남나 (남지 않는다. `afterCompletion`으로 옮긴다)'
+      - '실수와 에러(실무 구역): 처리 시간 필터의 로그에 500이 난 요청이 200으로 남았다. 왜 (예외가 필터를 지날 때 상태가 아직 200이다)'
     body:
       - p: '컨트롤러가 예외를 던지는 요청과, 던진 예외를 `@ExceptionHandler`가 404 응답으로 바꾸는 요청을 보냈어요. 이번 필터는 `chain.doFilter`를 `try`로 감쌌어요. 예외가 올라오면 기록하고 다시 던져요. "필터 뒤"는 `finally`에서 남겨요.'
       - code: filterTry
@@ -434,13 +684,23 @@ questions:
           key: exception
           label: 실제 기록 보기
           source: FilterInterceptorTest.exceptionPath
-      - h3: 처리하지 않은 예외
       - ul:
-          - '**`postHandle`이 없어요.** 컨트롤러가 정상으로 끝났을 때만 불려요.'
-          - '**`afterCompletion`은 불렸고 예외를 받았어요.** 성공이든 실패든, `preHandle`이 `true`를 돌려준 인터셉터라면 불려요.'
-          - '**필터까지 예외가 올라왔어요.** `DispatcherServlet`이 처리하지 못한 예외를 `ServletException`으로 감싸 던졌고, 필터의 `chain.doFilter`에서 그 예외가 나왔어요. 필터가 기록하고 다시 던진 예외는 톰캣까지 올라가고, 응답은 500이에요.'
-      - h3: '@ExceptionHandler가 처리한 예외'
-      - p: '예외가 `DispatcherServlet` 안에서 404 응답으로 바뀌었어요. 필터는 예외를 보지 못하고 404 응답만 봐요. `afterCompletion`도 예외 없이 불렸어요. 이 기록에도 `postHandle`은 없어요. 예외가 응답으로 바뀌었어도 컨트롤러는 예외를 던지고 끝났기 때문이에요. 예외를 응답으로 바꾸는 법은 [예외 처리와 검증](lesson:exception-validation) 레슨에서 다뤄요.'
+          - '**`postHandle`은 둘 다 없어요.** 컨트롤러가 정상으로 끝났을 때만 불려요.'
+          - '**`afterCompletion`은 둘 다 불렸어요.** 처리하지 않은 예외에서는 그 예외를 받았고, 404로 바뀐 예외에서는 예외 없이 불렸어요.'
+          - '**필터는 처리하지 않은 예외만 봤어요.** 404로 바뀐 요청에서는 예외를 보지 못하고 응답만 봐요.'
+      - p: '예외가 난 뒤 안에서 일어나는 일을 차례로 그리면 이래요.'
+      - figure: failure
+      - p: '`DispatcherServlet`은 컨트롤러가 던진 예외를 잡아, 그 예외를 응답으로 바꿀 처리기에 차례로 물어요. `@ExceptionHandler` 메서드를 부르는 것도 그 처리기 가운데 하나예요. 공식 문서 기준으로, 어느 처리기도 바꾸지 못한 예외는 서블릿 컨테이너(톰캣)까지 올라가요([근거](link:exceptions)). 처리기의 종류와 예외를 응답으로 바꾸는 법은 [예외 처리와 검증](lesson:exception-validation) 레슨에서 다뤄요.'
+      - h3: 바꾸지 못한 예외는 필터를 지나 톰캣으로
+      - p: '필터가 받은 예외와 그때의 응답 상태를 찍었어요.'
+      - ci:
+          key: servlet-exception
+          label: 실제 기록 보기
+          source: FilterInterceptorTest.unhandledExceptionInFilter
+      - p: '컨트롤러는 `IllegalStateException`을 던졌는데 필터가 받은 것은 **`ServletException`**이에요. `DispatcherServlet`의 부모 클래스 `FrameworkServlet`이 `Request processing failed: `를 붙여 감싼 거예요. 로그에서 이 문장을 보면 컨트롤러 쪽에서 처리하지 못한 예외가 올라온 것이고, 원래 예외는 그 뒤에 적혀 있어요.'
+      - p: '더 눈여겨볼 것은 **상태가 아직 200**이라는 점이에요. 클라이언트는 500을 받았는데요. 500은 예외가 필터 체인을 다 빠져나간 뒤 톰캣이 정해요. 그다음 톰캣은 요청을 `/error`로 다시 보내 에러 응답을 쓰게 해요. 이것을 **에러 디스패치**라고 해요([근거](link:exceptions)). 그래서 필터에서 상태를 기록하는 코드는 예외가 올라왔는지를 따로 봐야 해요(실무에서는).'
+      - h3: '@ExceptionHandler가 바꾼 예외'
+      - p: '예외가 `DispatcherServlet` 안에서 404 응답으로 바뀌었어요. 그림의 ②에서 끝난 경우예요. 필터는 예외를 보지 못하고 404 응답만 봐요. `afterCompletion`도 예외 없이 불렸어요. 예외가 응답으로 바뀌었어도 컨트롤러는 예외를 던지고 끝났으니 `postHandle`은 없어요.'
       - h3: 끝나면 꼭 할 일은 finally에
       - p: '처리 시간 기록을 `postHandle`에 두면 실패한 요청이 기록에서 빠져요. 정작 알고 싶은 것이 실패한 요청인데도요. `afterCompletion`에 두거나, 필터라면 `chain.doFilter`를 `try`로 감싸고 `finally`에서 기록해요. 위에서 본 필터가 그 모양이에요.'
       - quiz:
@@ -450,15 +710,15 @@ questions:
             - 남지 않는다
             - 예외가 `@ExceptionHandler`로 처리됐을 때만 남는다
           answer: 2
-          explain: '`postHandle`은 컨트롤러가 정상으로 끝났을 때만 불려요. 예외가 나면 건너뛰어요. `afterCompletion`으로 옮겨요.'
-    recall: '컨트롤러에서 예외가 나면 postHandle은 건너뛰고 afterCompletion은 예외를 받아 불려요. 처리하지 못한 예외는 필터의 chain.doFilter에서 ServletException으로 던져지고 응답은 500이에요. @ExceptionHandler가 응답으로 바꾸면 필터는 예외 없이 그 응답만 봐요. 끝나면 꼭 할 일은 afterCompletion이나 필터의 finally에 둬요.'
+          explain: '`postHandle`은 컨트롤러가 정상으로 끝났을 때만 불려요. 예외가 나면 `@ExceptionHandler`가 응답으로 바꿔도 건너뛰어요. `afterCompletion`으로 옮겨요.'
+    recall: '컨트롤러에서 예외가 나면 postHandle은 건너뛰고 afterCompletion은 예외를 받아 불려요. DispatcherServlet이 예외를 응답으로 바꿀 처리기(@ExceptionHandler 등)를 찾고, 바꾸면 필터는 응답만 봐요. 바꾸지 못하면 FrameworkServlet이 ServletException으로 감싸 던져 필터의 chain.doFilter에서 나오고, 그 뒤 톰캣이 500을 정하고 /error로 다시 보내요. 그래서 끝나면 꼭 할 일은 afterCompletion이나 필터의 finally에 둬요.'
 practice:
   title: 스프링 부트에서는 이렇게 써요
   says:
-    - '실제 모양 두 가지: 요청마다 처리 시간을 남기는 필터(`OncePerRequestFilter`를 상속, `finally`에서 기록), `@LoginRequired` 메서드만 검사하는 인터셉터(코드 annotation과 register)'
-    - '`OncePerRequestFilter`를 쓰는 이유: 요청이 에러 페이지(`/error`)로 다시 보내질 때 필터가 두 번 불리는 것을 막는다. 일반 `Filter`와 비교해 에러 요청에서 필터가 불린 횟수를 테스트로 보인다'
-    - '흔한 실수: 인터셉터를 `@Component`로만 만들고 등록하지 않아 검사가 한 번도 돌지 않는다. 고친 코드: `addInterceptors`에 등록(질문 2)'
-    - '흔한 실수 둘: 처리 시간 기록을 `postHandle`에 둬서 실패한 요청이 기록에서 빠진다. 고친 코드: `afterCompletion`이나 필터의 `finally`(질문 4)'
+    - '처리 시간 필터: `OncePerRequestFilter`를 상속, `finally`에서 기록, 예외가 올라왔으면 500(실제 결과 timing-status. 테스트는 걸린 시간을 기록에서 뺐다)'
+    - '`OncePerRequestFilter`를 쓰는 이유: 스프링 부트는 이 필터를 모든 디스패치에 건다(실제 결과 once-registration). 요청에 표시를 남겨 한 번만 돌고, 에러 디스패치는 기본으로 건너뛴다(javadoc). 에러 디스패치에도 건 일반 `Filter`는 `/error`에서 한 번 더 기록한다(실제 기록 once)'
+    - '로그인 검사 인터셉터(코드 annotation과 register). 공식 문서는 보안을 인터셉터에 맡기지 말라고 한다'
+    - '흔한 실수: 등록하지 않은 인터셉터(질문 2), 필터에서 본문을 먼저 읽기(실제 기록 body-read, 고친 코드 bodyCache), 실패한 요청이 빠지거나 200으로 남는 기록(질문 4, timing-status)'
     - '웹 요청이 아니라 서비스 메서드 호출에 공통 기능을 걸 때는 AOP(S9)를 쓴다고 한 줄 적는다'
   body:
     - h3: 처리 시간 필터
@@ -466,20 +726,31 @@ practice:
       notes:
         - mark: OncePerRequestFilter
           as: code
-          text: '스프링이 주는 필터의 바탕 클래스예요. 요청 하나에 한 번만 불리게 해 줘요.'
-        - mark: finally
+          text: '스프링이 주는 필터의 바탕 클래스예요. 요청 하나에 한 번만 불리게 해 줘요. 아래에서 봐요.'
+        - mark: failed = false;
           as: code
-          text: '예외가 올라와도 기록이 남아요(질문 4).'
-    - p: '`Filter`를 바로 구현하지 않고 `OncePerRequestFilter`를 상속한 이유가 있어요. 처리하지 못한 예외가 나면 톰캣이 요청을 에러 페이지(`/error`)로 **다시 보내요**. 이것을 에러 디스패치라고 해요. `FilterRegistrationBean`으로 등록한 필터는 기본으로는 에러 디스패치에 걸리지 않아요([스프링 부트 문서](link:bootFilters) 기준). 질문 4의 필터가 "필터 앞"을 한 번만 남긴 것도 그래서예요.'
-    - p: '하지만 `setDispatcherTypes(DispatcherType.REQUEST, DispatcherType.ERROR)`로 에러 디스패치에도 걸리게 등록한 필터는 그때 한 번 더 불려요. 일반 `Filter`와 `OncePerRequestFilter`를 둘 다 이렇게 등록하고 예외가 나는 요청을 보냈어요.'
+          text: '`chain.doFilter`가 예외 없이 돌아왔을 때만 닿는 줄이에요. 예외가 올라왔으면 `failed`가 `true`로 남아 500을 기록해요.'
+    - p: '`res.getStatus()`만 읽지 않는 이유는 질문 4에서 봤어요. 처리하지 않은 예외가 필터를 지날 때 상태는 아직 200이에요. 상태를 그대로 읽는 필터(아래 "흔한 실수 3")와 이 필터를 함께 등록하고 네 가지 요청을 보냈어요. 테스트는 실행마다 다른 걸린 시간을 기록에서 뺐어요.'
+    - ci:
+        key: timing-status
+        label: 실제 기록 보기
+        source: FilterInterceptorTest.timingFilterStatus
+    - p: '404와 405는 스프링이 응답으로 바꾼 것이라 필터가 볼 때 이미 상태가 정해져 있어요. 처리하지 않은 예외만 200으로 보여요.'
+    - h3: OncePerRequestFilter를 쓰는 이유
+    - p: '질문 4에서 톰캣이 처리하지 않은 예외를 `/error`로 다시 보낸다고 했어요. 필터는 등록할 때 어떤 디스패치에 걸릴지 정해요. 처음 요청(`REQUEST`)인지, 에러 디스패치(`ERROR`)인지 같은 것이에요([근거](link:dispatcherTypes)). 스프링 부트는 일반 `Filter`를 처음 요청에만 걸어요. 질문 4의 필터가 "필터 앞"을 한 번만 남긴 것도 그래서예요.'
+    - p: '그런데 `OncePerRequestFilter`는 스프링 부트가 **모든 디스패치에** 걸어요. 에러 디스패치를 건너뛰지 않게 바꾼 `OncePerRequestFilter`를 기본 설정으로 등록했더니 두 번 불렸어요.'
+    - ci:
+        key: once-registration
+        label: 실제 기록 보기
+        source: FilterInterceptorTest.timingTwice
+    - p: '그래도 보통은 한 번만 돌아요. 이 바탕 클래스가 요청에 "이미 지나감" 표시를 남겨 같은 요청에서 다시 불리면 건너뛰고, 에러 디스패치는 기본으로 건너뛰기 때문이에요([근거](link:onceFilter)). 일반 `Filter`를 에러 디스패치에도 걸면 어떻게 되는지 함께 봤어요.'
     - ci:
         key: once
-        label: 실제 결과 보기
-        source: FilterInterceptorTest.oncePerRequest
-    - p: '일반 `Filter`는 두 번, `OncePerRequestFilter`는 한 번이에요. 처리 시간 기록이 두 줄 남거나 추적 id가 두 번 붙는 일을 막아 줘요.'
+        label: 실제 기록 보기
+        source: FilterInterceptorTest.timingTwice
+    - p: '일반 `Filter`는 `/orders/boom`과 `/error`로 **두 줄**을 남겼어요. 요청은 하나인데 기록이 둘이고, 추적 id를 붙이는 필터라면 id가 두 번 붙어요. `OncePerRequestFilter`는 한 줄이에요.'
     - h3: 로그인 검사 인터셉터
     - p: '메서드에 붙인 어노테이션을 보고 검사하는 인터셉터는 질문 3의 검사 코드와 질문 2의 등록 코드 그대로 써요. 검사할 메서드에 `@LoginRequired`를 붙이고, 인터셉터는 `addInterceptors`에서 `/orders/**`에 걸고 공개 경로는 `excludePathPatterns`로 빼요.'
-    - p: '다만 인증 전체를 인터셉터에 맡기지는 않아요. 스프링 문서는 인터셉터가 보안을 맡는 층으로는 알맞지 않다고 하고, 스프링 시큐리티처럼 필터 쪽에서 되도록 일찍 막는 방법을 권해요([근거](link:interceptor)). 질문 3의 표대로 인증 전체는 시큐리티의 필터에, 메서드마다 다른 검사는 인터셉터에 둬요.'
     - code: annotationLogin
       again: true
       notes:
@@ -495,10 +766,36 @@ practice:
         - mark: '"/orders/public"'
           as: code
           text: '공개 경로는 빼요.'
+    - p: '다만 인증 전체를 인터셉터에 맡기지는 않아요. 공식 문서 기준으로, 인터셉터의 경로 패턴과 컨트롤러의 경로가 어긋날 수 있어서 인터셉터는 보안을 맡는 층으로 알맞지 않아요. 스프링 시큐리티나 필터 체인 쪽에서 되도록 일찍 막으라고 권해요([근거](link:interceptor)). 인증 전체는 시큐리티의 필터에, 메서드마다 다른 검사는 인터셉터에 둬요.'
     - h3: '흔한 실수 1: 등록하지 않은 인터셉터'
-    - p: '인터셉터 클래스에 `@Component`만 붙이고 `addInterceptors`에 넣지 않아요. 질문 2에서 본 대로 빈은 있지만 한 번도 불리지 않아요. 새 인터셉터를 만들면 그 인터셉터가 막아야 할 요청을 하나 보내 정말 막는지 테스트해요.'
-    - h3: '흔한 실수 2: postHandle에 둔 기록'
-    - p: '처리 시간 기록을 `postHandle`에 두면 예외가 난 요청이 빠져요(질문 4). `afterCompletion`이나 필터의 `finally`로 옮겨요.'
+    - p: '인터셉터 클래스에 `@Component`만 붙이고 `addInterceptors`에 넣지 않아요. 질문 2에서 본 대로 빈은 있지만 핸들러 매핑의 목록에 없어서 한 번도 불리지 않아요. 고친 코드는 위의 등록 코드예요. 새 인터셉터를 만들면 그 인터셉터가 막아야 할 요청을 하나 보내 정말 막는지 테스트해요.'
+    - h3: '흔한 실수 2: 필터에서 본문을 먼저 읽기'
+    - p: '요청 본문을 로그에 남기려고 필터에서 바로 읽었어요.'
+    - code: bodyRead
+      notes:
+        - mark: .readAllBytes()
+          as: code
+          text: '본문을 끝까지 읽어요. 한 번 읽은 본문은 다시 나오지 않아요.'
+    - p: 'JSON 본문을 담아 `@RequestBody`로 받는 `POST /orders`를 보냈어요.'
+    - ci:
+        key: body-read
+        label: 실제 결과 보기
+        source: FilterInterceptorTest.bodyReadInFilter
+    - p: '필터는 본문을 남겼는데 컨트롤러는 불리지 않고 400이에요. `@RequestBody`를 채우려는 메시지 컨버터([스프링 MVC 요청 흐름](lesson:spring-mvc-flow))가 읽을 본문이 남아 있지 않아서, "본문이 꼭 있어야 하는데 없다"(`Required request body is missing`)고 했어요. 본문을 분명히 보냈는데 이 에러가 나면 앞의 필터를 의심해요. 고친 코드는 질문 3의 감싸는 필터예요.'
+    - code: bodyCache
+      again: true
+      notes:
+        - mark: wrapped
+          as: code
+          text: '감싼 객체를 넘기고, 본문은 컨트롤러가 읽은 뒤 `finally`에서 꺼내요.'
+    - h3: '흔한 실수 3: 실패한 요청이 빠지거나 200으로 남는 기록'
+    - p: '처리 시간 기록을 인터셉터의 `postHandle`에 두면 예외가 난 요청이 빠져요(질문 4). 필터의 `finally`로 옮겨도 상태를 이렇게 읽으면, 처리하지 않은 예외로 500이 된 요청이 200으로 남아요. 위의 실제 기록에서 `NaiveTimingFilter`가 이 코드예요.'
+    - code: timingNaive
+      notes:
+        - mark: res.getStatus()
+          as: code
+          text: '예외가 이 필터를 지날 때는 아직 200이에요. 500은 그 뒤에 톰캣이 정해요.'
+    - p: '고친 코드는 맨 위의 처리 시간 필터예요. 예외가 올라왔는지를 `failed`로 따로 봐요.'
     - muted: '웹 요청이 아니라 서비스 메서드 호출에 공통 기능을 걸 때는 AOP를 써요. 배치나 메시지 처리에서 부른 서비스에도 걸려요. [AOP](lesson:aop-audit) 레슨에서 다뤄요.'
 interview:
   question: 필터와 인터셉터의 차이를 설명해 주세요
@@ -506,41 +803,65 @@ interview:
     - label: 정의
       text: 필터는 서블릿 규약의 기능으로 톰캣이 DispatcherServlet을 부르기 전후에 실행하고, 인터셉터는 스프링 MVC의 기능으로 DispatcherServlet이 컨트롤러를 부르기 전후(preHandle, postHandle, afterCompletion)에 실행합니다.
     - label: 원리
-      text: 필터는 바깥이라 매핑이 없는 경로까지 모든 요청에 걸리고 요청 객체를 감쌀 수 있습니다. 인터셉터는 핸들러 매핑이 부를 대상을 찾은 뒤에만 불려서 405 같은 요청은 빠지지만, 부를 메서드와 어노테이션을 압니다. 여러 개면 컨트롤러로 들어갈 때는 정한 순서, 나올 때는 반대 순서입니다.
+      text: 필터는 톰캣의 필터 체인이 chain.doFilter마다 다음 차례를 부르는 겹이라 매핑이 없는 경로까지 모든 요청에 걸리고 요청 객체를 감쌀 수 있습니다. 인터셉터는 핸들러 매핑이 부를 대상과 인터셉터 목록을 묶은 실행 체인으로 불려서 405 같은 요청은 빠지지만, 부를 메서드와 어노테이션을 압니다. 여러 개면 들어갈 때는 정한 순서, 나올 때는 반대 순서입니다.
     - label: 주의할 점
-      text: 인터셉터는 addInterceptors에 등록해야 동작합니다. 예외가 나면 postHandle은 불리지 않으므로 끝나면 꼭 할 일은 afterCompletion이나 필터의 finally에 둡니다. 에러 페이지로 다시 보내질 때 두 번 불리지 않게 OncePerRequestFilter를 씁니다.
+      text: 인터셉터는 addInterceptors에 등록해야 동작합니다. 예외가 나면 postHandle은 불리지 않으므로 끝나면 꼭 할 일은 afterCompletion이나 필터의 finally에 둡니다. 처리하지 않은 예외는 필터를 지날 때 상태가 아직 200이라 따로 봐야 하고, 에러 디스패치에서 두 번 불리지 않게 OncePerRequestFilter를 씁니다.
     - label: 경험
       text: '(내 프로젝트로 채우기) 예: 처리 시간 기록을 인터셉터의 postHandle에서 필터의 finally로 옮겨 실패한 요청과 404까지 기록했습니다.'
-verified: 이 레슨의 실행 순서는 짐작이 아니라 스프링 부트 3.5의 작은 웹 앱에 요청을 보내 남은 기록이에요. 코드가 바뀔 때마다 테스트([FilterInterceptorTest](link:test))가 다시 돌아요.
-footer: '근거: 필터는 Jakarta Servlet 6.0 명세([링크](link:servletSpec)), 인터셉터는 스프링 프레임워크 문서([링크](link:interceptor)), 인터셉터 등록은 [링크](link:interceptorConfig), 스프링 부트의 필터 등록은 [링크](link:bootFilters). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
+verified: 이 레슨의 실행 순서와 호출 경로, 에러 메시지는 짐작이 아니라 스프링 부트 3.5의 작은 웹 앱에 요청을 보내 남은 기록이에요. 코드가 바뀔 때마다 테스트([FilterInterceptorTest](link:test))가 다시 돌아요.
+footer: '근거: 필터는 Jakarta Servlet 6.0 명세([필터 체인](link:filterChain), [감싸기](link:wrapping), [디스패치](link:dispatcherTypes)), 인터셉터는 스프링 프레임워크 6.2 문서([인터셉터](link:interceptor), [등록](link:interceptorConfig), [예외](link:exceptions))와 javadoc([HandlerInterceptor](link:handlerInterceptor), [HandlerExecutionChain](link:executionChain), [OncePerRequestFilter](link:onceFilter)), 스프링 부트 3.5 문서([필터 등록](link:bootFilters), [정적 자원](link:bootStatic)). 결과는 OpenJDK 21에서 테스트로 확인했어요. 오류는 [GitHub 이슈](https://github.com/wanja727/dev-lessons/issues)로 알려 주세요.'
 claims:
   - claim: '정상 요청의 기록은 필터 앞, preHandle, 컨트롤러, postHandle, afterCompletion, 필터 뒤 순서다'
     how: '`MiniWeb`에 필터 등록 빈, 인터셉터를 등록한 설정, 컨트롤러를 넣고 요청한다'
     test: FilterInterceptorTest.normalOrder
+  - claim: '필터는 톰캣의 `ApplicationFilterChain`이, 인터셉터의 세 메서드는 `HandlerExecutionChain`이 부르고 그것을 `DispatcherServlet`이 부른다'
+    how: '각 메서드 안에서 `StackWalker`로 스프링과 톰캣의 호출자를 찍는다'
+    test: FilterInterceptorTest.whoCalls
+  - claim: '`chain.doFilter`를 부르지 않는 필터 뒤로는 컨트롤러와 인터셉터가 불리지 않고 응답은 빈 200이다'
+    how: '그 줄을 뺀 필터로 요청한다'
+    test: FilterInterceptorTest.filterWithoutChain
+  - claim: '`@Component`를 붙인 `Filter`는 톰캣에 `/*`로 등록된다'
+    how: '`ServletContext`의 필터 등록을 꺼내 본다'
+    test: FilterInterceptorTest.componentFilterIsRegistered
   - claim: '필터 둘과 인터셉터 둘의 앞쪽은 정한 순서, 뒤쪽은 반대 순서다'
     how: '같은 방법으로 기록을 본다'
     test: FilterInterceptorTest.twoOfEachOrder
+  - claim: '둘째 인터셉터의 `preHandle`이 `false`면 컨트롤러와 `postHandle`은 없고, 통과한 첫째의 `afterCompletion`만 불린다'
+    how: '`false`를 돌려주는 인터셉터를 둘째로 등록한다'
+    test: FilterInterceptorTest.secondInterceptorStops
+  - claim: '`@Component`만 붙이고 등록하지 않은 인터셉터는 불리지 않는다. `MappedInterceptor` 빈은 불린다'
+    how: '호출 수를 센다'
+    test: FilterInterceptorTest.forgottenInterceptor
   - claim: '인터셉터를 건 경로 밖의 없는 경로 요청에는 필터만 불리고 인터셉터는 불리지 않는다'
     how: '없는 경로로 요청한다. 인터셉터는 `/orders/**`에 걸었다'
     test: FilterInterceptorTest.notFoundOnlyFilter
   - claim: '건 경로 안의 없는 주소(404)에는 정적 자원 핸들러가 잡혀 `preHandle`과 `afterCompletion`이 불린다. 메서드가 안 맞는 요청(405)에는 인터셉터가 불리지 않는다'
     how: '`/orders/nope/nope`에 GET, `/orders/1`에 POST를 보내고 인터셉터가 받은 `handler`의 종류를 기록한다'
     test: FilterInterceptorTest.unmappedInsideInterceptorPath
-  - claim: '`@Component`만 붙이고 등록하지 않은 인터셉터는 불리지 않는다'
-    how: '등록하지 않은 인터셉터의 호출 수를 센다'
-    test: FilterInterceptorTest.forgottenInterceptor
   - claim: '`preHandle`이 `false`면 컨트롤러, 뒤에 등록된 인터셉터, `postHandle`이 불리지 않고, 필터 뒤는 불린다. `excludePathPatterns`의 경로에는 인터셉터가 불리지 않는다'
     how: '헤더 없는 요청과 뺀 경로로 요청한다'
     test: FilterInterceptorTest.loginInterceptor
-  - claim: '컨트롤러 예외에서 `postHandle`은 불리지 않고 `afterCompletion`은 예외를 받는다. 처리하지 않은 예외는 필터의 `chain.doFilter`에서 `ServletException`으로 던져지고, `@ExceptionHandler`가 처리한 예외는 필터에 올라오지 않으며 `afterCompletion`의 예외 인자도 비어 있다'
+  - claim: '필터가 본문을 먼저 읽으면 `@RequestBody`는 `Required request body is missing`으로 400이다. `ContentCachingRequestWrapper`로 감싸 넘기면 컨트롤러가 읽고 필터는 뒤에서 같은 본문을 남긴다'
+    how: 'JSON 본문으로 `POST /orders`를 보낸다'
+    test: FilterInterceptorTest.bodyReadInFilter
+  - claim: '컨트롤러 예외에서 `postHandle`은 불리지 않고 `afterCompletion`은 예외를 받는다. 처리하지 않은 예외는 필터에서 보이고, `@ExceptionHandler`가 처리한 예외는 필터에 올라오지 않으며 `afterCompletion`의 예외 인자도 비어 있다'
     how: '필터에서 `catch`한 것을 기록한다'
     test: FilterInterceptorTest.exceptionPath
-  - claim: '처리하지 않은 예외로 `/error`에 다시 보내질 때, 에러 디스패치에도 건 일반 필터는 두 번, `OncePerRequestFilter`는 한 번 불린다'
-    how: '두 필터를 `DispatcherType.REQUEST, ERROR`로 등록하고 센다'
-    test: FilterInterceptorTest.oncePerRequest
+  - claim: '처리하지 않은 예외는 필터에 `ServletException: Request processing failed: java.lang.IllegalStateException: ...`으로 오고, 필터의 `finally`에서 본 상태는 200, 응답은 500이다'
+    how: '필터에서 예외 메시지와 `getStatus()`를 기록한다'
+    test: FilterInterceptorTest.unhandledExceptionInFilter
+  - claim: '`res.getStatus()`를 그대로 읽는 처리 시간 필터는 500 요청을 200으로, `failed`를 보는 필터는 500으로 남긴다. 404와 405는 둘 다 맞게 남긴다'
+    how: '두 필터를 함께 등록하고 네 요청을 보낸다'
+    test: FilterInterceptorTest.timingFilterStatus
+  - claim: '에러 디스패치에도 건 일반 필터는 `/error`로 한 번 더 불려 두 줄을 남기고, `OncePerRequestFilter`는 한 줄이다. 스프링 부트는 `OncePerRequestFilter`를 에러 디스패치에도 건다'
+    how: '세 필터를 등록하고 디스패치 종류를 기록한다'
+    test: FilterInterceptorTest.timingTwice
 sources:
-  - '서블릿 필터: Jakarta Servlet 6.0 명세 6장 https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0'
-  - '인터셉터: 스프링 프레임워크 문서 https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html'
-  - '인터셉터 등록(`addInterceptors`): https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html'
+  - '서블릿 필터와 필터 체인, 감싸기, 디스패치: Jakarta Servlet 6.0 명세 6장 https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0.html#filtering'
+  - '인터셉터: 스프링 프레임워크 6.2 문서 https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/handlermapping-interceptor.adoc'
+  - '인터셉터 등록과 `MappedInterceptor`: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-config/interceptors.adoc'
+  - '예외 처리기와 컨테이너의 에러 디스패치: https://github.com/spring-projects/spring-framework/blob/6.2.x/framework-docs/modules/ROOT/pages/web/webmvc/mvc-servlet/exceptionhandlers.adoc'
+  - '인터셉터의 순서와 `afterCompletion`: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html'
+  - '`OncePerRequestFilter`: https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/web/filter/OncePerRequestFilter.html'
   - '스프링 부트가 `Filter` 빈을 등록하는 것과 `FilterRegistrationBean`: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.embedded-container.servlets-filters-listeners'
   - '스프링 부트가 정적 자원을 `/**`에 두는 것: https://docs.spring.io/spring-boot/3.5/reference/web/servlet.html#web.servlet.spring-mvc.static-content'

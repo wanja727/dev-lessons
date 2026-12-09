@@ -6,6 +6,11 @@
 # 동작에 관한 정답은 verification의 ConfigProfilesTest로 확인했다 (스프링 부트 3.5).
 # 질문마다 첫 문제는 본문의 예시로 묻고, 둘째 문제는 다른 상황으로 옮겨 묻는다.
 # 2026-11-25에 검수해 reviewed로 바꿨다.
+# 2026-12-09: 레슨을 안쪽 설명으로 크게 고치며 에러 읽기 문제(cp-origin-source, cp-profile-typo),
+# 파일 차례 문제(cp-outside-jar), 구현 코드 문제(cp-props-register)를 draft로 더했다.
+# 정의를 묻던 cp-value-relaxed는 뺐다(본문의 한 문단으로 줄였다).
+# 질문 2의 답은 "같은 자리의 파일끼리는 프로파일 파일이 기본 파일을 이긴다"로 바로잡았다.
+# 2026-12-09에 레슨을 깊게 고치며 문제를 바꿨다. 새 문제 4개는 검증 테스트와 근거 문서에 대조해 reviewed로 올렸다.
 subject:
   key: dev
   name: 개발자 면접
@@ -20,7 +25,7 @@ concepts:
 coreQuestions:
   - key: q1
     text: "스프링 부트는 설정 값을 어디서 읽나요?"
-    answer: "설정 파일(`application.yml`, 프로파일 파일)뿐 아니라 환경 변수, 시스템 속성, 실행 인자까지 읽어 `Environment` 하나로 모읍니다. 그래서 코드를 고치지 않고 띄우는 방법만 바꿔 값을 바꿀 수 있습니다."
+    answer: "설정 파일(`application.yml`, 프로파일 파일)뿐 아니라 환경 변수, 시스템 속성, 실행 인자까지 읽어 `Environment` 하나로 모읍니다. 이 목록은 빈을 만들기 전에 다 채워지고, 코드는 출처를 모른 채 키 이름으로 꺼냅니다. 그래서 코드를 고치지 않고 띄우는 방법만 바꿔 값을 바꿀 수 있습니다."
     points:
       - "설정 파일(`application.yml`, 프로파일 파일)뿐 아니라 환경 변수, 시스템 속성, 실행 인자에서도 읽어요 (파일과 파일 밖의 출처를 하나 이상씩 말하면 돼요)"
     blanks:
@@ -29,17 +34,17 @@ coreQuestions:
       - "모든 출처의 값을 {`Environment`|Environment|인바이런먼트|환경} 하나로 모아요"
   - key: q2
     text: "같은 설정 키가 여러 곳에 있으면 무엇이 이기나요?"
-    answer: "실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일 순서로 앞의 것이 이깁니다. 띄울 때 밖에서 넣는 값일수록 이겨서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어쓸 수 있습니다."
+    answer: "실행 인자, 시스템 속성, 환경 변수, 설정 파일 순서로 앞의 것이 이기고, 같은 자리의 파일끼리는 프로파일 파일이 기본 파일을 이깁니다. `Environment`가 출처 목록을 앞에서부터 물어 처음 나온 값에서 멈추기 때문입니다. 키마다 따로라서, 파일에 기본값을 두고 필요한 것만 밖에서 덮어쓸 수 있습니다."
     points:
       - "밖에서 넣는 값(실행 인자, 환경 변수)이 설정 파일의 값을 이겨요 (실행 인자, 시스템 속성, 환경 변수, 설정 파일 순서로 앞의 것이 이겨요)"
-      - "파일끼리는 프로파일 파일이 기본 `application.yml`을 이겨요"
+      - "같은 자리의 파일끼리는 프로파일 파일이 기본 `application.yml`을 이겨요"
     blanks:
       - "밖에서 넣는 {실행 인자|명령줄 인자|커맨드라인 인자|환경 변수|환경변수|시스템 속성}가 파일의 값을 이겨요 (실행 인자, 시스템 속성, 환경 변수, 설정 파일 순서로 앞의 것이 이겨요)"
-      - "파일끼리는 {프로파일|profile|프로필} 파일이 기본 `application.yml`을 이겨요"
+      - "같은 자리의 파일끼리는 {프로파일|profile|프로필} 파일이 기본 파일을 이겨요"
       - "파일에는 {기본값|기본 값|디폴트|default}을 두고 필요한 것만 밖에서 덮어써요"
   - key: q3
     text: "환경마다 다른 설정은 어떻게 나누나요?"
-    answer: "프로파일로 나눕니다. 환경마다 다른 값만 `application-local.yml` 같은 프로파일 파일에 두고, `spring.profiles.active`로 켜면 그 파일의 값이 기본 파일의 같은 키를 덮어씁니다."
+    answer: "프로파일로 나눕니다. 환경마다 다른 값만 `application-local.yml` 같은 프로파일 파일에 두고, `spring.profiles.active`로 켜면 그 파일의 값이 기본 파일의 같은 키를 덮어씁니다. 스프링 부트는 기본 파일까지 읽어 켤 프로파일을 정한 뒤 프로파일 파일을 읽고, `@Profile`이 붙은 빈은 그 프로파일이 켜졌을 때만 정의가 올라갑니다."
     points:
       - "환경마다 다른 값은 프로파일 파일(`application-local.yml` 같은 파일)에 따로 둬요 (프로파일로 나눠요)"
       - "프로파일을 켜면 그 파일의 값이 기본 파일의 같은 키를 덮어써요 (`spring.profiles.active`로 켜요)"
@@ -48,7 +53,7 @@ coreQuestions:
       - "{`spring.profiles.active`|spring.profiles.active|스프링 프로파일즈 액티브}로 켠 파일의 값이 기본 파일을 덮어써요"
   - key: q4
     text: "설정 값을 코드에서 안전하게 받으려면 어떻게 하나요?"
-    answer: "`@ConfigurationProperties`로 접두사 아래 값을 record 하나에 묶어 받습니다. 타입이 안 맞거나 검증에 걸리면 앱이 뜰 때 바로 실패해서, 잘못된 설정을 일찍 알 수 있습니다."
+    answer: "`@ConfigurationProperties`로 접두사 아래 값을 record 하나에 묶어 받습니다. 앱이 뜰 때 바인더가 값을 찾아 타입을 바꾸고 생성자로 만든 뒤 검증해서, 타입이 안 맞거나 검증에 걸리면 바로 실패합니다. 잘못된 설정을 일찍 알 수 있습니다."
     points:
       - "접두사 아래 값을 객체 하나(record)에 묶어 받아요 (`@ConfigurationProperties`를 써요)"
       - "타입이 안 맞거나 검증에 걸리면 앱이 뜰 때 바로 실패해요"
@@ -93,6 +98,26 @@ questions:
 
       - 실행 인자 --spring.datasource.url=...로 넣어도 돼요
     source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
+  # 근거: ConfigProfilesTest.whoPutsTheValue (빈 url로 띄운 검증 에러의 값이 온 곳)
+  - key: cp-origin-source
+    concept: core
+    coreQuestion: q1
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '운영 서버에서 앱이 뜨지 않아요. 에러에 payment.pg.url이 비어 있다는 검증 실패와 함께 "payment.pg.url" from property source "commandLineArgs"라는 줄이 있어요. application.yml에는 url이 바르게 적혀 있어요. 무엇을 고칠까요?'
+    choices:
+      - 띄우는 명령에 붙은 --payment.pg.url= 실행 인자
+      - 서버의 환경 변수 PAYMENT_PG_URL
+      - jar 안의 application.yml
+      - application-prod.yml
+    answer: "1"
+    explanation: |-
+      **띄우는 명령의 실행 인자예요.** commandLineArgs는 Environment에서 실행 인자(--)를 담은 출처의 이름이에요. 에러가 값이 그 출처에서 왔다고 알려 줘요.
+
+      - 환경 변수는 systemEnvironment, 시스템 속성은 systemProperties라는 출처예요
+      - 실행 인자가 맨 앞이라 파일의 바른 값은 묻지도 않았어요
+    source: https://github.com/wanja727/dev-lessons/blob/main/verification/src/test/java/lab/devlessons/configprofiles/ConfigProfilesTest.java
   # ── 질문 2 ──
   - key: cp-no-arg
     concept: core
@@ -110,7 +135,7 @@ questions:
     explanation: |-
       **env.example.com이에요.** 환경 변수가 프로파일 파일과 기본 파일을 이겨요.
 
-      - 순서는 실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일이에요
+      - 순서는 실행 인자, 시스템 속성, 환경 변수, 설정 파일이에요. 같은 자리의 파일끼리는 프로파일 파일이 기본 파일을 이겨요
       - 실행 인자로 주었다면 그 값이 이겼을 거예요
     source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   - key: cp-per-key
@@ -131,6 +156,26 @@ questions:
 
       - 그래서 파일에 기본값을 두고 필요한 것만 밖에서 덮어써요
     source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
+  # 근거: ConfigProfilesTest.outsideJarFileBeatsProfileFileInJar, 문서의 설정 파일 차례
+  - key: cp-outside-jar
+    concept: core
+    coreQuestion: q2
+    type: multiple_choice
+    status: reviewed
+    difficulty: 3
+    body: 'payment.pg.url이 세 파일에 달라요. A: jar 밖 config/application.yml, B: jar 안 application-prod.yml, C: jar 안 application.yml. 실행 인자와 환경 변수에는 없고, prod 프로파일을 켜고 띄웠어요. 앱이 읽는 값은 어느 파일의 것일까요?'
+    choices:
+      - A. jar 밖의 기본 파일
+      - B. jar 안의 프로파일 파일
+      - C. jar 안의 기본 파일
+      - 앱이 뜨지 않는다. 같은 키가 셋이다
+    answer: "1"
+    explanation: |-
+      **A예요.** 파일은 어느 자리에 있는지를 먼저 봐요. jar 밖의 파일이 jar 안의 파일보다 출처 목록의 앞에 놓이고, 같은 자리 안에서만 프로파일 파일이 기본 파일을 이겨요.
+
+      - 그래서 jar 밖의 application.yml은 jar 안의 application-prod.yml도 이겨요
+      - jar 밖에 application-prod.yml도 있었다면 그것이 가장 앞이에요
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html#features.external-config.files
   # ── 질문 3 ──
   - key: cp-profile-file
     concept: core
@@ -180,6 +225,26 @@ questions:
 
       - 둘 가운데 하나만 빈이 되어 같은 타입이 둘이 되지 않아요
     source: https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html
+  # 근거: ConfigProfilesTest.profileNameTypoStartsSilently (시작 로그를 잡아 확인)
+  - key: cp-profile-typo
+    concept: core
+    coreQuestion: q3
+    type: multiple_choice
+    status: reviewed
+    difficulty: 2
+    body: '운영 서버에서 메일이 나가지 않고 로그에만 찍혀요. 메일 빈은 @Profile("prod")인 SmtpMailSender와 @Profile("!prod")인 LogMailSender예요. 앱은 에러 없이 떴고 시작 로그에 The following 1 profile is active: "prd"가 있어요. 원인은 무엇일까요?'
+    choices:
+      - 프로파일 이름을 prd로 잘못 적어 prod가 꺼졌고, @Profile("!prod")인 LogMailSender가 빈이 됐다
+      - application-prd.yml이 없어서 기본 프로파일로 바뀌었다
+      - 두 빈이 모두 만들어져 나중에 만든 LogMailSender가 이겼다
+      - prd는 prod의 줄임말로 인정되지만 SMTP 설정이 빠졌다
+    answer: "1"
+    explanation: |-
+      **프로파일 이름의 오타예요.** 스프링 부트는 prd라는 프로파일이 쓸모 있는지 따지지 않고 그대로 켜요. prod가 꺼져 있으니 @Profile("!prod") 빈이 들어가요.
+
+      - 파일이 없어도 에러가 나지 않아요. 기본 파일만 읽어요
+      - 배포한 뒤 시작 로그의 켜진 프로파일 줄을 확인해요
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/profiles.html
   # ── 질문 4 ──
   - key: cp-duration-fail
     concept: core
@@ -199,25 +264,6 @@ questions:
 
       - 2s처럼 적으면 Duration 2초로 바뀌어요
       - 잘못된 설정을 요청 처리 중이 아니라 시작할 때 알 수 있어요
-    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
-  - key: cp-value-relaxed
-    concept: core
-    coreQuestion: q4
-    type: multiple_choice
-    status: reviewed
-    difficulty: 3
-    body: '@Value("${mail.retry-count:3}") int retry로 받는데, 설정 파일에는 mail.retryCount: 5라고 카멜 표기로 적었어요. retry에 들어가는 값은 무엇일까요?'
-    choices:
-      - "3. 이름이 달라 기본값이 들어간다"
-      - "5. 느슨한 바인딩으로 같은 키로 본다"
-      - "0"
-      - 앱이 뜨지 않는다
-    answer: "2"
-    explanation: |-
-      **5예요.** @Value에 소문자와 하이픈 모양(mail.retry-count)으로 적으면 스프링 부트가 파일의 retryCount 표기와 환경 변수 MAIL_RETRYCOUNT도 같은 키로 맞춰 읽어요.
-
-      - 스프링 부트 문서도 @Value에는 이 모양으로 적으라고 권해요
-      - 맞춰 주는 것은 이름의 모양뿐이에요. 글자가 틀린 이름은 맞춰 주지 않아요
     source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
   - key: cp-value-typo
     concept: core
@@ -241,6 +287,36 @@ questions:
       - 기본값이 없었다면 "Could not resolve placeholder"로 시작할 때 실패해 바로 알았을 거예요
       - 설정 묶음을 @ConfigurationProperties record로 받으면 코드에서 키 이름을 글자로 적지 않아 이런 실수가 줄어요
     source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html
+  # 근거: ConfigProfilesTest.propertiesMustBeRegistered (등록 없음, @ConfigurationProperties 없는 record 모두 No qualifying bean)
+  - key: cp-props-register
+    concept: core
+    coreQuestion: q4
+    type: line_pick
+    status: reviewed
+    difficulty: 2
+    body: "아래 코드에서 한 줄만 빠뜨려도 No qualifying bean of type 'PgProperties' available로 앱이 뜨지 않는 줄을 모두 고르세요."
+    code: |-
+      @SpringBootApplication
+      @ConfigurationPropertiesScan
+      public class ShopApplication { ... }
+
+      @ConfigurationProperties("payment.pg")
+      public record PgProperties(
+          String url, Duration timeout) {}
+
+      @Service
+      public class PayService {
+        public PayService(PgProperties p) {
+          ...
+        }
+      }
+    answer: "2, 5"
+    explanation: |-
+      **2번 줄과 5번 줄이에요.** @ConfigurationPropertiesScan이 @ConfigurationProperties가 붙은 클래스를 찾아 빈으로 등록해요. 하나라도 빠지면 PgProperties 빈이 없어요.
+
+      - 컴포넌트 스캔은 @Component가 붙은 클래스만 찾아서 설정 record는 따로 등록해야 해요
+      - 2번 줄 대신 @EnableConfigurationProperties(PgProperties.class)를 써도 돼요
+    source: https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html#features.external-config.typesafe-configuration-properties.enabling-annotated-types
   # ── 전체 ──
   - key: cp-interview
     concept: core
@@ -253,7 +329,7 @@ questions:
       **여러 출처의 값을 Environment에 모으고, 밖에서 넣은 값이 이기며, 환경마다 다른 값은 프로파일로 나눠요.**
 
       - **출처:** application.yml, 프로파일 파일, 환경 변수, 시스템 속성, 실행 인자를 Environment에 모은다
-      - **순서:** 실행 인자, 시스템 속성, 환경 변수, 프로파일 파일, 기본 파일. 키마다 따로 이긴다
+      - **순서:** 실행 인자, 시스템 속성, 환경 변수, 설정 파일. Environment가 앞에서부터 물어 처음 나온 값을 쓰고, 키마다 따로 이긴다
       - **프로파일:** spring.profiles.active로 켜면 그 파일이 덮어쓰고, @Profile로 빈도 고른다
       - **안전하게:** @ConfigurationProperties record로 받아 시작할 때 타입과 검증을 확인한다. 비밀 값은 환경 변수로 넣는다
     checklist:
