@@ -1,8 +1,8 @@
 {
   "lesson": "virtual-memory",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"80780a470fb3","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"fb32bc0492c6","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"181161d05daf","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"80780a470fb3","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 2 탈락 (\"운영체제가 프로세스마다 따로 가상 주소를 물리 메모리에 연결해요\"): 운영체제가 프로세스마다 페이지 테이블을 만들어 가상 주소를 물리 메모리에 연결한다는 주체가 답에도 인용에도 없어요.","resolution":{"how":"refuted","note":"본문에 있다: '프로세스마다 페이지 테이블이 따로라서, 같은 가상 주소가 프로세스마다 다른 물리 메모리를 가리켜요', '커널이 그때 물리 메모리를 붙여요'"}},
+    {"item":"core:q2","check":"learner-loop","hash":"fb32bc0492c6","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"181161d05daf","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

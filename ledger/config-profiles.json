@@ -1,9 +1,9 @@
 {
   "lesson": "config-profiles",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"b5cb74d6a7d0","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"3737676fc59c","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"7e4a541e3619","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"e11de9621e2c","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"b5cb74d6a7d0","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1는 답에 있지만 인용한 본문에 근거가 없다 (\"설정 파일(`application.yml`, 프로파일 파일)뿐 아니라 환경 변수, 시스템 속성, 실행 인자에서도 읽어요\"): 인용에는 환경 변수, 시스템 속성, 실행 인자만 있고 설정 파일을 읽는다는 내용이 없어요.","resolution":{"how":"refuted","note":"본문에 있다: '설정 값을 파일, 환경 변수, 실행 인자 등 여러 곳에서 모아'"}},
+    {"item":"core:q2","check":"learner-loop","hash":"3737676fc59c","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"7e4a541e3619","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"e11de9621e2c","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

@@ -1,9 +1,9 @@
 {
   "lesson": "choosing-collections",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"d8d1b3fcfad0","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"9369dcf0e492","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 2 탈락 (\"찾는 비용은 Hash와 LinkedHash가 평균 O(1), Tree가 O(log n)이에요\"): Hash의 평균 O(1)과 Tree의 O(log n)은 말했지만, LinkedHash의 찾는 비용이 평균 O(1)이라는 내용은 답에 없습니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 본문: \"`LinkedHashMap`은 `HashMap`과 같은 평균 O(1)이지만 넣은 순서를 잇는 참조를 함께 고치느라 조금 더 들고\", 표의 \"찾기, 넣기\" 행"}},
-    {"item":"core:q3","check":"learner-loop","hash":"c306f6ef3387","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"095ccb42c7ce","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"d8d1b3fcfad0","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"9369dcf0e492","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1 탈락 (\"Hash는 순서가 없고, LinkedHash는 넣은 순서를, Tree는 키의 크기 순서(정렬된 순서)를 지켜요\"): HashMap이 해시 칸 순서로 돈다고만 했고, Hash는 순서가 없다고 분명히 말하지 않았어요.","resolution":{"how":"refuted","note":"본문에 있다: 표의 '도는 순서 | 정해지지 않음 | 넣은 순서 | 키 순서'"}},
+    {"item":"core:q3","check":"learner-loop","hash":"c306f6ef3387","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"095ccb42c7ce","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

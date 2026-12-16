@@ -1,9 +1,9 @@
 {
   "lesson": "string",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"32d09d816682","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"1b008e6fcd17","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"eef54be4c542","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"5d2b2ae4a518","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"32d09d816682","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"1b008e6fcd17","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"eef54be4c542","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1는 답에 있지만 인용한 본문에 근거가 없다 (\"`==`는 같은 객체인지를 비교해요\"): 인용에 ==가 같은 객체를 비교한다는 설명이 없고 ==의 결과 값(false)만 있습니다","resolution":{"how":"refuted","note":"본문에 있다: '`==`는 같은 객체인지를' (알고 있다고 보는 것), '`new`는 언제나 새 객체를 만드니 `a == c`는 false예요'"}},
+    {"item":"core:q4","check":"learner-loop","hash":"5d2b2ae4a518","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

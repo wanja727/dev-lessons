@@ -1,9 +1,9 @@
 {
   "lesson": "cache-strategy",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"9999bd7adddb","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"66ab9e25805c","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"d763fc339085","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"5d176e6d179d","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"9999bd7adddb","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"66ab9e25805c","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 2는 답에 있지만 인용한 본문에 근거가 없다 (\"캐시를 먼저 지우면, DB를 바꾸기 전에 들어온 조회가 옛 값을 읽어 캐시에 다시 넣어요\"): 인용에는 캐시를 지운 뒤 옛 값이 다시 들어간다는 결과만 있고, DB를 바꾸기 전에 들어온 조회가 옛 값을 읽어 넣는 과정은 직접 나오지 않아요.","resolution":{"how":"refuted","note":"본문에 있다: '캐시를 먼저 지우면 지운 뒤에 옛 값이 다시 들어갈 틈이 생겨요'와 그 순서를 단계로 보여 주는 화면"}},
+    {"item":"core:q3","check":"learner-loop","hash":"d763fc339085","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"5d176e6d179d","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

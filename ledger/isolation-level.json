@@ -1,10 +1,10 @@
 {
   "lesson": "isolation-level",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"08c230258111","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"98eed9af1d93","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"efff74959bad","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"bfe4b09a3755","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q5","check":"learner-loop","hash":"b5be55791558","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"학습자가 막힌 곳: 앱에서 계산해야 해서 한 문장으로 못 바꾸는 경우의 락 사용법은 이 글에 없고 다른 레슨으로 넘겨요."}
+    {"item":"core:q1","check":"learner-loop","hash":"08c230258111","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"98eed9af1d93","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1는 답에 있지만 인용한 본문에 근거가 없다 (\"SQL 표준에서 READ COMMITTED는 Dirty Read를 막아요\"): 표 열 머리글이 인용에 없어 어느 열이 Dirty Read인지 짐작해야 함 / 포인트 2는 답에 있지만 인용한 본문에 근거가 없다 (\"SQL 표준에서 REPEATABLE READ는 Non-Repeatable Read까지 막아요\"): 표 열 머리글이 인용에 없어 어느 열이 Non-Repeatable Read인지 짐작해야 함","resolution":{"how":"refuted","note":"본문에 있다: 격리 수준과 Dirty Read, Non-Repeatable Read, Phantom Read의 표. 학습자가 표의 머리글 줄을 인용하지 않았다"}},
+    {"item":"core:q3","check":"learner-loop","hash":"efff74959bad","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"bfe4b09a3755","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q5","check":"learner-loop","hash":"b5be55791558","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

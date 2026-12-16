@@ -1,10 +1,10 @@
 {
   "lesson": "spring-security",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"89ce6375c5c3","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"929dd018db77","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"540ff9adc585","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 3 탈락 (\"요청이 끝나면 `FilterChainProxy`가 비워요\"): 요청이 끝나면 FilterChainProxy가 SecurityContext를 비운다는 점을 말해야 합니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 본문: \"스레드에 묶인 값은 요청이 끝나면 지워야 해요. ... 공식 문서 기준으로 이 일은 질문 2의 `FilterChainProxy`가 맡아요\""}},
-    {"item":"core:q4","check":"learner-loop","hash":"c24a07341391","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q5","check":"learner-loop","hash":"0d0916b51dca","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"89ce6375c5c3","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"929dd018db77","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"540ff9adc585","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 3는 답에 있지만 인용한 본문에 근거가 없다 (\"요청이 끝나면 `FilterChainProxy`가 비워요\"): 인용에서 '이 일'이 요청 끝에 저장소를 비우는 일이라는 설명이 없고, FilterChainProxy가 비운다는 내용도 명시되지 않았습니다.","resolution":{"how":"refuted","note":"본문에 있다: `FilterChainProxy` 칸의 '요청이 끝나면 로그인 정보를 비워요'"}},
+    {"item":"core:q4","check":"learner-loop","hash":"c24a07341391","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q5","check":"learner-loop","hash":"0d0916b51dca","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1는 답에 있지만 인용한 본문에 근거가 없다 (\"인증 필터가 아이디와 비밀번호를 `AuthenticationManager`에 넘겨요\"): 인용에 인증 필터가 아이디와 비밀번호를 넘기는 대상이 AuthenticationManager라는 말이 없습니다.","resolution":{"how":"refuted","note":"본문에 있다: 인증 필터에서 인증 관리자(`AuthenticationManager`)로 가는 순서 그림. 학습자가 그림의 줄을 인용하지 않았다"}}
   ]
 }

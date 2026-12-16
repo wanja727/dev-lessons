@@ -1,9 +1,9 @@
 {
   "lesson": "filter-interceptor",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"8aeee9f13a91","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"70f7f161b574","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"33021f9507d4","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"f0b4c073c65e","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"8aeee9f13a91","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 2는 답에 있지만 인용한 본문에 근거가 없다 (\"인터셉터는 `DispatcherServlet`이 컨트롤러를 부르기 전후에 실행돼요\"): 인용에는 인터셉터가 컨트롤러를 부르기 전후에 불린다는 시점이 없고, 세 메서드를 DispatcherServlet이 부른다는 말만 있어요.","resolution":{"how":"refuted","note":"본문에 있다: '`DispatcherServlet`이 컨트롤러를 부르기 전후의 인터셉터'"}},
+    {"item":"core:q2","check":"learner-loop","hash":"70f7f161b574","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"33021f9507d4","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"f0b4c073c65e","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

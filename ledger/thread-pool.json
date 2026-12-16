@@ -1,9 +1,9 @@
 {
   "lesson": "thread-pool",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"faa96f7fd1c9","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"2f8cb2ec3dce","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"bd6c91e4455f","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"9a17e49be900","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"학습자가 막힌 곳: awaitTermination이 무엇을 하는지(종료를 기다리는 것인지) 글이 따로 설명하지 않아요."}
+    {"item":"core:q1","check":"learner-loop","hash":"faa96f7fd1c9","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"2f8cb2ec3dce","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"bd6c91e4455f","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1는 답에 있지만 인용한 본문에 근거가 없다 (\"`newFixedThreadPool`은 큐의 크기에 제한이 없어요\"): 인용에 newFixedThreadPool이 LinkedBlockingQueue를 쓴다는 말이 없고, 제한 없는 큐 설명만 있어요. / 포인트 2는 답에 있지만 인용한 본문에 근거가 없다 (\"`newCachedThreadPool`은 스레드 수에 제한이 없어요\"): 인용에 newCachedThreadPool이라는 이름이 없고, max가 Integer.MAX_VALUE라는 말만 있어요.","resolution":{"how":"refuted","note":"본문에 있다: newFixedThreadPool의 코드와 '`LinkedBlockingQueue`: 크기를 주지 않아 제한이 없는 큐', newCachedThreadPool의 '`Integer.MAX_VALUE`: max가 사실상 끝이 없어요'"}},
+    {"item":"core:q4","check":"learner-loop","hash":"9a17e49be900","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

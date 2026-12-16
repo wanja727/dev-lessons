@@ -1,9 +1,9 @@
 {
   "lesson": "spring-events",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"39e95ba093f5","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 2 탈락 (\"컨텍스트가 이벤트를 멀티캐스터에 넘기고, 멀티캐스터가 리스너를 하나씩 불러요\"): 컨텍스트가 이벤트를 멀티캐스터에 넘기고 멀티캐스터가 리스너를 하나씩 부른다는 흐름을 말해야 합니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 본문: \"컨텍스트는 이벤트를 받으면 **멀티캐스터**에 넘겨요. 멀티캐스터(`ApplicationEventMulticaster`)는 리스너 목록을 들고\""}},
-    {"item":"core:q2","check":"learner-loop","hash":"65fcd7c7a733","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 2 탈락 (\"커밋 뒤에 도는 리스너(`@TransactionalEventListener`)는 실패해도 이벤트를 낸 쪽의 일이 이미 커밋돼서 남아요\"): 커밋 뒤에 도는 리스너는 실패해도 이벤트를 낸 쪽의 이미 커밋된 일이 남는다는 점을 말해야 합니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 본문: \"둘째 가입에서는 메일이 실패했는데도 `join`을 부른 쪽은 예외를 받지 않았어요. 회원도 앞의 성공한 가입까지 2명이 다 남았어요.\""}},
-    {"item":"core:q3","check":"learner-loop","hash":"c1cac88e9a17","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"b928f30098dc","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 3 탈락 (\"트랜잭션 없이 낸 이벤트는 걸 곳이 없어 리스너가 돌지 않아요\"): 트랜잭션 없이 낸 이벤트는 동기화를 걸 곳이 없어 리스너가 돌지 않는다는 점을 말해야 합니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 본문 \"트랜잭션이 없으면\" 소제목 아래: \"동기화를 걸 트랜잭션이 없으면 어떨까요?\"와 실제 출력 \"트랜잭션 없이 publishEvent → @TransactionalEventListener 실행: 없음\""}}
+    {"item":"core:q1","check":"learner-loop","hash":"39e95ba093f5","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"65fcd7c7a733","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 2는 답에 있지만 인용한 본문에 근거가 없다 (\"커밋 뒤에 도는 리스너(`@TransactionalEventListener`)는 실패해도 이벤트를 낸 쪽의 일이 이미 커밋돼서 남아요\"): 인용에 커밋 뒤에 도는 리스너라는 설명이나 이벤트를 낸 쪽의 일이 이미 커밋됐다는 근거가 없습니다.","resolution":{"how":"refuted","note":"본문에 있다: '이벤트를 낸 트랜잭션이 커밋된 뒤에 불러 달라는 표시', '메일이 실패했는데도 ... 남은 회원: 2명'"}},
+    {"item":"core:q3","check":"learner-loop","hash":"c1cac88e9a17","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"b928f30098dc","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

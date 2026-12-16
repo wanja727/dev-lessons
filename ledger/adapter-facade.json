@@ -1,8 +1,8 @@
 {
   "lesson": "adapter-facade",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"4ed0539e729e","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"743a92edbd43","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"4d7c963ebba7","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"4ed0539e729e","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"743a92edbd43","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1는 답에 있지만 인용한 본문에 근거가 없다 (\"외부의 모양(타입, 코드값)이 우리 코드 안으로 새지 않아요\"): 인용에는 외부 모양이 어댑터 밖으로 새지 않는다는 말이 없고, 어댑터만 고친다는 말에서 짐작해야 해요","resolution":{"how":"refuted","note":"본문에 있다: 'SDK의 모양은 이 클래스 안에만 있어요', 'SDK 타입은 어댑터 안에만 두고, 서비스 사이에는 우리 타입만 오가게'"}},
+    {"item":"core:q3","check":"learner-loop","hash":"4d7c963ebba7","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"}
   ]
 }

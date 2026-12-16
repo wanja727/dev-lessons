@@ -1,9 +1,9 @@
 {
   "lesson": "singleton",
   "records": [
-    {"item":"core:q1","check":"learner-loop","hash":"04739036c692","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q2","check":"learner-loop","hash":"e9088e6844ff","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q3","check":"learner-loop","hash":"a24818bc39fa","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
-    {"item":"core:q4","check":"learner-loop","hash":"fa08e407ad14","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"}
+    {"item":"core:q1","check":"learner-loop","hash":"04739036c692","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"e9088e6844ff","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"학습자가 막힌 곳: 경쟁 상태가 왜 생기는지와 이중 검사 잠금, volatile이 왜 필요한지는 다른 레슨에서 다룬다고만 하고 설명하지 않았다.","resolution":{"how":"accepted","note":"경쟁 상태와 volatile은 본문이 경쟁 상태와 동기화 레슨에서 다룬다고 밝혔고, 질문의 포인트는 모두 통과했다"}},
+    {"item":"core:q3","check":"learner-loop","hash":"a24818bc39fa","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"fa08e407ad14","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음. 답과 인용한 본문을 따로 판정)","at":"2026-12-16","note":"포인트 1 탈락 (\"싱글톤 패턴은 클래스가 스스로 하나임을 지켜요\"): 싱글톤 패턴은 클래스가 스스로 하나임을 지킨다는 내용을 답이 직접 말하지 않고, 스프링과의 대비에서만 짐작하게 함. 인용에도 패턴 쪽이 생성자로 지킨다는 말이 없음","resolution":{"how":"refuted","note":"본문에 있다: '싱글톤 패턴은 클래스가 객체를 하나만 만들게 막고', '클래스가 생성자를 막아서 하나를 지키는 것이 아니라, 컨테이너가 하나만 만들어 나눠 주는 것'"}}
   ]
 }
