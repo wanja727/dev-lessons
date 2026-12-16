@@ -1,6 +1,10 @@
 {
   "lesson": "proxy-lazy-loading",
   "records": [
+    {"item":"core:q1","check":"learner-loop","hash":"5ca34f7d6f68","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"298701d4ae88","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"89b2af72a374","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"27fa1187a450","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
     {"item":"question:proxy-class-check","check":"blind-solve","hash":"ba12d0aae59c","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
     {"item":"question:proxy-eager-or-dto","check":"blind-solve","hash":"e0cc0c4a6e15","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
     {"item":"question:proxy-equals-getclass","check":"blind-solve","hash":"23f6eba6ffc1","result":"flag","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16","note":"어느 쪽에서 부르느냐에 따라 결과가 다르다. found.equals(ref)는 false지만 ref.equals(found)는 세션이 닫힌 프록시를 초기화하려다 LazyInitializationException이 난다","resolution":{"how":"fixed","note":"테스트로 두 방향의 결과가 다름을 확인했다. 문제에 부르는 방향과 시점을 적고, 검증 테스트 ProxyLazyLoadingTest.entityEqualsByClassOutsideTransaction을 더했다 (ace7430)"}},

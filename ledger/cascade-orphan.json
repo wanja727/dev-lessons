@@ -1,6 +1,10 @@
 {
   "lesson": "cascade-orphan",
   "records": [
+    {"item":"core:q1","check":"learner-loop","hash":"9d888b281f5b","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q2","check":"learner-loop","hash":"07624fc8894c","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q3","check":"learner-loop","hash":"46a3d0c94a22","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"1925ac4f111d","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
     {"item":"question:cas-cascade-not-orphan","check":"blind-solve","hash":"c883badc2940","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
     {"item":"question:cas-many-to-one","check":"blind-solve","hash":"12ac63d161ae","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
     {"item":"question:cas-no-cascade-insert","check":"blind-solve","hash":"1b54cc7ddc60","result":"flag","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16","note":"보기 1(flush에서 TransientObjectException)과 헷갈릴 수 있다. mappedBy 쪽 컬렉션이면 보통 예외가 나지 않지만 미묘하다","resolution":{"how":"refuted","note":"CascadeOrphanTest가 같은 상황을 돌려 예외 없이 정답대로 동작함을 확인한다"}},
