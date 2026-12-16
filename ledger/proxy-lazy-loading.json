@@ -1,0 +1,14 @@
+{
+  "lesson": "proxy-lazy-loading",
+  "records": [
+    {"item":"question:proxy-class-check","check":"blind-solve","hash":"ba12d0aae59c","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-eager-or-dto","check":"blind-solve","hash":"e0cc0c4a6e15","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-equals-getclass","check":"blind-solve","hash":"23f6eba6ffc1","result":"flag","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16","note":"어느 쪽에서 부르느냐에 따라 결과가 다르다. found.equals(ref)는 false지만 ref.equals(found)는 세션이 닫힌 프록시를 초기화하려다 LazyInitializationException이 난다","resolution":{"how":"fixed","note":"테스트로 두 방향의 결과가 다름을 확인했다. 문제에 부르는 방향과 시점을 적고, 검증 테스트 ProxyLazyLoadingTest.entityEqualsByClassOutsideTransaction을 더했다 (ace7430)"}},
+    {"item":"question:proxy-fetch-join-outside","check":"blind-solve","hash":"d0d323563078","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-id-after-tx","check":"blind-solve","hash":"dc250f2a89c2","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-initialized-before","check":"blind-solve","hash":"3c8a52505b5e","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-orders-users","check":"blind-solve","hash":"01c74907b21a","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-reference-count","check":"blind-solve","hash":"fc46260f4469","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:proxy-stream-count","check":"blind-solve","hash":"dbad5dedd8c9","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"}
+  ]
+}

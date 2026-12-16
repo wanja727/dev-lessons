@@ -1,0 +1,31 @@
+name: Check ledger
+
+# 검수 장부(ledger/)가 지금 콘텐츠와 맞게 쓰였는지 보고, 검수 현황을 실행 요약에 적는다 (docs/content-verification.md).
+# 검증이 덜 된 콘텐츠가 있다고 실패하지는 않는다. 장부가 깨졌을 때만 실패한다: 없는 항목, 모르는 검사, 빠진 칸.
+# 배포와는 상관없다. 장부만 바뀌었을 때 앱이 다시 배포되지 않게 문제 검사(questions.yml)와 따로 둔다.
+on:
+  push:
+    branches: [main]
+    paths: ['ledger/**', 'content/**', 'site/src/content/lesson-pages/**', 'scripts/**', '.github/workflows/ledger.yml']
+  pull_request:
+    paths: ['ledger/**', 'content/**', 'site/src/content/lesson-pages/**', 'scripts/**', '.github/workflows/ledger.yml']
+  workflow_dispatch:
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+      - run: npm ci
+      - name: 장부 검사
+        run: npm run check:ledger
+      - name: 검수 현황
+        run: node ledger.mjs status --md >> "$GITHUB_STEP_SUMMARY"

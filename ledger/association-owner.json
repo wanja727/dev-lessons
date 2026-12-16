@@ -1,0 +1,14 @@
+{
+  "lesson": "association-owner",
+  "records": [
+    {"item":"question:assoc-convenience-move","check":"blind-solve","hash":"8c01ef69184c","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-design-order-item","check":"blind-solve","hash":"5ac40ff6d8e1","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-entity-json","check":"blind-solve","hash":"6e154b8e71e0","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-owner-pick","check":"blind-solve","hash":"34620b69a85a","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-remove-mirror","check":"blind-solve","hash":"80069d40419a","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-stale-size","check":"blind-solve","hash":"0b5284fd0ae0","result":"flag","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16","note":"em.find로 받은 팀의 목록은 아직 읽지 않은 상태라, flush 뒤 size()가 DB에서 읽어 1이 된다. 정답 0은 목록을 이미 읽었을 때만 맞는데 문제에 그 조건이 없다","resolution":{"how":"fixed","note":"임시 테스트에서 size가 1로 나와 결함으로 확인했다. 팀을 새로 만들어 persist하는 상황으로 문제와 레슨 코드를 고쳤다 (ace7430)"}},
+    {"item":"question:assoc-team-columns","check":"blind-solve","hash":"2b5928cad994","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-uni-updates","check":"blind-solve","hash":"b95dd47f0922","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:assoc-where-manytoone","check":"blind-solve","hash":"a7edd3268ab9","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"}
+  ]
+}

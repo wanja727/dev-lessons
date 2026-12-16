@@ -4,6 +4,7 @@
 
 - 레슨을 만들거나 고칠 때는 `.claude/skills/new-lesson` 스킬과 `docs/lesson-standard.md`를 따른다
 - 레슨 순서와 선수 관계: `docs/roadmap.md`
+- 콘텐츠를 어떤 근거로 믿는지와 검수 장부(`ledger/`): `docs/content-verification.md`. 독립된 검사를 돌렸으면 결과를 `scripts`의 `node ledger.mjs record`로 장부에 적는다. 문제나 질문 구역을 지웠으면 `node ledger.mjs prune`을 돌린다
 - `site/` Astro 사이트(GitHub Pages), `verification/` Spring Boot 3.5 + Testcontainers 검증 테스트
 - 레슨에 적은 동작이 테스트와 다르면 테스트가 맞다. 레슨을 고친다
 - 검증 테스트는 `verification`에서 `./gradlew test --tests '*테스트이름'`으로 돌린다. Testcontainers를 쓰는 테스트는 Docker가 켜져 있어야 한다. 로컬에서 돌지 않으면 CI 결과로 확인한다

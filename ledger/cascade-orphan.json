@@ -1,0 +1,14 @@
+{
+  "lesson": "cascade-orphan",
+  "records": [
+    {"item":"question:cas-cascade-not-orphan","check":"blind-solve","hash":"c883badc2940","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-many-to-one","check":"blind-solve","hash":"12ac63d161ae","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-no-cascade-insert","check":"blind-solve","hash":"1b54cc7ddc60","result":"flag","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16","note":"보기 1(flush에서 TransientObjectException)과 헷갈릴 수 있다. mappedBy 쪽 컬렉션이면 보통 예외가 나지 않지만 미묘하다","resolution":{"how":"refuted","note":"CascadeOrphanTest가 같은 상황을 돌려 예외 없이 정답대로 동작함을 확인한다"}},
+    {"item":"question:cas-orphan-delete","check":"blind-solve","hash":"4399b36630fd","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-persist-post","check":"blind-solve","hash":"1358aa94ffc2","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-remove-count","check":"blind-solve","hash":"cd4bce20c84c","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-remove-fk","check":"blind-solve","hash":"fbb1e33c1b5c","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-replace-list","check":"blind-solve","hash":"e73ed2b90180","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"},
+    {"item":"question:cas-team-members","check":"blind-solve","hash":"8a35f52dc2e2","result":"pass","by":"claude-sonnet (하위 에이전트, 정답과 해설을 가리고 보기 순서를 섞음)","at":"2026-12-16"}
+  ]
+}
