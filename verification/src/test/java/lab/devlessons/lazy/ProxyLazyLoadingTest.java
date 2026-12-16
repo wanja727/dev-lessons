@@ -317,4 +317,21 @@ class ProxyLazyLoadingTest {
                     "instanceof와 getId()로 비교: " + equalsByInstanceof(real, proxy)));
         });
     }
+
+    @Test
+    @DisplayName("엔티티의 equals가 getClass()를 비교하면, 트랜잭션이 끝난 뒤 진짜 팀.equals(프록시)는 false이고 프록시.equals(진짜 팀)는 LazyInitializationException이다")
+    void entityEqualsByClassOutsideTransaction() {
+        Long id = tx.execute(s -> {
+            EqualsTeam team = new EqualsTeam("레드");
+            em.persist(team);
+            return team.getId();
+        });
+        EqualsTeam found = tx.execute(s -> em.find(EqualsTeam.class, id));
+        EqualsTeam ref = tx.execute(s -> em.getReference(EqualsTeam.class, id));
+
+        // 진짜 팀의 equals는 클래스만 보고 끝나서 프록시를 건드리지 않는다
+        assertThat(found.equals(ref)).isFalse();
+        // 프록시의 equals는 진짜 팀을 채운 뒤 부르는데, 세션이 닫혀 있다
+        assertThatThrownBy(() -> ref.equals(found)).isInstanceOf(LazyInitializationException.class);
+    }
 }

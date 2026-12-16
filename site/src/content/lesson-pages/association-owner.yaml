@@ -58,6 +58,8 @@ codes:
     from information_schema.columns
     where table_name = 'member';
   ownerOnly: |-
+    Team team = new Team("레드");
+    em.persist(team);
     Member kim = new Member("kim");
     kim.[[assignTeamOnly(team)]];
     memberRepository.save(kim);

@@ -227,7 +227,7 @@ questions:
     type: multiple_choice
     status: reviewed
     difficulty: 2
-    body: Team의 equals가 getClass() != o.getClass()면 false를 돌려줘요. 같은 id 7의 팀을 하나는 em.find로, 하나는 다른 트랜잭션에서 em.getReference로 받아 equals로 비교했어요. 결과는 무엇일까요?
+    body: Team의 equals가 getClass() != o.getClass()면 false를 돌려줘요. 같은 id 7의 팀을 하나는 em.find로(found), 하나는 다른 트랜잭션에서 em.getReference로(ref) 받았어요. 두 트랜잭션이 모두 끝난 뒤 found.equals(ref)를 부르면 결과는 무엇일까요?
     choices:
       - "true"
       - "false"

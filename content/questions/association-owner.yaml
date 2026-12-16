@@ -142,9 +142,10 @@ questions:
     type: code_predict
     status: reviewed
     difficulty: 1
-    body: 팀 레드에는 멤버가 없어요. 한 트랜잭션에서 아래 코드를 실행했어요. assignTeamOnly는 주인 필드인 member.team만 설정해요. 마지막 줄의 값은 무엇일까요?
+    body: 한 트랜잭션에서 아래 코드를 실행했어요. assignTeamOnly는 주인 필드인 member.team만 설정해요. 마지막 줄의 값은 무엇일까요?
     code: |-
-      Team team = em.find(Team.class, redId);
+      Team team = new Team("레드");
+      em.persist(team);
       Member kim = new Member("kim");
       kim.assignTeamOnly(team);
       em.persist(kim);
@@ -158,7 +159,7 @@ questions:
     explanation: |-
       **0이에요.** DB의 team_id는 맞게 들어갔지만, JPA는 거울 쪽 목록을 대신 채워 주지 않아요.
 
-      - 같은 트랜잭션에서는 영속성 컨텍스트가 같은 팀 객체를 계속 돌려줘요
+      - 팀의 목록은 처음 만든 빈 목록 그대로이고, 같은 트랜잭션에서는 영속성 컨텍스트가 그 팀 객체를 계속 돌려줘요
       - 새 트랜잭션에서 다시 읽으면 1명으로 보여요
     source: https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html
   - key: assoc-convenience-move

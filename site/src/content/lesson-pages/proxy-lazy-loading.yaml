@@ -437,6 +437,9 @@ claims:
     how: '`SqlCapture`로 센다'
   - claim: '`getClass()`로 비교하는 `equals`는 프록시와 진짜 엔티티를 다르다고 하고, `instanceof`와 `getId()`로 비교하면 같다고 한다'
     how: '두 비교 방식을 테스트 안에서 직접 적용한다'
+  - claim: '엔티티의 `equals`가 `getClass()`를 비교하면, 트랜잭션이 끝난 뒤 진짜 팀`.equals(프록시)`는 false다. 반대로 부르면 프록시를 채우려다 `LazyInitializationException`이 난다'
+    how: '`getClass()`로 비교하는 엔티티를 따로 두고, 두 트랜잭션에서 받은 진짜 팀과 프록시를 양쪽 방향으로 비교한다'
+    test: 'ProxyLazyLoadingTest.entityEqualsByClassOutsideTransaction'
 sources:
   - '`@ManyToOne`의 기본 fetch가 EAGER: Jakarta Persistence 3.1 API https://jakarta.ee/specifications/persistence/3.1/apidocs/jakarta.persistence/jakarta/persistence/ManyToOne.html'
   - '프록시와 final 클래스, `getReference`: Hibernate 6.6 문서 https://docs.hibernate.org/orm/6.6/userguide/html_single/#fetching'
