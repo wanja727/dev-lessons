@@ -1,0 +1,10 @@
+{
+  "lesson": "webflux",
+  "records": [
+    {"item":"core:q1","check":"learner-loop","hash":"d98d42174e36","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 3 탈락 (\"DispatcherHandler가 핸들러 매핑으로 컨트롤러 메서드를 찾아 불러요\"): DispatcherHandler가 핸들러 매핑으로 컨트롤러 메서드를 찾아 호출한다는 내용이 없습니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 확인 문제의 해설: \"`DispatcherHandler`가 핸들러 매핑에 물어 컨트롤러 메서드를 찾고 핸들러 어댑터로 불러요.\""}},
+    {"item":"core:q2","check":"learner-loop","hash":"34b40db22765","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 3 탈락 (\"MVC의 톰캣 스레드는 응답을 기다리며 WAITING으로 묶여요\"): MVC의 톰캣 스레드는 응답을 기다리는 동안 WAITING 상태로 묶인다는 점이 없습니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 실제 출력: \"http-nio-8080-exec-1: WAITING (JdkClientHttpRequest.executeInternal)\""}},
+    {"item":"core:q3","check":"learner-loop","hash":"5e358f819c39","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q4","check":"learner-loop","hash":"bfbd5634bd10","result":"pass","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16"},
+    {"item":"core:q5","check":"learner-loop","hash":"484b1cc0b28e","result":"flag","by":"학습자 claude-sonnet, 채점 claude-haiku (하위 에이전트, 결론 상자와 모범 답을 뺀 본문만 읽음)","at":"2026-12-16","note":"포인트 2 탈락 (\"구독하면 요청 신호가 소스까지 올라가고, 값은 onNext로 내려와요\"): 구독하면 요청 신호가 올라가고 값이 onNext로 내려온다는 점이 빠져 있습니다.","resolution":{"how":"refuted","note":"본문에 있는 내용이고 학습자가 답에 넣지 않았다. 실제 출력: \"subscribe() 호출 / 요청 신호: 구독자 바로 위 / 요청 신호: 소스 바로 아래 / ... / 구독자 onNext: 상품 1, 재고 7\""}}
+  ]
+}
