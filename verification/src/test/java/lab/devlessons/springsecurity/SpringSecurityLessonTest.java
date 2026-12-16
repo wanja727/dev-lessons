@@ -293,6 +293,19 @@ class SpringSecurityLessonTest {
         }
     }
 
+    /** 바깥 필터의 기록이 size개가 될 때까지 5초까지 기다린다. 모자라면 그대로 두어 뒤의 단언이 실패를 보여 준다 */
+    private static void awaitOuterSize(int size) {
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (OUTER.size() < size && System.nanoTime() < deadline) {
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
     /** 시큐리티 필터보다 바깥(가장 먼저)에 둔 필터. 들어갈 때와 나올 때의 SecurityContextHolder와 올라온 예외를 남긴다 */
     @Configuration(proxyBeanMethods = false)
     static class OuterFilter {
@@ -756,6 +769,8 @@ class SpringSecurityLessonTest {
         try (MiniWeb web = MiniWeb.start(ShopController.class, Users.class, BasicSecurity.class, OuterFilter.class)) {
             OUTER.clear();
             String body = web.exchange(web.request("/orders").header("Authorization", basic("kim", "kim-pw")).GET()).body();
+            // 응답 본문은 바깥 필터의 finally보다 먼저 클라이언트에 닿을 수 있다 (CI에서 "나올 때"가 빠진 채 비교한 적이 있다)
+            awaitOuterSize(2);
 
             assertThat(body).isEqualTo("kim의 주문 (SecurityContextHolder: kim)");
             assertThat(OUTER).containsExactly("시큐리티 필터 바깥, 들어갈 때 → null", "시큐리티 필터 바깥, 나올 때 → null");
