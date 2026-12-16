@@ -57,3 +57,16 @@ test("종이에 없는 인용을 찾는다. 띄어쓰기와 굵게, 코드 표�
   assert.deepEqual(missingQuotes(["외래 키를 가진 쪽이 주인이에요.", "mappedBy는  거울이에요."], sheet), []);
   assert.deepEqual(missingQuotes(["주인은 일 쪽이에요."], sheet), ["주인은 일 쪽이에요."]);
 });
+
+test("결함을 심을 대상은 종류가 반반이고 같은 입력이면 같다", async () => {
+  const { pickTargets } = await import("./mutation.mjs");
+  const lessons = Array.from({ length: 10 }, (_, i) => ({
+    slug: `l${i}`,
+    core: [{ key: "q1", text: "?", points: ["가 (없어도 돼요)", "나"] }, { key: "q2", text: "?", points: ["다"] }],
+  }));
+  const targets = pickTargets(lessons, 4);
+  assert.deepEqual(targets, pickTargets(lessons, 4));
+  assert.equal(new Set(targets.map((t) => t.slug)).size, 4);
+  assert.equal(targets.filter((t) => t.mode === "delete").length, 2);
+  for (const t of targets) assert.ok(t.must.length > 0);
+});

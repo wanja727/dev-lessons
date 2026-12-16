@@ -181,6 +181,7 @@ function grading(out) {
   for (const slug of answerFiles(out, ".answers.jsonl")) {
     const core = readYaml(QUESTIONS, slug).coreQuestions ?? [];
     const answers = new Map(readJsonl(join(out, `${slug}.answers.jsonl`)).map((a) => [a.id, a]));
+    const sheet = readFileSync(join(out, `${slug}.lesson.md`), "utf8");
     const parts = [];
     for (const q of core) {
       const answer = answers.get(q.key);
@@ -197,8 +198,14 @@ function grading(out) {
           return [...lines, "</point>"].join("\n");
         })
         .join("\n");
+      // 인용은 글에 실제로 있는 것만 넘긴다. 채점자는 답과 따로, 인용에 그 포인트가 있는지도 판정한다
+      const invented = new Set(missingQuotes(answer.quotes, sheet));
+      const quotes = (answer.quotes ?? [])
+        .filter((quote) => !invented.has(quote))
+        .map((quote) => `<quote>${quote}</quote>`)
+        .join("\n");
       parts.push(
-        `## ${slug}/core:${q.key}\n\n<question>${q.text}</question>\n<points>\n${points}\n</points>\n<answer>\n${answer.answer}\n</answer>`,
+        `## ${slug}/core:${q.key}\n\n<question>${q.text}</question>\n<points>\n${points}\n</points>\n<answer>\n${answer.answer}\n</answer>\n<quotes>\n${quotes}\n</quotes>`,
       );
     }
     writeFileSync(join(out, `${slug}.grading.md`), `${parts.join("\n\n")}\n`);
@@ -226,7 +233,10 @@ function collect(out) {
       }
       const notes = [];
       for (const p of grade.points) {
-        if (!p.included) notes.push(`포인트 ${p.number} 탈락 ("${splitPoint(q.points[p.number - 1]).must}"): ${p.comment}`);
+        const must = splitPoint(q.points[p.number - 1]).must;
+        if (!p.included) notes.push(`포인트 ${p.number} 탈락 ("${must}"): ${p.comment}`);
+        // 답에는 있는데 인용한 본문에는 없으면, 학습자가 원래 아는 지식으로 채운 것일 수 있다
+        else if (p.supported === false) notes.push(`포인트 ${p.number}는 답에 있지만 인용한 본문에 근거가 없다 ("${must}"): ${p.comment}`);
       }
       const invented = missingQuotes(answer.quotes, sheet);
       if (invented.length > 0) notes.push(`본문에 없는 인용: ${invented.map((s) => `"${s}"`).join(", ")}`);

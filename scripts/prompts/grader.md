@@ -21,12 +21,22 @@
 
 이 기준은 앱의 채점 지시문(Retrievo의 `GradingPrompt`)에서 가져왔습니다.
 
+## 인용도 따로 판정합니다
+
+`<quotes>`에는 학습자가 답의 근거로 든 레슨 본문의 문장이 그대로 들어 있습니다. 포인트마다 `included`와 따로 `supported`를 판정합니다.
+
+- `supported`는 **`<quotes>`만 읽고** 정합니다. `<answer>`는 보지 않습니다
+- `<must>`의 내용을 인용 가운데 하나 이상이 말하고 있으면 true입니다. 표현이 달라도 뜻이 같으면 인정합니다. 실제 출력이나 코드 설명처럼 그 내용을 직접 보여 주는 인용도 인정합니다
+- 인용을 읽고 한 단계 더 미루어 짐작해야 나오는 내용이면 false입니다. 채점자가 원래 아는 지식으로 채우지 않습니다
+- `<condition>`이 "하나 이상 말하면 돼요"이면 인용도 그 가운데 하나를 말하면 됩니다
+- `included`와 `supported`는 서로 영향을 주지 않습니다. 답은 맞게 썼는데 인용에는 그 내용이 없을 수 있습니다
+
 ## 내는 것
 
 `<slug>.grades.jsonl` 파일을 같은 폴더에 씁니다. 질문 하나가 한 줄이고, `id`는 파일의 `## ` 제목 그대로입니다. 포인트마다 정확히 하나씩 냅니다.
 
 ```
-{"id":"<slug>/core:q1","points":[{"number":1,"included":true,"comment":""},{"number":2,"included":false,"comment":"답이 무엇을 더 말했어야 하는지 한 문장"}]}
+{"id":"<slug>/core:q1","points":[{"number":1,"included":true,"supported":true,"comment":""},{"number":2,"included":false,"supported":false,"comment":"답이 무엇을 더 말했어야 하는지 한 문장"}]}
 ```
 
-`comment`는 `included`가 false일 때만 씁니다. 파일을 쓴 뒤에는 "끝"이라고만 답합니다.
+`comment`는 `included`나 `supported`가 false일 때만 씁니다. `supported`만 false이면 인용에 무엇이 없는지를 한 문장으로 씁니다. 파일을 쓴 뒤에는 "끝"이라고만 답합니다.
