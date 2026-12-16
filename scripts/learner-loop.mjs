@@ -240,13 +240,12 @@ function collect(out) {
       }
       const invented = missingQuotes(answer.quotes, sheet);
       if (invented.length > 0) notes.push(`본문에 없는 인용: ${invented.map((s) => `"${s}"`).join(", ")}`);
-      // 학습자가 막힌 곳은 포인트를 다 채웠으면 지적으로 치지 않고 참고로 남긴다. 본문을 읽는 검사(learner-read)가 볼 거리다
-      const remark = answer.missing ? `학습자가 막힌 곳: ${answer.missing}` : "";
+      // 학습자가 "글에 없다"고 적은 것도 지적이다. 결함을 심어 재 보니 답과 인용이 통과한 결함의 일부를 이 메모가 잡았다 (docs/content-verification.md)
+      if (answer.missing) notes.push(`학습자가 막힌 곳: ${answer.missing}`);
       if (notes.length === 0) {
         passed += 1;
-        results.push(remark ? { id, result: "pass", note: remark } : { id, result: "pass" });
+        results.push({ id, result: "pass" });
       } else {
-        if (remark) notes.push(remark);
         results.push({ id, result: "flag", note: notes.join(" / ") });
       }
     }
@@ -254,7 +253,6 @@ function collect(out) {
   writeFileSync(join(out, "results.jsonl"), `${results.map((r) => JSON.stringify(r)).join("\n")}\n`);
   console.log(`핵심 질문 ${results.length}개: 통과 ${passed}, 지적 ${results.length - passed}`);
   for (const r of results.filter((x) => x.result === "flag")) console.log(`\n지적 ${r.id}\n  ${r.note}`);
-  for (const r of results.filter((x) => x.result === "pass" && x.note)) console.log(`\n참고 ${r.id}\n  ${r.note}`);
   return 0;
 }
 
