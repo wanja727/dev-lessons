@@ -248,6 +248,7 @@ questions:
       sub: '`@Id`는 기본 키, `@Column`은 컬럼 이름과 제약이에요. 적지 않은 필드는 필드 이름을 스네이크 케이스로 바꾼 컬럼이 돼요.'
     says:
       - '코드 entity를 줄마다 설명한다. `@Entity`는 이 클래스가 테이블 하나와 대응한다는 표시, `@Table`은 테이블 이름, `@Id`는 기본 키, `@GeneratedValue`는 id를 DB가 만들게 한다는 표시(전략은 P9), `@Column(name = "menu_name")`은 컬럼 이름'
+      - '어노테이션은 정보일 뿐이고, 앱이 뜰 때 Hibernate가 그것을 읽어 테이블과 SQL을 만든다'
       - '테스트가 `ddl-auto: create-drop`으로 만든 테이블의 컬럼을 `information_schema`에서 읽어 실제 출력으로 보인다. `name` 필드는 `menu_name` 컬럼이 되고 `price`는 그대로 `price`가 된다. 카멜 케이스 필드(`createdAt`)는 `created_at`이 된다'
       - '인자 없는 생성자가 필요한 이유: Hibernate는 조회한 행으로 객체를 만들 때 먼저 빈 객체를 만들고 필드를 채운다. 그래서 `protected`로라도 둔다. 밖에서는 이름과 가격을 받는 생성자를 쓴다'
       - '엔티티는 테이블의 행 하나에 대응하는 객체다. 같은 id면 같은 행이다'
@@ -269,7 +270,8 @@ questions:
           - '`@Id`: 기본 키 필드예요.'
           - '`@GeneratedValue`: id를 DB가 만들게 해요. `IDENTITY`는 INSERT할 때 DB의 자동 증가 값을 쓰는 방식이에요. 다른 방식과의 차이는 식별자 생성 전략 레슨(P9)에서 다뤄요.'
           - '`@Column`: 컬럼 이름과 제약(`nullable`, `unique`)이에요. 적지 않아도 필드는 컬럼이 돼요.'
-      - p: '이 저장소의 테스트 앱은 `ddl-auto: create-drop`으로 엔티티를 보고 테이블을 만들어요. 만들어진 테이블의 컬럼을 DB에서 읽었어요.'
+      - p: '어노테이션은 적어 둔 정보일 뿐이고, 스스로 하는 일은 없어요. 앱이 뜰 때 **Hibernate가 이 어노테이션을 읽어서** 어느 클래스가 어느 테이블이고 어느 필드가 어느 컬럼인지 알아내요. 그 정보로 테이블을 만들고, 저장하고 조회할 SQL도 만들어요.'
+      - p: '이 저장소의 테스트 앱은 `ddl-auto: create-drop` 설정이라, 앱이 뜰 때 Hibernate가 엔티티를 보고 테이블을 만들어요. 만들어진 테이블의 컬럼을 DB에서 읽었어요.'
       - ci:
           key: table
           label: 실제 컬럼 보기
