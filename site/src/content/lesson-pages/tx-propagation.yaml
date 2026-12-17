@@ -15,7 +15,7 @@ example: '주문 서비스 `OrderService.place`가 주문을 저장하고, 다�
 intro:
   - '트랜잭션 메서드가 다른 트랜잭션 메서드를 부를 때 하나로 묶이는지 따로 도는지(전파), 그리고 어떤 예외가 나면 롤백하는지(롤백 규칙)를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
   - '파일을 읽어 행을 넣는 가져오기 메서드에 `@Transactional`을 붙였어요. 파일이 없어 `IOException`으로 실패했는데, 실패하기 전에 넣은 머리 행이 DB에 그대로 남아 있어요. 예외가 났으니 당연히 롤백됐으리라 믿고 있었어요. 다른 날에는 적립 실패를 `try-catch`로 잡아 두었는데도 주문 API가 처음 보는 예외로 실패해요.'
-  - '`@Transactional` 메서드가 다른 `@Transactional` 메서드를 부르면, 안쪽은 바깥의 트랜잭션에 합류할지 따로 열지 정해야 해요. 이것을 전파라고 해요. 또 어떤 예외에 롤백할지도 규칙이 있어요. 스프링 개발자는 이 두 규칙으로 "무엇이 함께 성공하고 함께 실패하는가"를 정해요. 잘못 고르면 남아야 할 데이터가 사라지거나 사라져야 할 데이터가 남고, 따로 연 트랜잭션이 커넥션 풀을 말리기도 해요.'
+  - '`@Transactional` 메서드가 다른 `@Transactional` 메서드를 부르면, 안쪽은 바깥의 트랜잭션에 합류할지 따로 열지 정해야 해요. 이것을 전파라고 해요. 또 어떤 예외에 롤백할지도 규칙이 있어요. 스프링 개발자는 이 두 규칙으로 "무엇이 함께 성공하고 함께 실패하는가"를 정해요. 잘못 고르면 남아야 할 데이터가 사라지거나, 사라져야 할 데이터가 남아요. 따로 연 트랜잭션이 커넥션 풀을 바닥내기도 해요.'
   - '이 레슨에서는 바깥과 안쪽 트랜잭션의 조합마다 DB에 남은 행을 확인해요. 트랜잭션 매니저의 로그와 메서드 안에서 물어본 트랜잭션의 상태로, 합류하는 순간과 롤백 전용 표시가 남는 순간, 바깥을 떼어 두고 새로 여는 순간을 따라가요. 작은 풀에서 따로 연 트랜잭션이 멈추는 모습과, 감사 애스펙트의 자리에 따라 실패 기록이 남는지도 돌려 봐요.'
 covers:
   - topic: '전파는 이미 트랜잭션이 있을 때 새로 부른 `@Transactional` 메서드가 어떻게 할지 정하는 설정이다'
@@ -319,6 +319,7 @@ questions:
           - mark: 함께 쓰는 트랜잭션에 롤백 전용 표시;
             as: code
             text: '합류한 쪽은 DB에 롤백할 수 없어서, 바깥과 함께 쓰는 트랜잭션에 "롤백만 할 수 있다"는 표시를 남겨요.'
+      - p: '`commit`의 "직접 표시"는 메서드가 스스로 롤백을 요청한 경우예요. 질문 4에서 다뤄요. 지금은 그 아래 두 갈래만 보면 돼요.'
       - p: '예측의 코드를 한 단계씩 넘겨 보세요. 왼쪽은 지금 메서드의 상태 객체, 오른쪽은 `place`와 `add`가 함께 쓰는 트랜잭션이에요.'
       - widget:
           kind: steps
@@ -367,7 +368,7 @@ questions:
           label: 실제 출력 보기
           source: TxPropagationLessonTest.insideRequired
       - p: '`[매니저]` 줄을 위에서부터 읽어요. `Participating in existing transaction`이 합류이고, `Participating transaction failed - marking existing transaction as rollback-only`가 표시예요. 표시는 `add`의 상태 객체가 아니라 **함께 쓰는 트랜잭션**에 남아요. JPA를 쓰면 그것은 `EntityManager`(JPA가 DB 작업을 하는 객체)의 트랜잭션이라, 다음 줄의 `Setting JPA transaction on EntityManager rollback-only`가 그 자리예요. 그래서 `place` 안에서 물어도 롤백 전용이 `true`예요. javadoc은 이것을 트랜잭션 전체에(globally) 롤백 전용을 표시한다고 하고, 그 트랜잭션은 롤백 말고는 끝날 길이 없다고 적어요([근거](link:participation)).'
-      - p: '`place`가 정상으로 끝나면 인터셉터는 `commit`을 불러요. 매니저는 커밋을 보내지만, JPA가 표시를 보고 롤백해요(`[JPA] On commit, transaction was marked for roll-back only, rolling back`). javadoc도 JPA의 커밋이 이런 표시를 알아서 처리한다고 적어요([근거](link:jpaTm)). 매니저는 커밋을 마친 뒤에도 표시가 남아 있는 것을 보고 `UnexpectedRollbackException`을 던져요. 스프링 문서는 이 예외를, 바깥은 롤백을 정한 적이 없는데 롤백됐으니 바깥을 부른 쪽이 "커밋된 줄 알았다"고 착각하지 않게 알리는 것이라고 설명해요([근거](link:propagation)).'
+      - p: '`place`가 정상으로 끝나면 인터셉터는 `commit`을 불러요. 앞의 `commit` 코드는 결과만 줄인 모양이에요. JPA를 쓰면 매니저는 커밋을 요청하고, JPA가 표시를 보고 커밋 대신 롤백해요(`[JPA] On commit, transaction was marked for roll-back only, rolling back`). javadoc도 JPA의 커밋이 이런 표시를 알아서 처리한다고 적어요([근거](link:jpaTm)). 매니저는 그 뒤 표시가 남아 있는 것을 보고 `UnexpectedRollbackException`을 던져요. DB에 실제로 간 것은 롤백뿐이에요. 스프링 문서는 이 예외를, 바깥은 롤백을 정한 적이 없는데 롤백됐으니 바깥을 부른 쪽이 "커밋된 줄 알았다"고 착각하지 않게 알리는 것이라고 설명해요([근거](link:propagation)).'
       - p: '이 길은 안쪽을 **다른 빈**에서 프록시를 거쳐 부를 때의 이야기예요. 같은 클래스 안의 `this` 호출이면 [내부 호출](lesson:transactional-proxy)이라 안쪽의 인터셉터가 불리지 않아요. 합류도, 표시도 없어요. 같은 클래스의 `@Transactional addSelf`가 `적립` 행을 넣고 예외를 던지게 하고, `placeSelf`가 `this.addSelf`를 불러 잡게 했어요.'
       - ci:
           key: self-call
@@ -458,7 +459,7 @@ questions:
           label: 실제 결과 보기
           source: TxPropagationLessonTest.requiresNewUncaughtRollsBackOuter
       - p: '잡지 않으면 예외가 바깥 메서드 밖으로도 나가서, 바깥의 인터셉터도 그 런타임 예외를 보고 롤백해요. 주문 행도 남지 않았어요. 잡으면 주문 행이 남았어요. 그래서 "적립이 실패해도 주문은 살린다"에는 `REQUIRES_NEW`와 `try-catch`가 둘 다 있어야 해요.'
-      - p: '둘째 경우가 실패한 결제 시도를 남기는 감사 기록이에요. 결제(바깥)가 실패해 롤백돼도, 먼저 커밋된 실패 기록(안쪽)은 남아요. [AOP](lesson:aop-audit) 레슨에서 넘긴 "실패 기록이 본 작업과 함께 사라지는 문제"의 답이에요. 애스펙트로 기록할 때의 자리는 "실무에서는"에서 봐요.'
+      - p: '둘째 경우가 실패한 결제 시도를 남기는 감사 기록이에요. 결제 메서드가 예외를 잡아 `AuditService.record`로 실패를 기록하고, 그 예외를 다시 던져요. 기록은 `REQUIRES_NEW`라 그 자리에서 커밋되고, 결제는 다시 던진 예외로 롤백돼요. 그래서 결제(바깥)가 롤백돼도 먼저 커밋된 실패 기록(안쪽)은 남아요. [AOP](lesson:aop-audit) 레슨에서 넘긴 "실패 기록이 본 작업과 함께 사라지는 문제"의 답이에요. 애스펙트로 기록할 때의 자리는 "실무에서는"에서 봐요.'
       - code: audit
       - h3: 따로라서 생기는 일
       - p: '**바깥이 아직 커밋하지 않은 행은 안쪽에서 보이지 않아요.** 다른 커넥션의 다른 트랜잭션이니까요. 바깥이 저장만 하고 아직 커밋하지 않은 행을 안쪽에서 세어 보니 0개였어요([PropagationTest](link:oldTest)).'
