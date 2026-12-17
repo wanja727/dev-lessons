@@ -1,7 +1,7 @@
 // 검사를 검사한다: 레슨 본문의 사본에 결함을 일부러 심고, 학습자 모델 고리가 그것을 잡는지 센다 (docs/content-verification.md).
 // 저장소의 레슨은 건드리지 않는다. 임시 폴더에 만든 학습자 종이(learner-loop.mjs sheets의 결과)만 고친다.
 //
-//   node mutation.mjs pick --out <폴더> --count 30    대상을 고르고, 원본 종이(orig/)와 결함 지시(<slug>.target.md)를 만든다
+//   node mutation.mjs pick --out <폴더> --count 30 [--offset 2]   대상을 고르고(--offset을 주면 다른 레슨과 질문을 고른다), 원본 종이(orig/)와 결함 지시(<slug>.target.md)를 만든다
 //   (결함을 심는 에이전트가 <폴더>/<slug>.lesson.md와 <slug>.mutation.json을 쓴다. 지시문: prompts/mutator.md)
 //   (learner-loop.mjs의 순서대로 학습자, grading, 채점자, collect를 돌린다)
 //   node mutation.mjs score --out <폴더>              심은 결함을 잡았는지와, 건드리지 않은 질문의 틀린 지적을 센다
@@ -24,13 +24,14 @@ export const MODES = {
 /**
  * 대상을 고르게 고른다. 레슨을 이름순으로 놓고 같은 간격으로 뽑아 과정이 섞이게 하고,
  * 질문과 포인트의 번호, 결함의 종류는 뽑은 순서대로 돌려 가며 정한다. 같은 입력이면 늘 같은 대상이 나온다.
+ * offset을 주면 그만큼 옆의 레슨과 질문을 고른다. 검사를 고친 뒤에는 고칠 때 보지 않은 대상으로 다시 재려고 쓴다.
  */
-export function pickTargets(lessons, count) {
+export function pickTargets(lessons, count, offset = 0) {
   const step = lessons.length / count;
   return Array.from({ length: count }, (_, i) => {
-    const lesson = lessons[Math.floor(i * step)];
-    const question = lesson.core[i % lesson.core.length];
-    const point = (Math.floor(i / 2) % question.points.length) + 1;
+    const lesson = lessons[(Math.floor(i * step) + offset) % lessons.length];
+    const question = lesson.core[(i + offset) % lesson.core.length];
+    const point = ((Math.floor(i / 2) + offset) % question.points.length) + 1;
     return {
       slug: lesson.slug,
       question: question.key,
@@ -53,7 +54,7 @@ const readJsonl = (file) =>
     .filter((l) => l.trim())
     .map((l) => JSON.parse(l));
 
-function pick(out, count) {
+function pick(out, count, offset) {
   const sheets = readdirSync(out).filter((n) => n.endsWith(".lesson.md"));
   if (sheets.length === 0) {
     console.error(`${out}에 학습자 종이가 없다. 먼저 node learner-loop.mjs sheets --out ${out} 을 돌린다`);
@@ -63,7 +64,7 @@ function pick(out, count) {
     .map((n) => n.replace(/\.lesson\.md$/, ""))
     .sort()
     .map((slug) => ({ slug, core: parse(readFileSync(join(QUESTIONS, `${slug}.yaml`), "utf8")).coreQuestions }));
-  const targets = pickTargets(lessons, count);
+  const targets = pickTargets(lessons, count, offset);
   mkdirSync(join(out, "orig"), { recursive: true });
   for (const t of targets) {
     copyFileSync(join(out, `${t.slug}.lesson.md`), join(out, "orig", `${t.slug}.lesson.md`));
@@ -122,7 +123,7 @@ function main(args) {
     console.error("사용: node mutation.mjs pick --out <폴더> --count <개수> | score --out <폴더>");
     return 1;
   }
-  return args[0] === "pick" ? pick(out, Number(option(args, "--count") ?? 30)) : score(out);
+  return args[0] === "pick" ? pick(out, Number(option(args, "--count") ?? 30), Number(option(args, "--offset") ?? 0)) : score(out);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
