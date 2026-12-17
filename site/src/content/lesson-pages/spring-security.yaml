@@ -465,7 +465,7 @@ questions:
           key: path
           label: 실제 출력 보기
           source: SpringSecurityLessonTest.tomcatToController
-      - p: '톰캣에 등록된 시큐리티 필터는 **하나**이고, 클래스는 `DelegatingFilterProxy`예요. 스프링은 앱이 뜰 때 필요한 객체를 직접 만들어 한곳에 모아 둬요. 이렇게 스프링이 만들어 관리하는 객체를 **빈**, 빈을 모아 둔 곳을 **컨테이너**라고 해요([스프링 빈과 의존성 주입](lesson:spring-beans)). 시큐리티의 필터 체인도 빈이에요. 그런데 톰캣은 서블릿 규약대로 필터를 등록할 뿐 스프링의 빈은 몰라요. 그래서 둘을 이어 주는 필터가 필요해요. `DelegatingFilterProxy`는 톰캣이 부르는 보통 필터인데, 요청이 오면 컨테이너에서 이름이 `springSecurityFilterChain`인 빈을 찾아 일을 넘겨요(공식 문서 기준, [근거](link:architecture)). 스프링 부트 앱에서는 자동 설정이 이 필터를 등록해요([소스](link:bootFilter)). 이 레슨의 테스트는 시큐리티 자동 설정을 꺼 두어서, 같은 등록을 테스트에 직접 넣었어요.'
+      - p: '톰캣에 등록된 시큐리티 필터는 **하나**이고, 클래스는 `DelegatingFilterProxy`예요. 시큐리티의 필터 체인은 스프링의 빈인데, 톰캣은 서블릿 규약대로 필터를 등록할 뿐 스프링의 빈은 몰라요. 그래서 둘을 이어 주는 필터가 필요해요. `DelegatingFilterProxy`는 톰캣이 부르는 보통 필터인데, 요청이 오면 컨테이너에서 이름이 `springSecurityFilterChain`인 빈을 찾아 일을 넘겨요(공식 문서 기준, [근거](link:architecture)). 스프링 부트 앱에서는 자동 설정이 이 필터를 등록해요([소스](link:bootFilter)). 이 레슨의 테스트는 시큐리티 자동 설정을 꺼 두어서, 같은 등록을 테스트에 직접 넣었어요.'
       - p: '넘겨받는 빈이 **`FilterChainProxy`**예요. 공식 문서 기준으로, 이것은 요청에 맞는 `SecurityFilterChain`을 골라 그 안의 시큐리티 필터들을 차례로 불러요([근거](link:architecture)). `SecurityFilterChain`은 질문 1에서 `@Bean`으로 만든 그 빈이에요. 체인을 여럿 두면(`/api/**`와 나머지처럼) 요청에 **처음 맞는 체인 하나만** 써요. 이렇게 줄지어 선 시큐리티 필터들을 필터 체인이라고 해요.'
       - figure: security
       - p: '경로에서 `ApplicationFilterChain`이 두 번 나오는 것도 이 그림으로 설명돼요. `FilterChainProxy`는 시큐리티 필터를 다 지나면 톰캣의 필터 체인으로 돌려보내고, 톰캣이 남은 필터와 `DispatcherServlet`을 불러요. 시큐리티 필터들은 톰캣의 필터 하나 안에 든 작은 필터 체인인 셈이에요.'
