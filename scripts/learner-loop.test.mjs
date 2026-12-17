@@ -24,7 +24,7 @@ const page = {
   interview: { question: "면접 질문", model: [{ label: "정의", text: "면접 모범 답" }] },
 };
 
-test("학습자 종이에는 본문만 들어가고 결론, 모범 답, 설계 칸은 빠진다", () => {
+test("학습자용 파일에는 본문만 들어가고 결론, 모범 답, 설계 칸은 빠진다", () => {
   const sheet = renderLesson(page, { out: "team_id = null" });
   for (const shown of ["외래 키를 가진 쪽이 **주인**이에요.", "team.getMembers().add(kim);", "team_id = null", "정답: 1. 다 쪽이에요.", "편의 메서드를 써요", "정답: null. 주인이 아니에요."]) {
     assert.ok(sheet.includes(shown), shown);
@@ -35,7 +35,7 @@ test("학습자 종이에는 본문만 들어가고 결론, 모범 답, 설계 �
 });
 
 test("실제 출력을 못 가져오면 그 자리를 알린다", () => {
-  assert.ok(renderLesson(page, null).includes("이 종이에는 넣지 못했다"));
+  assert.ok(renderLesson(page, null).includes("이 파일에는 넣지 못했다"));
 });
 
 test("포인트 끝의 괄호를 덧붙임과 조건으로 뗀다", () => {
@@ -52,7 +52,7 @@ test("포인트 끝의 괄호를 덧붙임과 조건으로 뗀다", () => {
   assert.equal(splitPoint("가운데 (괄호)는 그대로 둬요").must, "가운데 (괄호)는 그대로 둬요");
 });
 
-test("종이에 없는 인용을 찾는다. 띄어쓰기와 굵게, 코드 표시는 무시한다", () => {
+test("학습자용 파일에 없는 인용을 찾는다. 띄어쓰기와 굵게, 코드 표시는 무시한다", () => {
   const sheet = "외래 키를 가진 쪽이 **주인**이에요.\n`mappedBy`는 거울이에요.";
   assert.deepEqual(missingQuotes(["외래 키를 가진 쪽이 주인이에요.", "mappedBy는  거울이에요."], sheet), []);
   assert.deepEqual(missingQuotes(["주인은 일 쪽이에요."], sheet), ["주인은 일 쪽이에요."]);

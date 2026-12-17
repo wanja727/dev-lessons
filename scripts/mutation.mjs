@@ -1,7 +1,7 @@
 // 검사를 검사한다: 레슨 본문의 사본에 결함을 일부러 심고, 학습자 모델 고리가 그것을 잡는지 센다 (docs/content-verification.md).
-// 저장소의 레슨은 건드리지 않는다. 임시 폴더에 만든 학습자 종이(learner-loop.mjs sheets의 결과)만 고친다.
+// 저장소의 레슨은 건드리지 않는다. 임시 폴더에 만든 학습자용 파일(learner-loop.mjs sheets의 결과)만 고친다.
 //
-//   node mutation.mjs pick --out <폴더> --count 30 [--offset 2]   대상을 고르고(--offset을 주면 다른 레슨과 질문을 고른다), 원본 종이(orig/)와 결함 지시(<slug>.target.md)를 만든다
+//   node mutation.mjs pick --out <폴더> --count 30 [--offset 2]   대상을 고르고(--offset을 주면 다른 레슨과 질문을 고른다), 원본 파일(orig/)과 결함 지시(<slug>.target.md)를 만든다
 //   (결함을 심는 에이전트가 <폴더>/<slug>.lesson.md와 <slug>.mutation.json을 쓴다. 지시문: prompts/mutator.md)
 //   (learner-loop.mjs의 순서대로 학습자, grading, 채점자, collect를 돌린다)
 //   node mutation.mjs score --out <폴더>              심은 결함을 잡았는지와, 건드리지 않은 질문의 틀린 지적을 센다
@@ -57,7 +57,7 @@ const readJsonl = (file) =>
 function pick(out, count, offset) {
   const sheets = readdirSync(out).filter((n) => n.endsWith(".lesson.md"));
   if (sheets.length === 0) {
-    console.error(`${out}에 학습자 종이가 없다. 먼저 node learner-loop.mjs sheets --out ${out} 을 돌린다`);
+    console.error(`${out}에 학습자용 파일이 없다. 먼저 node learner-loop.mjs sheets --out ${out} 을 돌린다`);
     return 1;
   }
   const lessons = sheets

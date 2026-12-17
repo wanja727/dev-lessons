@@ -1,6 +1,6 @@
 // 학습자 모델 고리: 레슨 본문만 읽은 모델이 핵심 질문에 답하고, 다른 모델이 그 답을 포인트로 채점한다.
 // 떨어진 포인트는 본문이 그 내용을 가르치지 않았거나, 포인트가 본문에 없는 것을 요구한다는 신호다 (docs/content-verification.md).
-// 이 스크립트는 모델을 부르지 않는다. 모델에게 줄 종이를 만들고, 모델이 낸 답을 모은다. 돌리는 순서는 .claude/skills/learner-loop.
+// 이 스크립트는 모델을 부르지 않는다. 모델에게 줄 파일을 만들고, 모델이 낸 답을 모은다. 돌리는 순서는 .claude/skills/learner-loop.
 //
 //   node learner-loop.mjs sheets --out <폴더> [--lesson <slug>] [--unit <과정>]   <slug>.lesson.md (본문과 질문)
 //   node learner-loop.mjs grading --out <폴더>     <slug>.answers.jsonl을 읽어 <slug>.grading.md (질문, 포인트, 답)
@@ -50,7 +50,7 @@ export function renderBlocks(blocks, ctx) {
     else if ("ci" in b) {
       if (b.ci.code) out.push(fenced(ctx.codes[b.ci.code] ?? b.ci.code));
       const output = ctx.ci?.[b.ci.key];
-      out.push(output ? `실제로 돌린 출력:\n${fenced(output)}` : "(실제로 돌린 출력이 여기 나온다. 이 종이에는 넣지 못했다)");
+      out.push(output ? `실제로 돌린 출력:\n${fenced(output)}` : "(실제로 돌린 출력이 여기 나온다. 이 파일에는 넣지 못했다)");
     } else if ("quiz" in b) {
       const q = b.quiz;
       const options = q.options.map((o, i) => `${i + 1}. ${o}`).join("\n");
@@ -93,7 +93,7 @@ export function renderLesson(page, ci = null) {
   return out.filter(Boolean).join("\n\n");
 }
 
-/* ---------- 채점 종이 ---------- */
+/* ---------- 채점용 파일 ---------- */
 
 const TRAILING = /^(.*\S)\s*\(([^()]*)\)$/s;
 
@@ -113,7 +113,7 @@ export function splitPoint(point) {
 
 const squash = (s) => String(s).replace(/[`*\s]/g, "");
 
-/** 학습자가 댄 인용이 종이에 실제로 있는지 본다. 띄어쓰기와 굵게, 코드 표시는 무시한다 */
+/** 학습자가 댄 인용이 학습자용 파일에 실제로 있는지 본다. 띄어쓰기와 굵게, 코드 표시는 무시한다 */
 export function missingQuotes(quotes, sheet) {
   const haystack = squash(sheet);
   return (quotes ?? []).filter((q) => squash(q).length > 0 && !haystack.includes(squash(q)));
@@ -166,7 +166,7 @@ async function sheets(args, out) {
     count += 1;
     if (!ci) console.log(`${slug}: 실제 출력을 가져오지 못해 빼고 만들었다`);
   }
-  console.log(`학습자 종이 ${count}개를 ${out}에 만들었다`);
+  console.log(`학습자용 파일 ${count}개를 ${out}에 만들었다`);
   return 0;
 }
 
@@ -211,7 +211,7 @@ function grading(out) {
     writeFileSync(join(out, `${slug}.grading.md`), `${parts.join("\n\n")}\n`);
     count += 1;
   }
-  console.log(`채점 종이 ${count}개를 만들었다`);
+  console.log(`채점용 파일 ${count}개를 만들었다`);
   return 0;
 }
 

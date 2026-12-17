@@ -1,7 +1,7 @@
 // 빈칸 문장의 빈칸이 딱 떨어지는 낱말에 놓였는지 가려낸다 (기준: prompts/blank-review.md).
 // 형식(길이, 답 노출)은 blanks.mjs가 CI에서 보지만, 빈칸이 놓인 자리가 좋은지는 사람이나 모델이 읽어야 안다.
 //
-//   node blank-review.mjs sheets --out <폴더> [--batches 6]   검토할 종이(batch-N.md)를 만든다
+//   node blank-review.mjs sheets --out <폴더> [--batches 6]   검토용 파일(batch-N.md)을 만든다
 //   (검토하는 에이전트가 batch-N.fixes.jsonl을 쓴다. 지시문: prompts/blank-review.md)
 //   node blank-review.mjs apply --out <폴더> [--dry]           제안을 검사하고 문제 파일에 적용한다
 //
@@ -55,7 +55,7 @@ function sheets(out, batches) {
     }
     writeFileSync(join(out, `batch-${b + 1}.md`), `${parts.join("\n\n")}\n`);
   }
-  console.log(`빈칸 문장 ${lines}줄을 종이 ${batches}개로 ${out}에 만들었다`);
+  console.log(`빈칸 문장 ${lines}줄을 검토용 파일 ${batches}개로 ${out}에 만들었다`);
   return 0;
 }
 

@@ -1,8 +1,8 @@
-// 읽는 사람의 자리에서 레슨을 검토할 종이를 만든다. 기준은 prompts/reader-review.md.
+// 읽는 사람의 자리에서 레슨의 검토용 파일을 만든다. 기준은 prompts/reader-review.md.
 //
 //   node reader-review.mjs sheets --out <폴더> [--lesson <slug>] [--unit <과정>]
 //
-// 종이는 learner-loop.mjs sheets가 만든 본문에서 "답할 질문"을 떼고 두 가지를 붙인 것이다.
+// 검토용 파일은 learner-loop.mjs sheets가 만든 본문에서 "답할 질문"을 떼고 두 가지를 붙인 것이다.
 //   - 이 레슨이 다룬다고 적은 것 (자료 파일의 covers)
 //   - 앞 레슨이 이미 가르친 것 (선수 레슨을 끝까지 거슬러 올라가 모은 covers)
 // 앞 레슨이 가르친 것을 주지 않으면, 검토하는 쪽이 이미 배운 용어에 풀이를 더하라고 한다.
@@ -53,7 +53,7 @@ function main(args) {
     const file = join(out, name);
     let text = readFileSync(file, "utf8");
     const cut = text.indexOf("# 답할 질문");
-    if (cut === -1) continue; // 이미 고친 종이
+    if (cut === -1) continue; // 이미 고친 파일
     const covers = (page(slug).covers ?? []).map((c) => `- ${c.topic} → ${c.where}`).join("\n");
     const prior = priorLessons(slug)
       .map((before) => `## ${page(before).title}\n\n${taught(before).map((t) => `- ${t}`).join("\n")}`)
