@@ -32,7 +32,7 @@ coreQuestions:
       - "메서드를 부르기 전에 트랜잭션을 시작하고, 메서드가 끝나면 커밋하거나 롤백해요 (정상이면 커밋, 런타임 예외나 Error면 롤백해요. 실제 시작과 커밋은 트랜잭션 매니저가 해요)"
     blanks:
       - "빈 대신 주입된 {프록시|프락시|proxy}가 여닫아요 (프록시의 TransactionInterceptor예요)"
-      - "메서드를 부르기 {전|이전|앞}에 트랜잭션을 시작해요 (트랜잭션 매니저의 getTransaction을 불러요)"
+      - "메서드를 부르기 전에 {트랜잭션 매니저|transaction manager|TransactionManager|PlatformTransactionManager|트랜잭션 관리자}로 트랜잭션을 시작해요 (getTransaction을 불러요)"
       - "메서드가 정상으로 끝나면 {커밋|commit}, 예외가 나면 {롤백|rollback}해요 (기본은 런타임 예외와 Error에 롤백해요)"
   - key: q5
     text: "@Transactional 메서드 안의 SQL들은 어떻게 같은 커넥션을 쓰나요?"

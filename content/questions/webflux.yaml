@@ -66,8 +66,8 @@ coreQuestions:
     blanks:
       - "코드를 부른 {이벤트 루프|event loop|이벤트루프} 스레드가 멈춰요"
       - "멈춘 스레드가 맡은 {다른 요청|다른 요청들|요청}도 함께 멈춰요 (스레드가 몇 개뿐이라 서버 전체가 느려져요)"
-      - "웹플럭스에서 block()을 부르면 {예외|IllegalStateException|일리걸스테이트익셉션|에러|오류}가 나요 (IllegalStateException이에요)"
-      - "꼭 필요한 블로킹은 {별도|따로|따로 마련한|전용|다른|블로킹용} 스레드에서 돌려요 (subscribeOn과 boundedElastic이에요)"
+      - "웹플럭스에서 block()은 {IllegalStateException|일리걸스테이트익셉션}을 던져요 (리액터가 논블로킹 스레드에서 막아요)"
+      - "꼭 필요한 블로킹은 {boundedElastic|`boundedElastic`|바운디드 엘라스틱|Schedulers.boundedElastic} 스레드에서 돌려요 (subscribeOn으로 블로킹용 스레드로 옮겨요)"
   - key: q4
     text: "MVC와 웹플럭스는 언제 무엇을 고르나요?"
     answer: "JPA와 JDBC 중심의 일반 서비스는 MVC를, 외부 응답을 기다리는 일이 대부분이거나 스트리밍인 서비스는 웹플럭스를 고릅니다. 웹플럭스는 끝까지 논블로킹이어야 이점이 있는데, JPA와 JDBC는 블로킹이기 때문입니다."
