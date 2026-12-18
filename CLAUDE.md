@@ -6,6 +6,8 @@
 - 레슨 순서와 선수 관계: `docs/roadmap.md`
 - 콘텐츠를 어떤 근거로 믿는지와 검수 장부(`ledger/`): `docs/content-verification.md`. 독립된 검사를 돌렸으면 결과를 `scripts`의 `node ledger.mjs record`로 장부에 적는다. 문제나 질문 구역을 지웠으면 `node ledger.mjs prune`을 돌린다
 - 레슨의 본문, 핵심 질문, 포인트를 쓰거나 고친 뒤에는 `.claude/skills/learner-loop` 스킬로 학습자 모델 고리를 돌려 본문이 포인트를 가르치는지 확인한다
+- 새 레슨을 썼거나 본문을 크게 고쳤으면 그 레슨만 읽기 검토를 돌린다: `scripts/reader-review.mjs`로 검토용 파일을 만들고, 검토는 `scripts/prompts/reader-review.md`, 반영은 `scripts/prompts/reader-apply.md`를 따른다. 빈칸 문장을 여럿 새로 썼으면 `scripts/blank-review.mjs`와 `scripts/prompts/blank-review.md`로 빈칸 자리를 본다
+- 검수의 우선순위는 이해하기 쉬움, 알맞은 예시, 빠진 핵심, 빈칸의 자리다. 바뀐 레슨만 검사하고, 전체를 다시 돌리는 것은 사용자가 말했을 때만 한다
 - `site/` Astro 사이트(GitHub Pages), `verification/` Spring Boot 3.5 + Testcontainers 검증 테스트
 - 레슨에 적은 동작이 테스트와 다르면 테스트가 맞다. 레슨을 고친다
 - 검증 테스트는 `verification`에서 `./gradlew test --tests '*테스트이름'`으로 돌린다. Testcontainers를 쓰는 테스트는 Docker가 켜져 있어야 한다. 로컬에서 돌지 않으면 CI 결과로 확인한다
