@@ -52,6 +52,13 @@ jobs:
         run: npm test
       - name: 레슨 표준 검사
         run: npm run check:questions
+      # 포인트만 고치고 빈칸 문장을 그대로 둔 질문을 경고로 알린다. 실패시키지 않는다
+      - name: 빈칸 문장 맞춰 보기
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE" || true
+          npm run check:blanks-sync -- "$BASE"
 
   # main에 들어간 문제 파일을 운영 앱(Retrievo)에 반영한다.
   # Retrievo의 Backend 워크플로가 content-updated 신호를 받아 다시 배포한다 (문제를 이미지에 넣어 시작할 때 가져온다)

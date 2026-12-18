@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check:questions": "node check-questions.mjs ../content/questions",
+    "check:questions": "node check-questions.mjs ../content/questions && node check-blanks-sync.mjs",
+    "check:blanks-sync": "node check-blanks-sync.mjs",
     "check:sources": "node check-sources.mjs",
     "ledger": "node ledger.mjs status",
     "check:ledger": "node ledger.mjs check",
