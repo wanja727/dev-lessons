@@ -320,7 +320,7 @@ questions:
           label: 실제 결과 보기
           source: SpringAsyncTest.runsOnTaskThread
           code: predict
-      - p: '`send`는 **task-1**에서 돌았어요. {{predict-result}} 스프링 부트가 자동 설정한 **실행기** `applicationTaskExecutor`의 스레드예요. 실행기는 작업을 받아 스레드에서 돌려 주는 객체이고, 이 실행기는 안에 스레드 풀을 둬요. 이 실행기의 스레드 이름은 `task-` 뒤에 번호가 붙은 꼴이에요. 웹 앱이라면 부른 쪽은 톰캣의 요청 스레드(`http-nio-8080-exec-1` 꼴)이고, 메일은 그 스레드가 아니라 `task-1`에서 나가요. 부른 쪽은 300밀리초를 기다리지 않고 바로 돌아왔어요.'
+      - p: '`send`는 **task-1**에서 돌았어요. {{predict-result}} 스프링 부트가 자동 설정한 **실행기** `applicationTaskExecutor`의 스레드예요. 실행기는 작업을 받아 스레드에서 돌려 주는 객체이고, 이 실행기는 안에 스레드 풀을 둬요. 이 실행기의 스레드 이름은 `task-` 뒤에 번호가 붙은 꼴이에요. 웹 앱이라면 부른 쪽은 톰캣의 요청 스레드(`http-nio-8080-exec-1` 꼴)이고, 메일은 그 스레드가 아니라 `task-1`에서 나가요. 부른 쪽은 300밀리초를 기다리지 않고 바로 돌아왔어요. 결과의 아래쪽 두 줄은 뒤의 「내부 호출에는 걸리지 않아요」에서 봐요.'
       - h3: 누가 다른 스레드로 넘기나요
       - p: '[AOP](lesson:aop-audit) 레슨에서 자동 프록시 생성기라는 **처리기**(`BeanPostProcessor`, 컨테이너가 만든 빈을 받아 손보는 객체)가 빈을 프록시로 바꿨어요. `@EnableAsync`도 처리기 하나를 컨테이너에 넣어요. `AsyncAnnotationBeanPostProcessor`예요. 이 처리기는 `@Async`가 붙은 빈을 프록시로 바꾸고, 그 프록시의 체인에 `@Async`를 맡는 칸(`AsyncAnnotationAdvisor`)을 넣어요([근거](link:bpp)). 그 칸에서 일하는 인터셉터가 `AsyncExecutionInterceptor`예요(정확히는 그 하위 클래스 `AnnotationAsyncExecutionInterceptor`).'
       - figure: handoff
@@ -387,6 +387,7 @@ questions:
       - p: '`TaskExecutor`는 스프링의 실행기 인터페이스예요. `applicationTaskExecutor`의 클래스인 `ThreadPoolTaskExecutor`도 이것을 구현해요.'
       - h3: 스프링 부트의 실행기는 빈이 없을 때만 생겨요
       - p: '스프링 부트 공식 문서 기준으로, 앱에 `Executor` 빈이 없으면 스프링 부트가 `ThreadPoolTaskExecutor`를 자동 설정해요. 그것이 `applicationTaskExecutor`예요. 실행기 빈을 직접 만들면 자동 설정은 빠지고, `@EnableAsync`는 직접 만든 실행기를 써요([근거](link:bootTask)). 실행기 빈을 하나 만든 앱과 둘 만든 앱에서 확인했어요.'
+      - p: '`Executor`는 자바의 실행기 인터페이스이고, 스프링의 `TaskExecutor`는 이것을 이어받아요. 그래서 `ThreadPoolTaskExecutor` 빈을 직접 만들면 `Executor` 빈도 생긴 셈이라 자동 설정이 빠져요.'
       - code: pick
         notes:
           - mark: '"mailExecutor"'
@@ -401,7 +402,7 @@ questions:
           source: SpringAsyncTest.customExecutorBeans
       - p: '실행기 빈이 하나일 때는 `applicationTaskExecutor`가 없어지고, 이름 없는 `@Async`도 `mail-1`에서 돌았어요. 메일만 맡기려고 만든 풀에 리포트 일까지 들어가는 거예요.'
       - p: '둘일 때 이름 없는 `@Async`는 `SimpleAsyncTaskExecutor-1`, `-2`에서 돌았어요. 한 번 부를 때마다 번호가 늘어요. javadoc 기준으로 이 실행기는 작업마다 새 스레드를 만들고 스레드를 다시 쓰지 않으며, 동시에 도는 수의 제한도 기본으로 없어요([근거](link:simple)). 풀이 아니라서 몰리면 스레드가 끝없이 늘어요. 남는 것은 처음 부를 때의 INFO 로그 한 줄뿐이에요. 로그가 알려 주는 대로 하나에 `@Primary`를 붙이거나 이름을 `taskExecutor`로 지으면 그 빈이 기본 실행기가 돼요.'
-      - p: '마지막처럼 `spring.task.execution.mode=force`를 주면 실행기 빈이 있어도 스프링 부트가 `applicationTaskExecutor`를 만들고, 이름 없는 `@Async`의 기본 실행기로 써요([근거](link:bootTask)). 실무에서는에서 이 설정으로 용도별 실행기를 둬요.'
+      - p: '마지막처럼 `spring.task.execution.mode=force`를 주면 실행기 빈이 있어도 스프링 부트가 `applicationTaskExecutor`를 만들고, 이름 없는 `@Async`의 기본 실행기로 써요([근거](link:bootTask)). 뒤의 「스프링 부트에서는 이렇게 둬요」에서 이 설정으로 용도별 실행기를 둬요.'
       - quiz:
           q: '스프링 부트 3.5 앱에 `ThreadPoolTaskExecutor` 빈 `mailExecutor` 하나만 직접 만들었어요. 이름 없는 `@Async` 메서드는 어디서 돌까요?'
           options:
@@ -520,7 +521,7 @@ questions:
           source: SpringAsyncTest.exceptions
       - ul:
           - '**`void`:** 부른 쪽은 예외를 받지 않아요. 예외는 `AsyncUncaughtExceptionHandler`로 가요. 이 테스트는 `AsyncConfigurer`로 핸들러를 바꿔 받은 예외를 기록했어요.'
-          - '**`CompletableFuture`:** 부른 쪽이 ⑤에서 받은 future는 메서드가 돌려준 것이 아니라, ③에서 실행기가 만든 것이에요. 위 결과의 마지막 줄처럼 둘은 다른 객체예요. 람다가 메서드의 결과를 꺼내 그 future를 채우고, 예외가 나면 그 future를 실패로 끝내요. 부른 쪽이 `join()`으로 기다리면 그 자리에서 `CompletionException`(원인은 원래 예외)을 받아요. 기다리지 않고 `exceptionally`로 실패만 처리할 수도 있어요.'
+          - '**`CompletableFuture`:** 부른 쪽이 ⑤에서 받은 future는 메서드가 돌려준 것이 아니라, ③에서 실행기가 만든 것이에요. 위 결과의 마지막 줄처럼 둘은 다른 객체예요. 람다가 메서드의 결과를 꺼내 그 future를 채우고, 예외가 나면 그 future를 실패로 끝내요. 부른 쪽이 `join()`으로 기다리면 그 자리에서 `CompletionException`(원인은 원래 예외)을 받아요. 기다리지 않고 `exceptionally`로 실패만 처리할 수도 있어요. `join()`과 `exceptionally`는 [CompletableFuture](lesson:completable-future) 레슨에서 봤어요.'
       - p: 'javadoc도 메서드가 돌려주는 future는 값을 넘겨주기만 하는 임시 손잡이라고 적어요([근거](link:interceptor)). 그래서 메서드 안에서는 `completedFuture`로 감싸 돌려주면 돼요.'
       - h3: 핸들러를 바꾸지 않으면
       - p: '기본 핸들러는 `SimpleAsyncUncaughtExceptionHandler`예요. 공식 문서 기준으로 예외를 로그로 남기기만 해요([근거](link:scheduling)). 핸들러를 바꾸지 않은 앱에서 `void` 메서드가 실패했을 때 남는 로그예요.'
@@ -608,11 +609,11 @@ questions:
               explain: '트랜잭션은 부른 스레드에 묶여 있어요. `@Async` 메서드에 `@Transactional`이 있으면 task 스레드에서 새로 열어요.'
             - text: 'MDC에 넣은 요청 id `r-42`'
               answer: 2
-              explain: 'MDC도 스레드마다 따로예요. 넘기는 법은 실무에서는에서 봐요.'
+              explain: 'MDC도 스레드마다 따로예요. 넘기는 법은 뒤의 「스프링 부트에서는 이렇게 둬요」에서 봐요.'
             - text: '`RequestContextHolder`의 지금 요청'
               answer: 2
               explain: '요청도 요청을 받은 스레드에 묶여 있어요. 필요한 값만 인자로 넘겨요.'
-      - p: '그래서 `@Async` 메서드에 필요한 값(사용자 id, 주문 id)은 인자로 넘기는 것이 가장 단순해요. 로그인 정보와 MDC를 모든 `@Async`에 자동으로 넘기는 법은 실무에서는에서 봐요. 스프링 시큐리티 공식 문서 기준으로 `SecurityContextHolder`가 `ThreadLocal`에 두는 것은 기본 방식이고 바꿀 수도 있어요([문서](link:authArch)).'
+      - p: '그래서 `@Async` 메서드에 필요한 값(사용자 id, 주문 id)은 인자로 넘기는 것이 가장 단순해요. 로그인 정보와 MDC를 모든 `@Async`에 자동으로 넘기는 법은 뒤의 「스프링 부트에서는 이렇게 둬요」에서 봐요. 스프링 시큐리티 공식 문서 기준으로 `SecurityContextHolder`가 `ThreadLocal`에 두는 것은 기본 방식이고 바꿀 수도 있어요([문서](link:authArch)).'
       - quiz:
           q: '로그인한 kim의 요청에서 `@Async` 메서드를 불렀어요. 메서드 안에서 `SecurityContextHolder.getContext().getAuthentication()`은?'
           options:
@@ -644,7 +645,8 @@ practice:
         key: shutdown
         label: 실제 결과 보기
         source: SpringAsyncTest.shutdown
-    - p: '기본 설정에서는 돌던 메일 1만 끝나고, 큐에 있던 메일 2와 3은 끝나지 못했어요. javadoc 기준으로 기본은 하던 일을 잠시 기다린 뒤, 돌던 작업을 중단(interrupt)하고 큐를 비워요([근거](link:shutdown)). `await-termination`을 켜면 큐의 작업까지 모두 끝내고, `await-termination-period`만큼 앱이 닫히기를 미뤄요. 미루지 않으면 메일을 보내는 동안 메일에 필요한 다른 빈이 먼저 닫힐 수 있어요([근거](link:shutdown)).'
+    - p: '기본 설정의 출력을 한 줄씩 따라가 봐요. 앱을 닫기 시작할 때 돌던 메일 1은 끝까지 갔어요. 그 사이 스레드가 큐에서 메일 2를 꺼내 시작했지만, 곧 중단(interrupt)돼 끝나지 못했어요. 메일 3은 시작도 못 하고 큐에서 버려졌어요. 끝까지 간 메일은 1뿐이에요.'
+    - p: 'javadoc 기준으로 기본은 하던 일을 잠시 기다린 뒤, 돌던 작업을 중단(interrupt)하고 큐를 비워요([근거](link:shutdown)). `await-termination`을 켜면 큐의 작업까지 모두 끝내고, `await-termination-period`만큼 앱이 닫히기를 미뤄요. 미루지 않으면 메일을 보내는 동안 메일에 필요한 다른 빈이 먼저 닫힐 수 있어요([근거](link:shutdown)).'
     - h3: 성격이 다른 일은 실행기를 나눠요
     - code: executor
     - p: '메일, 알림, 리포트처럼 성격이 다른 일은 실행기를 나눠요. 한 일이 몰려도 다른 일의 스레드를 빼앗지 않고, 스레드 이름 접두사(`mail-`)로 로그에서 어느 일인지 알아봐요. 직접 만든 실행기에는 위 코드처럼 종료 설정을 직접 줘요.'

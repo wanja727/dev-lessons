@@ -36,6 +36,8 @@ covers:
     where: '질문 3의 더 알아보기. K9에서 받은 항목'
   - topic: '풀을 끝내기: shutdown(받은 작업은 끝까지), shutdownNow(인터럽트하고 남은 작업을 돌려줌), awaitTermination'
     where: '질문 4'
+  - topic: '인터럽트: 스레드에 멈춰 달라는 표시를 남길 뿐 강제로 죽이지 않는다'
+    where: '질문 4'
   - topic: '끝내지 않은 풀의 스레드가 JVM이 끝나지 못하게 막는다'
     where: '질문 4'
   - topic: 'execute로 넘긴 작업의 예외는 스레드의 UncaughtExceptionHandler로 가고, submit의 예외는 Future 안에 숨는다'
@@ -127,7 +129,7 @@ links:
   bootTask: https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
 predict:
   title: 일곱째 작업은 어디로
-  text: 'core 2, max 4, 큐 2칸인 풀에 오래 걸리는 작업을 하나씩 7개 넣어요. 일곱째 작업은 어떻게 될까요? 답은 질문 2에 나와요.'
+  text: '**core**는 일이 없어도 줄이지 않고 두는 기본 스레드 수, **max**는 바쁠 때 늘릴 수 있는 최대 스레드 수예요. 코드의 60초는 core를 넘어 늘어난 스레드가 일 없이 기다리다 없어지기까지의 시간이에요. core 2, max 4, 큐 2칸인 풀에 오래 걸리는 작업을 하나씩 7개 넣어요. 일곱째 작업은 어떻게 될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -267,6 +269,7 @@ questions:
             - ['`CallerRunsPolicy`', '작업을 넣은 스레드가 직접 실행해요. 넣는 쪽이 느려져 자연스럽게 속도가 줄어요']
             - ['`DiscardPolicy`', '조용히 버려요']
             - ['`DiscardOldestPolicy`', '큐에서 가장 오래된 것을 버리고 넣어요']
+      - p: '아래 출력은 테스트에서 돌렸어요. `Test worker`는 테스트를 실행하는 스레드, 곧 작업을 넣은 스레드의 이름이에요.'
       - ci:
           key: caller-runs
           label: CallerRunsPolicy의 실제 결과 보기
@@ -323,7 +326,7 @@ questions:
           - '`ArrayBlockingQueue(n)`: 크기를 정한 큐'
           - '`LinkedBlockingQueue()`: 크기를 주지 않으면 제한이 없어요'
           - '`SynchronousQueue`: 담지 않고 받는 쪽에게 바로 넘겨요'
-      - callout: '**고친 모양:** 몰릴 수 있는 곳에서는 처음 예측한 코드처럼 `new ThreadPoolExecutor`에 크기를 정한 `ArrayBlockingQueue`와 거절 정책을 줘요. 넘치면 거절되어 알 수 있어요.'
+      - callout: '**고친 모양:** 몰릴 수 있는 곳에서는 처음 예측한 코드처럼 `new ThreadPoolExecutor`에 크기를 정한 `ArrayBlockingQueue`를 줘요. 거절 정책을 따로 주지 않으면 기본인 `AbortPolicy`라서, 넘치면 예외로 거절되어 알 수 있어요. 다른 정책이 필요하면 큐 뒤 여섯째 인자로 줘요.'
       - code: predictQueue
         again: true
         notes:
@@ -366,8 +369,10 @@ questions:
           rows:
             - ['`shutdown()`', '거절해요', '실행 중인 것과 큐의 것을 끝까지 해요']
             - ['`shutdownNow()`', '거절해요', '실행 중인 스레드를 인터럽트하고, 큐에서 기다리던 작업 목록을 돌려줘요']
-      - p: '`shutdownNow()`의 인터럽트는 부탁일 뿐이에요. 인터럽트를 확인하지 않는 계산 작업은 멈추지 않아요. 흔히 쓰는 끝내기 순서는 이래요([API 문서](link:executorService)).'
+      - p: '**인터럽트**는 스레드에 "멈춰 달라"는 표시를 남기는 거예요. 스레드를 강제로 죽이지 않아요. 작업 코드가 그 표시를 확인하거나, `sleep`처럼 기다리는 메서드 안에 있을 때만 멈춰요.'
+      - p: '그래서 `shutdownNow()`의 인터럽트는 부탁일 뿐이에요. 인터럽트를 확인하지 않는 계산 작업은 멈추지 않아요. 흔히 쓰는 끝내기 순서는 이래요([API 문서](link:executorService)).'
       - code: shutdown
+      - p: '`shutdown()`으로 새 작업을 막고, `awaitTermination(30, SECONDS)`로 남은 작업이 끝나길 30초까지 기다려요. 그 안에 다 끝나면 `true`를, 아니면 `false`를 돌려줘요. `false`면 `shutdownNow()`로 멈춰 달라고 해요.'
       - callout: '풀의 스레드는 기본으로 **데몬이 아니에요**(프로세스와 스레드 레슨). `main`이 끝나도 풀을 끝내지 않으면 JVM이 끝나지 않아요.'
       - h3: 작업의 예외는 어디로 가나요
       - ci:

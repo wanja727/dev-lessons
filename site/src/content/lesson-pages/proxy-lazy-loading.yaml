@@ -183,6 +183,7 @@ questions:
           source: ProxyLazyLoadingTest.proxyClassIsSubclass
           code: findRun
       - p: '선수를 조회할 때 팀 테이블은 조회하지 않았어요(팀 SELECT 0번). 그런데 팀 자리는 비어 있지 않아요. `LazyTeam$HibernateProxy`라는 처음 보는 클래스의 객체가 들어 있어요. 이 객체를 **프록시**라고 해요.'
+      - p: '테스트 코드에서는 팀 엔티티의 이름이 `LazyTeam`이에요. 본문의 `Team`과 같은 클래스라고 보면 돼요.'
       - p: '프록시는 Hibernate가 실행 중에 만든 클래스로, 부모가 `LazyTeam`이에요. 자식 클래스라서 팀 타입 필드에 들어갈 수 있어요([상속과 다형성](lesson:inheritance-polymorphism)). 진짜 팀처럼 생긴 대역이에요.'
       - ul:
           - '**id는 알아요.** 선수 행의 `team_id` 컬럼에서 왔어요'
@@ -304,7 +305,9 @@ questions:
       - p: '답은 **②**예요. {{predict-result}} ①은 id라서 프록시가 SELECT 없이 답했어요. ②는 이름을 가져오려고 초기화해야 하는데, 트랜잭션이 끝나며 영속성 컨텍스트가 닫혀서 SELECT를 부탁할 곳이 없어요.'
       - p: '메시지의 `no session`이 그 뜻이에요. Session은 Hibernate가 영속성 컨텍스트를 부르는 이름이에요. 스프링에서는 트랜잭션이 끝나면 영속성 컨텍스트도 닫히니, 트랜잭션 밖의 프록시는 초기화할 수 없어요.'
       - h3: 흔히 만나는 장면
-      - p: '서비스의 `@Transactional` 메서드가 선수 엔티티를 그대로 돌려주고, 컨트롤러가 그 선수의 팀 이름을 읽어요. 컨트롤러에는 트랜잭션이 없으니 이 예외가 나요. 이 저장소처럼 OSIV를 끈 앱에서 그래요. OSIV가 무엇인지는 [OSIV](lesson:osiv)에서 다뤄요.'
+      - p: '서비스의 `@Transactional` 메서드가 선수 엔티티를 그대로 돌려주고, 컨트롤러가 그 선수의 팀 이름을 읽어요. 컨트롤러에는 트랜잭션이 없으니 이 예외가 나요. 단, `spring.jpa.open-in-view=false`로 **OSIV**를 끈 앱에서만 그래요.'
+      - p: '스프링 부트는 기본으로 OSIV가 켜져 있어서, 요청이 끝날 때까지 영속성 컨텍스트가 열려 있어요. 그래서 기본 설정에서는 컨트롤러에서 읽어도 예외가 나지 않아요. OSIV가 무엇이고 왜 끄는지는 [OSIV](lesson:osiv)에서 다뤄요.'
+      - p: '테스트에서 멀쩡한 이유도 비슷해요. 테스트 메서드에 `@Transactional`을 붙이면 테스트가 끝날 때까지 트랜잭션과 영속성 컨텍스트가 열려 있어요. 그래서 같은 코드가 테스트에서는 예외 없이 돌고, 운영에서만 터지기도 해요.'
       - more:
           summary: '더 알아보기: 없는 id의 프록시'
           body:
@@ -386,7 +389,8 @@ practice:
         - mark: getClass() != o.getClass()
           as: code
           text: '프록시의 클래스는 `Team`이 아니라 `Team$HibernateProxy`예요.'
-    - p: '같은 id의 진짜 팀과 프록시를 이 `equals`로 비교하면 클래스가 달라서 false가 나와요. 같은 팀인데도요. 그리고 `((Team) o).id`처럼 필드를 바로 읽으면, 프록시의 필드는 비어 있어서 null이 나와요.'
+    - p: '같은 id의 진짜 팀과 프록시를 이 `equals`로 비교하면 클래스가 달라서 false가 나와요. 같은 팀인데도요. 그리고 `((Team) o).id`처럼 필드를 바로 읽으면 null이 나와요.'
+    - p: '프록시는 id를 물려받은 `id` 필드가 아니라 따로 둔 자리에 들고 있어요. `getId()`는 오버라이드되어 그 자리의 값을 돌려주지만, 필드를 바로 읽으면 비어 있는 부모의 필드를 읽게 돼요.'
     - code: equalsFixed
       notes:
         - mark: o instanceof Team t

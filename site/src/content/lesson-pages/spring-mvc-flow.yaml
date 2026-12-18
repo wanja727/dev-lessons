@@ -52,6 +52,8 @@ covers:
     where: '질문 4와 실무에서는'
   - topic: '`@Controller`가 돌려준 문자열은 뷰 이름이다. JSON API는 `@RestController`'
     where: '질문 4의 더 알아보기'
+  - topic: '`@Controller`의 뷰 이름은 어댑터가 돌려주고 `DispatcherServlet`이 뷰 리졸버(`ViewResolver`)로 템플릿을 찾는다'
+    where: '질문 4의 더 알아보기'
   - topic: '엔티티를 그대로 `@RequestBody`로 받는 실수'
     where: '실무에서는'
   - topic: '응답 코드와 예외 이름으로 멈춘 단계 찾기'
@@ -282,7 +284,7 @@ figures:
         rows: [application/json, application/*+json]
       - key: pick
         title: ③ 형식 고르기
-        text: '①과 ②에 함께 맞는 형식 가운데 구체적인 것을 골라요. 하나도 없으면 여기서 406이에요.'
+        text: '①과 ②에 함께 맞는 형식 가운데 구체적인 것을 골라요. 구체적인 형식이 여럿이면 ②에서 앞에 모인 형식, 곧 목록에서 앞선 컨버터의 형식을 골라요. 하나도 없으면 여기서 406이에요.'
         rows: [application/json]
       - key: write
         title: ④ 컨버터 고르기
@@ -416,7 +418,7 @@ questions:
           key: mappings
           label: 실제 표 보기
           source: MvcFlowTest.mappingTable
-      - p: '줄마다 왼쪽이 HTTP 메서드와 경로, 오른쪽이 부를 컨트롤러 메서드예요. `ping`, `echo`, `entity`는 뒤의 실험에 쓰는 메서드라 위 코드에는 적지 않았어요.'
+      - p: '줄마다 왼쪽이 HTTP 메서드와 경로, 오른쪽이 부를 컨트롤러 메서드예요. `ping`, `echo`, `entity`는 뒤의 실험에 쓰는 메서드라 위 코드에는 적지 않았어요. `create`도 실제로는 `ResponseEntity<Order>`를 돌려주는데, 여기서는 줄여 적었어요. 질문 4에서 봐요.'
       - h3: 표는 앱이 뜰 때 만들어요
       - p: '이 표는 요청이 올 때가 아니라 `RequestMappingHandlerMapping` 빈을 만들 때 만들어져요. 빈을 만든 뒤의 초기화 단계(`afterPropertiesSet`)에서 컨테이너의 빈을 훑어, 매핑이 붙은 메서드를 찾아 표에 올려요([근거](link:mappingInit)). [빈의 생명주기와 스코프](lesson:bean-lifecycle-scope)에서 본 그 초기화 단계예요. 반면 `DispatcherServlet`은 [서블릿과 톰캣](lesson:servlet-tomcat)에서 본 것처럼 첫 요청 때 준비되고, 그때 매핑들을 모아요. 새로 띄운 앱에서 첫 요청 전과 뒤를 비교했어요.'
       - ci:
@@ -425,7 +427,7 @@ questions:
           source: MvcFlowTest.handlerMappingsAndAdapters
       - p: '첫 요청 전에 표에는 이미 `OrderController`의 다섯 줄이 있고, `DispatcherServlet`은 아직 매핑을 하나도 모으지 않았어요(`null`). 첫 요청 때 매핑 여섯을 모았어요. `DispatcherServlet`은 요청마다 이 순서대로 매핑에 묻고, 처음으로 핸들러를 돌려준 매핑의 답을 써요([근거](link:dispatcherApi)).'
       - figure: mappings
-      - p: '표에서 줄을 찾을 때 `/orders/{id}`의 `{id}` 자리는 `/` 사이의 한 칸에 온 글자를 무엇이든 받아요. 그래서 `/orders/abc`도 이 줄에 맞아요. 칸이 하나 더 있는 `/orders/7/items`는 맞지 않아요([근거](link:pathPattern)). 줄이 맞으면 핸들러 매핑은 `{id}` 자리에 온 값을 요청에 적어 두고, 인자를 채울 때 그 값을 꺼내 써요(질문 3).'
+      - p: '표에서 줄을 찾을 때 `/orders/{id}`의 `{id}` 자리는 `/` 사이의 한 칸에 온 글자를 무엇이든 받아요. 그래서 `/orders/abc`도 이 줄에 맞아요. 칸이 하나 더 있는 `/orders/7/items`는 맞지 않아요([근거](link:pathPattern)). 줄이 맞으면 핸들러 매핑은 `{id}` 자리에 온 값을 서버 안의 요청 객체(`HttpServletRequest`)에 붙여 두고, 어댑터가 인자를 채울 때 거기서 꺼내 써요(질문 3).'
       - more:
           summary: '더 알아보기: 표의 두 줄에 다 맞으면'
           body:
@@ -488,7 +490,7 @@ questions:
           key: resolvers
           label: 실제 결과 보기
           source: MvcFlowTest.argumentResolvers
-      - p: '어느 값을 꺼낼지는 이름으로 정해요. 인자 이름이 `id`면 경로 변수 `id`, `status`면 쿼리 문자열의 `status`를 꺼내요. 리졸버는 이 이름을 컴파일된 클래스 파일에서 읽어요. 공식 문서 기준으로, 이름을 `@PathVariable("id")`처럼 적지 않으려면 `-parameters` 옵션으로 컴파일해야 해요([근거](link:patterns)). 이것을 놓쳤을 때 생기는 일은 "실무에서는"에서 봐요.'
+      - p: '어느 값을 꺼낼지는 이름으로 정해요. 인자 이름이 `id`면 경로 변수 `id`, `status`면 쿼리 문자열의 `status`를 꺼내요. 리졸버는 이 이름을 컴파일된 클래스 파일에서 읽어요. 그런데 javac는 따로 옵션을 주지 않으면 리졸버가 읽는 자리에 매개변수 이름을 남기지 않아요. 공식 문서 기준으로, 이름을 `@PathVariable("id")`처럼 적지 않으려면 `-parameters` 옵션으로 컴파일해야 해요([근거](link:patterns)). 이것을 놓쳤을 때 생기는 일은 "실무에서는"에서 봐요.'
       - h3: 문자열을 타입으로 바꿔요
       - p: '경로와 쿼리 문자열의 값은 모두 문자열이에요. 리졸버가 인자의 타입에 맞게 바꿔요. `"7"`은 `7L`로, `"PAID"`는 `OrderStatus.PAID`로 바꿔요([근거](link:typeConversion)). enum은 이름이 대소문자까지 정확히 같아야 해요.'
       - ci:
@@ -642,7 +644,7 @@ questions:
           key: '406'
           label: 실제 응답 보기
           source: MvcFlowTest.notAcceptable
-      - p: '요청이 XML이나 CSV만 받겠다고 하면 ③에서 함께 맞는 형식이 없어 `HttpMediaTypeNotAcceptableException`이 나고 **406**(Not Acceptable)이에요. 컨트롤러 `find`는 한 번 불렸어요. 406은 인자 단계가 아니라 반환 값을 쓰는 단계에서 나요.'
+      - p: '요청이 XML이나 CSV만 받겠다고 하면 형식을 고르는 단계(컨버터 고르기 그림의 ③)에서 함께 맞는 형식이 없어 `HttpMediaTypeNotAcceptableException`이 나고 **406**(Not Acceptable)이에요. 컨트롤러 `find`는 한 번 불렸어요. 406은 인자 단계가 아니라 반환 값을 쓰는 단계에서 나요.'
       - h3: String에 JSON을 원하면 생기는 일
       - ci:
           key: string-json
@@ -664,7 +666,7 @@ questions:
       - more:
           summary: '더 알아보기: @Controller가 돌려준 문자열'
           body:
-            - p: '`@ResponseBody` 없는 `@Controller`의 메서드가 `"orders"`를 돌려주면, 스프링은 그것을 본문이 아니라 **뷰 이름**으로 봐요. `orders.html` 같은 템플릿을 찾아 HTML을 만들어요. JSON API를 만들다 `@RestController` 대신 `@Controller`를 쓰면 뷰를 찾다 실패해요.'
+            - p: '`@ResponseBody` 없는 `@Controller`의 메서드가 `"orders"`를 돌려주면, 스프링은 그것을 본문이 아니라 **뷰 이름**으로 봐요. `orders.html` 같은 템플릿을 찾아 HTML을 만들어요. 이때는 질문 1의 ⑧에서 본문을 쓰지 않아요. 어댑터는 뷰 이름을 `DispatcherServlet`에 돌려주고, `DispatcherServlet`이 **뷰 리졸버**(`ViewResolver`)에게 그 이름의 템플릿을 찾게 해요. `@RestController`에서는 이 단계를 건너뛰어요. JSON API를 만들다 `@RestController` 대신 `@Controller`를 쓰면 뷰를 찾다 실패해요.'
       - quiz:
           q: '`@RestController`의 메서드가 `List<Order>`를 돌려줘요. 클라이언트가 `Accept: text/csv`만 보내면?'
           options:

@@ -209,6 +209,8 @@ questions:
             - ['처음 쓸 때 만들기', 처음 getInstance를 부를 때, 질문 2]
             - ['홀더 클래스', 처음 getInstance를 부를 때, 안전]
             - ['enum', enum이 초기화될 때, 안전]
+      - h3: 미리 만들기는 클래스가 초기화될 때 만들어요
+      - p: '`static final` 필드에 바로 만들어 두고, 밖에서는 `AppConfig.INSTANCE`로 꺼내 써요.'
       - code: eager
       - h3: 홀더 클래스는 처음 쓸 때 만들어요
       - code: holderMark
@@ -226,7 +228,7 @@ questions:
       - p: '`AppConfig`의 다른 static 메서드를 먼저 불러도 객체는 0개예요. `getInstance()`를 부를 때 만들어져요. 클래스가 초기화되는 때는 [static과 초기화 순서](lesson:static-initialization)에서 봤어요.'
       - h3: enum은 상수가 하나인 enum이에요
       - code: enumSingleton
-      - p: '[enum](lesson:enum)의 상수는 enum이 초기화될 때 한 번 만들어져요. 직렬화나 리플렉션으로도 하나를 더 만들 수 없어요(질문 2의 더 알아보기).'
+      - p: '[enum](lesson:enum)의 상수는 enum이 초기화될 때 한 번 만들어져요. [리플렉션](lesson:reflection-annotation)으로 생성자를 불러도 하나를 더 만들 수 없어요(질문 2의 더 알아보기).'
       - quiz:
           q: '앞에서 본 홀더 클래스 방식에서 `AppConfig`의 다른 static 메서드 `version()`을 먼저 부르면 `AppConfig` 객체가 만들어질까요?'
           options:
@@ -234,7 +236,7 @@ questions:
             - 만들어지지 않는다. Holder가 처음 쓰일 때 만들어진다
           answer: 2
           explain: '객체는 `Holder`의 static 필드라서, `Holder`가 초기화될 때 만들어져요. `getInstance()`가 처음 `Holder.INSTANCE`를 읽을 때예요.'
-      - next: '처음 예측해 본 코드도 처음 쓸 때 만들어요. 그런데 표에서 여러 스레드 칸이 비어 있었어요. 왜일까요?'
+      - next: '처음 예측해 본 코드도 처음 쓸 때 만들어요. 그런데 표에서 이 방법의 여러 스레드 칸만 ''안전''이 아니라 ''질문 2''라고 적혀 있었어요. 왜일까요?'
     recall: '생성자를 `private`으로 막고, 만든 하나를 `static`으로 들고 있다가 꺼내 줘요. 미리 만들기, 처음 쓸 때 만들기, 홀더 클래스, enum 네 가지 방법이 있어요. 홀더 클래스는 `getInstance()`가 처음 `Holder.INSTANCE`를 읽을 때 만들고, enum은 상수가 하나인 enum이에요. 둘 다 JVM이 클래스 초기화를 한 번만 하기 때문에 스레드에 안전해요.'
   - id: q2
     title: 싱글톤은 여러 스레드에서 써도 하나만 만들어지나요?
@@ -356,7 +358,7 @@ questions:
       - p: 'B만 돌리면 통과하고, A 다음에 돌리면 실패해요. **테스트 순서에 따라 결과가 달라지는** 테스트는 원인을 찾기 가장 어려운 종류예요.'
       - h3: 고친 코드는 주입받기예요
       - code: injected
-      - p: '`OrderService`는 `AppConfig`를 생성자로 받아요. 하나만 두는 일은 조립하는 곳이 해요. 테스트는 배송비를 원하는 값으로 정한 설정 객체를 넣고, 테스트마다 새로 만들어서 상태가 남지 않아요.'
+      - p: '`OrderService`는 `AppConfig`를 생성자로 받아요. 하나만 두는 일은 조립하는 곳이 해요. 이렇게 바꾸면 `AppConfig`도 더는 생성자를 `private`으로 막지 않고 평범한 클래스로 둬요. 그래서 테스트는 배송비를 원하는 값으로 정한 설정 객체를 넣고, 테스트마다 새로 만들어서 상태가 남지 않아요.'
       - quiz:
           q: '테스트 A가 싱글톤 카운터를 3 올리고, 테스트 B는 카운터가 0인지 확인해요. 같은 JVM에서 A 다음 B를 돌리면 B는 어떻게 될까요?'
           options:
@@ -387,7 +389,7 @@ questions:
           key: spring
           label: 빈을 꺼내 비교한 결과 보기
           source: SingletonTest.springSingleton
-      - p: '같은 컨테이너에서 두 번 꺼내면 같은 객체예요. 하지만 생성자가 public이라 `new AppConfig()`로 얼마든지 더 만들 수 있고, 컨테이너가 둘이면 빈도 둘이에요. 싱글톤 패턴은 "클래스 로더에 하나", 스프링 싱글톤은 "컨테이너에 하나"예요.'
+      - p: '같은 컨테이너에서 두 번 꺼내면 같은 객체예요. 하지만 생성자가 public이라 `new AppConfig()`로 얼마든지 더 만들 수 있고, 컨테이너가 둘이면 빈도 둘이에요. 싱글톤 패턴은 static 필드에 담으니 그 클래스를 읽은 클래스 로더에 하나예요. 보통은 JVM에 하나라고 봐도 돼요. 스프링 싱글톤은 컨테이너에 하나예요.'
       - p: '그래서 스프링을 쓰면 싱글톤 패턴을 직접 만들 일이 드물어요. 하나만 두는 일은 컨테이너에 맡기고, 클래스는 평범하게 두고 생성자로 주입받아요. 질문 3의 테스트 문제도 함께 풀려요.'
       - quiz:
           q: '스프링 빈인 `PriceService`를 테스트 코드에서 `new PriceService()`로 만들었어요. 이 객체는 컨테이너의 빈과 같은 객체일까요?'
@@ -407,6 +409,7 @@ practice:
     - p: '스프링에서는 `getInstance()`를 직접 만들지 않고 `@Component`나 `@Bean`으로 등록해요. 질문 4에서 본 것처럼 빈은 하나만 만들어져 모든 요청이 함께 써요.'
     - p: '그래서 흔한 실수가 생겨요. 싱글톤 빈의 **필드에 요청마다 바뀌는 값**을 두는 거예요.'
     - code: statefulBad
+    - p: '스프링 웹 서버는 요청이 오면 스레드 하나에 맡겨 처리해요([서블릿과 톰캣](lesson:servlet-tomcat)). 그래서 두 요청이 동시에 오면 두 스레드가 같은 빈의 같은 메서드를 동시에 실행해요.'
     - p: '두 요청이 동시에 와서, A가 값을 넣고 잠시 다른 일을 하는 사이 B가 값을 넣는 상황을 만들어 봤어요.'
     - ci:
         key: stateful

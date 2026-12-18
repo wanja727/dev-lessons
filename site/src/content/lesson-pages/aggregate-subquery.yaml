@@ -179,14 +179,14 @@ questions:
       - p: '위 결과의 아래쪽이 그 오류예요. kim의 묶음에는 `amount`가 60000과 70000 두 개 있어요. 한 행에 무엇을 보여야 할지 정할 수 없어서, SELECT에는 **묶은 열과 집계만** 쓸 수 있어요.'
       - code: badGroup
       - h3: 집계는 NULL을 건너뛰어요
-      - p: '주문 8건 가운데 쿠폰을 쓴 것은 3건이에요. `count(*)`와 `count(coupon_id)`를 나란히 세 봤어요. 아무 주문도 맞지 않는 조건의 `sum`도 함께 봐요.'
+      - p: '위 표에는 보이지 않았지만 주문에는 `coupon_id` 열도 있어요. 8건 가운데 3건만 값이 있고 5건은 NULL이에요. `count(*)`와 `count(coupon_id)`를 나란히 세 봤어요. 아무 주문도 맞지 않는 조건의 `sum`도 함께 봐요.'
       - ci:
           key: count-null
           label: 실제 결과 보기
           source: AggregateSubqueryTest.countAndNull
       - ul:
           - '**`count(*)`는 행을 세고, `count(열)`은 NULL이 아닌 값만 세요.** 쿠폰 없이 산 주문 5건이 빠졌어요.'
-          - '`sum`과 `avg`도 NULL을 건너뛰어요. **맞는 행이 하나도 없으면 `sum`은 0이 아니라 NULL이에요.** 자바에서 `Long`으로 받으면 null이 와요. 0이 필요하면 `coalesce(sum(amount), 0)`이에요.'
+          - '`sum`과 `avg`도 NULL을 건너뛰어요. **맞는 행이 하나도 없으면 `sum`은 0이 아니라 NULL이에요.** 자바에서 `Long`으로 받으면 null이 와요. `coalesce(a, b)`는 a가 NULL이면 b를, 아니면 a를 돌려줘요. 0이 필요하면 `coalesce(sum(amount), 0)`이에요.'
       - more:
           summary: '더 알아보기: 행을 줄이지 않는 윈도 함수'
           body:
@@ -296,7 +296,7 @@ questions:
           key: not-in
           label: 실제 결과 보기
           source: AggregateSubqueryTest.notInWithNull
-      - p: '서브쿼리의 결과는 `(1, NULL)`이에요. `id not in (1, NULL)`은 `id <> 1 and id <> NULL`과 같아요. `id <> NULL`은 참도 거짓도 아닌 NULL이라, **어떤 회원도 조건을 통과하지 못해요.** NULL과 비교하면 "모름"이 된다는 규칙은 [키와 제약 조건](lesson:keys-constraints)의 UNIQUE와 NULL에서도 봤어요.'
+      - p: '서브쿼리의 결과는 `(1, NULL)`이에요. `id not in (1, NULL)`은 `id <> 1 and id <> NULL`과 같아요. `id <> NULL`은 참도 거짓도 아닌 NULL이에요. 그래서 1번 회원은 거짓, 나머지 회원은 NULL이 되고, 참이 되는 회원은 없어요. WHERE는 참인 행만 남기고 거짓과 NULL은 모두 버려요. 그래서 **어떤 회원도 조건을 통과하지 못해요.** NULL과 비교하면 "모름"이 된다는 규칙은 [키와 제약 조건](lesson:keys-constraints)의 UNIQUE와 NULL에서도 봤어요.'
       - code: notExists
         notes:
           - mark: not exists
@@ -336,7 +336,7 @@ questions:
       - p: '조인은 **kim이 두 번** 나와요. 5만 원 넘는 주문이 둘이라 짝이 둘이거든요([조인](lesson:sql-join) 질문 3). 없애려면 `distinct`를 붙여야 해요. EXISTS는 "있는지"만 봐서 회원마다 한 번이에요.'
       - callout: '"있는지"를 구하려고 1:N을 조인한 뒤 `distinct`로 줄이고 있다면, **EXISTS로 바꿀 신호**예요.'
       - p: '반대로 결과에 **다른 테이블의 열을 보여야 하면** 조인이에요. 회원 이름 옆에 주문 금액을 보이려면 두 테이블의 열이 한 행에 있어야 해요. 서브쿼리로 하나씩 꺼내면 행마다 다시 계산해요.'
-      - p: '조인 뒤 합계가 부풀던 문제도 서브쿼리로 풀었어요. 주문별 결제 합계를 FROM 안의 서브쿼리에서 먼저 구하고 붙였죠([조인](lesson:sql-join)의 코드 fixedSum). 이렇게 **먼저 묶고 붙이기**는 집계와 조인을 함께 쓸 때의 기본이에요.'
+      - p: '조인 뒤 합계가 부풀던 문제도 서브쿼리로 풀었어요. FROM 자리에 서브쿼리를 넣으면 그 결과를 테이블처럼 조인할 수 있어요. [조인](lesson:sql-join) 레슨에서는 `join (select order_id, sum(amount) total from payment group by order_id) pay`로 주문별 결제 합계를 한 행씩 먼저 만든 뒤 주문에 붙였죠. 그래서 합계가 부풀지 않았어요. 이렇게 **먼저 묶고 붙이기**는 집계와 조인을 함께 쓸 때의 기본이에요.'
       - table:
           head: [하고 싶은 것, 고를 것]
           rows:
@@ -380,13 +380,13 @@ practice:
         source: AggregateSubqueryTest.javaVsGroupBy
     - p: '답은 같고, 옮긴 행이 20만 대 1000이에요. 합치는 일은 DB에 맡기고 결과만 받아요.'
     - h3: 집계 결과를 record로 받기
-    - p: '스프링 데이터 JPA에서는 집계 결과를 엔티티가 아니라 record로 받아요. JPQL의 `select new`로 생성자를 불러요.'
+    - p: '스프링 데이터 JPA에서는 집계 결과를 엔티티가 아니라 record로 받아요. 쿼리는 **JPQL**로 써요. JPA가 쓰는 쿼리 언어로, 테이블과 열 대신 엔티티 클래스(`Order`)와 그 필드(`memberId`) 이름으로 써요([ORM과 JPA](lesson:jpa-basics)에서 다뤄요). JPQL의 `select new`로 생성자를 불러요.'
     - code: projection
       notes:
         - mark: select new com.shop.MemberTotal(
           as: code
           text: '묶은 결과 한 행마다 record 하나를 만들어요. 클래스는 패키지까지 적어요.'
-    - p: '`sum`의 타입은 `Long`이에요. 맞는 행이 없으면 null이 오니, 0과 "주문 없음"을 구분해야 하면 그대로 `Long`으로 받아요(질문 1).'
+    - p: '`sum`의 타입은 `Long`이에요. 질문 1에서 봤듯 `sum`은 더할 값이 없으면 null이에요. 그래서 record의 칸은 `long`이 아니라 null을 담을 수 있는 `Long`으로 둬요. 0과 "주문 없음"을 구분할 수 있어요. null 대신 0을 받고 싶으면 쿼리에서 `coalesce(sum(o.amount), 0)`으로 바꿔요.'
     - muted: '근거: 프로젝션은 [스프링 데이터 JPA 문서](link:projections)예요. JPA는 아직 배우기 전이라 이 코드는 문서를 근거로 보였고, 테스트는 같은 SQL을 `JdbcTemplate`으로 돌렸어요.'
 interview:
   question: GROUP BY와 HAVING, 서브쿼리를 쓸 때 주의할 점을 설명해 주세요

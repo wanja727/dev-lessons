@@ -343,7 +343,7 @@ questions:
           source: StreamOptionalTest.shortCircuit
           code: first
       - p: 'C는 filter에도 들어가지 않았어요. 결과가 정해지면 멈추는 것을 **쇼트서킷**이라고 하고, `limit`, `findFirst`, `anyMatch`가 그래요. 주문 백만 건에서 조건에 맞는 첫 건을 찾을 때 백만 건을 다 거르지 않아요.'
-      - p: '거꾸로 조심할 점도 있어요. 스트림을 만들어 두기만 하면 아무 일도 일어나지 않아요. `map` 안에서 메일 발송 같은 일을 하고 최종 연산을 빠뜨리면 메일은 한 통도 나가지 않아요. 그래서 `map`과 `filter`의 람다에서는 값을 바꾸는 일만 하고, 바깥에 무언가 하는 일(저장, 발송)은 최종 연산 `forEach`나 for 문에서 해요.'
+      - p: '거꾸로 조심할 점도 있어요. 스트림을 만들어 두기만 하면 아무 일도 일어나지 않아요. `map` 안에서 메일 발송 같은 일을 하고 최종 연산을 빠뜨리면 메일은 한 통도 나가지 않아요. 그래서 `map`과 `filter`의 람다에서는 원소를 받아 새 값을 계산하거나 조건을 보는 일만 해요. 바깥에 무언가 하는 일(저장, 발송)은 최종 연산 `forEach`나 for 문에서 해요.'
       - more:
           summary: '더 알아보기: sorted와 병렬 스트림'
           body:
@@ -386,15 +386,15 @@ questions:
           head: [최종 연산, 결과, 주의할 것]
           rows:
             - ['`toList()`', 리스트, 고칠 수 없는 리스트예요]
-            - ['`collect(groupingBy(키))`', '`Map<키, List<원소>>`', 한 키에 원소가 여럿일 때]
+            - ['`collect(groupingBy(키))`', '`Map<키, List<원소>>`', 한 키에 원소가 여럿일 수 있을 때 써요. 값이 리스트예요]
             - ['`collect(toMap(키, 값))`', '`Map<키, 값>`', 키가 겹치면 예외예요]
-            - ['`count()`, `mapToInt(...).sum()`', 숫자, '`mapToInt`는 박싱하지 않아요']
+            - ['`count()`, `mapToInt(...).sum()`', 숫자, '`mapToInt`는 박싱하지 않아요([래퍼 클래스와 오토박싱](lesson:wrapper-autoboxing))']
             - ['`collect(joining(","))`', 문자열, '반복문의 `+=` 대신(String 레슨)']
       - ul:
           - '**`toMap`은 키가 겹치면 `IllegalStateException`을 던져요.** 회원 번호를 키로 `toMap`하면 주문이 둘인 회원 1에서 터져요. 겹칠 수 있으면 `groupingBy`를 쓰거나, `toMap`의 셋째 인자로 값을 합치는 방법을 줘요.'
           - '**`toList()`의 결과는 고칠 수 없어요.** 불변 객체 레슨의 `List.copyOf`처럼 `add`를 부르면 예외예요. 고쳐야 하면 `collect(Collectors.toCollection(ArrayList::new))`로 모아요.'
           - '**`mapToInt`는 `IntStream`을 줘요.** 그 안에서는 `Integer`로 싸지 않고 `int`로 계산해요(래퍼 클래스와 오토박싱 레슨). `sum`, `max`, `average`가 여기에 있어요.'
-      - p: '결과는 최종 연산으로 모아요. 람다 안에서 바깥 리스트에 `add`해 모으지 않아요. 람다와 함수형 인터페이스 레슨에서 본 대로 바깥 상태를 바꾸는 람다는 병렬로 돌리면 틀리고, 읽는 사람이 결과가 어디에 모이는지 찾아야 해요.'
+      - p: '결과는 최종 연산으로 모아요. 람다 안에서 바깥 리스트에 `add`해 모으지 않아요. [람다와 함수형 인터페이스](lesson:lambda) 레슨에서 본 대로 바깥 상태를 바꾸는 람다는 병렬로 돌리면 틀리고, 읽는 사람이 결과가 어디에 모이는지 찾아야 해요.'
       - quiz:
           q: '회원 번호와 금액이 (1, 10000), (1, 5000), (2, 20000)인 주문 셋에 `toMap(Order::getMemberId, Order::getPrice)`를 실행하면?'
           options:
@@ -486,7 +486,7 @@ questions:
         notes:
           - mark: () -> createMember(email)
             as: code
-            text: '람다예요. `orElseGet`이 비어 있을 때만 `get()`을 불러 실행해요.'
+            text: '람다예요. `Supplier`의 구현이고, `orElseGet`은 비어 있을 때만 이 `Supplier`의 `get()`을 불러 실행해요. 질문 4의 `Optional.get()`과는 다른 메서드예요.'
       - p: '`createMember`가 몇 번 불리는지 세어 봤어요. 회원을 찾았을 때 두 코드의 숫자를 예상해 보고 열어 보세요.'
       - ci:
           key: or-else

@@ -355,7 +355,7 @@ questions:
           - mark: ResponseEntity.status(409)
             as: code
             text: 'HTTP 상태 코드를 서비스가 정해요. 메시지 컨슈머나 배치에게 409는 아무 뜻이 없어요.'
-      - p: '이 서비스는 컨트롤러에서만 쓸 수 있어요. 컨트롤러가 할 일(HTTP 읽기, 상태 코드 정하기)이 아래층으로 내려왔기 때문이에요. 두 서비스의 클래스 파일을 열어 참조하는 웹 타입을 찾아봤어요.'
+      - p: '이 서비스는 컨트롤러에서만 쓸 수 있어요. 컨트롤러가 할 일(HTTP 읽기, 상태 코드 정하기)이 아래층으로 내려왔기 때문이에요. 질문 1의 `MemberService`와, 위처럼 HTTP를 아는 서비스(`HttpAwareMemberService`라고 부를게요)의 클래스 파일을 열어 참조하는 웹 타입을 찾아봤어요.'
       - ci:
           key: imports
           label: 실제 결과 보기
@@ -370,7 +370,7 @@ questions:
           - mark: throw new DuplicateEmail();
             as: code
             text: '실패는 상태 코드가 아니라 예외로 알려요.'
-      - p: '예외를 상태 코드로 바꾸는 일은 컨트롤러 쪽이 해요. 스프링에서는 `@RestControllerAdvice`가 그 자리예요.'
+      - p: '예외를 상태 코드로 바꾸는 일은 컨트롤러 쪽이 해요. 스프링에서는 `@RestControllerAdvice`가 그 자리예요. 어떻게 예외를 받아 응답으로 바꾸는지는 [예외 처리와 검증](lesson:exception-validation) 레슨에서 다뤄요.'
       - code: advice
       - p: '이렇게 두면 같은 `DuplicateEmail`을 컨트롤러는 409로, 배치는 "건너뛴 행"으로, 메시지 컨슈머는 "실패한 메시지"로 각자 다뤄요. 서비스는 누가 불렀는지 몰라요.'
       - more:
@@ -458,7 +458,7 @@ questions:
           head: [어디서 어디로, 무엇을]
           rows:
             - ['클라이언트 → 컨트롤러', '요청 DTO (`JoinRequest`)']
-            - ['컨트롤러 → 서비스', '값 (이메일, 이름) 또는 요청 DTO에서 꺼낸 명령']
+            - ['컨트롤러 → 서비스', '값 (이메일, 이름) 또는 그 값을 묶은 서비스용 객체 (예: `JoinCommand`)']
             - ['서비스 → 리포지토리', '엔티티']
             - ['서비스 → 컨트롤러', '값이나 엔티티 (이 레슨은 id)']
             - ['컨트롤러 → 클라이언트', '응답 DTO (`MemberResponse`)']
@@ -483,9 +483,9 @@ practice:
     - '패키지 나누기: 계층별(`controller`, `service`, `repository`)과 기능별(`member`, `order` 안에 세 층). 기능이 많아지면 기능별이 찾기 쉽다. 정답이 없으니 팀에서 하나로 정한다'
   body:
     - h3: 애너테이션 셋
-    - p: '`@RestController`, `@Service`, `@Repository`는 모두 `@Component`를 품은 애너테이션이라 컴포넌트 스캔으로 빈이 돼요([스프링 문서](link:stereotype)). 이름은 층을 드러내는 표시예요. 기능이 하나 더 붙는 것은 `@Repository`예요. 그 빈에서 나온 JPA나 JDBC 드라이버의 예외를 스프링의 `DataAccessException` 계열로 바꿔 줘요([스프링 문서](link:dao)). 스프링의 `JdbcTemplate`도 같은 변환을 해요. 같은 이메일을 두 번 넣으면 PostgreSQL 드라이버의 예외가 아니라 `DuplicateKeyException`이 나오는 것을 테스트로 확인했어요. 덕분에 서비스는 어느 DB를 쓰는지 몰라도 "중복"을 잡을 수 있어요.'
+    - p: '`@RestController`, `@Service`, `@Repository`는 모두 `@Component`를 품은 애너테이션이라 컴포넌트 스캔으로 빈이 돼요([스프링 문서](link:stereotype)). 이름은 층을 드러내는 표시예요. 기능이 하나 더 붙는 것은 `@Repository`예요. 그 빈에서 나온 JPA나 JDBC 드라이버의 예외를 스프링의 `DataAccessException` 계열로 바꿔 줘요([스프링 문서](link:dao)). 이 레슨의 `JdbcMemberRepository`처럼 `JdbcTemplate`을 쓰면 `JdbcTemplate`이 직접 이 변환을 해요. 같은 이메일을 두 번 넣었더니 PostgreSQL 드라이버의 예외가 아니라 `DuplicateKeyException`이 나왔어요. 덕분에 서비스는 어느 DB를 쓰는지 몰라도 "중복"을 잡을 수 있어요. 서비스가 `existsByEmail`로 먼저 확인해도 이 예외를 받을 일이 있어요. 같은 이메일로 두 요청이 거의 동시에 오면 둘 다 확인을 통과하고, 둘째 저장이 DB의 유니크 제약에 걸리기도 해요.'
     - h3: '@Transactional은 서비스에'
-    - p: '중복 확인과 저장은 한 업무라서 하나의 트랜잭션이어야 해요. 한 업무가 서비스 메서드 하나이니 `@Transactional`도 서비스 메서드에 붙여요. 어떻게 트랜잭션이 열리고 닫히는지는 [@Transactional 동작 원리](lesson:transactional-proxy) 레슨에서 다뤄요.'
+    - p: '중복 확인과 저장은 한 업무라서 하나의 트랜잭션([트랜잭션 기초](lesson:tx-basics))이어야 해요. 한 업무가 서비스 메서드 하나이니 `@Transactional`도 서비스 메서드에 붙여요. 어떻게 트랜잭션이 열리고 닫히는지는 [@Transactional 동작 원리](lesson:transactional-proxy) 레슨에서 다뤄요.'
     - h3: 흔한 실수 하나
     - p: '컨트롤러에 `@Transactional`을 붙이고 리포지토리를 여러 번 부르는 코드예요.'
     - code: txController

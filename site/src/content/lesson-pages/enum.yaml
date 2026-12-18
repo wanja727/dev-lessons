@@ -216,7 +216,7 @@ links:
   converter: https://jakarta.ee/specifications/persistence/3.1/apidocs/jakarta.persistence/jakarta/persistence/AttributeConverter.html
 predict:
   title: 상수 하나를 끼워 넣으면?
-  text: '`SHIPPED.ordinal()`은 2이고, 배송 중인 주문은 DB에 숫자 2로 저장되어 있어요. 이제 `PAID`와 `SHIPPED` 사이에 `PREPARING`을 끼워 넣고 다시 실행했어요. 저장된 2를 `OrderStatus.values()[2]`로 읽으면 무엇이 나올까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 4에 나와요.'
+  text: '원래 enum은 `CREATED`, `PAID`, `SHIPPED`, `CANCELLED` 순서였어요. `ordinal()`은 상수가 선언된 순서를 0부터 센 번호이고, `values()`는 상수를 그 순서대로 담은 배열이에요. 그래서 `SHIPPED.ordinal()`은 2이고, 배송 중인 주문은 DB에 숫자 2로 저장되어 있어요. 이제 `PAID`와 `SHIPPED` 사이에 `PREPARING`을 끼워 넣고 다시 실행했어요. 저장된 2를 `OrderStatus.values()[2]`로 읽으면 무엇이 나올까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 4에 나와요.'
   code: inserted
   label: 내 예측
   options:
@@ -338,7 +338,8 @@ questions:
     body:
       - p: 'enum은 클래스라서 **필드, 생성자, 메서드**를 가질 수 있어요. 상수 이름 뒤의 괄호가 생성자 호출이에요.'
       - code: rich
-      - p: '`PAID("결제 완료", true)`는 화면에 보일 이름과 취소할 수 있는지를 가진 객체를 만들어요. 이제 "취소할 수 있나"를 상태에게 직접 물어요.'
+      - p: '`PAID("결제 완료", true)`는 화면에 보일 이름과 취소할 수 있는지를 가진 객체를 만들어요. 이제 "취소할 수 있나"를 상태에게 직접 물어요. `label`을 돌려주는 `label()` 메서드는 코드에서 줄였어요.'
+      - p: '아래 출력의 마지막 두 줄(`CARD.fee`, `BANK.fee`)은 조금 뒤에 나오는 `PayMethod`의 결과예요. 지금은 위의 세 줄만 보면 돼요.'
       - ci:
           key: rich
           label: 실제 출력 보기
@@ -352,7 +353,7 @@ questions:
           - mark: abstract
             as: code
             text: '모든 상수가 이 메서드를 구현해야 컴파일돼요. 상수를 추가하면 수수료 계산도 함께 써야 해요.'
-      - p: '각 상수는 enum을 상속한 작은 익명 클래스가 되고, `fee`는 상속과 다형성 레슨의 오버라이딩으로 동작해요. 위 출력의 아래 두 줄이 이 코드의 결과예요.'
+      - p: '각 상수는 enum을 상속한 작은 익명 클래스가 되고, `fee`는 상속과 다형성 레슨의 오버라이딩으로 동작해요. 앞에서 미뤄 둔 출력의 마지막 두 줄이 이 코드의 결과예요. 10000원에 카드는 3%인 300, 계좌 이체는 고정 500이에요.'
       - h3: switch로 가를 때
       - p: '값을 돌려주는 **switch 식**은 `default` 없이 쓰면 모든 상수를 다뤄야 컴파일돼요.'
       - code: switchExpr

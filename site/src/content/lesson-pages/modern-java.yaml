@@ -278,7 +278,7 @@ questions:
           - mark: permits Approved, Declined, Failed
             as: code
             text: '이 셋만 `PaymentResult`를 구현할 수 있어요. 자바 17부터예요.'
-      - p: '목록에 없는 타입이 구현하려 하면 컴파일 오류예요. `permits`를 고치지 않고 환불 결과를 하나 더 선언해 봤어요.'
+      - p: '목록에 없는 타입이 구현하려 하면 컴파일 오류예요. `permits`를 고치지 않고 환불 결과를 하나 더 선언해 봤어요. 아래 결과의 첫째 줄이 이 코드예요. 나머지 두 결과는 조금 뒤에 볼 `Shape` 예시예요.'
       - code: refunded
       - ci:
           key: sealed-rules
@@ -286,8 +286,9 @@ questions:
           source: ModernJavaTest.sealedRules
           code: refunded
       - h3: 자식은 어디까지 열려 있는지 밝혀요
-      - p: '허용된 자식은 자기 아래로 상속을 어디까지 허락하는지 밝혀야 해요. 위 결과의 둘째 줄처럼, 아무것도 쓰지 않은 `class Circle`은 컴파일되지 않아요.'
+      - p: '허용된 자식은 자기 아래로 상속을 어디까지 허락하는지 밝혀야 해요.'
       - code: shape
+      - p: '아무것도 쓰지 않은 `class Circle`은 컴파일되지 않아요. 앞에서 본 실제 결과의 둘째 결과가 이 코드예요. `Circle`에 `final`을 붙이고 `Square`를 `non-sealed`로 바꾼 셋째 결과는 컴파일돼요.'
       - table:
           head: [자식에 쓰는 것, 뜻]
           rows:
@@ -360,6 +361,7 @@ questions:
           source: ModernJavaTest.chainAndSwitchAgree
           code: agreeRun
       - p: '지금은 결과가 같아요. 다른 것은 **빠뜨렸을 때**예요. switch에는 `else` 같은 "나머지 전부"의 자리가 없어요. sealed의 자식 셋을 모두 썼기 때문에 `default` 없이 컴파일됐어요.'
+      - p: '`PaymentResult`가 sealed가 아니면 컴파일러는 자식이 몇인지 몰라요. 그때는 세 case를 다 써도 `default`를 넣어야 컴파일돼요. 질문 1의 sealed가 이 검사를 가능하게 하는 거예요.'
       - h3: 종류를 하나 추가하면
       - p: '처음 예측의 답은 **switch 쪽만 컴파일 오류**예요. {{predict-result}}'
       - ci:
@@ -442,7 +444,7 @@ questions:
           source: ModernJavaTest.recordPatterns
           code: nested
       - ul:
-          - '**`instanceof`에도 써요.** `if (o instanceof Point(int x, int y))`는 `Point`인지 확인하고 `x`와 `y`를 꺼내요.'
+          - '**`instanceof`에도 써요.** `Point`는 `record Point(int x, int y) {}`이고, 돌릴 때 `o`에는 `new Point(3, 4)`를 넣었어요. `if (o instanceof Point(int x, int y))`는 `Point`인지 확인하고 `x`에 3, `y`에 4를 꺼내요. 결과의 7이 `x + y`예요.'
           - '**중첩해서 꺼내요.** 구성 요소가 record면 `Order(Member(String name), Money(long amount))`처럼 안쪽까지 한 번에 꺼내요.'
           - '**타입은 `var`로 줄여요.** `case Approved(var txId, var amount)`도 돼요.'
       - h3: 밑줄은 아직 쓰지 않아요
@@ -573,6 +575,7 @@ practice:
           as: code
           text: '서비스가 돌려주는 결과는 이 셋 가운데 하나예요.'
     - p: '거절은 예외로 던질 일이 아니라 **평범한 결과 가운데 하나**라는 것을 타입이 말해 줘요. 컨트롤러는 switch로 응답을 만들어요.'
+    - p: '거절을 언체크 예외로 던지면, 호출한 쪽이 처리를 빠뜨려도 컴파일러가 알려 주지 않아요. 결과 타입으로 돌려주면 `default` 없는 switch가 `Declined`를 다루지 않았을 때 컴파일 오류가 나요. 그래서 거절을 예외가 아니라 결과로 둬요.'
     - code: controller
     - ci:
         key: controller
@@ -606,7 +609,7 @@ practice:
         code: smallRun
     - h3: 자바 8이나 11에서 올릴 때
     - ul:
-        - '**`javax`가 `jakarta`로 바뀌어요.** 스프링 부트 3으로 함께 올리면 `javax.persistence`, `javax.servlet` 같은 패키지 이름이 `jakarta.`로 바뀌어요. 자바가 아니라 자카르타 EE의 변화지만 같은 날 만나요([스프링 부트 3.0 이전 안내](link:boot3)).'
+        - '**`javax`가 `jakarta`로 바뀌어요.** 스프링 부트 3으로 함께 올리면 `javax.persistence`, `javax.servlet` 같은 패키지 이름이 `jakarta.`로 바뀌어요. **자카르타 EE**는 서블릿, JPA처럼 서버용 자바 표준을 모은 것이에요. 예전 이름이 Java EE라서 패키지가 `javax`였고, 이름이 바뀌면서 `jakarta`가 됐어요. 자바 언어의 변화는 아니지만 스프링 부트 3으로 올리는 날 함께 만나요([스프링 부트 3.0 이전 안내](link:boot3)).'
         - '**toolchain을 21로 올려요.** Gradle의 toolchain은 자바 프로그램이 실행되는 과정 레슨에서 봤어요.'
         - '**미리 보기 기능은 쓰지 않아요.** `--enable-preview`로만 켜지는 문법은 다음 버전에서 바뀌거나 빠질 수 있어요. 자바 21 기준으로 문자열 템플릿과 밑줄 패턴이 그래요.'
 interview:

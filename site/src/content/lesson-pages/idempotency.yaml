@@ -174,7 +174,7 @@ links:
   pgUnique: https://www.postgresql.org/docs/16/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS
 predict:
   title: 먼저 조회하면 막을 수 있을까요?
-  text: '아래 코드는 같은 멱등 키의 결제가 이미 있으면 저장하지 않아요. 같은 키의 결제 요청 두 개가 정확히 같은 순간에 들어와 둘 다 `existsByIdempotencyKey`를 먼저 실행한 뒤 저장으로 넘어가요. 결제는 몇 건 저장될까요? 답은 질문 2에 나와요.'
+  text: '아래 코드는 같은 멱등 키(요청마다 붙어 오는 표, 자세히는 질문 3)의 결제가 이미 있으면 저장하지 않아요. 같은 키의 결제 요청 두 개가 정확히 같은 순간에 들어와 둘 다 `existsByIdempotencyKey`를 먼저 실행한 뒤 저장으로 넘어가요. 결제는 몇 건 저장될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -311,7 +311,7 @@ questions:
           label: 실제 결과 보기
           source: IdempotencyTest.checkThenInsertFailsUnderConcurrency
       - p: '답은 **2건**이에요. {{predict-result}} 두 요청 모두 조회할 때는 결제가 없었어요. 둘 다 "없음"을 보고 둘 다 저장했어요. 확인과 저장이 따로라서 생기는 틈이에요. [동시 요청에서 재고 지키기](lesson:stock-concurrency)의 초과 판매와 같은 모양이에요.'
-      - p: '`@Transactional`을 붙여도 막지 못해요. 트랜잭션은 자기 일을 하나로 묶어 커밋하거나 되돌릴 뿐이고, 기본 격리 수준(PostgreSQL의 READ COMMITTED)에서는 다른 트랜잭션이 **아직 넣지 않은 행**을 막지 않아요.'
+      - p: '`@Transactional`을 붙여도 막지 못해요. 트랜잭션은 자기 일을 하나로 묶어 커밋하거나 되돌릴 뿐이에요. 조회는 그 순간 있는 행만 볼 수 있어서, 다른 요청이 곧 넣을 행은 미리 막아 두지 못해요. 기본 격리 수준(PostgreSQL의 READ COMMITTED)에서도 그래요([격리 수준](lesson:isolation-level)).'
       - h3: 마지막 판단은 DB에게
       - p: '틈 없이 막는 방법은 DB의 **유니크 제약**이에요. 멱등 키 칸에 같은 값이 두 번 들어오지 못하게 선언해요.'
       - code: unique
@@ -319,7 +319,7 @@ questions:
           - mark: unique = true
             as: code
             text: '테이블을 만들 때 이 칸에 유니크 제약이 걸려요. 운영 DB에서는 마이그레이션 스크립트의 `UNIQUE`가 실제 근거예요.'
-      - p: 'DB는 유니크 인덱스를 보고 같은 값의 INSERT를 거절해요([PostgreSQL 문서](link:pgUnique)). 두 INSERT가 동시에 와도 DB 안에서 하나씩 판단하니 **하나만 성공해요.** 같은 키로 두 번째를 넣자 스프링이 `DataIntegrityViolationException`을 던졌고 결제는 1건이었어요.'
+      - p: 'DB는 유니크 인덱스를 보고 같은 값의 INSERT를 거절해요([PostgreSQL 문서](link:pgUnique)). 두 INSERT가 동시에 와도 DB 안에서 하나씩 판단하니 **하나만 성공해요.** 첫 INSERT가 아직 커밋 전이면, 같은 값을 넣으려는 두 번째 INSERT는 첫 트랜잭션이 끝날 때까지 기다렸다가 거절돼요. 그래서 거절당한 쪽이 다시 조회하면 첫 결제가 보여요. 같은 키로 두 번째를 넣자 스프링이 `DataIntegrityViolationException`을 던졌고 결제는 1건이었어요.'
       - quiz:
           q: '회원 가입에서 `existsByEmail`로 확인한 뒤 저장해요. 같은 이메일로 가입 버튼을 아주 빠르게 두 번 눌렀더니 회원이 둘 생겼어요. 어떻게 고치나요?'
           options:
@@ -357,7 +357,7 @@ questions:
         notes:
           - mark: repo.saveAndFlush(
             as: code
-            text: '먼저 저장을 시도해요. 유니크 제약이 있으니 같은 키의 두 번째는 DB가 거절하고 `DataIntegrityViolationException`이 나요.'
+            text: '먼저 저장을 시도해요. 유니크 제약이 있으니 같은 키의 두 번째는 DB가 거절하고 `DataIntegrityViolationException`이 나요. `save`가 아니라 `saveAndFlush`를 써서 INSERT를 이 자리에서 바로 보내요. 그래야 유니크 위반이 이 `try` 안에서 나서 잡을 수 있어요(자세히는 실무 구역).'
           - mark: if (first.getAmount() != amount)
             as: code
             text: '같은 키인데 금액이 다르면 같은 요청이 아니에요. 처음 결과를 돌려주지 않고 거절해요.'
@@ -407,6 +407,7 @@ questions:
           key: business-key
           label: 실제 결과 보기
           source: IdempotencyPracticeTest.businessKeyBlocksDifferentIdempotencyKey
+      - p: '`DuplicateKeyException`은 `DataIntegrityViolationException`의 한 종류라서, 질문 3의 `catch`로도 잡혀요.'
       - p: '멱등 키가 달라도 같은 주문의 두 번째 결제는 DB가 막았어요. 멱등 키는 "같은 요청에 같은 응답을" 주는 일을, 업무 키는 "규칙상 두 번 있으면 안 되는 것"을 막는 일을 나눠 맡아요.'
       - h3: 이미 바깥에 보낸 요청
       - p: '결제는 보통 외부 결제사 API를 불러요. 결제사 승인은 성공했는데 우리 DB 저장이 실패하면, 다시 처리할 때 우리 DB에는 기록이 없으니 결제사에 **또 승인을 요청**해요. 우리 DB의 유니크 제약으로는 바깥에서 일어난 일을 막을 수 없어요.'
@@ -446,7 +447,8 @@ practice:
         label: 실제 결과 보기
         source: IdempotencyPracticeTest.catchInsideSameTransactionFails
         code: sameTxRun
-    - p: '두 가지가 막았어요. 하나, 저장에 실패한 엔티티가 영속성 컨텍스트에 남아 있어서, 조회 전에 하는 flush에서 Hibernate가 `AssertionFailure`를 던졌어요("flushed after an exception occurs"). 둘, 리포지토리가 던진 예외가 이미 트랜잭션을 롤백 전용으로 표시해서, 예외를 다 잡았는데도 커밋할 때 `UnexpectedRollbackException`이 났어요. DB 쪽에서도 PostgreSQL은 오류가 난 트랜잭션의 다음 SQL을 받지 않아요. 어느 쪽이든 처음 결과를 돌려주지 못해요.'
+    - p: '핵심은 하나예요. 저장이 실패한 순간 그 트랜잭션은 망가져서, 같은 트랜잭션 안에서는 더 할 수 있는 일이 없어요.'
+    - p: '두 가지가 막았어요. 하나, 저장에 실패한 엔티티가 [영속성 컨텍스트](lesson:jpa-persistence-context)에 남아 있어서, 조회 전에 하는 flush에서 Hibernate가 `AssertionFailure`를 던졌어요("flushed after an exception occurs"). 둘, 리포지토리가 던진 예외가 이미 트랜잭션을 [롤백 전용](lesson:tx-propagation)으로 표시해서, 예외를 다 잡았는데도 커밋할 때 `UnexpectedRollbackException`이 났어요. DB 쪽에서도 PostgreSQL은 오류가 난 트랜잭션의 다음 SQL을 받지 않아요. 어느 쪽이든 처음 결과를 돌려주지 못해요.'
     - p: '고친 코드는 질문 3의 모양이에요. 서비스 메서드에는 트랜잭션을 걸지 않고, `saveAndFlush`가 **자기 트랜잭션**에서 INSERT하게 해요(스프링 데이터 JPA의 리포지토리 메서드는 각자 트랜잭션을 열어요). 실패하면 그 트랜잭션만 롤백되고, 바깥에서 잡아 새 트랜잭션으로 조회해요. 결제와 함께 다른 저장을 묶어야 하면 저장 부분만 `TransactionTemplate`이나 `@Transactional(propagation = REQUIRES_NEW)`로 떼어 내요.'
     - code: idempotentFix
       again: true

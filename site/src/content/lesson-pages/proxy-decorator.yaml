@@ -369,6 +369,10 @@ questions:
     body:
       - p: '**JDK 동적 프록시**를 쓰면 감싸는 클래스를 직접 쓰지 않아도 돼요. `Proxy.newProxyInstance`에 인터페이스 목록과 핸들러를 주면, 실행 중에 그 인터페이스의 구현 클래스를 만들고 **모든 메서드 호출을 핸들러 하나로** 보내요([Proxy API 문서](link:proxyApi)).'
       - code: dynamic
+      - ul:
+          - '`loader`: 실행 중에 만든 프록시 클래스를 읽어 들일 클래스 로더예요.'
+          - '`(p, method, args)`: 핸들러가 받는 것이에요. `p`는 프록시 자신, `method`는 불린 메서드, `args`는 넘어온 인자예요.'
+          - '`method.invoke(api, args)`: 같은 메서드를 `p`가 아니라 진짜 객체 `api`에게 넘겨요.'
       - ci:
           key: dynamic
           label: 동적 프록시를 돌린 결과 보기
@@ -381,7 +385,7 @@ questions:
           key: self
           label: 프록시로 total을 부른 결과 보기
           source: ProxyDecoratorTest.selfInvocationSkipsProxy
-      - p: '핸들러는 `total` 한 번만 받았어요. `total` 안의 `this`는 프록시가 아니라 **진짜 객체**라서, `this.price`는 핸들러를 거치지 않고 진짜 메서드를 바로 불러요. 캐시 프록시였다면 `total` 안의 `price`에는 캐시가 걸리지 않아요.'
+      - p: '핸들러는 `total` 한 번만 받았어요. 핸들러는 `method.invoke(api, args)`로 진짜 객체 `api`의 `total`을 불러요. 그래서 `total`은 진짜 객체 위에서 실행되고, 그 안의 `this`는 프록시가 아니라 **진짜 객체**라서, `this.price`는 핸들러를 거치지 않고 진짜 메서드를 바로 불러요. 캐시 프록시였다면 `total` 안의 `price`에는 캐시가 걸리지 않아요.'
       - more:
           summary: 인터페이스가 없는 클래스는 어떻게 감싸나요?
           body:
@@ -420,7 +424,9 @@ practice:
         - mark: this.place(o)
           as: code
           text: '`this`는 프록시가 아니라 진짜 객체예요. `place`에 붙인 `@Transactional`이 동작하지 않아요.'
-    - p: '`@Transactional`과 `@Cacheable`은 스프링이 만든 프록시가 메서드 앞뒤에 트랜잭션이나 캐시를 끼워 넣어서 동작해요. 그래서 같은 클래스의 다른 메서드에서 부르면 프록시를 지나지 않아 아무 일도 일어나지 않아요([스프링 문서](link:springProxy)). 고친 코드는 `place`를 다른 빈으로 옮기고 그 빈을 주입받아 부르는 거예요.'
+    - p: '`@Transactional`과 `@Cacheable`은 스프링이 만든 프록시가 메서드 앞뒤에 트랜잭션이나 캐시를 끼워 넣어서 동작해요. 그래서 같은 클래스의 다른 메서드에서 부르면 프록시를 지나지 않아 아무 일도 일어나지 않아요([스프링 문서](link:springProxy)).'
+    - p: '`OrderService`처럼 인터페이스가 없으면 스프링은 클래스를 상속해 프록시를 만들어요. 이때도 프록시는 진짜 `OrderService` 객체를 따로 들고 있다가, 앞뒤 일을 한 뒤 그 진짜 객체에게 호출을 넘겨요. 그래서 진짜 객체 안에서 실행되는 `placeAll`의 `this`는 여전히 진짜 객체예요.'
+    - p: '고친 코드는 `place`를 다른 빈으로 옮기고 그 빈을 주입받아 부르는 거예요. 스프링은 `@Transactional`이 붙은 빈을 주입할 때 진짜 객체 대신 프록시를 넣어 줘요. 그래서 `place`를 `OrderPlacer` 같은 다른 빈으로 옮기고 `OrderService`가 `orderPlacer.place(o)`로 부르면, 호출이 프록시를 지나 트랜잭션이 걸려요.'
     - muted: '`@Transactional`이 프록시로 트랜잭션을 여닫는 방법은 @Transactional 동작 원리 레슨에서, 어드바이스와 포인트컷은 AOP 레슨에서 다뤄요. JPA의 지연 로딩도 프록시예요(프록시와 지연 로딩 레슨).'
 interview:
   question: 프록시 패턴과 데코레이터 패턴을 설명하고, 스프링 AOP와 어떻게 이어지는지 말해 주세요

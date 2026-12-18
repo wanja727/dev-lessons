@@ -31,6 +31,8 @@ covers:
     where: '질문 2'
   - topic: '인터셉터 등록: `WebMvcConfigurer.addInterceptors`. 핸들러 매핑에 넘겨지는 것은 여기 넣은 것뿐이라 빈으로 두기만 해서는 불리지 않는다. `MappedInterceptor` 빈은 핸들러 매핑이 찾는다'
     where: '질문 2. `MappedInterceptor`는 더 알아보기'
+  - topic: '빈을 쓰는 인터셉터는 빈으로 만들어 `WebConfig`에 주입받아 `addInterceptor`에 넘긴다. `new`로 만들면 주입이 일어나지 않는다'
+    where: '질문 2'
   - topic: '`addPathPatterns`, `excludePathPatterns`는 요청마다 실행 체인을 만들 때 맞춰 본다'
     where: '질문 2와 질문 3'
   - topic: '여러 개일 때의 순서: 필터는 `chain.doFilter` 안에 다음 필터가 든 겹이라 뒤쪽이 반대다. 인터셉터는 `DispatcherServlet`이 목록을 앞에서부터, 뒤에서부터 돈다. `afterCompletion`은 `preHandle`을 통과한 것만'
@@ -460,6 +462,7 @@ questions:
           source: FilterInterceptorTest.forgottenInterceptor
       - p: '빈은 만들어졌지만 한 번도 불리지 않았어요. 질문 1에서 본 대로 인터셉터를 부르는 것은 실행 체인이고, 실행 체인에 인터셉터를 담는 것은 핸들러 매핑이에요. 공식 문서 기준으로, 스프링 MVC 설정은 `addInterceptors`에 넣은 인터셉터를 자기가 만든 핸들러 매핑들에 넘겨 줄 뿐이에요([근거](link:interceptorConfig)). 아무도 빈을 찾아 목록에 넣지 않으니 에러도 경고도 없이 조용히 빠져요.'
       - p: '`addPathPatterns`와 `excludePathPatterns`도 핸들러 매핑이 써요. 요청이 올 때마다 실행 체인을 만들면서, 경로가 맞는 인터셉터만 담아요([근거](link:handlerMapping)). 그래서 뺀 경로의 요청에는 인터셉터가 아예 담기지 않아요.'
+      - p: '위 코드는 `new LoginInterceptor()`로 인터셉터를 만들어요. 인터셉터가 서비스 같은 빈을 써야 하면, 인터셉터 클래스도 빈으로 만들고 `WebConfig`에서 생성자로 주입받아 `addInterceptor`에 넘겨요. `new`로 만든 객체는 스프링이 만든 것이 아니라서 주입이 일어나지 않아요([스프링 빈과 의존성 주입](lesson:spring-beans)). 빈으로 만들어도 `addInterceptors`에 넣어야 불리는 것은 같아요.'
       - more:
           summary: '더 알아보기: 빈으로 두어도 찾아 주는 MappedInterceptor'
           body:
@@ -607,8 +610,8 @@ questions:
           label: 뺀 경로의 기록 보기
           source: FilterInterceptorTest.loginInterceptor
       - h3: 필터는 요청을 감싸 넘길 수 있어요
-      - p: '필터는 `chain.doFilter(req, res)`에 넘길 객체를 직접 골라요. `req` 자리에 원래 요청을 감싼 객체를 넣으면 그 뒤의 필터와 컨트롤러는 감싼 객체를 받아요. 서블릿 명세가 필터의 핵심으로 꼽는 일이에요([근거](link:wrapping)). 인터셉터는 이렇게 못 해요. `preHandle`은 `true`나 `false`만 돌려줄 뿐이고, 컨트롤러에 넘길 요청 객체는 `DispatcherServlet`이 쥐고 있어요.'
-      - p: '감싸기가 꼭 필요한 일이 요청 본문의 기록이에요. 본문은 요청에 딸린 입력 흐름(`getInputStream`)이라 **한 번만** 읽혀요. 필터가 먼저 다 읽으면 컨트롤러에는 남는 것이 없어요(실무에서는에서 봐요). 그래서 스프링의 `ContentCachingRequestWrapper`로 감싸 넘겨요. 이 객체는 누가 본문을 읽을 때 읽힌 내용을 옆에 모아 둬요. 스스로 먼저 읽지는 않아요([근거](link:caching)).'
+      - p: '필터는 `chain.doFilter(req, res)`에 넘길 객체를 직접 골라요. 감싼 객체는 원래 요청을 안에 들고 있고, 자기도 `HttpServletRequest` 타입이에요. 그래서 받는 쪽은 원래 요청처럼 쓰고, 감싼 객체는 그 사이에 하고 싶은 일을 끼워 넣어요. `req` 자리에 원래 요청을 감싼 객체를 넣으면 그 뒤의 필터와 컨트롤러는 감싼 객체를 받아요. 서블릿 명세가 필터의 핵심으로 꼽는 일이에요([근거](link:wrapping)). 인터셉터는 이렇게 못 해요. `preHandle`은 `true`나 `false`만 돌려줄 뿐이고, 컨트롤러에 넘길 요청 객체는 `DispatcherServlet`이 쥐고 있어요.'
+      - p: '감싸기가 꼭 필요한 일이 요청 본문의 기록이에요. 본문은 요청에 딸린 입력 흐름(`getInputStream`)이라 **한 번만** 읽혀요. 필터가 먼저 다 읽으면 컨트롤러에는 남는 것이 없어요(아래 "스프링 부트에서는 이렇게 써요"의 "흔한 실수 2"에서 봐요). 그래서 스프링의 `ContentCachingRequestWrapper`로 감싸 넘겨요. 이 객체는 누가 본문을 읽을 때 읽힌 내용을 옆에 모아 둬요. 스스로 먼저 읽지는 않아요([근거](link:caching)).'
       - code: bodyCache
         notes:
           - mark: wrapped
@@ -624,6 +627,7 @@ questions:
       - p: '컨트롤러가 본문을 먼저 받고, 필터는 뒤에서 같은 본문을 남겼어요.'
       - h3: 어디에 둘까
       - p: '정리하면 두 가지를 물어요. 모든 요청에 걸어야 하나, 요청 객체를 바꿔 넘겨야 하나? 그렇다면 필터예요. 부를 메서드나 그 표시를 봐야 하나? 그렇다면 인터셉터예요. 공통 기능을 하나씩 나눠 보세요.'
+      - p: '보기에 나오는 **추적 id**는 한 요청에서 나온 로그를 묶어 찾으려고 요청마다 붙이는 값이에요. 여러 요청이 한꺼번에 들어와도 이 값으로 한 요청의 로그만 골라 볼 수 있어요.'
       - widget:
           kind: classify
           categories:
@@ -698,7 +702,7 @@ questions:
           label: 실제 기록 보기
           source: FilterInterceptorTest.unhandledExceptionInFilter
       - p: '컨트롤러는 `IllegalStateException`을 던졌는데 필터가 받은 것은 **`ServletException`**이에요. `DispatcherServlet`의 부모 클래스 `FrameworkServlet`이 `Request processing failed: `를 붙여 감싼 거예요. 로그에서 이 문장을 보면 컨트롤러 쪽에서 처리하지 못한 예외가 올라온 것이고, 원래 예외는 그 뒤에 적혀 있어요.'
-      - p: '더 눈여겨볼 것은 **상태가 아직 200**이라는 점이에요. 클라이언트는 500을 받았는데요. 500은 예외가 필터 체인을 다 빠져나간 뒤 톰캣이 정해요. 그다음 톰캣은 요청을 `/error`로 다시 보내 에러 응답을 쓰게 해요. 이것을 **에러 디스패치**라고 해요([근거](link:exceptions)). 그래서 필터에서 상태를 기록하는 코드는 예외가 올라왔는지를 따로 봐야 해요(실무에서는).'
+      - p: '더 눈여겨볼 것은 **상태가 아직 200**이라는 점이에요. 클라이언트는 500을 받았는데요. 500은 예외가 필터 체인을 다 빠져나간 뒤 톰캣이 정해요. 그다음 톰캣은 요청을 `/error`로 다시 보내 에러 응답을 쓰게 해요. 이것을 **에러 디스패치**라고 해요([근거](link:exceptions)). 그래서 필터에서 상태를 기록하는 코드는 예외가 올라왔는지를 따로 봐야 해요(아래 "스프링 부트에서는 이렇게 써요"의 처리 시간 필터).'
       - h3: '@ExceptionHandler가 바꾼 예외'
       - p: '예외가 `DispatcherServlet` 안에서 404 응답으로 바뀌었어요. 그림의 ②에서 끝난 경우예요. 필터는 예외를 보지 못하고 404 응답만 봐요. `afterCompletion`도 예외 없이 불렸어요. 예외가 응답으로 바뀌었어도 컨트롤러는 예외를 던지고 끝났으니 `postHandle`은 없어요.'
       - h3: 끝나면 꼭 할 일은 finally에
@@ -738,7 +742,7 @@ practice:
     - p: '404와 405는 스프링이 응답으로 바꾼 것이라 필터가 볼 때 이미 상태가 정해져 있어요. 처리하지 않은 예외만 200으로 보여요.'
     - h3: OncePerRequestFilter를 쓰는 이유
     - p: '질문 4에서 톰캣이 처리하지 않은 예외를 `/error`로 다시 보낸다고 했어요. 필터는 등록할 때 어떤 디스패치에 걸릴지 정해요. 처음 요청(`REQUEST`)인지, 에러 디스패치(`ERROR`)인지 같은 것이에요([근거](link:dispatcherTypes)). 스프링 부트는 일반 `Filter`를 처음 요청에만 걸어요. 질문 4의 필터가 "필터 앞"을 한 번만 남긴 것도 그래서예요.'
-    - p: '그런데 `OncePerRequestFilter`는 스프링 부트가 **모든 디스패치에** 걸어요. 에러 디스패치를 건너뛰지 않게 바꾼 `OncePerRequestFilter`를 기본 설정으로 등록했더니 두 번 불렸어요.'
+    - p: '그런데 `OncePerRequestFilter`는 스프링 부트가 **모든 디스패치에** 걸어요. 등록은 스프링 부트의 기본 그대로 두고, 필터만 에러 디스패치를 건너뛰지 않게 바꿨더니 두 번 불렸어요. 스프링 부트가 에러 디스패치에도 걸었다는 뜻이에요.'
     - ci:
         key: once-registration
         label: 실제 기록 보기
@@ -749,6 +753,7 @@ practice:
         label: 실제 기록 보기
         source: FilterInterceptorTest.timingTwice
     - p: '일반 `Filter`는 `/orders/boom`과 `/error`로 **두 줄**을 남겼어요. 요청은 하나인데 기록이 둘이고, 추적 id를 붙이는 필터라면 id가 두 번 붙어요. `OncePerRequestFilter`는 한 줄이에요.'
+    - p: '정리하면, 기본 설정에서는 일반 `Filter`도 처음 요청에만 걸려서 한 번만 돌아요. 차이는 필터가 에러 디스패치에도 걸릴 때 나요. 일반 `Filter`는 그때 두 번 불리고, `OncePerRequestFilter`는 "이미 지나감" 표시를 보고 한 번만 돌아요. 그래서 어느 디스패치에 걸리든 한 요청에 한 번만 돌게 하려고 `OncePerRequestFilter`를 바탕으로 써요.'
     - h3: 로그인 검사 인터셉터
     - p: '메서드에 붙인 어노테이션을 보고 검사하는 인터셉터는 질문 3의 검사 코드와 질문 2의 등록 코드 그대로 써요. 검사할 메서드에 `@LoginRequired`를 붙이고, 인터셉터는 `addInterceptors`에서 `/orders/**`에 걸고 공개 경로는 `excludePathPatterns`로 빼요.'
     - code: annotationLogin

@@ -43,6 +43,8 @@ covers:
     where: '질문 3'
   - topic: '`@Valid`를 빠뜨리면 검증 어노테이션이 있어도 검사하지 않는다'
     where: '질문 3'
+  - topic: '본문 안의 다른 객체(중첩 객체)는 그 필드에도 `@Valid`를 붙여야 안쪽까지 검증한다'
+    where: '질문 3'
   - topic: '오류 문구는 요청의 `Accept-Language`를 따른다. `message` 속성으로 내 문구를 쓴다'
     where: '질문 3과 그 더 알아보기'
   - topic: '`int` 필드에 `@NotNull`은 의미가 없다. 값이 없으면 0이 되기 때문이다. 없는 것을 막으려면 `Integer`'
@@ -448,7 +450,7 @@ questions:
             as: code
             text: '없으면 뜻이 있는 예외를 던지기만 해요. 상태 코드는 어드바이스가 정해요.'
       - h3: 핸들러가 여럿이면 어느 것을 고르나요
-      - p: '핸들러를 두 곳에 더 뒀어요. 어드바이스에는 모든 예외를 500과 "잠시 후 다시 시도해 주세요"로 바꾸는 `Exception` 핸들러를 더했어요(코드는 질문 4에서 봐요). 주문 컨트롤러에는 아래처럼 컨트롤러 안에 `IllegalStateException` 핸들러를 뒀어요.'
+      - p: '핸들러를 두 곳에 더 뒀어요. 어드바이스에는 모든 예외를 500과 "잠시 후 다시 시도해 주세요"로 바꾸는 `Exception` 핸들러를 더했어요(코드는 질문 4에서 봐요). 다른 핸들러가 받지 않은 예외를 마지막에 걸러 낸다는 뜻으로, 이 레슨에서는 이 핸들러를 **그물**이라고 불러요. 주문 컨트롤러에는 아래처럼 컨트롤러 안에 `IllegalStateException` 핸들러를 뒀어요.'
       - code: local
       - p: '`GET /boom`은 회원 컨트롤러에서 같은 `IllegalStateException`을 던지는 주소예요. 두 주소로 요청을 보냈어요.'
       - ci:
@@ -559,7 +561,7 @@ questions:
             text: '본문을 객체로 바꾼 뒤 필드의 검증 어노테이션을 확인하라는 표시예요. 빠뜨리면 검사하지 않아요.'
       - p: '필드에 붙인 `@NotBlank`, `@Email`, `@Min` 같은 것이 **검증 어노테이션**이에요(Jakarta Bean Validation). 어노테이션은 표시일 뿐이고, 값을 실제로 검사하는 것은 **검증기**예요. `spring-boot-starter-validation`을 넣으면 검증기 Hibernate Validator가 들어와요. 공식 문서 기준으로 `@RequestBody` 인자에 `@Valid`가 있으면 검증하고, 걸리면 `MethodArgumentNotValidException`이 나요([근거](link:requestBody)).'
       - h3: 검증은 인자를 채우는 자리에서 일어나요
-      - p: '언제 검사할까요? [스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 `@RequestBody` 인자는 인자 리졸버 `RequestResponseBodyMethodProcessor`가 메시지 컨버터(잭슨)로 채운다고 했어요. 검사는 하지 않고 자기를 부른 스프링 코드만 적는 검증 어노테이션을 만들어 `email`에 더했어요. 레코드의 생성자에서도 자기를 부른 코드를 적게 했어요. 그리고 잘못된 본문을 보냈어요.'
+      - p: '언제 검사할까요? [스프링 MVC 요청 흐름](lesson:spring-mvc-flow) 레슨에서 `@RequestBody` 인자는 인자 리졸버 `RequestResponseBodyMethodProcessor`가 메시지 컨버터(잭슨)로 채운다고 했어요. 검증기가 언제 불리는지 보려고, 값은 검사하지 않고 누가 나를 불렀는지(호출 경로)만 기록하는 검증 어노테이션을 직접 만들어 `email`에 붙였어요. 레코드의 생성자에도 같은 기록을 넣었어요. 출력의 `TracedSignUp`은 이렇게 기록을 넣은 실험용 `SignUp`이에요. 그리고 잘못된 본문을 보냈어요.'
       - ci:
           key: valid-where
           label: 실제 기록 보기
@@ -575,6 +577,7 @@ questions:
           label: 실제 응답 보기
           source: ExceptionValidationTest.validation
       - p: '`@Valid`가 있는 쪽은 400이고 컨트롤러가 한 번도 불리지 않았어요. `errors`에 필드마다 오류가 담겼어요. `@Valid`를 빠뜨린 쪽은 같은 본문인데 **200**이고 음수 나이가 그대로 들어갔어요.'
+      - p: '본문 안에 주소 같은 다른 객체나 목록이 들어 있으면, 그 필드에도 `@Valid`를 붙여야 안쪽까지 검사해요. 예를 들어 `@Valid Address address`처럼요. 붙이지 않으면 바깥 객체의 필드만 보고, 안쪽 객체의 검증 어노테이션은 보지 않아요([근거](link:beanValidation)).'
       - p: '오류 문구는 요청의 `Accept-Language` 헤더를 따라요. 위 출력은 `ko`로 보낸 것이고, 같은 요청을 `en`으로 보내면 `must not be blank`처럼 영어로 왔어요. 헤더가 없으면 서버의 기본 언어를 따르기도 해서, 서버마다 문구가 달라질 수 있어요.'
       - h3: '@NotNull, @NotEmpty, @NotBlank'
       - p: '셋 다 "비면 안 된다"처럼 들리지만 막는 것이 달라요. 검증기로 직접 돌려 본 결과예요.'
@@ -591,6 +594,7 @@ questions:
           summary: '더 알아보기: int 필드와 쿼리 값의 검증'
           body:
             - p: '`int age`에 `@NotNull`을 붙여도 소용없어요. JSON에 `age`가 없으면 0이 들어가서 null이 될 수 없어요([래퍼 클래스와 오토박싱](lesson:wrapper-autoboxing)). 빠진 것을 막으려면 `Integer`로 받아요. 예제의 `age`가 `Integer`인 이유예요.'
+            - p: '쿼리 값은 이렇게 검증해요. 컨트롤러 메서드 `List<Member> page(@RequestParam @Min(1) int page)`처럼 `page` 인자에 `@Min(1)`을 바로 붙였어요. `@Valid`는 없어요. 여기에 `GET /members?page=0`을 보냈어요.'
             - ci:
                 key: method-validation
                 label: '@RequestParam @Min(1) int page에 0을 보낸 결과'
@@ -729,7 +733,7 @@ practice:
           as: code
           text: '스프링 MVC가 던지는 예외(타입 변환, 본문 읽기, 검증, 405 등)를 모두 `ProblemDetail`로 바꾸는 핸들러 모음이에요.'
     - p: '공식 문서 기준으로 `ResponseEntityExceptionHandler`에는 스프링 MVC의 예외를 받는 `@ExceptionHandler` 메서드가 이미 들어 있어요([근거](link:problem)). 그래서 상속한 어드바이스 안에는 `MethodArgumentTypeMismatchException`에 맞는 핸들러가 둘이에요. 상속한 것과 그물이에요. 질문 2의 규칙대로 같은 클래스 안에서는 가까운 타입이 이기니, 스프링 MVC의 예외는 상속한 핸들러가 받고 그물에는 예상하지 못한 예외만 와요.'
-    - p: '검증 실패 응답에 `errors`를 담고 싶으면, 같은 예외의 `@ExceptionHandler`를 또 만들지 않고 상속한 메서드를 오버라이딩해요. 같은 예외의 핸들러를 하나 더 만들면 상속한 것과 겹쳐요.'
+    - p: '검증 실패 응답에 `errors`를 담고 싶으면, 같은 예외의 `@ExceptionHandler`를 또 만들지 않고 상속한 메서드를 오버라이딩해요. 같은 예외의 핸들러를 하나 더 만들면 상속한 것과 겹쳐요. 같은 클래스 안에 같은 타입의 핸들러가 둘이면 스프링이 어느 쪽을 부를지 정하지 못해서, 앱이 뜰 때 오류가 나요. 그래서 질문 3에서 만든 `invalid` 핸들러는 지우고 이 메서드로 옮겨요.'
     - code: override
       notes:
         - mark: 'handleMethodArgumentNotValid('

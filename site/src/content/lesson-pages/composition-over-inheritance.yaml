@@ -317,7 +317,7 @@ questions:
           label: 실제로 꺼낸 순서 보기
           source: CompositionTest.stackInheritsVector
       - p: '스택은 "마지막에 넣은 것이 먼저 나온다"는 규칙을 지켜야 해요. 그런데 물려받은 `add(int, E)`가 그 규칙을 건너뛰는 길을 냈어요. X는 가장 나중에 넣었는데 가장 나중에 나와요. [객체지향의 네 가지 특징](lesson:oop-four-pillars)에서 본 캡슐화가 깨진 거예요.'
-      - p: '부모 타입으로 쓰면 [리스코프 치환 원칙](lesson:lsp-isp) 문제도 생겨요. `Vector`를 받는 코드는 아무 자리에나 넣어도 된다고 믿지만, 그 자리에 스택이 오면 스택의 규칙이 깨져요.'
+      - p: '부모 타입으로 쓰면 [리스코프 치환 원칙](lesson:lsp-isp) 문제도 생겨요. `Vector`를 받는 코드는 `add(0, x)`로 아무 자리에나 넣어도 된다고 믿어요. 이 코드에 스택을 넘기면 스택은 "마지막에 넣은 것이 먼저 나온다"는 약속을 지킬 수 없어요. 스택은 `Vector`의 약속과 자기 약속을 함께 지킬 수 없으니, `Vector`의 자리를 맡을 자식이 아니에요.'
       - p: '`Stack`의 API 문서도 스택이 필요하면 `Deque`를 쓰라고 해요([Stack API 문서](link:stackApi)).'
       - quiz:
           q: '`class Members extends ArrayList<Member>`를 만들고 "같은 이메일은 두 번 넣지 않는다"를 `add`를 오버라이딩해 지켰어요. `set`은 오버라이딩하지 않았어요. `members.set(0, 같은 이메일 회원)`을 하면 규칙이 지켜질까요?'
@@ -361,7 +361,7 @@ questions:
           label: 실제로 돌린 결과 보기
           source: CompositionTest.compositionIgnoresInternals
       - p: '어느 판이든 3이에요. 조합한 `PointCart`는 `Cart`의 **공개 약속**(`add`는 하나를, `addAll`은 여럿을 담는다)에만 기대고, `Cart`가 안에서 어떻게 일하는지는 몰라도 돼요.'
-      - p: '아래에서 부모를 바꿔 보세요.'
+      - p: '아래 화면의 상속판은 질문 1에서 자식의 `addAll`에서 세는 줄을 지워 3이 맞게 나오던 판이에요. 이 상태에서 부모를 바꿔 보세요.'
       - widget:
           kind: compare
           layout: [sides, buttons, verdict]
@@ -370,7 +370,7 @@ questions:
             - label: 상속판 PointCart
               items:
                 - {name: Cart, note: 부모}
-                - {name: PointCart, note: extends Cart, add에서만 센다}
+                - {name: PointCart, note: 'extends Cart, add에서만 센다'}
             - label: 조합판 PointCart
               items:
                 - {name: Cart, note: 필드로 가진다}
@@ -391,6 +391,7 @@ questions:
       - h3: 열지 않은 메서드는 밖에 보이지 않아요
       - p: '조합한 클래스는 직접 연 메서드만 밖에 보여요. 질문 2의 회원 목록을 `ArrayList`를 필드로 갖는 `Members`로 바꾸고 `add`와 `size`만 열면, 밖에서 `set`을 부르는 코드는 컴파일되지 않아요. 규칙을 건너뛰는 길이 처음부터 없어요.'
       - p: '필드의 타입을 인터페이스로 두면 **실행 중에** 다른 구현을 넣을 수도 있어요. 상속은 컴파일할 때 부모가 정해져서 바꿀 수 없어요.'
+      - p: '예를 들어 `PointCart`가 `Cart` 대신 `CartStore` 인터페이스를 필드로 받는다고 해 봐요. 생성자에 메모리에 담는 구현을 넣을 수도, DB에 저장하는 구현을 넣을 수도 있어요. 어느 쪽이든 `PointCart` 코드는 그대로예요.'
       - quiz:
           q: '조합한 `PointCart`(Cart를 필드로 갖고 위임)에 `addAll([A, B, C])`를 하면, `Cart.addAll`이 안에서 `add`를 부르는 판과 `items.addAll`로 바꾼 판에서 `count`는 각각 얼마일까요?'
           options:
@@ -444,7 +445,7 @@ practice:
     - p: '스프링 서비스에서 흔한 상속은 공통 헬퍼를 쓰려는 상속이에요. 현재 로그인한 회원 꺼내기, 공통 로그 남기기를 `BaseService`에 두고 서비스들이 상속해요.'
     - code: baseService
     - p: '이 코드는 질문 1과 2의 문제를 그대로 가져요. `BaseService`의 메서드가 바뀌면 모든 서비스가 영향을 받고, 서비스가 쓰지 않는 메서드까지 물려받아요. 자바는 클래스 상속이 하나뿐이라, 다른 부모가 필요해지면 둘 수도 없어요.'
-    - p: '고친 코드는 헬퍼를 `@Component`로 만들고 필요한 서비스가 생성자로 받는 거예요. 의존 역전 원칙과 의존성 주입 레슨에서 본 주입과 같아요.'
+    - p: '고친 코드는 헬퍼를 `@Component`로 만들고 필요한 서비스가 생성자로 받는 거예요. [의존 역전 원칙과 의존성 주입](lesson:dip-di) 레슨에서 본 주입과 같아요.'
     - code: helper
     - h3: Stack 대신 ArrayDeque
     - p: '스택이 필요하면 `Deque` 타입의 `ArrayDeque`를 써요. `push`와 `pop`이 같고, 중간에 끼워 넣는 메서드가 없어요.'

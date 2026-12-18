@@ -38,6 +38,8 @@ covers:
     where: '질문 3'
   - topic: '와일드카드: ? extends T는 꺼내기만, ? super T는 넣기만. 꺼내는 쪽에 extends, 넣는 쪽에 super'
     where: '질문 4'
+  - topic: '이 기준의 이름 PECS(Producer Extends, Consumer Super)'
+    where: '질문 4'
   - topic: '제한 없는 와일드카드 List<?>'
     where: '질문 4의 더 알아보기'
   - topic: '스프링에서: 공통 응답 클래스 ApiResponse<T>, JpaRepository<T, ID>'
@@ -300,7 +302,7 @@ questions:
           source: GenericsTest.predict
           code: predict
       - p: '둘 다 그냥 `ArrayList`예요. 실행 중인 리스트는 자기가 `String`용인지 `Long`용인지 **몰라요.** 컴파일러가 꺾쇠 안의 타입으로 검사를 마친 뒤 그 정보를 **지우기** 때문이에요. 이것을 **타입 소거**라고 해요.'
-      - p: '지운 자리는 `Object`로 다뤄요. 그래서 컴파일러는 지우는 대신 꺼내는 자리에 형변환을 넣어요. 질문 1의 제네릭 없는 코드에서 손으로 쓰던 그 형변환이에요.'
+      - p: '꺾쇠 안의 타입을 지운 자리에는 `Object`가 들어가요. 그래서 `list.get(0)`은 실행 중에 `Object`를 돌려줘요. 컴파일러는 타입을 지우면서, 꺼내는 자리에 원래 타입으로 바꾸는 형변환을 넣어 둬요. 질문 1의 제네릭 없는 코드에서 손으로 쓰던 그 형변환이에요.'
       - code: raw
         again: true
         notes:
@@ -313,7 +315,7 @@ questions:
             as: code
             text: '코드에는 보이지 않지만 클래스 파일에는 들어 있어요.'
       - p: '왜 이렇게 만들었을까요? 제네릭은 자바 5에 들어왔어요. 그 전에 만든 코드와 클래스 파일이 그대로 돌게 하려고, 실행 중의 모습은 예전과 같게 두고 검사만 컴파일러에 더했어요.'
-      - p: '지워지는 것은 리스트 **객체**가 들고 있을 정보예요. 클래스의 **선언**에 적은 꺾쇠는 지워지지 않고 클래스 파일에 남아요. 실무 구역의 `TypeReference`가 이것을 써요.'
+      - p: '지워지는 것은 리스트 **객체**가 들고 있을 정보예요. 클래스의 **선언**에 적은 꺾쇠는 지워지지 않고 클래스 파일에 남아요. 예를 들어 `class OrderPage extends Page<Order> {}`라고 선언하면 "부모가 `Page<Order>`다"라는 정보는 `OrderPage`의 클래스 파일에 남아요. 반면 `new ArrayList<String>()`으로 만든 객체에는 `String`이 남지 않아요. 실무 구역의 `TypeReference`가 이것을 써요.'
       - h3: 지워져서 할 수 없는 것들
       - ul:
           - '**`new T()`:** 실행 중에 `T`가 무엇인지 모르니 만들 수 없어요.'
@@ -471,7 +473,7 @@ questions:
           label: 여덟 줄을 실제로 컴파일한 결과 보기
           source: GenericsTest.wildcardLines
       - h3: 고르는 기준
-      - p: '그 컬렉션이 **값을 내주는 쪽이면 `extends`**, **값을 받는 쪽이면 `super`**예요. 자바의 `Collections.copy(List<? super T> dest, List<? extends T> src)`가 둘을 함께 보여 줘요. 꺼내서(`src`) 넣는(`dest`) 메서드예요. 읽기도 쓰기도 한다면 와일드카드 없이 `List<T>`로 써요. 와일드카드는 매개변수에 쓰고, 반환 타입에는 쓰지 않아요. 받는 쪽이 꺼내 쓰기 불편해져요.'
+      - p: '그 컬렉션이 **값을 내주는 쪽이면 `extends`**, **값을 받는 쪽이면 `super`**예요. 이 기준을 줄여서 **PECS**(Producer Extends, Consumer Super)라고 불러요. 값을 내주는 쪽(producer)은 `extends`, 값을 받는 쪽(consumer)은 `super`라는 뜻이에요. 자바의 `Collections.copy(List<? super T> dest, List<? extends T> src)`가 둘을 함께 보여 줘요. 꺼내서(`src`) 넣는(`dest`) 메서드예요. 읽기도 쓰기도 한다면 와일드카드 없이 `List<T>`로 써요. 와일드카드는 매개변수에 쓰고, 반환 타입에는 쓰지 않아요. 받는 쪽이 꺼내 쓰기 불편해져요.'
       - more:
           summary: '더 알아보기: 그냥 ?'
           body:
@@ -527,7 +529,7 @@ practice:
         label: 고치기 전과 뒤의 실제 결과 보기
         source: GenericsTest.jacksonRawList
         code: jsonRun
-    - p: '`readValue`가 돌려준 것은 원소 타입이 없는 `List`예요. 이것을 `List<OrderDto>`에 대입하는 줄은 `unchecked` 경고만 내고 지나가요. 질문 2와는 대입의 방향이 반대지만, 로 타입이 끼면 검사가 꺼지는 것은 같아요. 그래서 질문 2의 코드처럼 원소를 `OrderDto`로 꺼내는 줄의 숨은 형변환에서 터져요.'
+    - p: '`readValue`가 돌려준 것은 원소 타입이 없는 `List`예요. 이것을 `List<OrderDto>`에 대입하는 줄은 `unchecked` 경고만 내고 지나가요. 질문 2에서는 `List<String>`을 로 타입 변수 `List raw`에 담았고, 여기서는 로 타입 `List`를 `List<OrderDto>` 변수에 담아요. 방향은 반대지만, 로 타입이 끼면 검사가 꺼지는 것은 같아요. 그래서 질문 2의 코드처럼 원소를 `OrderDto`로 꺼내는 줄의 숨은 형변환에서 터져요.'
     - code: pollutionGet
       again: true
       notes:

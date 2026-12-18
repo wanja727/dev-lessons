@@ -164,6 +164,7 @@ questions:
           label: 인덱스 없이 찾은 실행계획
           source: IndexExplainTest.seqScanVsIndex
           code: noIndex
+      - p: '출력의 이름은 테스트에서 쓴 이름이에요. `ix_orders`는 본문 코드의 `orders`, `ix_member`는 `idx_member`와 같은 것이에요. 뒤의 출력에서도 `ix_`로 시작하는 인덱스는 본문 코드의 `idx_`와 같아요.'
       - p: '**Seq Scan**은 테이블을 처음부터 끝까지 읽는다는 뜻이에요. 10행을 찾으려고 199,990행을 읽고 버렸어요(`Rows Removed by Filter`). 행이 늘면 읽는 양도 그만큼 늘어요. O(n)이에요.'
       - h3: 인덱스를 만들면
       - ci:
@@ -171,7 +172,7 @@ questions:
           label: 인덱스를 만든 뒤의 실행계획
           source: IndexExplainTest.seqScanVsIndex
           code: withIndex
-      - p: 'Seq Scan이 사라지고 **인덱스(`ix_member`)로 10행만** 찾았어요. 실행 시간은 수십 밀리초에서 1밀리초 아래로 줄었어요.'
+      - p: 'Seq Scan이 사라지고 **인덱스(`ix_member`)로 10행만** 찾았어요. 두 출력의 `Execution Time`을 견줘 보면 인덱스로 찾은 쪽이 훨씬 짧아요. 정확한 값은 돌릴 때마다 달라요.'
       - p: '인덱스는 열의 값을 **정렬해 둔 트리**예요. 값마다 그 값이 있는 행의 위치를 들고 있어요. 정렬되어 있으니 [이진 탐색 트리](lesson:binary-search-tree)처럼 절반씩 줄여 O(log n)에 찾아요. DB의 인덱스는 디스크를 덜 읽으려고 한 노드에 키를 수백 개 담는 **B-트리**예요(B-트리는 심화 K13).'
       - h3: 실행계획 읽는 법
       - ul:
@@ -212,7 +213,8 @@ questions:
       - '본문의 예시: 코드 predict를 `status = ''CANCELED''`로 바꾸면 실행계획은 (인덱스를 쓴다. 1%만 맞는다)'
       - '옮긴 상황: `created_at`에 인덱스가 있는 테이블에서 `where date(created_at) = ''2026-11-25''`로 하루치를 찾는다. 인덱스를 쓰게 고치면 (`created_at >= ''2026-11-25'' and created_at < ''2026-11-26''`)'
     body:
-      - p: 'DB에는 **플래너**가 있어요. 테이블의 통계(`analyze`가 모은 값의 분포)로 실행계획마다 비용을 어림하고 가장 싼 것을 골라요. 인덱스는 후보일 뿐이에요. 쓰이지 않는 경우를 셋 볼게요.'
+      - p: 'DB에는 **플래너**가 있어요. 테이블의 통계로 실행계획마다 비용을 어림하고 가장 싼 것을 골라요. 인덱스는 후보일 뿐이에요. 쓰이지 않는 경우를 셋 볼게요.'
+      - p: '통계는 `ANALYZE` 명령이 열마다 값이 어떻게 퍼져 있는지 모아 둔 것이고, 보통 DB가 알아서 돌려요. 질문 1의 `explain analyze`와는 다른 명령이에요.'
       - h3: 열에 함수를 씌우면
       - ci:
           key: function
@@ -228,7 +230,7 @@ questions:
       - callout: '**열은 그대로 두고, 바꾸는 계산은 값 쪽으로 옮겨요.** `created_at + interval ''1 day'' > ?` 대신 `created_at > ? - interval ''1 day''`예요.'
       - h3: 앞에 %를 붙이면
       - p: '`like ''user12345@%''`는 앞부분이 정해져 있어서, 정렬된 인덱스에서 `user12345@`로 시작하는 구간을 바로 찾아요. `like ''%345@example.com''`은 앞에 무엇이 오든 되니 구간이 없어요. Seq Scan이에요.'
-      - p: '한 가지 함정이 있어요. DB의 정렬 규칙(collation)이 C가 아니면(이 테스트의 `en_US.utf8`처럼) 일반 인덱스로는 접두어 LIKE도 못 써요. 패턴용으로 만든 인덱스(`on orders (email text_pattern_ops)`)가 필요해요. 예전 테스트([IndexPlanTest](link:oldTest))가 둘을 확인해요.'
+      - p: '한 가지 함정이 있어요. DB의 정렬 규칙(collation)이 C가 아니면(이 테스트의 `en_US.utf8`처럼) 일반 인덱스로는 접두어 LIKE도 못 써요. 언어별 정렬 규칙은 글자 코드 순서가 아니라 사람이 읽는 순서로 정렬해서, 같은 접두어의 값이 한 구간에 모인다고 DB가 장담하지 못하거든요. 그래서 글자 코드 순서로 정렬하는 패턴용 만든 인덱스(`on orders (email text_pattern_ops)`)가 필요해요. 예전 테스트([IndexPlanTest](link:oldTest))가 둘을 확인해요.'
       - h3: 맞는 행이 너무 많으면
       - p: '처음 예측의 답은 **쓰지 않는다**예요. {{predict-result}}'
       - ci:
@@ -339,7 +341,7 @@ questions:
           key: write-cost
           label: 실제로 잰 결과
           source: IndexExplainTest.writeCost
-      - p: '넣는 데 몇 배가 더 걸리고, 인덱스가 테이블보다 큰 공간을 써요. 시간은 실행할 때마다 다르니 크기만 보세요.'
+      - p: '넣는 데 몇 배가 더 걸리고, 인덱스가 테이블보다 큰 공간을 써요. 시간은 실행할 때마다 조금씩 달라서 정확한 배수는 믿지 마세요. 그래도 인덱스가 많은 쪽이 더 오래 걸리는 방향은 늘 같아요.'
       - h3: 어느 열에 만드나
       - ul:
           - '**WHERE, JOIN의 ON, ORDER BY에 자주 오는 열.** 느린 쿼리의 실행계획에서 출발해요.'

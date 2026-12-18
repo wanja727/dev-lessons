@@ -12,7 +12,7 @@ assume: '자바 21. JVM이 클래스를 읽어 온다는 것(자바 프로그램
 example: '주문 서비스 `OrderService`와 그것이 쓰는 `OrderRepository`. 두 클래스에 직접 만든 어노테이션 `@Inject`를 붙이고, 그것을 읽어 객체를 만들고 이어 주는 작은 컨테이너를 10줄쯤으로 만들어요. 실무 구역에서는 스프링의 인터셉터가 읽는 `@LoginRequired`로 옮겨요.'
 intro:
   - '실행 중에 클래스의 필드와 메서드를 들여다보고 다루는 리플렉션과, 코드에 붙이는 표시인 어노테이션을 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '로그인한 사용자만 부를 수 있게 하려고 `@LoginRequired`라는 어노테이션을 만들어 컨트롤러 메서드에 붙였어요. 인터셉터도 만들었어요. 그런데 로그인하지 않은 요청이 그대로 통과해요. 인터셉터가 메서드를 보면 어노테이션이 붙어 있지 않다고 나와요.'
+  - '로그인한 사용자만 부를 수 있게 하려고 `@LoginRequired`라는 어노테이션을 만들어 컨트롤러 메서드에 붙였어요. 요청이 컨트롤러 메서드에 닿기 전에 가로채서 검사하는 **인터셉터**도 만들었어요([필터와 인터셉터](lesson:filter-interceptor)에서 자세히 다뤄요). 그런데 로그인하지 않은 요청이 그대로 통과해요. 인터셉터가 메서드를 보면 어노테이션이 붙어 있지 않다고 나와요.'
   - '스프링 개발자가 쓰는 코드의 절반은 어노테이션이에요. `@Service`, `@Autowired`, `@Transactional`, `@Entity`가 그래요. 이 표시들은 스스로 아무 일도 하지 않아요. 스프링이 실행 중에 내 클래스를 들여다보고 표시를 읽어서 일해요. 그 들여다보는 방법이 리플렉션이에요. 이것을 알면 스프링이 마법이 아니라 읽을 수 있는 코드가 돼요.'
   - '이 레슨에서는 리플렉션으로 `private` 필드에 값을 넣어 보고, 어노테이션을 직접 만들어 읽어 보고, 둘을 이어 붙여 스프링의 의존성 주입을 흉내 낸 작은 컨테이너를 만들어요.'
 covers:
@@ -438,6 +438,7 @@ questions:
       - '본문의 예시: `OrderService`의 `repo` 필드에서 `@Inject`를 지우고 `create(OrderService.class)`를 부르면 반환된 객체의 `repo`는 무엇인가 (null. 표시가 없는 필드는 건너뛴다)'
       - '옮긴 상황: `@Service`만 붙은 클래스 `PayService`에 대해 `PayService.class.isAnnotationPresent(Component.class)`의 결과는 무엇인가. 조건: 스프링의 `@Service` 선언에는 `@Component`가 붙어 있다 (false. 자바의 이 메서드는 직접 붙은 어노테이션만 본다)'
     body:
+      - p: '`OrderService`는 일하려면 `OrderRepository`가 있어야 해요. 이렇게 필요한 객체를 **의존성**이라고 하고, 그것을 내가 `new`로 만들지 않고 바깥에서 넣어 주는 것을 **의존성 주입**이라고 해요. 스프링에서 객체를 만들고 넣어 주는 쪽을 **컨테이너**, 컨테이너가 만들어 관리하는 객체를 **빈**이라고 불러요. 자세한 것은 [스프링 빈과 의존성 주입](lesson:spring-beans)에서 다뤄요.'
       - p: '리플렉션과 `RUNTIME` 어노테이션을 이어 붙여, 스프링의 의존성 주입을 흉내 낸 작은 컨테이너를 만들어요. 표시로 쓸 `@Inject`도 직접 만들었어요(`RUNTIME`, 필드에 붙임).'
       - code: containerTarget
       - code: container
@@ -545,6 +546,9 @@ practice:
     - code: controller
     - code: interceptor
       notes:
+        - mark: Object handler
+          as: code
+          text: '이 요청을 처리할 대상이에요. 컨트롤러 메서드가 처리하면 `HandlerMethod`로 와요. 그래서 `instanceof`로 확인한 뒤 그 메서드의 정보를 꺼내요.'
         - mark: getMethodAnnotation(
           as: code
           text: '요청을 처리할 메서드에서 어노테이션을 꺼내요. 실행 중에 보이지 않으면 null이에요. 근거: [HandlerMethod](link:handlerMethod).'
@@ -561,9 +565,9 @@ practice:
     - h3: 자주 함께 쓰는 어노테이션을 묶어요
     - p: '스프링이 메타 어노테이션을 따라가기 때문에(질문 4), `@GetMapping`과 `@LoginRequired`를 하나로 묶은 어노테이션을 만들 수 있어요.'
     - code: composed
-    - muted: '`@AliasFor`는 묶은 어노테이션의 요소를 안쪽 어노테이션의 요소로 넘겨줘요. 묶은 어노테이션까지 인터셉터가 찾으려면 `AnnotatedElementUtils`처럼 메타 어노테이션을 따라가는 도구로 읽어야 해요.'
+    - muted: '`@AliasFor`는 `@MemberGet`에 적은 값을 `@GetMapping`에 넘겨줘요. `@MemberGet("/orders/mine")`이라고 쓰면 `@GetMapping("/orders/mine")`과 `@LoginRequired`를 함께 붙인 것과 같아져요. 묶은 어노테이션까지 인터셉터가 찾으려면 `AnnotatedElementUtils`처럼 메타 어노테이션을 따라가는 도구로 읽어야 해요.'
     - h3: 'TypeReference는 왜 {}를 붙이나요'
-    - p: '제네릭 레슨에서 `new TypeReference<List<OrderDto>>() {}`에 `{}`를 붙이는 이유를 미뤄 뒀어요. `{}`는 `TypeReference`를 상속한 **익명 클래스**를 만들어요. 객체가 가진 타입 인자는 지워지지만, **클래스의 선언에 적힌 부모의 타입 인자는 클래스 파일에 남아요.** 리플렉션으로 그것을 읽어요.'
+    - p: '[제네릭](lesson:generics) 레슨에서 `new TypeReference<List<OrderDto>>() {}`에 `{}`를 붙이는 이유를 미뤄 뒀어요. `{}`는 `TypeReference`를 상속한 **익명 클래스**를 만들어요. 객체가 가진 타입 인자는 지워지지만, **클래스의 선언에 적힌 부모의 타입 인자는 클래스 파일에 남아요.** 리플렉션으로 그것을 읽어요.'
     - code: typeRef
       notes:
         - mark: '{}'

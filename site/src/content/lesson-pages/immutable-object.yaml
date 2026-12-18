@@ -30,6 +30,8 @@ covers:
     where: '질문 3'
   - topic: 'List.copyOf(복사본)와 Collections.unmodifiableList(원본을 비추는 뷰)의 차이, List.of'
     where: '질문 3'
+  - topic: 'List.copyOf와 List.of는 null 리스트나 null 원소를 받으면 NullPointerException을 던진다'
+    where: '질문 3'
   - topic: '얕은 복사와 깊은 복사: 복사한 리스트 안의 원소가 가변이면 원소는 여전히 함께 쓴다'
     where: '질문 3'
   - topic: 'record가 만들어 주는 것: private final 필드, 생성자, 접근자, equals, hashCode, toString'
@@ -225,7 +227,7 @@ questions:
       - p: '**불변 객체**는 만들어진 뒤에 상태가 바뀌지 않는 객체예요. 고칠 방법이 없으니 그 걱정이 사라져요.'
       - ul:
           - '**어디에 넘겨도 안전해요.** 캐시에 넣어 두거나 여러 요청이 함께 써도 누가 바꿀 일이 없어요.'
-          - '**맵의 키로 안전해요.** 키로 넣은 뒤 값이 바뀌어 못 찾는 일(equals와 hashCode 레슨)이 생길 수 없어요.'
+          - '**맵의 키로 안전해요.** 키로 넣은 뒤 값이 바뀌어 못 찾는 일([equals와 hashCode](lesson:equals-hashcode))이 생길 수 없어요.'
           - '**여러 스레드가 동시에 읽어도 돼요.** 아무도 쓰지 않으니까요. 자세한 것은 스레드에 안전한 객체 레슨에서 다뤄요.'
       - h3: 바꾸려면 새 객체를 만들어요
       - p: '금액을 더하고 싶으면 자기를 고치지 않고 **합계를 가진 새 객체를 돌려줘요.**'
@@ -234,7 +236,7 @@ questions:
           - mark: new Money(amount + more,
             as: code
             text: '`a`의 필드는 건드리지 않아요. 새 객체를 만들어 돌려줘요.'
-      - p: 'String 레슨에서 본 `toUpperCase`가 이렇게 동작했어요. 자바에는 이런 불변 클래스가 많아요. `String`, `Integer` 같은 래퍼, 날짜의 `LocalDate`, 돈의 `BigDecimal`이 그래요. `date.plusDays(1);`만 쓰고 결과를 받지 않으면 아무 일도 일어나지 않는 이유가 이거예요.'
+      - p: '[String](lesson:string) 레슨에서 본 `toUpperCase`가 이렇게 동작했어요. 자바에는 이런 불변 클래스가 많아요. `String`, `Integer` 같은 래퍼, 날짜의 `LocalDate`, 돈의 `BigDecimal`이 그래요. `date.plusDays(1);`만 쓰고 결과를 받지 않으면 아무 일도 일어나지 않는 이유가 이거예요.'
       - p: '치르는 값도 있어요. 바꿀 때마다 객체가 새로 생겨요. 상태가 계속 변하는 것이 본질인 객체, 예를 들어 JPA 엔티티는 가변으로 둬요. 실무 구역에서 다시 봐요.'
       - quiz:
           q: '`LocalDate d = LocalDate.of(2026, 1, 31); d.plusDays(1); System.out.println(d);`의 출력은?'
@@ -379,7 +381,9 @@ questions:
           label: 실제 결과 보기
           source: ImmutableObjectTest.viewVersusCopy
           code: viewRun
-      - p: '그래서 **받을 때는 `List.copyOf`**를 써요. `unmodifiableList`는 필드를 `new ArrayList<>(...)`로 복사해 가지고 있을 때, 내줄 때 감싸는 용도로 써요. 처음부터 고칠 수 없는 리스트가 필요하면 `List.of("A", "B")`로 만들어요.'
+      - p: '그래서 **받을 때는 `List.copyOf`**를 써요. 처음부터 고칠 수 없는 리스트가 필요하면 `List.of("A", "B")`로 만들어요.'
+      - p: '`unmodifiableList`는 언제 쓸까요? 객체 안에서 리스트를 계속 고쳐야 하면 필드는 `new ArrayList<>(...)`로 복사해 고칠 수 있게 둬요. 이때 getter에서 `Collections.unmodifiableList(items)`로 감싸 내주면, 받은 쪽은 고칠 수 없어요. 실무 구역의 엔티티가 이 경우예요.'
+      - p: '`List.copyOf`와 `List.of`는 null을 받지 않아요. 리스트가 null이거나 원소에 null이 있으면 `NullPointerException`이 나요. 요청 DTO처럼 값이 빠질 수 있으면 `items == null ? List.of() : List.copyOf(items)`처럼 먼저 확인해요.'
       - more:
           summary: '더 알아보기: 얕은 복사와 깊은 복사'
           body:
@@ -435,7 +439,7 @@ questions:
         notes:
           - mark: List.copyOf(items)
             as: code
-            text: '괄호 없는 생성자(간결한 생성자)에서 매개변수 `items`를 복사본으로 바꿔요. 본문이 끝나면 이 값이 필드에 들어가요. 금액이 음수인지 같은 검증도 여기에 둬요.'
+            text: '`OrderResponse {`처럼 매개변수 목록을 쓰지 않는 생성자를 **간결한 생성자**라고 해요. 매개변수는 record 머리에 적은 구성 요소(`id`, `items`)가 그대로 들어와요. 여기서 매개변수 `items`에 복사본을 다시 대입하면, 본문이 끝난 뒤 그 값이 필드에 들어가요. 금액이 음수인지 같은 검증도 여기에 둬요.'
       - more:
           summary: '더 알아보기: record의 제약'
           body:
@@ -493,7 +497,7 @@ practice:
     - p: '설정 값이 불변이라 실행 중에 어떤 빈도 결제 서버 주소를 바꿀 수 없어요. `3s` 같은 글자가 `Duration`으로 바뀌는 것도 스프링 부트가 해 줘요. 설정을 어디서 어떤 순서로 읽는지는 설정과 프로파일 레슨에서 다뤄요.'
     - muted: '근거: [스프링 부트 문서의 생성자 바인딩](link:bootProps).'
     - h3: 엔티티는 record로 만들 수 없어요
-    - p: 'JPA 엔티티는 인자 없는 생성자가 있어야 하고 `final` 클래스가 아니어야 해요. JPA가 객체를 먼저 만들고 필드를 채우며, 지연 로딩을 위해 자식 클래스(프록시)를 만들기 때문이에요. record는 둘 다 안 돼요. 그래서 엔티티는 가변으로 두되 **아무나 고치지 못하게** 만들어요.'
+    - p: 'JPA 엔티티는 인자 없는 생성자가 있어야 하고 `final` 클래스가 아니어야 해요. JPA는 DB에서 읽은 값을 채우려고 인자 없는 생성자로 빈 객체를 먼저 만들어요. 또 연관된 데이터를 실제로 쓸 때 읽는 지연 로딩을 위해, 엔티티를 상속한 대역 객체(프록시)를 만들어요. 그래서 클래스가 `final`이면 안 돼요. 프록시는 [프록시와 지연 로딩](lesson:proxy-lazy-loading) 레슨에서 다뤄요. record는 둘 다 안 돼요. 그래서 엔티티는 가변으로 두되 **아무나 고치지 못하게** 만들어요.'
     - code: entity
       notes:
         - mark: cancel()

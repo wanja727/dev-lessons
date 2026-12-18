@@ -225,7 +225,7 @@ questions:
           source: OsivOffTest.lazyLoadingInControllerFails
       - p: '설정을 바꾸지 않은 스프링 부트 앱, 곧 OSIV가 켜진 앱은 **팀 이름을 돌려줘요**. {{predict-result}} 서비스의 트랜잭션은 끝났지만 영속성 컨텍스트가 열려 있어서, 컨트롤러에서 팀 프록시를 초기화할 수 있었어요. 팀 SELECT는 트랜잭션 밖인 컨트롤러에서 나가요.'
       - p: '끈 앱에서는 서비스가 끝날 때 영속성 컨텍스트도 닫혀서 `LazyInitializationException`이 났어요.'
-      - p: '그래서 OSIV를 켜면 엔티티를 컨트롤러와 응답 JSON까지 넘겨도 동작해요. 편하지만, 서비스 코드만 봐서는 SQL이 어디서 몇 번 나갈지 알 수 없게 돼요. 응답을 만드는 잭슨이 연관을 읽으며 SQL을 보내기도 하니까요.'
+      - p: '그래서 OSIV를 켜면 엔티티를 컨트롤러와 응답 JSON까지 넘겨도 동작해요. 편하지만, 서비스 코드만 봐서는 SQL이 어디서 몇 번 나갈지 알 수 없게 돼요. 응답을 만드는 잭슨([스프링 MVC 요청 흐름](lesson:spring-mvc-flow)의 메시지 컨버터)이 연관을 읽으며 SQL을 보내기도 하니까요.'
       - quiz:
           q: 'OSIV를 켠 앱의 주문 상세 컨트롤러가 서비스에서 받은 주문 엔티티를 그대로 JSON으로 돌려줘요. 주문의 회원은 LAZY예요. 응답에 회원 정보가 들어갈까요?'
           options:
@@ -305,7 +305,7 @@ questions:
           key: off-rename
           label: OSIV 꺼짐
           source: OsivOffTest.controllerChangeNotFlushed
-      - p: '켠 앱에서는 **바꾼 이름이 저장됐어요**. 선수는 열려 있는 영속성 컨텍스트에 영속 상태로 남아 있었고, `recordVisit`의 트랜잭션이 커밋할 때 영속성 컨텍스트 전체를 flush했어요. 변경 감지는 영속 상태 엔티티를 모두 봐요([영속성 컨텍스트](lesson:jpa-persistence-context)). OSIV가 영속 상태를 요청 끝까지 늘리니, 변경 감지가 미치는 범위도 늘어난 거예요.'
+      - p: '켠 앱에서는 **바꾼 이름이 저장됐어요**. 선수는 열려 있는 영속성 컨텍스트에 영속 상태로 남아 있었어요. `recordVisit`의 트랜잭션도 새 영속성 컨텍스트를 만들지 않고, 질문 1에서 본 것처럼 요청 처음에 열어 둔 그것을 받아 써요. 그래서 이 트랜잭션이 커밋할 때 영속성 컨텍스트 전체를 flush하며 선수의 바뀐 이름도 함께 저장했어요. 변경 감지는 영속 상태 엔티티를 모두 봐요([영속성 컨텍스트](lesson:jpa-persistence-context)). OSIV가 영속 상태를 요청 끝까지 늘리니, 변경 감지가 미치는 범위도 늘어난 거예요.'
       - p: '끈 앱에서는 선수가 이미 준영속이라 저장되지 않았어요.'
       - p: '켠 앱이라도 쓰기 트랜잭션을 부르지 않으면 저장되지 않아요. 아래 컨트롤러는 이름만 바꾸고 끝나는데, 이름은 그대로였어요. flush할 트랜잭션이 없으니까요.'
       - code: renameOnly
@@ -375,7 +375,7 @@ practice:
     - h3: 켜져 있는지 확인하는 법
     - ul:
         - 앱이 뜰 때 "spring.jpa.open-in-view is enabled by default" 경고가 있는지 봐요
-        - '요청이 몰릴 때 HikariCP의 사용 중 커넥션 수가 DB 쿼리 수에 비해 높게 붙어 있는지 봐요'
+        - '요청이 몰릴 때 HikariCP의 사용 중 커넥션 수는 최대에 닿아 있는데, DB에서 실제로 도는 쿼리는 적은지 봐요. 그렇다면 커넥션을 쥐고 DB 밖의 일을 기다리는 요청이 많다는 뜻이에요'
     - muted: '근거: 설정의 기본값은 [스프링 부트 설정 문서](link:props), 인터셉터는 [스프링 프레임워크 API 문서](link:interceptor). 지연 로딩, 커넥션 수, 저장 여부는 테스트로 확인했어요. 시작 경고는 테스트로 확인하지 않았어요.'
   says:
     - 'API 서버는 코드 yml처럼 `open-in-view: false`를 적는다. 적으면 시작 경고도 사라진다. 기본값과 경고는 스프링 부트 문서와 `JpaBaseConfiguration`의 소스가 근거'

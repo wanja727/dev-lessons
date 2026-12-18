@@ -30,6 +30,8 @@ covers:
     where: '질문 1'
   - topic: '예외가 나면 인터셉터가 `rollbackOn`으로 롤백할지 정한다. 기본은 `RuntimeException`과 `Error`에 롤백, 체크 예외에는 커밋'
     where: '질문 1. `rollbackFor`와 규칙의 쓰임은 트랜잭션 전파와 롤백 규칙(S11)'
+  - topic: '인터셉터는 메서드 밖으로 나온 예외만 본다. 안에서 잡고 다시 던지지 않으면 커밋한다'
+    where: '질문 1'
   - topic: '트랜잭션 로그 읽기: 인터셉터의 `Getting transaction for`, 매니저의 `Creating new transaction`, `Participating in existing transaction`. 변경 감지의 UPDATE는 커밋할 때 나간다'
     where: '질문 1과 실무에서는'
   - topic: '매니저가 커넥션을 빌려 자동 커밋을 끄고 `TransactionSynchronizationManager`의 스레드별 보관함(`ThreadLocal`)에 `DataSource`를 열쇠로 묶는다. JPA면 `EntityManager`도 묶는다. 끝나면 풀고 커넥션을 돌려준다'
@@ -394,13 +396,14 @@ questions:
           key: trace-fail
           label: 실제 로그 보기
           source: TxProxyLessonTest.traceOuter
-      - p: '인터셉터가 예외를 받고(`after exception`), 매니저가 커밋 대신 롤백해요. 앞에서 넣은 주문도 함께 사라져요. 그런데 인터셉터는 모든 예외에 롤백하지 않아요. 위 코드의 `rollbackOn`이 기본으로 보는 규칙은 예외의 계층으로 정해져요.'
+      - p: '인터셉터가 예외를 받고(`after exception`), 매니저가 커밋 대신 롤백해요. 이번에 넣은 주문도 함께 사라져서, 남은 1건은 앞서 정상으로 돌린 주문이에요. 그런데 인터셉터는 모든 예외에 롤백하지 않아요. 위 코드의 `rollbackOn`이 기본으로 보는 규칙은 예외의 계층으로 정해져요.'
       - figure: rollback
       - p: '`RuntimeException`과 `Error`, 그리고 그 아래의 예외에는 롤백하고, 그 밖의 체크 예외에는 **커밋**해요. javadoc은 체크 예외를 업무에서 예상한 결과, 곧 메서드가 돌려주는 다른 종류의 값으로 본다고 설명해요([근거](link:rollbackOn)). 행을 넣은 뒤 세 가지 예외를 던져 봤어요.'
       - ci:
           key: rollback-rule
           label: 실제 결과 보기
           source: TxProxyLessonTest.rollbackRule
+      - p: '인터셉터는 메서드 밖으로 나온 예외만 봐요. 메서드 안에서 `try-catch`로 예외를 잡고 로그만 남긴 채 다시 던지지 않으면, 인터셉터는 정상 종료로 보고 커밋해요. 위 코드에서 `catch`에 들어가지 않고 `commit`으로 가는 경우예요.'
       - p: '체크 예외에도 롤백하게 바꾸는 `rollbackFor`와 이 규칙을 언제 바꾸는지는 [트랜잭션 전파와 롤백 규칙](lesson:tx-propagation) 레슨에서 다뤄요.'
       - quiz:
           q: '`@Transactional` 메서드가 행을 하나 넣은 뒤 `IOException`(체크 예외)을 던졌어요. 다른 설정은 없어요. 넣은 행은?'
@@ -434,7 +437,7 @@ questions:
       - p: '그 보관함을 맡은 것이 `TransactionSynchronizationManager`예요. javadoc은 이 클래스를 자원과 트랜잭션 동기화를 **스레드마다** 관리하는 곳이라고 적어요([근거](link:syncManager)). 매니저는 트랜잭션을 시작할 때 빌린 커넥션을 여기에 넣어요. 꺼낼 때 쓸 열쇠는 `DataSource`(커넥션을 내주는 객체. 스프링 부트에서는 커넥션 풀)예요. JPA를 쓰면 엔티티를 다루는 `EntityManager`도 `EntityManagerFactory`를 열쇠로 함께 넣어요([근거](link:jpaTm)).'
       - h3: 꺼내 쓰는 쪽
       - ul:
-          - '**`JdbcTemplate`**은 커넥션이 필요하면 `DataSourceUtils.getConnection(dataSource)`를 불러요. 보관함에 이 `DataSource`의 커넥션이 있으면 그것을 주고, 없으면 풀에서 새로 빌려요([근거](link:resourceSync)).'
+          - '**`JdbcTemplate`**은 커넥션이 필요하면 `DataSourceUtils.getConnection(dataSource)`를 불러요. 보관함에 이 `DataSource`의 커넥션이 있으면 그것을 주고, 없으면 풀에서 새로 빌려요([근거](link:resourceSync)). `JdbcTemplate`은 [조인](lesson:sql-join) 레슨에서 썼어요.'
           - '**JPA 리포지토리**가 쓰는 `EntityManager`는 스프링이 넣어 준 공유 객체예요. 쓸 때마다 스레드에 묶인 `EntityManager`를 찾아 그것으로 일해요([근거](link:jpaTm)).'
       - p: '`@Transactional` 메서드 안에서 보관함을 열어 보고, `JdbcTemplate`과 JPA로 각각 DB의 연결 번호(`pg_backend_pid()`. DB가 커넥션마다 붙이는 번호)를 물었어요. 메서드 안에서 다른 스레드를 하나 시작해 같은 것을 물었고, 메서드가 끝난 뒤에 보관함을 다시 열어 봤어요.'
       - ci:
@@ -700,7 +703,7 @@ practice:
           as: code
           text: '외부 결제 API를 기다리는 동안에도 트랜잭션은 열려 있어요.'
     - p: '트랜잭션이 열려 있는 동안 커넥션은 스레드에 묶여 있어요(질문 2). SQL을 보내지 않는 동안에도 마찬가지예요. 커넥션 풀은 정해진 수까지만 커넥션을 만들어요. 예를 들어 풀의 커넥션이 10개인데 요청 10개가 모두 5초짜리 결제 API를 기다리고 있으면, 열한 번째 요청은 빌릴 커넥션이 없어 기다려야 해요. 요청이 몰리면 이렇게 풀이 바닥나요([DB 커넥션과 커넥션 풀](lesson:connection-pool)).'
-    - p: '문제가 하나 더 있어요. 결제는 승인됐는데 뒤의 UPDATE가 실패해 롤백되면 DB에는 결제 기록이 없는 일도 생겨요. DB 작업만 짧은 트랜잭션으로 묶고 외부 호출은 밖에 둬요.'
+    - p: '문제가 하나 더 있어요. 결제는 승인됐는데 뒤의 UPDATE가 실패해 롤백되면 DB에는 결제 기록이 없는 일도 생겨요. 이 문제는 아래처럼 나눠도 그대로 남아요. 여기서는 먼저 커넥션을 쥐는 문제부터 풀어요. DB 작업만 짧은 트랜잭션으로 묶고 외부 호출은 밖에 둬요.'
     - code: externalFix
       notes:
         - mark: pgClient.approve(o);

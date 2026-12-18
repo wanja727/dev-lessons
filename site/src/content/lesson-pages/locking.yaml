@@ -33,6 +33,8 @@ covers:
     where: '질문 3'
   - topic: '고르는 기준: 충돌이 드물고 실패를 다시 시도하거나 사용자에게 알려도 되면 낙관적, 충돌이 잦고 반드시 차례로 처리해야 하면 비관적'
     where: '질문 4'
+  - topic: '편집 화면에 낙관적 락을 쓸 때는 화면을 열 때 읽은 version을 저장 요청까지 가져가 조건에 넣는다. 저장할 때 다시 읽은 version을 쓰면 충돌을 놓친다'
+    where: '질문 4'
   - topic: '여러 행을 서로 다른 순서로 잠그면 데드락이 생긴다'
     where: '다루지 않음: DB 데드락(D11)'
   - topic: 'JPA의 @Version, @Lock(PESSIMISTIC_WRITE), OptimisticLockException과 스프링의 ObjectOptimisticLockingFailureException'
@@ -357,6 +359,7 @@ questions:
           - '**낙관적 락이 맞는 곳:** 회원 정보 수정, 게시글 편집, 관리자 설정. 같은 행을 동시에 고칠 일이 드물고, 충돌하면 "다른 사람이 먼저 고쳤어요"라고 알려도 돼요. 편집 화면을 몇 분씩 열어 두는 경우에도 아무것도 잠그지 않아요.'
           - '**비관적 락이 맞는 곳:** 인기 상품의 재고, 좌석 예약, 계좌 출금. 같은 행에 요청이 몰리고, 실패 대신 모두 처리해야 해요.'
           - '**그 전에:** 원자적 UPDATE로 풀리는지 먼저 봐요(질문 1). 풀리면 둘 다 필요 없어요.'
+      - p: '편집 화면에 낙관적 락을 쓸 때는 **화면을 열 때 읽은 version**을 저장 요청까지 가져가야 해요. 화면에 version을 함께 실어 두고, 저장 요청에 그 version을 같이 보내 조건에 넣어요. 저장할 때 행을 다시 읽어 그 version을 쓰면, 그사이 다른 사람이 고친 것을 알아채지 못해요.'
       - widget:
           kind: classify
           categories:
@@ -400,7 +403,7 @@ practice:
     - '흔한 실수 둘: `@Lock`을 단 조회를 `@Transactional` 없이 부른다. 트랜잭션이 없으면 문장 하나가 끝나는 순간 락이 풀려 아무것도 막지 못하고, 스프링 데이터는 예외를 던진다. 테스트로 예외를 보인다'
   title: 스프링과 JPA에서는 이렇게 써요
   body:
-    - p: 'JPA는 두 락을 애너테이션 하나로 켜요. JPA는 아직 배우기 전이지만, 엔티티는 테이블의 행 하나를 자바 객체로 옮긴 것이라고만 알면 읽혀요.'
+    - p: 'JPA는 두 락을 애너테이션 하나로 켜요. JPA는 아직 배우기 전이지만, 엔티티는 테이블의 행 하나를 자바 객체로 옮긴 것이라고만 알면 읽혀요. 아래에 나오는 **하이버네이트**는 JPA를 실제로 구현한 라이브러리예요. 스프링 부트에서 JPA를 쓰면 하이버네이트가 SQL을 만들어 보내요. 자세한 것은 [ORM과 JPA](lesson:jpa-basics)에서 다뤄요.'
     - h3: 낙관적 락은 @Version 필드 하나
     - code: version
       notes:
@@ -421,7 +424,7 @@ practice:
         - mark: and version = 7
           as: code
           text: '하이버네이트도 읽은 버전을 조건에 넣어요.'
-    - p: '스프링은 충돌을 `ObjectOptimisticLockingFailureException`으로 바꿔 던져요.'
+    - p: '스프링은 충돌을 `ObjectOptimisticLockingFailureException`으로 바꿔 던져요. 이 예외는 `OptimisticLockingFailureException`의 하위 클래스라서, 아래 코드처럼 부모 타입으로 잡아도 돼요.'
     - h3: 비관적 락은 @Lock
     - code: lock
       notes:
@@ -432,14 +435,15 @@ practice:
         key: pessimistic-jpa
         label: 하이버네이트가 보낸 SQL
         source: LockingLessonTest.pessimisticJpaSql
-    - p: 'PostgreSQL에는 `for update` 대신 `for no key update`가 나가요. 키를 바꾸지 않는 수정에 맞춘 조금 약한 잠금이라, 이 행을 외래 키로 가리키는 자식 행을 넣는 것은 막지 않아요. 기다리는 시간은 `jakarta.persistence.lock.timeout` 힌트로 정해요(0이면 NOWAIT).'
+    - p: 'PostgreSQL에는 `for update` 대신 `for no key update`가 나가요. 키를 바꾸지 않는 수정에 맞춘 조금 약한 잠금이에요. 그래도 다른 트랜잭션의 `for update`, `for no key update`, UPDATE는 똑같이 기다리게 해서, 재고를 지키는 데는 `for update`와 다르지 않아요. 풀리는 것은 이 행을 외래 키로 가리키는 자식 행을 넣는 일뿐이에요. 기다리는 시간은 `jakarta.persistence.lock.timeout` 힌트로 정해요(0이면 NOWAIT).'
     - h3: '흔한 실수 1: 다시 시도를 트랜잭션 안에서'
-    - p: '낙관적 락의 충돌을 `@Transactional` 메서드 **안에서** 잡아 다시 시도하면 소용이 없어요. 실패한 트랜잭션은 이미 롤백 표시가 되어 있고, 읽어 둔 엔티티는 낡은 버전 그대로예요. 다시 시도는 트랜잭션 **바깥**에서, 매번 새 트랜잭션으로 다시 읽어요.'
+    - p: '낙관적 락의 충돌을 `@Transactional` 메서드 **안에서** 잡아 다시 시도하면 소용이 없어요. 이 예외가 리포지토리처럼 트랜잭션에 함께 묶인 메서드를 지나 나오면, 스프링은 그 트랜잭션에 "끝나면 롤백한다"는 **롤백 표시**를 해 둬요. 그래서 예외를 잡고 같은 트랜잭션에서 다시 써도 커밋되지 않아요. 읽어 둔 엔티티도 낡은 버전 그대로예요. 다시 시도는 트랜잭션 **바깥**에서, 매번 새 트랜잭션으로 다시 읽어요. 롤백 표시는 [트랜잭션 전파와 롤백 규칙](lesson:tx-propagation)에서 다뤄요.'
     - code: retry
       notes:
         - mark: stockService.decrease(id, n);
           as: code
-          text: '다른 빈의 `@Transactional` 메서드라 부를 때마다 새 트랜잭션이 열리고, 재고를 다시 읽어요.'
+          text: '`decrease`는 `order`와 다른 클래스(빈)에 있는 `@Transactional` 메서드예요. 그래서 부를 때마다 새 트랜잭션이 열리고, 재고를 다시 읽어요.'
+    - p: '다시 시도하는 메서드와 `decrease`는 꼭 서로 다른 클래스에 둬요. 스프링은 다른 빈에서 부를 때만 `@Transactional`로 트랜잭션을 열어요. 같은 클래스 안에서 자기 메서드를 부르면 새 트랜잭션이 열리지 않아요. 까닭은 [@Transactional 동작 원리](lesson:transactional-proxy)에서 다뤄요.'
     - p: '스프링 리트라이의 `@Retryable`을 트랜잭션 메서드 바깥 빈에 다는 것도 같은 원리예요.'
     - h3: '흔한 실수 2: @Lock 조회를 트랜잭션 없이'
     - p: '`@Lock`을 단 조회를 `@Transactional` 없이 부르면, 락은 문장 하나가 끝나는 순간 풀려 아무것도 막지 못해요. 스프링 데이터 JPA는 이것을 실수로 보고 예외를 던져요.'

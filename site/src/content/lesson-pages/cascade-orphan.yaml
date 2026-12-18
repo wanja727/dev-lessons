@@ -20,6 +20,8 @@ covers:
     where: '질문 1'
   - topic: '`cascade = CascadeType.PERSIST`는 부모를 저장할 때 자식도 저장한다. `ALL`은 PERSIST, MERGE, REMOVE, REFRESH, DETACH를 모두 넘긴다'
     where: '질문 1'
+  - topic: '영속 상태인 부모에 새 자식을 넣으면 cascade PERSIST가 flush할 때 자식을 INSERT한다. `save`를 다시 부르지 않아도 된다'
+    where: '질문 1'
   - topic: 'cascade는 연관관계의 주인과 상관없다. 저장을 넘기는 설정일 뿐 외래 키는 여전히 주인이 정한다'
     where: '질문 1'
   - topic: '자식이 남은 부모를 지우면 외래 키 제약 때문에 실패한다. `CascadeType.REMOVE`는 자식을 먼저 하나씩 지운다'
@@ -140,6 +142,7 @@ questions:
       - p: '이번에는 상품 INSERT가 두 번 더 나갔어요. `CascadeType.PERSIST`는 저장을, `ALL`은 저장, 병합(MERGE), 삭제(REMOVE), 새로 읽기(REFRESH), 떼어 내기(DETACH)를 모두 넘겨요.'
       - p: 'cascade는 저장을 넘길 뿐 외래 키와는 상관없어요. 상품의 `order_id`는 여전히 주인인 `OrderItem.order`가 정해요([연관관계 매핑](lesson:association-owner)). 그래서 편의 메서드로 양쪽을 맞춰요.'
       - code: addItem
+      - p: '이미 저장해 둔 주문을 조회해서 새 상품을 `addItem`으로 넣을 때도 같아요. 주문이 영속 상태이고 `cascade = PERSIST`(또는 `ALL`)가 있으면, `save`를 다시 부르지 않아도 flush할 때 새 상품의 INSERT가 나가요. JPA는 flush할 때도 영속 상태인 부모의 컬렉션을 따라 저장을 넘기기 때문이에요.'
       - quiz:
           q: '게시글의 `comments`에 `cascade = PERSIST`가 있어요. 새 게시글에 새 댓글 둘을 `addComment`로 넣고 `postRepository.save(post)`만 불렀어요. 댓글은 저장될까요?'
           options:
@@ -170,7 +173,7 @@ questions:
           label: 실제 출력 보기
           source: CascadeOrphanTest.noCascadeRemoveFails
           code: removeRun
-      - p: '커밋할 때 실패했어요. 상품 행이 아직 주문을 가리키는데 주문 행만 지우려 했으니, DB의 외래 키 제약이 막았어요. 주문은 그대로 남아요.'
+      - p: 'flush할 때 실패했어요. DELETE가 DB에 나가는 순간 외래 키 제약에 걸렸어요. 상품 행이 아직 주문을 가리키는데 주문 행만 지우려 했으니, DB의 외래 키 제약이 막았어요. 주문은 그대로 남아요.'
       - p: '`CascadeType.REMOVE`(또는 `ALL`)가 있으면 JPA가 자식을 먼저 지워요.'
       - ci:
           key: cascade-remove
@@ -205,14 +208,14 @@ questions:
       - '본문의 예시: orphanRemoval이 있는 주문에서 상품 하나를 `items.remove`로 뺐다. 커밋 때 나가는 SQL은 (그 상품의 DELETE)'
       - '옮긴 상황: 게시글의 `comments`가 `mappedBy`이고 cascade만 `ALL`이다(orphanRemoval 없음). 댓글 하나를 목록에서 뺐다. DB의 댓글은 (그대로다)'
     body:
-      - p: '주문에서 상품 하나를 빼고 flush했어요. 같은 코드를 orphanRemoval이 없는 주문과 있는 주문에서 돌렸어요.'
+      - p: '주문에서 상품 하나를 빼고 flush했어요. 같은 코드를 orphanRemoval이 없는 주문과 있는 주문에서 돌렸어요. orphanRemoval이 없는 주문에는 상품이 하나, 있는 주문에는 상품이 둘 들어 있었어요.'
       - ci:
           key: orphan
           label: 실제 출력 보기
           source: CascadeOrphanTest.orphanRemoval
           code: orphanRun
-      - p: 'orphanRemoval이 없으면 **SQL이 하나도 없어요**. `items`는 `mappedBy` 쪽이라 빼도 외래 키가 그대로예요. 상품 행은 여전히 주문을 가리켜요.'
-      - p: '`orphanRemoval = true`면 뺀 상품의 **DELETE**가 나갔어요. 부모와의 연결이 끊긴 자식을 **고아**라고 하고, orphanRemoval은 고아를 지우라는 설정이에요. 부모를 지울 때도 자식을 지우니, REMOVE와 겹치는 부분도 있어요.'
+      - p: 'orphanRemoval이 없으면 **SQL이 하나도 없어요**. `items`는 `mappedBy` 쪽이라 빼도 외래 키가 그대로예요. 상품 행은 여전히 주문을 가리켜요. 그래서 상품 하나가 그대로 남아 행 수가 1이에요.'
+      - p: '`orphanRemoval = true`면 뺀 상품의 **DELETE**가 나갔어요. 상품 둘 가운데 하나가 지워져 행 수가 2에서 1로 줄었어요. 부모와의 연결이 끊긴 자식을 **고아**라고 하고, orphanRemoval은 고아를 지우라는 설정이에요. 부모를 지울 때도 자식을 지우니, REMOVE와 겹치는 부분도 있어요.'
       - code: order
       - h3: 컬렉션을 통째로 바꾸지 않아요
       - code: replace
@@ -220,7 +223,7 @@ questions:
           key: replace
           label: 실제 오류 보기
           source: CascadeOrphanTest.replacingOrphanCollectionFails
-      - p: 'Hibernate는 처음 넣어 준 컬렉션 객체를 지켜보며 빠진 자식을 찾아요. 새 리스트로 바꾸면 지켜보던 컬렉션이 사라져서 flush할 때 예외를 던져요. 비우려면 `items.clear()`를 써요.'
+      - p: 'Hibernate는 엔티티를 저장하거나 조회할 때 `items` 자리의 `ArrayList`를 자기가 만든 컬렉션 객체로 바꿔 끼워요. 그 객체가 무엇이 빠졌는지 기록해요. Hibernate는 처음 넣어 준 컬렉션 객체를 지켜보며 빠진 자식을 찾아요. 새 리스트로 바꾸면 지켜보던 컬렉션이 사라져서 flush할 때 예외를 던져요. 비우려면 `items.clear()`를 써요.'
       - quiz:
           q: '게시글의 `comments`가 `mappedBy`이고 `cascade = ALL`만 있어요(orphanRemoval 없음). 댓글 하나를 목록에서 뺐어요. DB의 그 댓글은 어떻게 될까요?'
           options:

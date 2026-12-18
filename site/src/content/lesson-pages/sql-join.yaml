@@ -260,7 +260,7 @@ questions:
       - p: '`right join`은 오른쪽을 모두 남겨요. 테이블 순서를 바꾼 LEFT JOIN과 같아서 대개 LEFT로 통일해요. `full join`은 양쪽 다 남겨요.'
       - p: '"주문이 없는 회원 찾기"는 LEFT JOIN 뒤에 오른쪽 키가 NULL인 행을 남기면 돼요: `where o.id is null`. choi 한 명이 나와요.'
       - h3: 오른쪽 조건을 WHERE에 두면
-      - p: '결제 완료(PAID) 주문만 붙이고 싶어요. 조건을 WHERE에 둘 때와 ON에 둘 때를 비교해 볼게요.'
+      - p: '결제 완료(PAID) 주문만 붙이고 싶어요. 위 표에는 줄였지만 `orders`에는 `status` 열도 있어요. 주문 1, 3, 4, 5는 PAID이고, kim의 주문 2는 취소(CANCELED)예요. 조건을 WHERE에 둘 때와 ON에 둘 때를 비교해 볼게요.'
       - code: leftWhere
       - code: leftOn
       - ci:
@@ -324,6 +324,8 @@ questions:
           source: SqlJoinTest.rowsMultiply
       - p: '고치는 법은 **먼저 합친 뒤 붙이기**예요. 결제를 주문별로 먼저 묶어 합계를 한 행으로 만든 다음 조인하면 반복될 것이 없어요. 위 결과의 마지막 줄이에요.'
       - code: fixedSum
+      - p: '괄호 안의 select가 주문별 합계표를 만들어요. 그 결과에 `pay`라는 별칭을 주어 테이블처럼 조인해요. 이렇게 쿼리 안에 넣은 쿼리를 **서브쿼리**라고 해요.'
+      - p: '항목 수도 결제와 따로 세어 붙여요. 위 결과의 마지막 줄은 select 칸에 `(select count(*) from order_item i where i.order_id = o.id)`를 두어 주문마다 항목 수를 셌어요. 항목을 조인에 더하지 않으니 결제 금액이 반복되지 않아요.'
       - p: '`count(*)`도 같이 부풀어요. 조인 뒤에 무언가를 세거나 더할 때는 **다른 1:N 테이블을 함께 붙이지 않았는지** 봐요. 묶고 합치는 방법은 [집계와 서브쿼리](lesson:aggregate-subquery)에서 더 다뤄요.'
       - h3: 조인 조건을 빠뜨리면
       - p: 'ON 조건 없이 붙이면 모든 회원이 모든 주문과 짝지어져요. 4 × 5 = **20행**이에요. 이것을 **CROSS JOIN**(카테시안 곱)이라고 해요. 일부러 쓸 때는 `cross join`이라고 적어 실수가 아님을 드러내요.'
@@ -404,7 +406,7 @@ practice:
       notes:
         - mark: group by order_id
           as: code
-          text: '결제를 주문별로 먼저 묶어 한 행으로 만든 뒤 붙여요. 항목을 함께 조인해도 결제 금액이 반복되지 않아요.'
+          text: '결제를 주문별로 먼저 묶어 한 행으로 만든 뒤 붙여요. 항목 수는 질문 3에서 본 것처럼 따로 세어 붙이면 결제 금액이 반복되지 않아요.'
     - h3: '흔한 실수 2: 관리자 화면을 INNER JOIN으로'
     - p: '"전체 회원과 최근 주문" 화면을 INNER JOIN으로 만들면 주문 없는 회원이 빠져요. 신고가 들어오기 전에는 알기 어려워요. 왼쪽을 모두 남겨야 하는 화면은 LEFT JOIN으로, 오른쪽 조건은 ON에 둬요(질문 2).'
 interview:

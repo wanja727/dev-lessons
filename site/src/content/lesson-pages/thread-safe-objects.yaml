@@ -25,6 +25,8 @@ covers:
     where: '질문 1. J9에서 받은 항목'
   - topic: '바뀐 값을 알리려면 새 불변 객체를 만들어 참조를 바꾼다(volatile이나 AtomicReference)'
     where: '질문 1'
+  - topic: '새 값을 옛 값에서 계산하면 읽고-고치고-쓰기가 된다. AtomicReference의 updateAndGet으로 한 번에 바꾼다'
+    where: '질문 1'
   - topic: '스레드에 가두기: 지역 변수와 그 안에서만 쓰는 객체는 한 스레드만 본다'
     where: '질문 2'
   - topic: 'ThreadLocal: 같은 변수를 스레드마다 다른 값으로 가진다'
@@ -196,6 +198,7 @@ questions:
           - '`String`, `Integer`, `LocalDate`, record 같은 불변 객체가 여러 스레드에서 걱정 없이 쓰이는 이유예요(불변 객체 레슨).'
           - '참조에 `volatile`을 붙여 새 객체를 다른 스레드가 보게 해요(경쟁 상태와 동기화 레슨의 질문 2).'
           - '자바 메모리 모델은 **final 필드**에 따로 약속해요. 생성자가 끝난 객체를 다른 스레드가 보면 final 필드는 생성자가 쓴 값으로 보여요. final이 아닌 필드에는 이 약속이 없어요([명세 17.5](link:jlsFinal)).'
+          - '새 값을 옛 값에서 계산한다면(금액에 1000을 더하기처럼) 조심해요. 옛 참조를 읽고, 새 객체를 만들고, 참조를 쓰는 세 단계라 **읽고-고치고-쓰기**가 돼요. 두 스레드가 겹치면 한쪽의 갱신이 사라져요. 이때는 `AtomicReference<Price>`의 `updateAndGet`으로 한 번에 바꿔요.'
       - quiz:
           q: '`record Range(int lo, int hi)`를 `volatile Range range`로 두고, 바꿀 때마다 새 `Range`를 만들어요. 읽는 스레드가 lo는 새 값, hi는 옛 값을 볼 수 있을까요?'
           options:
@@ -322,7 +325,8 @@ questions:
           key: other-thread
           label: 실제 결과 보기
           source: ThreadSafeObjectsTest.threadLocalDoesNotFollow
-      - p: '요청 스레드에서 넣은 값을 `CompletableFuture`나 `@Async`가 실행하는 다른 스레드에서 읽으면 null이에요. 그 스레드의 칸에는 아무도 넣지 않았어요.'
+      - p: '`CompletableFuture.supplyAsync(...)`와 스프링의 `@Async`는 넘긴 코드를 풀의 다른 스레드에서 실행해요([Future와 CompletableFuture](lesson:completable-future), [@Async](lesson:spring-async) 레슨). 그래서 요청 스레드에서 넣은 값을 거기서 읽으면 null이에요. 그 스레드의 칸에는 아무도 넣지 않았어요.'
+      - p: '이제 처음 예측의 코드를 다시 봐요.'
       - code: predictFirst
         again: true
         notes:
@@ -362,7 +366,7 @@ questions:
           key: hashmap
           label: HashMap과 ConcurrentHashMap의 실제 결과 보기
           source: ThreadSafeObjectsTest.hashMapIsNotThreadSafe
-      - p: '`HashMap`은 넣은 것이 사라지거나, 예외가 나거나, `put`이 끝나지 않아요. 어느 쪽이 나올지는 실행마다 달라요. 같은 칸에 동시에 넣거나 배열을 늘리는 중에 끼어들면 하나가 덮여요. 칸 안의 구조가 깨지면 `put`이 그 안을 끝없이 돌면서 CPU만 써요. 이 레슨의 검증 테스트도 그렇게 멈춘 적이 있어서, 지금은 10초를 기다린 뒤 끝내요([API 문서](link:hashMap)는 동기화되지 않는다고 적어요). `ConcurrentHashMap`은 정확히 8만이에요.'
+      - p: '`HashMap`은 넣은 것이 사라지거나, 예외가 나거나, `put`이 끝나지 않아요. 어느 쪽이 나올지는 실행마다 달라요. `HashMap`은 안에 배열을 두고 키의 해시값으로 칸을 골라요([해시 테이블](lesson:hash-table) 레슨). 같은 칸에 동시에 넣거나 배열을 늘리는 중에 끼어들면 하나가 덮여요. 칸 안의 구조가 깨지면 `put`이 그 안을 끝없이 돌면서 CPU만 써요. 이 레슨의 검증 테스트도 그렇게 멈춘 적이 있어서, 지금은 10초를 기다린 뒤 끝내요([API 문서](link:hashMap)는 동기화되지 않는다고 적어요). `ConcurrentHashMap`은 정확히 8만이에요.'
       - table:
           head: [맵, 여러 스레드에서, 방식]
           rows:
@@ -421,6 +425,7 @@ practice:
         - '요청 스레드에서는 스프링이 넣고 요청이 끝나면 지워요. 그래서 `@Async`나 직접 만든 풀에서는 이 값들이 **없어요**(질문 3의 "따라가지 않아요").'
     - h3: '흔한 실수: 인터셉터에서 넣고 지우지 않기'
     - code: interceptorBad
+    - p: '인터셉터(`HandlerInterceptor`)는 스프링 MVC가 컨트롤러 앞뒤에서 불러 주는 객체예요. `preHandle`은 컨트롤러 전에, `afterCompletion`은 요청 처리가 다 끝난 뒤에 불려요([필터와 인터셉터](lesson:filter-interceptor) 레슨).'
     - p: '질문 3의 위젯 그대로, 다음에 같은 톰캣 스레드가 처리하는 요청이 이 사용자로 보여요. 지우는 곳은 `afterCompletion`이에요. 컨트롤러에서 예외가 나도 불려요.'
     - code: interceptorFixed
       notes:

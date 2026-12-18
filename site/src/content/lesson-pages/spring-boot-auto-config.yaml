@@ -390,7 +390,8 @@ questions:
           label: 실제 출력 보기
           source: AutoConfigTest.autoConfigFunnel
       - p: '빈 정의 목록의 1~6번째는 스프링 빈 레슨에서 본 그 처리기들이에요. 내 `OrderController`(9번째)가 첫 자동 설정(11번째)보다 앞이에요. 자동 설정 클래스도 그 자체가 빈 정의로 올라가고, 그 안의 `@Bean` 메서드가 다시 빈 정의가 돼요. 그래서 `jacksonObjectMapper`는 49번째예요.'
-      - p: '④에서 95개가 빠졌지만 에러는 하나도 나지 않았어요. 클래스를 읽어 보지도 않고 걸렀기 때문이에요. 어떻게 거르는지는 질문 3에서 봐요.'
+      - p: '출력의 번호는 그림의 번호와 달라요. 출력의 ①~④는 그림의 ② 목록 읽기, ③ 끈 것 빼기, ④ 빠른 거르기, ⑥ 빈 정의 올리기예요. 아래부터는 그림의 번호로 말해요.'
+      - p: '그림의 ④ 빠른 거르기에서 95개가 빠졌지만 에러는 하나도 나지 않았어요. 클래스를 읽어 보지도 않고 걸렀기 때문이에요. 어떻게 거르는지는 질문 3에서 봐요.'
       - h3: 자동 설정끼리도 차례가 있어요
       - p: '⑤에서 자동 설정 클래스는 `@AutoConfiguration(after = ...)`, `before`로 적은 차례를 따라요([근거](link:developing)). 예를 들어 응답을 JSON으로 쓰는 컨버터를 만드는 `HttpMessageConvertersAutoConfiguration`에는 `after = JacksonAutoConfiguration.class`가 적혀 있어요([소스](link:convertersSrc)). 컨버터가 `ObjectMapper` 빈을 받아 쓰니, `ObjectMapper`를 만들지 정한 뒤에 와야 해요.'
       - quiz:
@@ -566,9 +567,10 @@ questions:
           source: AutoConfigTest.whyAutoConfigBacksOff
       - p: '내 빈이 있으면 "found beans of type ... objectMapper"로 물러난 이유가 남아요. 컨버터는 `ObjectMapper` 타입의 빈을 생성자로 받는 보통의 빈이라, 남은 하나인 내 빈을 받아요. 그래서 응답이 내 `ObjectMapper`로 쓰였어요. [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 본 "같은 타입이 둘이면 앱이 뜨지 않는 문제"도 생기지 않아요.'
       - h3: 설정 값이 적용되지 않은 이유
+      - p: '자동 설정은 `ObjectMapper`를 `new`로 바로 만들지 않아요. 스프링의 `Jackson2ObjectMapperBuilder`라는 **빌더**에 설정을 하나씩 넣어 두었다가 `build()`로 만들어요. 이 빌더를 받아 설정을 더해 주는 빈을 **커스터마이저**라고 해요.'
       - p: '`spring.jackson.*` 값이 `ObjectMapper`에 들어가는 길을 그렸어요. 스프링 부트 3.5의 `JacksonAutoConfiguration`([소스](link:jacksonSrc))과 공식 문서([근거](link:jackson))를 따라 그렸고, 빌더가 프로토타입이라는 것과 커스터마이저의 차례는 질문 5에서 실제 출력으로 확인해요.'
       - figure: mapper
-      - p: '값은 ③에서 스프링 부트의 커스터마이저가 빌더에 넣어요. **커스터마이저**는 빌더를 받아 설정을 더하는 빈이에요. 공식 문서 기준으로 `spring.jackson.*` 값은 자동 설정의 빌더와 그 빌더로 만든 모든 `ObjectMapper`에 적용돼요([근거](link:jackson)). 내가 `new ObjectMapper()`로 만든 객체는 이 빌더를 거치지 않아서 그 값을 몰라요.'
+      - p: '값은 ③에서 스프링 부트의 커스터마이저가 빌더에 넣어요. 공식 문서 기준으로 `spring.jackson.*` 값은 자동 설정의 빌더와 그 빌더로 만든 모든 `ObjectMapper`에 적용돼요([근거](link:jackson)). 내가 `new ObjectMapper()`로 만든 객체는 이 빌더를 거치지 않아서 그 값을 몰라요.'
       - h3: 사라진 것이 하나 더 있어요
       - p: '주문에 날짜(`LocalDate`)가 든 `Order`를 같은 앱에서 돌려줘 봤어요.'
       - ci:
@@ -660,7 +662,7 @@ questions:
           key: pipeline
           label: 실제 출력 보기
           source: AutoConfigTest.jacksonPipeline
-      - p: '빌더 빈은 프로토타입 스코프라 꺼낼 때마다 새 빌더예요([빈의 생명주기와 스코프](lesson:bean-lifecycle-scope) 레슨). 새 빌더를 만들 때마다 커스터마이저 빈을 모두 찾아 차례로 적용해요. 공식 문서 기준으로 스프링 부트의 커스터마이저는 order 0이라, 내 것에 순서를 주면 그 앞이나 뒤에 끼울 수 있어요([근거](link:jackson)). 순서를 주지 않은 내 `snakeCase`는 맨 뒤에 왔어요. `ObjectMapper` 빈은 여전히 자동 설정의 `jacksonObjectMapper`라서 다른 설정이 모두 남아요.'
+      - p: '빌더 빈은 프로토타입 스코프라 꺼낼 때마다 새 빌더예요([빈의 생명주기와 스코프](lesson:bean-lifecycle-scope) 레슨). 새 빌더를 만들 때마다 커스터마이저 빈을 모두 찾아 차례로 적용해요. order는 빈끼리의 적용 순서를 정하는 숫자이고, 작을수록 먼저 적용돼요. 내 커스터마이저에는 `@Bean` 메서드에 `@Order(숫자)`를 붙여 순서를 줘요. 공식 문서 기준으로 스프링 부트의 커스터마이저는 order 0이라, 음수를 주면 그 앞에, 양수를 주면 그 뒤에 끼울 수 있어요([근거](link:jackson)). 순서를 주지 않은 내 `snakeCase`는 맨 뒤에 왔어요. `ObjectMapper` 빈은 여전히 자동 설정의 `jacksonObjectMapper`라서 다른 설정이 모두 남아요.'
       - h3: 3. 내 빈
       - p: '내 빈은 질문 4에서 본 대로 자동 설정이 해 주던 일을 모두 떠맡는 방법이에요. 앞의 두 방법으로 안 될 때만 만들어요. 그때도 `new ObjectMapper()` 대신 자동 설정의 빌더를 받아 만들면 그림의 ①~⑤를 그대로 거쳐요. 코드는 실무 구역에 있어요.'
       - h3: 4. 끄기
@@ -708,7 +710,7 @@ practice:
         source: AutoConfigTest.debugPrintsConditionReport
     - p: '`Positive matches`는 켜진 것과 이유, `Negative matches`는 빠진 것과 이유, `Exclusions`는 끈 것이에요. 로그가 길어서 찾을 클래스 이름으로 검색해요. 운영 중인 서버라면 액추에이터의 `/actuator/conditions` 주소로 같은 내용을 볼 수 있어요([근거](link:conditions)).'
     - h3: 내 ObjectMapper를 꼭 만들어야 할 때
-    - p: '공식 문서는 내 `ObjectMapper` 빈에 `@Primary`를 붙이라고 권해요. 자동 설정의 `ObjectMapper`가 `@Primary`이기 때문이에요([근거](link:jackson)). 질문 3의 코드에서 본 그 `@Primary`예요. 그리고 `new` 대신 자동 설정의 빌더를 받아 만들어요.'
+    - p: '공식 문서는 내 `ObjectMapper` 빈에 `@Primary`를 붙이라고 권해요. 자동 설정의 `ObjectMapper`가 `@Primary`이기 때문이에요([근거](link:jackson)). 질문 3의 코드에서 본 그 `@Primary`예요. 내 빈이 하나뿐이면 자동 설정의 빈은 만들어지지 않으니 `@Primary`가 없어도 돌아가요. 그래도 다른 라이브러리나 내 다른 설정이 `ObjectMapper` 빈을 하나 더 만들면 같은 타입이 둘이 돼요. 그때도 응답과 주입에 쓰일 빈이 정해지도록 자동 설정의 빈과 내 빈 모두 `@Primary`를 붙여 둬요. 그리고 `new` 대신 자동 설정의 빌더를 받아 만들어요.'
     - code: builderMapper
       notes:
         - mark: 'Jackson2ObjectMapperBuilder b'

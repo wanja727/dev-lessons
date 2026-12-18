@@ -396,7 +396,7 @@ questions:
           key: after-commit
           label: 실제 결과 보기
           source: SpringEventsTest.afterCommitListener
-      - p: '리스너가 "publishEvent 뒤"보다 **나중**에 돌았어요. 가입이 커밋된 다음이에요. 둘째 가입에서는 메일이 실패했는데도 `join`을 부른 쪽은 예외를 받지 않았어요. 회원도 앞의 성공한 가입까지 2명이 다 남았어요. 같은 스레드인데 예외가 왜 올라오지 않는지는 질문 3에서 봐요. 그럼 가입이 롤백될 때는 어떨까요?'
+      - p: '리스너가 "publishEvent 뒤"보다 **나중**에 돌았어요. 가입이 커밋된 다음이에요. 그런데도 기록에 "트랜잭션 있음"이 찍힌 까닭은 질문 3에서 봐요. 둘째 가입에서는 메일이 실패했는데도 `join`을 부른 쪽은 예외를 받지 않았어요. 회원도 앞의 성공한 가입까지 2명이 다 남았어요. 같은 스레드인데 예외가 왜 올라오지 않는지는 질문 3에서 봐요. 그럼 가입이 롤백될 때는 어떨까요?'
       - ci:
           key: rollback
           label: 실제 결과 보기
@@ -475,12 +475,12 @@ questions:
             as: code
             text: '트랜잭션이 끝나면 매니저가 이 메서드를 불러요. 커밋된 경우에만 리스너 메서드를 불러요.'
       - p: '걸어 두는 것을 **트랜잭션 동기화**(`TransactionSynchronization`)라고 해요. 트랜잭션이 끝날 무렵 불릴 콜백이고, 커밋 직전(`beforeCommit`)과 끝난 뒤(`afterCompletion`) 같은 자리가 있어요([근거](link:syncApi)). 거는 곳은 [@Transactional 동작 원리](lesson:transactional-proxy) 레슨에서 커넥션을 넣어 두던 스레드의 보관함 `TransactionSynchronizationManager`예요. 커넥션처럼 동기화도 스레드마다 따로 둬요([근거](link:syncManager)).'
-      - p: '단계(`phase`)마다 리스너를 하나씩, 넷을 두고 가입을 커밋할 때와 롤백할 때를 돌렸어요. `publishEvent` 직후에 이 스레드에 걸린 동기화를 세고, 트랜잭션 매니저의 로그를 함께 찍었어요.'
+      - p: '`@TransactionalEventListener`는 `phase`로 불릴 때를 골라요. `BEFORE_COMMIT`(커밋 직전), `AFTER_COMMIT`(커밋 뒤, 기본), `AFTER_ROLLBACK`(롤백 뒤), `AFTER_COMPLETION`(커밋이든 롤백이든 끝난 뒤), 넷이에요. 단계(`phase`)마다 리스너를 하나씩, 넷을 두고 가입을 커밋할 때와 롤백할 때를 돌렸어요. `publishEvent` 직후에 이 스레드에 걸린 동기화를 세고, 트랜잭션 매니저의 로그를 함께 찍었어요.'
       - ci:
           key: phases
           label: 실제 기록 보기
           source: SpringEventsTest.phases
-      - p: '`publishEvent` 직후에 돈 리스너는 없고, 동기화 4개만 걸렸어요. 리스너마다 하나예요. 그 뒤로는 매니저가 때를 정해요. 커밋 직전에 `BEFORE_COMMIT`, 커밋한 뒤에 `AFTER_COMMIT`과 `AFTER_COMPLETION`을 불러요. 롤백되면 `AFTER_COMMIT` 대신 `AFTER_ROLLBACK`이 돌아요. 뒤의 둘은 같은 자리(`afterCompletion`)에서 불려서, 둘 사이의 순서는 테스트에서 `@Order`로 정했어요. 한 단계씩 넘겨 보세요.'
+      - p: '`publishEvent` 직후에 돈 리스너는 없고, 동기화 4개만 걸렸어요. 리스너마다 하나예요. 그 뒤로는 매니저가 때를 정해요. 커밋 직전에 `BEFORE_COMMIT`, 커밋한 뒤에 `AFTER_COMMIT`과 `AFTER_COMPLETION`을 불러요. 롤백되면 `AFTER_COMMIT` 대신 `AFTER_ROLLBACK`이 돌아요. `AFTER_COMMIT`(롤백이면 `AFTER_ROLLBACK`)과 `AFTER_COMPLETION`은 같은 자리(`afterCompletion`)에서 불려요. 그래서 둘 사이의 순서는 테스트에서 `@Order`로 정했어요. 한 단계씩 넘겨 보세요.'
       - widget:
           kind: steps
           layout: [selector, duo, log, buttons, verdict]
@@ -557,7 +557,7 @@ questions:
           key: after-path
           label: 실제 결과 보기
           source: SpringEventsTest.afterCommitPath
-      - p: '`MemberService.join`이 스택에 없어요. 리스너를 부른 것은 `join`의 코드가 아니라, `join`이 끝난 뒤 프록시가 부른 매니저의 `commit()`이에요. 그리고 `AFTER_COMMIT` 리스너는 이름과 달리 `afterCommit` 자리가 아니라 `afterCompletion` 자리에서 불려요([근거](link:syncSource)). 매니저의 `commit()`을 펼치면 이래요([근거](link:managerSource)).'
+      - p: '`MemberService.join`이 스택에 없어요. 리스너를 부른 것은 `join`의 코드가 아니라, `join`이 끝난 뒤 프록시가 부른 매니저의 `commit()`이에요. 동기화에는 커밋 바로 뒤에 불리는 `afterCommit` 자리도 따로 있어요. 그런데 `AFTER_COMMIT` 리스너는 이름과 달리 그 자리가 아니라 `afterCompletion` 자리에서 불려요([근거](link:syncSource)). 매니저의 `commit()`을 펼치면 이래요([근거](link:managerSource)).'
       - figure: commit
       - p: '`afterCompletion` 자리에서 난 예외는 `TransactionSynchronizationUtils`가 잡아 ERROR 로그만 남겨요. javadoc도 이 자리의 예외는 로그에 남고 부른 쪽으로 전달되지 않는다고 적어요([근거](link:syncApi)). 메일이 실패하게 하고 로그를 받았어요.'
       - ci:
@@ -618,7 +618,7 @@ questions:
       - ul:
           - '**가입 때 쓴 커넥션이 아직 이 스레드에 묶여 있어요.** 그래서 `@Transactional`(`REQUIRED`) 메서드는 새로 열지 않고 그 트랜잭션에 합류했어요. 커밋이 이미 끝난 트랜잭션이라 다시 커밋되지 않아요.'
           - '**JPA 저장은 insert가 아예 나가지 않았어요.** 기록에서 Hibernate가 보낸 insert가 0개예요. JPA는 저장한 엔티티를 영속성 컨텍스트에 모아 두었다가 flush 때 SQL로 보내고, 보통 커밋 직전에 flush해요([영속성 컨텍스트](lesson:jpa-persistence-context)). 커밋할 차례가 이미 지났으니 그 flush가 오지 않았어요. `REQUIRES_NEW`는 새 트랜잭션을 열고 메서드가 끝날 때 커밋해서 insert가 나갔어요.'
-          - '**`JdbcTemplate`은 SQL을 바로 보내요.** 그 커넥션은 autoCommit이 `true`였어요. 문장 하나하나를 DB가 바로 커밋하는 상태예요. 그래서 insert 직후 다른 커넥션에서도 보였고, 합류했든 아니든 남았어요.'
+          - '**`JdbcTemplate`은 SQL을 바로 보내요.** 그 커넥션은 autoCommit이 `true`였어요. 매니저가 트랜잭션을 열 때 껐던 autoCommit이, 정리(④)보다 앞인 커밋 단계에서 이미 다시 켜져 있었어요. 어디서 되돌리는지는 매니저와 JPA 구현에 따라 달라요. autoCommit은 문장 하나하나를 DB가 바로 커밋하는 상태예요. 그래서 insert 직후 다른 커넥션에서도 보였고, 합류했든 아니든 남았어요.'
       - p: '그래도 `JdbcTemplate`이 남은 것에 기대면 안 돼요. 커밋 뒤의 커넥션이 autoCommit인 것은 이 테스트의 환경(`JpaTransactionManager`)에서 본 결과이고, 공식 문서는 이 단계의 쓰기가 커밋되지 않는다고 경고할 뿐 남는다고 보장하지 않아요. 같은 일을 JPA로 바꾸면 쿠폰이 조용히 사라져요.'
       - p: '그래서 커밋 뒤에 DB에 쓰는 일은 `REQUIRES_NEW`로 새 트랜잭션을 열어요. 기본 `REQUIRED`는 위 기록처럼 커밋이 끝난 가입 트랜잭션에 합류하지만, `REQUIRES_NEW`는 트랜잭션이 있어도 새로 열고 그 안에서 커밋해요. javadoc도 이 자리에서 부르는 트랜잭션 작업에는 `REQUIRES_NEW`를 쓰라고 적어요([근거](link:syncApi)).'
       - code: coupon

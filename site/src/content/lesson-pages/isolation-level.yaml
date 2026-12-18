@@ -234,10 +234,12 @@ questions:
       - ul:
           - '**READ UNCOMMITTED로 열어도 READ COMMITTED처럼 동작해요.** Dirty Read가 어느 수준에서도 없어요.'
           - '**REPEATABLE READ에서 Phantom Read도 막아요.**'
+      - p: '둘 다 실제로 돌려 봤어요. 첫째는 A를 READ UNCOMMITTED로 열고, B가 잔액을 999로 고친 뒤 커밋하기 전에 A가 읽게 했어요. A가 999를 읽지 못하는 것을 보세요.'
       - ci:
           key: dirty
           label: READ UNCOMMITTED로 연 A의 실제 결과
           source: IsolationLessonTest.noDirtyRead
+      - p: '둘째는 A가 1000원 넘는 쿠폰을 두 번 세는 사이에 B가 쿠폰을 넣는 순서를, A의 격리 수준만 바꿔 두 번 돌렸어요.'
       - ci:
           key: phantom
           label: Phantom Read의 실제 결과
@@ -248,7 +250,7 @@ questions:
       - more:
           summary: '더 알아보기: SERIALIZABLE'
           body:
-            - p: 'SERIALIZABLE은 트랜잭션들을 한 줄로 차례로 돌린 것과 같은 결과만 남겨요. 그렇게 설명할 수 없는 결과가 생기려 하면 한쪽을 40001 오류로 실패시켜요. 가장 안전하지만 실패와 다시 시도가 가장 잦아요. 질문 4의 더 알아보기에서 한 예를 봐요.'
+            - p: 'SERIALIZABLE은 트랜잭션들을 한 줄로 차례로 돌린 것과 같은 결과만 남겨요. 그렇게 설명할 수 없는 결과가 생기려 하면 한쪽을 40001 오류로 실패시켜요. 40001은 PostgreSQL이 "직렬화 실패"에 붙이는 오류 코드(SQLSTATE)예요. 가장 안전하지만 실패와 다시 시도가 가장 잦아요. 질문 4의 더 알아보기에서 한 예를 봐요.'
       - quiz:
           q: 'SQL 표준의 REPEATABLE READ에서 허용되는 이상 현상은 무엇인가요?'
           options:
@@ -374,7 +376,7 @@ questions:
       - code: atomicOrder
       - p: '첫째 방법에서는 이 잠금이 도움이 되지 않아요. B가 쓸 값 130을 앱이 이미 100으로 계산해 뒀기 때문이에요. 기다렸다가 써도 130을 써요.'
       - p: '그러면 격리 수준을 올리면 갱신 손실이 막힐까요? PostgreSQL에서는 막혀요. 첫째 방법을 A와 B 둘 다 REPEATABLE READ로 열어 돌리면, A가 커밋한 뒤 B의 UPDATE가 40001로 실패하고 잔액은 **150**으로 남아요(예전 테스트 [IsolationLevelTest](link:oldTest)가 확인해요). A의 +50은 지켜지지만, 대가로 B는 트랜잭션을 처음부터 다시 시도해야 해요.'
-      - p: '같은 원자적 UPDATE도 REPEATABLE READ에서는 A가 커밋한 뒤 B가 40001로 실패해요. B의 스냅샷 뒤에 A가 그 행을 고치고 커밋했기 때문이에요. 다시 시도해야 해요.'
+      - p: '같은 원자적 UPDATE도 REPEATABLE READ에서는 A가 커밋한 뒤 B가 40001로 실패해요. B는 SELECT를 하지 않았지만, B의 첫 문장인 UPDATE가 시작할 때 스냅샷이 찍혀요. B가 A의 커밋을 기다리는 사이 A가 그 행을 고치고 커밋했으니, 기다림이 끝나면 B는 스냅샷 뒤에 바뀐 행을 고치려는 셈이에요. 그래서 40001로 실패하고, 다시 시도해야 해요.'
       - p: '계산을 앱에서 해야 하는 경우도 있어요. 할인 규칙을 적용하거나, 외부 결제 결과로 상태를 바꿀 때예요. 그때는 한 문장으로 바꿀 수 없어서 락을 써요. [낙관적 락과 비관적 락](lesson:locking)에서 다뤄요.'
       - quiz:
           q: '조회수를 `select views` → 자바에서 +1 → `update ... set views = ?`로 올려요. READ COMMITTED에서 동시에 요청 10개가 오면?'
@@ -399,7 +401,7 @@ practice:
         - mark: 'Isolation.REPEATABLE_READ)'
           as: code
           text: '이 메서드의 트랜잭션만 REPEATABLE READ로 열어요. 합계와 목록을 같은 스냅샷에서 읽어 서로 맞아요.'
-    - p: '스프링이 정말 연결의 격리 수준을 바꾸는지, 40001이 어떤 예외로 오는지 같은 설정의 `TransactionTemplate`으로 확인했어요.'
+    - p: '스프링이 정말 연결의 격리 수준을 바꾸는지, 40001이 어떤 예외로 오는지 확인했어요. 테스트에서는 `@Transactional` 대신 `TransactionTemplate`에 REPEATABLE READ를 줬어요. `TransactionTemplate`은 어노테이션 없이 코드에서 트랜잭션을 여는 스프링의 도구로, 격리 수준을 같은 트랜잭션 매니저에 넘겨요([@Transactional 동작 원리](lesson:transactional-proxy)에서 다뤄요).'
     - ci:
         key: spring
         label: 실제 결과 보기
@@ -408,6 +410,7 @@ practice:
     - p: '보고서처럼 읽기만 하는 트랜잭션에는 `readOnly = true`를 함께 쓰면 PostgreSQL에 읽기 전용 트랜잭션으로 열려, 실수로 쓰는 문장을 막아요.'
     - h3: '흔한 실수: 격리 수준만 올리고 다시 시도는 없음'
     - p: '격리 수준을 REPEATABLE READ로 올리고 끝내면, 동시에 같은 행을 고치는 요청이 있을 때 사용자가 오류 화면을 봐요. 스프링은 40001을 `CannotAcquireLockException`으로 바꿔 던져요. 트랜잭션 **바깥**에서 잡아 처음부터 다시 실행해요. 트랜잭션 안에서 잡으면 이미 실패한 트랜잭션이라 소용이 없어요. 위의 보고서는 읽기만 해서 40001이 나지 않아요. 아래는 REPEATABLE READ로 잔액을 고치는 메서드 `addBalance`를 다시 시도하는 코드예요.'
+    - p: '이 반복문은 `@Transactional`이 붙지 않은 곳(예: 컨트롤러)에 둬요. `addBalance`를 부를 때마다 새 트랜잭션이 열리고 닫혀서, 다시 부르면 처음부터 새로 시도해요.'
     - code: retry
       notes:
         - mark: CannotAcquireLockException

@@ -25,6 +25,8 @@ covers:
     where: '질문 1'
   - topic: '`equals`를 재정의하면 같다고 볼 기준을 정한다. 인자는 `Object`이고 `instanceof`로 먼저 확인한다'
     where: '질문 1'
+  - topic: 'equals의 규약: 반사성, 대칭성, 추이성, 일관성, `null`과 비교하면 false. `instanceof`는 `null`이면 false다'
+    where: '질문 1'
   - topic: '`ArrayList.contains`는 `equals`만 부른다'
     where: '질문 1'
   - topic: '`HashSet`과 `HashMap`은 `hashCode`로 후보를 좁히고 후보에만 `equals`를 부른다. 저장 구조는 K4가 맡는다'
@@ -357,6 +359,8 @@ questions:
         as: code
         text: 두 회원의 이메일이 같은지 비교해요. 이 줄이 "무엇이 같으면 같은 회원인가"를 정해요.
     - p: 이제 `a.equals(b)`와 `list.contains(b)`가 true예요. `a == b`는 그대로 false예요. 객체가 둘인 것은 변하지 않았고, 같다고 판정하는 기준만 바뀌었어요.
+    - p: '`equals`를 재정의할 때 지킬 약속도 [Object.equals](link:equals)에 정해져 있어요. 이것을 **equals의 규약**이라고 해요. 자기 자신과는 같아야 해요. `a`가 `b`와 같으면 `b`도 `a`와 같아야 해요. `a`와 `b`가 같고 `b`와 `c`가 같으면 `a`와 `c`도 같아야 해요. 필드를 바꾸지 않았다면 몇 번 불러도 같은 답을 내야 해요. `null`과 비교하면 false여야 해요.'
+    - p: '위 코드는 마지막 약속을 저절로 지켜요. `o`가 `null`이면 `o instanceof Member m`이 false라서 false를 돌려주니까요.'
     - p: 아래 식이 true인지 false인지 골라 보세요. `a`와 `b`는 이메일이 같은 두 객체이고, `list`에는 `a`만 들어 있어요.
     - widget:
         kind: classify
@@ -690,7 +694,7 @@ questions:
     - p: '`HashMap`에 `map.put(b, "GOLD")`를 하면 새로 들어가지 않고 `a`로 넣은 값이 바뀌어요. `map.size()`는 1이고 `map.get(a)`는 GOLD예요.'
     - callout: '**규약은 컴파일러가 검사하지 않아요.** 하나만 재정의해도 컴파일되고 예외도 나지 않아요. 결과만 틀려요. 그래서 `equals`를 재정의하면 `hashCode`도 함께 재정의해요.'
     - h3: 필드가 여럿일 때
-    - p: '`equals`가 필드 여러 개를 비교하면 `Objects.hash`에 그 필드들을 넣어 만들어요.'
+    - p: '`equals`가 필드 여러 개를 비교하면 `Objects.hash`에 그 필드들을 모두 넣어 만들어요. `Objects`는 `Object`와 다른 클래스예요. `java.util`에 있는 도우미 클래스이고, `Objects.hash(...)`는 넣은 값들로 `hashCode` 하나를 계산해 줘요.'
     - code: objectsHash
     - p: '`equals`에서 비교하지 않는 필드는 `hashCode`에 넣지 않아요. `equals`는 이메일만 비교하는데 `hashCode`에 가입 시각까지 넣었다고 해 볼게요. 이메일이 같고 가입 시각이 다른 두 회원은 `equals`로는 같은데 `hashCode`가 달라질 수 있어요. 규약을 어기는 거예요.'
     - more:
@@ -705,7 +709,7 @@ questions:
         - 예외가 난다
         answer: 2
         explain: equals로는 같지만 hashCode가 달라서 HashSet은 equals를 부르지도 않아요. 규약을 어겨도 예외는 나지 않고 결과만 틀려요.
-    - next: 같은 객체면 `hashCode`가 같아야 해요. 그러면 거꾸로, `hashCode`가 같은 두 객체는 `equals`도 같아야 할까요?
+    - next: '`equals`로 같은 두 객체는 `hashCode`가 같아야 해요. 그러면 거꾸로, `hashCode`가 같은 두 객체는 `equals`도 같아야 할까요?'
     recall: '`equals`가 같다고 하는 두 객체는 `hashCode`도 같은 값을 돌려주게 재정의해요. 이것이 `hashCode`의 규약이에요. `HashSet`과 `HashMap`은 `hashCode`가 다른 객체를 건너뛰므로, 규약을 어기면 같은 객체를 찾지 못해요. `equals`에서 비교한 필드로 `hashCode`를 만들면 지킬 수 있어요. 컴파일러는 규약을 검사하지 않아요.'
   - id: q4
     title: hashCode가 같은 두 객체는 equals도 같아야 하나요?
@@ -733,7 +737,7 @@ questions:
       - OX. `hashCode`가 항상 1을 돌려주는 것은 `hashCode`의 규약을 어긴다 (X)
       - 설명형. `hashCode`가 항상 같은 값을 돌려주면 무엇이 그대로이고 무엇이 달라지는지 설명한다
     body:
-    - p: 규약은 "같은 객체면 같은 `hashCode`"만 요구해요. 다른 객체가 같은 `hashCode`를 가지는 것은 허용해요.
+    - p: 규약은 "`equals`로 같은 두 객체는 같은 `hashCode`"만 요구해요. `equals`로 다른 두 객체가 같은 `hashCode`를 가지는 것은 허용해요.
     - p: 실제 예가 있어요. 문자열 `"Aa"`와 `"BB"`는 `hashCode`가 둘 다 2112예요. `equals`는 false예요. 이메일이 `"Aa"`인 회원과 `"BB"`인 회원을 `HashSet`에 넣으면 `size()`는 2이고 둘 다 찾아요. `Member`는 `equals`와 `hashCode`를 둘 다 재정의한 것이에요.
     - ci:
         key: collision
@@ -742,7 +746,7 @@ questions:
         code: aabb
     - p: '`hashCode`가 같으면 `HashSet`은 `equals`로 마지막 확인을 해요. 그래서 `hashCode`가 겹쳐도 결과는 틀리지 않아요.'
     - h3: hashCode가 항상 같은 값이면
-    - p: 끝까지 가 볼게요. `hashCode`가 항상 1을 돌려줘도 규약은 지켜요. 같은 객체는 같은 값(1)을 받으니까요.
+    - p: 끝까지 가 볼게요. `hashCode`가 항상 1을 돌려줘도 규약은 지켜요. `equals`로 같은 객체는 같은 값(1)을 받으니까요.
     - code: constant
     - p: '`contains`, `size()`, `get`의 결과는 `email.hashCode()`를 쓸 때와 같아요. 이메일이 같은 회원을 다시 `add`하면 false가 돌아오고 크기도 그대로예요. 달라지는 것은 **`equals`를 부르는 횟수**예요.'
     - p: 이메일이 서로 다른 회원 5명을 넣고, 들어 있지 않은 회원을 찾아볼게요. 이메일 여섯 개의 `hashCode`는 모두 달라요.
@@ -819,7 +823,7 @@ questions:
         - 어긴다. 다른 객체가 같은 값을 받는다
         - 어기지 않는다. 같은 객체는 같은 값을 받는다
         answer: 2
-        explain: 규약은 같은 객체가 같은 hashCode를 받는 것만 요구해요. 다른 객체가 같은 값을 받는 것은 허용해요. 대신 equals 호출이 늘어 느려져요.
+        explain: 규약은 equals로 같은 객체가 같은 hashCode를 받는 것만 요구해요. 다른 객체가 같은 값을 받는 것은 허용해요. 대신 equals 호출이 늘어 느려져요.
     - next: 규약을 지키고 `hashCode`도 잘 만들었어요. 그러면 `HashMap`에서 언제나 찾을 수 있을까요?
     recall: 아니요. 규약은 "같은 객체면 같은 `hashCode`" 한 방향이에요. `"Aa"`와 `"BB"`처럼 `equals`가 다른 두 객체가 같은 `hashCode`를 돌려줘도, `HashSet`이 `equals`로 마지막 확인을 하므로 결과는 맞아요. 대신 `hashCode`가 같은 객체가 많을수록 `equals`로 비교하는 횟수가 늘어 느려져요. `hashCode`가 항상 1이면 들어 있는 것 전부와 비교해요.
   - id: q5
@@ -984,7 +988,8 @@ practice:
         key: overload
         label: 실제로 돌린 출력 보기
         source: EqualsHashCodePracticeTest.overloadedEqualsIsNotUsedByCollections
-    - p: '`a.equals(b)`처럼 `Member`로 부르면 true라서 단위 테스트로는 놓치기 쉬워요. 컬렉션은 `Object`로 받아 `equals(Object)`를 부르니, 재정의하지 않은 `equals`가 불려 false예요.'
+    - p: '`a.equals(b)`처럼 `Member`로 부르면 true라서 단위 테스트로는 놓치기 쉬워요.'
+    - p: '그런데 컬렉션에서는 false예요. 이름이 같은 메서드가 여럿이면, 자바는 컴파일할 때 인자의 실제 객체가 아니라 선언된 타입을 보고 하나를 골라요. 컬렉션 안의 코드는 찾는 객체를 `Object` 타입으로 받아서 `equals(Object)`를 골라요. 그래서 새로 만든 `equals(Member)`는 불리지 않고, `Object`가 준 `equals`가 불려 false예요.'
     - h3: '고친 코드: @Override를 붙여요'
     - code: overrideFixed
       notes:

@@ -217,7 +217,7 @@ questions:
           key: full-beans
           label: 실제 출력 보기
           source: FullContextTest.fullContextHasEverything
-      - p: '컨트롤러, 서비스, 리포지토리, DB 연결까지 모두 있고, 빈은 270개가 넘어요. 우리가 만든 빈은 몇 개뿐이고 나머지는 자동 설정이 만든 것(웹, JSON, JPA, 트랜잭션, 커넥션 풀)이에요. 테스트는 이 컨텍스트의 빈을 `@Autowired`로 받아 서비스부터 DB까지 **진짜로** 돌려요. 운영에 가장 가까워요.'
+      - p: '컨트롤러, 서비스, 리포지토리, DB 연결까지 모두 있고, 빈은 수백 개예요. 우리가 만든 빈은 몇 개뿐이고 나머지는 자동 설정이 만든 것(웹, JSON, JPA, 트랜잭션, 커넥션 풀)이에요. 테스트는 이 컨텍스트의 빈을 `@Autowired`로 받아 서비스부터 DB까지 **진짜로** 돌려요. 운영에 가장 가까워요.'
       - p: '대신 빈 하나를 확인하고 싶어도 전부 만들어요. 다른 빈을 쓰지 않는 금액 계산 클래스를 `@SpringBootTest`로 테스트하면 상관없는 빈 수백 개를 띄우느라 몇 초를 써요. 그런 클래스는 단위 테스트로 충분해요.'
       - p: '기본 설정(`webEnvironment = MOCK`)에서는 내장 톰캣을 띄우지 않고 서블릿 환경을 흉내만 내요. 포트를 열지 않아요.'
       - more:
@@ -272,7 +272,7 @@ questions:
           key: web-beans
           label: 떠 있는 빈 보기
           source: WebSliceTest.webSliceUsesMockService
-      - p: '서비스는 목, 리포지토리와 DB 연결은 없고, 빈은 120개 남짓이에요. 이 테스트가 확인하는 것은 **웹 계층의 일**이에요. URL과 메서드가 맞게 이어졌는지, 요청 JSON이 객체로 바뀌는지, 입력 검증이 400을 내는지, 예외가 맞는 상태 코드가 되는지예요. 회원을 찾는 로직은 목이 대신하니 확인하지 않아요.'
+      - p: '서비스는 목, 리포지토리와 DB 연결은 없고, 빈도 `@SpringBootTest`보다 훨씬 적어요. 이 테스트가 확인하는 것은 **웹 계층의 일**이에요. URL과 메서드가 맞게 이어졌는지, 요청 JSON이 객체로 바뀌는지, 입력 검증이 400을 내는지, 예외가 맞는 상태 코드가 되는지예요. 회원을 찾는 로직은 목이 대신하니 확인하지 않아요.'
       - h3: '@DataJpaTest: JPA만'
       - code: dataJpa
       - p: '`@DataJpaTest`는 엔티티, 리포지토리, `EntityManager`와 DB 연결만 띄워요. 컨트롤러와 서비스는 없어요. 쿼리 메서드가 맞는 행을 고르는지, 매핑이 맞는지, 어떤 SQL이 나가는지를 확인해요.'
@@ -340,7 +340,7 @@ questions:
       - p: '편리하지만, 테스트 하나가 통째로 **트랜잭션 하나**가 된다는 점이 운영과 달라요. 두 가지를 봐요.'
       - h3: 운영에서는 실패할 지연 로딩이 통과해요
       - code: member
-      - p: '회원의 팀은 **지연 로딩**이에요. 회원을 읽을 때 팀은 빈 껍데기(프록시)로 두고, 팀의 값이 처음 필요할 때 SELECT를 보내요. 그 SELECT는 영속성 컨텍스트가 열려 있을 때만 보낼 수 있어요. `find`는 읽기 전용 트랜잭션으로 회원을 읽고 끝나요.'
+      - p: '회원의 팀은 **지연 로딩**이에요. 회원을 읽을 때 팀은 빈 껍데기(프록시)로 두고, 팀의 값이 처음 필요할 때 SELECT를 보내요. 그 SELECT는 [영속성 컨텍스트](lesson:jpa-persistence-context)가 열려 있을 때만 보낼 수 있어요. `find`는 읽기 전용 트랜잭션으로 회원을 읽고 끝나요.'
       - code: service
       - p: '예측의 답이에요. {{predict-result}} 테스트에 `@Transactional`이 있을 때와 없을 때를 돌려 봤어요.'
       - widget:
@@ -365,7 +365,7 @@ questions:
                   rows: [{k: 테스트, v: 없음}, {k: service.find, v: 새 트랜잭션을 열고 닫음}, {k: find가 끝난 뒤, v: 닫힘, mark: bad}]
                 - label: 결과
                   rows: [{k: getTeam().getName(), v: LazyInitializationException, mark: bad}, {k: 테스트, v: 실패}]
-              verdict: '운영의 컨트롤러와 같아요. find가 끝나면 세션이 닫혀 팀을 읽지 못해요.'
+              verdict: '운영의 컨트롤러와 같아요. find가 끝나면 영속성 컨텍스트가 닫혀 팀을 읽지 못해요.'
       - ci:
           key: lazy-tx
           label: '@Transactional 있을 때의 실제 출력'
@@ -383,7 +383,7 @@ questions:
           key: no-flush
           label: 실제 결과 보기
           source: DataJpaSliceTest.duplicateWithoutFlushPasses
-      - p: '**통과했어요.** id를 시퀀스로 만드는 엔티티는 `save`할 때 INSERT를 바로 보내지 않고, 모아 두었다가 flush(보통 커밋 직전)에 보내요(영속성 컨텍스트 레슨의 쓰기 지연). 그런데 테스트는 커밋하지 않고 롤백으로 끝나니 INSERT가 한 번도 나가지 않았고, DB는 제약 위반을 볼 일이 없었어요. `flush()`를 부르면 달라요.'
+      - p: '**통과했어요.** id를 시퀀스로 만드는 엔티티는 `save`할 때 INSERT를 바로 보내지 않고, 모아 두었다가 flush(보통 커밋 직전)에 보내요([영속성 컨텍스트 레슨](lesson:jpa-persistence-context)의 쓰기 지연, IDENTITY와의 차이는 [식별자 생성 전략 레슨](lesson:id-generation)). 그런데 테스트는 커밋하지 않고 롤백으로 끝나니 INSERT가 한 번도 나가지 않았고, DB는 제약 위반을 볼 일이 없었어요. `flush()`를 부르면 달라요.'
       - code: flush
         notes:
           - mark: flush()

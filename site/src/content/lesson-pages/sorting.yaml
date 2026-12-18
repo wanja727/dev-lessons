@@ -43,6 +43,8 @@ covers:
     where: '질문 4'
   - topic: 'Comparator.comparing, thenComparing, reversed로 기준 잇기. reversed가 앞의 기준 전체에 걸리는 것'
     where: '질문 4'
+  - topic: 'List.sort는 리스트를 그 자리에서 바꾼다. List.of로 만든 리스트에는 UnsupportedOperationException이 난다. 원본을 두려면 stream().sorted().toList()'
+    where: '질문 4'
   - topic: 'null이 섞인 목록: Comparator.nullsFirst, nullsLast'
     where: '질문 4의 더 알아보기'
   - topic: '뺄셈으로 만든 Comparator는 오버플로로 순서가 뒤집힌다. Integer.compare나 comparingInt를 쓴다'
@@ -280,6 +282,7 @@ questions:
           source: SortingTest.bubbleVersusMerge
           code: compareRun
       - p: '버블 정렬은 비교가 **약 5천만 번**이에요. 원소가 10배 늘면 비교는 100배 늘어서, 10만 개면 50억 번이에요. 그래서 버블 정렬은 원리를 배우는 데 쓰고 실제 코드에서는 쓰지 않아요.'
+      - p: '몇 밀리초짜리 짧은 시간은 돌릴 때마다 흔들려서, 병합 정렬과 `Arrays.sort`의 밀리초끼리는 비교하지 않아요. 비교 횟수를 봐요.'
       - more:
           summary: '더 알아보기: 선택 정렬과 삽입 정렬'
           body:
@@ -294,7 +297,7 @@ questions:
             - '0.01초쯤'
           answer: 2
           explain: '원소가 100배면 n(n-1)/2의 비교는 약 1만 배가 돼요. 0.01초 × 1만 = 100초예요.'
-      - next: '`Arrays.sort`는 같은 1만 개를 몇 밀리초에 끝냈어요. 비교를 어떻게 그렇게 줄였을까요?'
+      - next: '병합 정렬은 같은 1만 개를 비교 12만 번 남짓에 끝냈어요. 5천만 번을 어떻게 그렇게 줄였을까요?'
     recall: '이웃끼리 비교해 바꾸기를 되풀이해서 비교가 n(n-1)/2번인 O(n²)이기 때문이에요. 한 바퀴에 가장 큰 값 하나가 맨 뒤에 자리 잡고, 다음 바퀴는 하나 덜 비교해요. 원소 1만 개면 비교가 약 5천만 번이고, 원소가 10배 늘면 비교는 100배 늘어요.'
   - id: q2
     title: 병합 정렬과 퀵 정렬은 어떻게 O(n log n)에 정렬하나요?
@@ -319,6 +322,9 @@ questions:
           - mark: 'if (hi - lo < 2) return;'
             as: code
             text: '끝나는 조건이에요. 원소가 하나면 이미 정렬된 거예요.'
+          - mark: '(lo + hi) >>> 1'
+            as: code
+            text: '가운데 자리예요. `(lo + hi) / 2`와 같은데, `lo + hi`가 `int`를 넘어 음수가 돼도 올바른 값이 나오게 `>>>`(부호 없는 오른쪽 시프트)로 썼어요.'
           - mark: 'merge(a, lo, mid, hi)'
             as: code
             text: '정렬된 두 절반을 하나로 합쳐요. 아래에서 봐요.'
@@ -383,6 +389,7 @@ questions:
       - p: '주문 목록이 이미 주문 시각 순으로 놓여 있어요. 화면에서 "금액 순"을 누르면 금액으로 다시 정렬해요. 안정 정렬이면 **같은 금액 안에서는 주문 시각 순서가 남아요.** 안정이 아니면 같은 금액의 주문이 누를 때마다 다르게 섞일 수 있어요. 도입부의 문의가 이거예요.'
       - h3: 병합 정렬은 안정, 퀵 정렬은 보통 아니에요
       - p: '병합 정렬은 합칠 때 두 값이 같으면 **왼쪽 절반의 것을 먼저** 옮겨서 원래 순서를 지켜요. 퀵 정렬은 피벗을 기준으로 멀리 떨어진 원소끼리 자리를 바꿔서 같은 값의 순서가 뒤집힐 수 있어요. 같은 주문을 맨 앞 피벗의 퀵 정렬로도 정렬해 봤어요.'
+      - p: '출력의 마지막 줄은 아래 "자바의 정렬"에서 써요. 호출될 때마다 수를 세는 `Comparator`(`countingComparator`)로 이미 정렬된 1,000개를 정렬한 결과예요.'
       - ci:
           key: stable
           label: 두 정렬의 실제 결과 보기
@@ -444,6 +451,7 @@ questions:
             text: '금액을 꺼내 비교하는 `Comparator`를 만들어 `sort`에 넘겨요. `Order` 클래스는 고치지 않았어요.'
       - p: '`compareTo`와 `compare`의 약속은 같아요. **앞이 먼저면 음수, 같으면 0, 뒤면 양수**예요. 크기는 뜻이 없어서 -1이든 -500이든 같아요.'
       - h3: 기준을 잇기
+      - p: '여기서부터는 주문에 주문 시각을 더해요. `record Order(long id, int amount, LocalDateTime createdAt) {}`예요.'
       - p: '"금액 높은 순, 같은 금액이면 오래된 순"은 기준 둘을 이어요.'
       - code: chain
         notes:
@@ -462,6 +470,7 @@ questions:
           - mark: Comparator.reverseOrder()
             as: code
             text: '시각 순만 뒤집어요. 금액은 여전히 낮은 순이에요.'
+      - p: '`List.sort`는 새 리스트를 만들지 않고 그 리스트를 바로 바꿔요. 그래서 `List.of`로 만든 고칠 수 없는 리스트에 부르면 `UnsupportedOperationException`이 나요. 처음 예측한 코드가 `new ArrayList<>(...)`로 감싼 까닭이에요. 원본은 두고 정렬된 새 리스트가 필요하면 `list.stream().sorted(기준).toList()`를 써요.'
       - more:
           summary: '더 알아보기: null이 섞여 있으면'
           body:

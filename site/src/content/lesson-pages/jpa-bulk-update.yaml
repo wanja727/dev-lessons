@@ -139,6 +139,7 @@ questions:
           - 'JPA에서는 JPQL `update`나 `delete`를 `executeUpdate()`로 실행해요'
           - '스프링 데이터에서는 `@Query`에 쓰고 `@Modifying`을 함께 붙여요'
           - 'JPQL이라 엔티티와 필드로 써요. Hibernate가 SQL로 바꿔요'
+      - p: '예시는 모든 상품을 바꿨지만, 실무에서는 조건을 붙여 일부 행만 바꾸는 일이 많아요. 조건은 `where`에 쓰고, 값은 `:before` 같은 이름 파라미터로 넘겨요. 예를 들어 1년 넘게 로그인하지 않은 회원을 휴면으로 바꾸려면 `update Member m set m.status = ''DORMANT'' where m.lastLoginAt < :before`처럼 쓰고, 메서드 인자에 `@Param("before")`를 붙여요.'
       - more:
           summary: '더 알아보기: @Modifying을 빠뜨리면'
           body:
@@ -177,6 +178,7 @@ questions:
     body:
       - code: predict
         again: true
+      - p: '실제로 돌려 봤어요. 벌크 연산 뒤에 펜을 `findById`와 JPQL로 한 번씩 다시 조회하고, DB의 값도 따로 읽어 견줬어요.'
       - ci:
           key: stale
           label: 실제 출력 보기
@@ -256,7 +258,8 @@ questions:
           label: 실제 출력 보기
           source: BulkUpdateTest.pendingChangeBeforeBulk
           code: pendingRun
-      - p: '사라지지 않았어요. Hibernate가 벌크 연산을 보내기 **직전에 자동으로 flush**해서, 이름을 바꾼 UPDATE가 먼저 나갔어요. JPQL 실행 직전의 자동 flush와 같은 규칙이에요. flush 모드를 커밋 때만으로 바꾼 곳에서는 이 flush가 없으니, `@Modifying(flushAutomatically = true)`로 벌크 연산 전에 flush를 보장해요.'
+      - p: '사라지지 않았어요. Hibernate가 벌크 연산을 보내기 **직전에 자동으로 flush**해서, 이름을 바꾼 UPDATE가 먼저 나갔어요. JPQL 실행 직전의 자동 flush와 같은 규칙이에요.'
+      - p: 'flush가 언제 일어날지는 **flush 모드**라는 설정으로 바꿀 수 있어요. 기본값 `AUTO`는 JPQL을 실행하기 직전에도 flush해요. `COMMIT`으로 바꾸면 커밋할 때만 flush해요. flush 모드를 커밋 때만으로 바꾼 곳에서는 이 flush가 없으니, `@Modifying(flushAutomatically = true)`로 벌크 연산 전에 flush를 보장해요.'
       - quiz:
           q: '`@Modifying(clearAutomatically = true)`인 `raiseAll` 뒤에 펜을 `findById`로 조회했어요. 결과는?'
           options:
@@ -280,7 +283,7 @@ questions:
       - '본문의 예시: `@Version`이 0인 상품을 벌크 UPDATE로 바꿨다. DB의 버전은 (0. 벌크 연산은 버전을 올리지 않는다)'
       - '옮긴 상황: `@PreUpdate`로 `updatedAt`을 채우는 회원 엔티티가 있다. 벌크 연산으로 등급을 바꾼 회원들의 `updatedAt`은 (그대로다)'
     body:
-      - p: '`BulkProduct`에는 `@Version` 필드와, 수정 시각을 채우는 `@PreUpdate` 메서드가 있어요. 펜은 벌크 연산으로, 상품2는 변경 감지로 가격을 바꿨어요.'
+      - p: '이번 `Product`에는 `@Version` 필드와, 수정 시각을 채우는 `@PreUpdate` 메서드가 있어요. `@Version`은 고칠 때마다 1씩 오르는 버전 번호예요([낙관적 락과 비관적 락](lesson:locking)). `@PreUpdate`를 붙인 메서드는 UPDATE를 보내기 직전에 불려요. 펜은 벌크 연산으로, 상품2는 변경 감지로 가격을 바꿨어요.'
       - ci:
           key: version
           label: 실제 출력 보기
@@ -311,7 +314,8 @@ practice:
           text: '벌크 연산 뒤에 영속성 컨텍스트를 비워요.'
     - code: service
     - h3: '흔한 실수: 벌크 연산 전에 조회한 엔티티로 응답 만들기'
-    - p: '가격 인상 API가 먼저 상품 목록을 조회해 두고, 벌크 연산을 부르고, 처음 조회한 목록으로 응답을 만들어요. 질문 2처럼 응답에는 **오르기 전 가격**이 나가요. 고친 코드는 위처럼 벌크 연산을 먼저 하고, 그 뒤에 조회하는 거예요. `clearAutomatically`가 있으면 앞에서 조회한 엔티티가 남아 있어도 다시 읽어요.'
+    - p: '가격 인상 API가 먼저 상품 목록을 조회해 두고, 벌크 연산을 부르고, 처음 조회한 목록으로 응답을 만들어요. 질문 2처럼 응답에는 **오르기 전 가격**이 나가요. 고친 코드는 위처럼 벌크 연산을 먼저 하고, 그 뒤에 조회하는 거예요.'
+    - p: '`clearAutomatically`는 벌크 연산 뒤에 **새로 조회할 때** DB에서 다시 읽게 해 줘요. 앞에서 받아 둔 목록의 객체는 바뀌지 않고 여전히 옛 가격이에요. 그래서 응답은 벌크 연산 뒤에 다시 조회한 결과로 만들어요.'
     - p: '많은 행을 한 번에 바꾸면 그동안 그 행들이 잠겨 다른 요청이 기다려요. 수십만 행을 나눠서 안전하게 바꾸는 방법은 [대량 DML 안전하게 하기](lesson:bulk-dml)에서 다뤄요.'
     - muted: '근거: 벌크 연산이 영속성 컨텍스트를 거치지 않는다는 것은 [Jakarta Persistence 3.1 명세](link:spec) 4.10절, `clearAutomatically`와 `flushAutomatically`는 [Spring Data JPA 문서](link:modifying). 값과 SQL은 테스트로 확인했어요.'
   says:

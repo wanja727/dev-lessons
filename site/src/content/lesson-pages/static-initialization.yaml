@@ -154,7 +154,7 @@ links:
   autowired: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
 predict:
   title: 여섯 문장은 어떤 순서로 나올까요?
-  text: '번호가 붙은 문장을 여섯 군데에서 출력해요. `new VipCoupon()`을 두 번 실행하면 출력되는 번호의 순서는 무엇일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '번호가 붙은 문장을 여섯 군데에서 출력해요. `print`는 문장을 출력하고, `init`은 문장을 출력한 뒤 아무 값이나 돌려주는 작은 도우미예요. 필드 초기화식이 언제 도는지 보려고 썼어요. `new VipCoupon()`을 두 번 실행하면 출력되는 번호의 순서는 무엇일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -195,7 +195,7 @@ questions:
           code: counter
       - ul:
           - '**`number`는 객체마다 따로 있어요.** 그래서 1, 2, 3이에요.'
-          - '**`issued`는 클래스에 하나예요.** 세 객체가 같은 `issued`를 올렸어요. 객체를 거치지 않고 `Coupon.issued`처럼 클래스 이름으로 읽어요.'
+          - '**`issued`는 클래스에 하나예요.** 세 객체가 같은 `issued`를 올렸어요. 객체를 거치지 않고 `Coupon.issued`처럼 클래스 이름으로 읽어요. 실제 출력의 `CounterCoupon`은 테스트에서 이 `Coupon`에 붙인 이름이에요. 같은 클래스예요.'
       - h3: static 메서드에는 this가 없어요
       - p: 'static 메서드는 객체 없이 `Cart.tax()`처럼 불려요. 그러니 "어느 객체의" 필드를 쓸지 알 수 없어요. 객체를 가리키는 `this`가 없어요.'
       - code: staticMethod
@@ -359,6 +359,7 @@ practice:
     - '상수는 `private static final`로 둔다. 예: `private static final int MAX_RETRY = 3;`. 설정 파일에서 읽어야 하는 값은 상수가 아니므로 static으로 두지 않고 주입받는다'
     - '싱글톤 빈의 필드는 static이 아니어도 사실상 하나뿐이다. 빈의 필드에 바뀌는 상태를 두는 문제는 S3에서 다룬다는 한 줄'
   body:
+    - p: '스프링이 대신 만들어 관리하는 객체를 **빈**이라고 하고, 빈들을 담아 두는 곳을 **컨텍스트**라고 해요. 빈이 쓰는 다른 빈을 스프링이 대신 넣어 주는 것을 **주입**이라고 해요. 자세한 것은 [스프링 빈과 의존성 주입](lesson:spring-beans) 레슨에서 다뤄요.'
     - p: '스프링 빈도 자바 객체예요. 스프링이 아무리 많은 일을 해 줘도 질문 3의 순서를 바꾸지는 못해요. 스프링은 **생성자를 불러 객체를 만든 다음에** `@Autowired` 필드를 채워요. 두 실수 모두 작은 스프링 컨텍스트를 띄워 확인했어요.'
     - h3: '흔한 실수 1: 생성자에서 필드 주입된 것을 씀'
     - code: fieldInjection
@@ -373,7 +374,7 @@ practice:
         key: field-injection
         label: 두 코드를 스프링으로 띄운 실제 결과 보기
         source: StaticInitializationTest.fieldInjectionIsAfterConstructor
-    - p: '필드 주입 쪽은 빈을 만들다 실패하고, 원인을 따라가면 `this.repo is null`이에요. 서버라면 켜지지 않아요. 고치는 방법은 **생성자 주입**이에요. 필요한 것을 생성자의 인자로 받으면, 스프링이 객체를 만들기 전에 넣어 줘서 생성자 본문에서 바로 쓸 수 있어요.'
+    - p: '필드 주입 쪽은 빈을 만들다 실패하고, 원인을 따라가면 `this.repo is null`이에요. 서버라면 켜지지 않아요. 고치는 방법은 **생성자 주입**이에요. 필요한 것을 생성자의 인자로 받으면, 스프링이 생성자를 부를 때 그 인자로 넘겨줘요. 그래서 생성자 본문이 돌 때는 `repo`가 이미 들어 있어요.'
     - code: constructorInjection
       notes:
         - mark: OrderRepository repo

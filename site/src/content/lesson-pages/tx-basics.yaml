@@ -186,6 +186,7 @@ questions:
                 log: 'update ... - 100 where owner = ''kim''  → 실패: 잔액이 0보다 작아질 수 없어요'
                 duo: [{label: 확정된 잔액, rows: [{k: kim, v: '50', mark: bad}, {k: lee, v: '100', mark: bad}]}, {label: 합계, rows: [{k: kim + lee, v: '150', mark: bad}]}]
                 verdict: 첫 문장은 이미 확정돼서 되돌릴 수 없어요. 합계가 50에서 150이 됐어요. 없던 돈 100이 생긴 거예요.
+      - p: 실제 테스트에서는 테이블 이름이 `tb_account`이고, kim은 id 1, lee는 id 2예요. 질문 2의 결과도 같아요.
       - ci:
           key: autocommit
           label: 실제 PostgreSQL에서 돌린 결과 보기
@@ -340,12 +341,12 @@ questions:
           - mark: conn.rollback();
             as: code
             text: 하나라도 실패하면 모두 취소해요.
-      - p: '`deposit`과 `withdraw`는 각각 UPDATE 한 문장을 보내는 메서드예요. 이 코드를 메서드마다 쓰면 길고 빠뜨리기 쉬워요. 그래서 스프링은 어노테이션 하나로 같은 일을 대신 해 줘요. 아래는 서비스 클래스 안의 이체 메서드예요. `n`은 보내는 금액이에요.'
+      - p: '`deposit`과 `withdraw`는 각각 UPDATE 한 문장을 보내는 메서드예요. 이 코드를 메서드마다 쓰면 길고 빠뜨리기 쉬워요. 그래서 스프링은 어노테이션 하나로 같은 일을 대신 해 줘요. 메서드가 시작할 때 연결 하나를 꺼내 자동 커밋을 끄고, 메서드 안에서 보내는 SQL이 모두 그 연결을 쓰게 해요. 그래서 `conn`을 넘기지 않아도 두 문장이 한 트랜잭션에 들어가요. 아래는 서비스 클래스 안의 이체 메서드예요. `n`은 보내는 금액이에요.'
       - code: spring
         notes:
           - mark: '@Transactional'
             as: anno
-            text: 이 메서드 전체를 한 트랜잭션으로 묶어요.
+            text: 메서드가 시작할 때 트랜잭션을 열어요. 메서드가 정상으로 끝나면 커밋하고, 런타임 예외(`RuntimeException`)가 밖으로 나가면 롤백해요.
       - p: 아래에서 `@Transactional`을 뗐다 붙였다 하면서, kim이 lee에게 100을 보내는 `transfer`를 실행해 보세요.
       - widget:
           kind: toggle
@@ -394,7 +395,7 @@ questions:
       - h3: 롤백이 되돌리지 못하는 것
       - p: 롤백은 **DB의 변경만** 되돌려요. 트랜잭션 안에서 보낸 이메일이나 다른 서버로 보낸 요청은 이미 나갔고, 롤백해도 취소되지 않아요. 이런 일은 커밋한 뒤에 해요.
       - h3: 트랜잭션은 짧게
-      - p: 트랜잭션이 끝날 때까지 그 연결은 다른 일에 쓸 수 없고, 바꾼 행은 다른 트랜잭션이 고치지 못하고 기다려요. 그래서 트랜잭션에는 함께 묶어야 하는 SQL만 넣어요.
+      - p: 트랜잭션이 끝날 때까지 그 연결은 다른 일에 쓸 수 없어요. 또 그 트랜잭션이 바꾼 행을 다른 트랜잭션이 고치려 하면 커밋이나 롤백까지 기다려요. 질문 3에서 본 것처럼 읽기만 하는 쪽은 기다리지 않아요. 그래서 트랜잭션에는 함께 묶어야 하는 SQL만 넣어요.
       - more:
           summary: '더 알아보기: @Transactional이 실제로 동작하는 방식'
           body:
@@ -472,7 +473,7 @@ practice:
     - '흔한 실수: @Transactional 메서드 안에서 확인 메일을 보내고, 그 뒤 재고 차감이 실패해 롤백된다. 주문은 없는데 메일은 나간다. 고친 코드: 커밋 뒤에 보내도록 등록한다(TransactionSynchronization의 afterCommit, 또는 @TransactionalEventListener). 테스트로 세 경우를 비교한다'
   body:
     - h3: 트랜잭션이 정말 열렸는지 로그로 봐요
-    - p: '`@Transactional`을 붙였는데 이상하게 롤백이 안 될 때가 있어요. 그럴 때 짐작하지 말고, 트랜잭션 매니저의 로그를 켜서 확인해요. 스프링 부트에서 JPA를 쓰면 트랜잭션 매니저는 `JpaTransactionManager`예요.'
+    - p: '`@Transactional`을 붙였는데 이상하게 롤백이 안 될 때가 있어요. 그럴 때 짐작하지 말고, 트랜잭션 매니저의 로그를 켜서 확인해요. **트랜잭션 매니저**는 `@Transactional`을 보고 실제로 트랜잭션을 시작하고 커밋하거나 롤백하는 스프링의 객체예요. 자세한 것은 [@Transactional 동작 원리](lesson:transactional-proxy)에서 다뤄요. 스프링 부트에서 JPA를 쓰면 트랜잭션 매니저는 `JpaTransactionManager`예요.'
     - code: logYml
     - ci:
         key: tx-log
