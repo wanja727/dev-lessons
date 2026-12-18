@@ -157,7 +157,7 @@ terms:
   - key: commit-rollback
     name: 커밋과 롤백
     aliases: [커밋, 롤백, COMMIT, ROLLBACK, BEGIN]
-    summary: 'BEGIN으로 트랜잭션을 시작하면 그 뒤의 변경은 확정 전 상태예요. 커밋은 그 변경을 한꺼번에 확정하고, 롤백은 INSERT, UPDATE, DELETE를 가리지 않고 한꺼번에 취소해요. 커밋 전의 변경은 바꾼 연결에만 보이고, 다른 연결에는 커밋한 순간부터 보여요.'
+    summary: 'BEGIN으로 트랜잭션을 시작하면 그 뒤의 변경은 확정 전 상태예요. 커밋은 그 변경을 모두 확정하고, 롤백은 INSERT, UPDATE, DELETE를 가리지 않고 모두 취소해요. 커밋 전의 변경은 바꾼 연결에만 보이고, 다른 연결에는 커밋한 순간부터 보여요.'
     lesson: tx-basics
     at: q2
     also:
@@ -196,7 +196,7 @@ terms:
   - key: db-connection
     name: DB 커넥션
     aliases: [DB 연결, DB connection, 데이터베이스 커넥션]
-    summary: '프로그램과 DB 서버 사이에 열린 통신 통로예요. 하나를 만들려면 네트워크 접속, 인증, DB 서버의 준비(PostgreSQL은 서버 프로세스를 띄움)가 필요해서 SQL 한 번보다 훨씬 오래 걸려요. 그래서 매번 새로 만들면 느리고, DB 서버가 동시에 받을 수 있는 연결 수에도 한계가 있어요.'
+    summary: '프로그램과 DB 서버 사이에 열린 연결이에요. 하나를 만들려면 네트워크 접속, 인증, DB 서버의 준비(PostgreSQL은 서버 프로세스를 띄움)가 필요해서 SQL 한 번보다 훨씬 오래 걸려요. 그래서 매번 새로 만들면 느리고, DB 서버가 동시에 받을 수 있는 연결 수에도 한계가 있어요.'
     lesson: connection-pool
     at: q1
     status: reviewed

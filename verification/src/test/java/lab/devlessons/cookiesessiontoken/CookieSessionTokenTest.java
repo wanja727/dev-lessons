@@ -450,7 +450,7 @@ class CookieSessionTokenTest {
     // ── 질문 4. 얻는 것과 잃는 것 ──
 
     @Test
-    @DisplayName("같은 서명 키를 가진 다른 서버는 토큰을 통과시킨다. 키가 다른 서버는 거부한다")
+    @DisplayName("같은 비밀 키를 가진 다른 서버는 토큰을 통과시킨다. 키가 다른 서버는 거부한다")
     void otherServerWithSameKeyAcceptsToken() throws Exception {
         Server a = new Server("a", KEY);
         Server b = new Server("b", KEY);
@@ -464,8 +464,8 @@ class CookieSessionTokenTest {
 
         CiOutput.record(LESSON, "token-servers", String.join("\n",
                 "[서버 A에서 로그인하고 받은 토큰으로]",
-                "서버 B(같은 서명 키)에 GET /me  → " + toB.line(),
-                "서버 C(다른 서명 키)에 GET /me  → " + toStranger.line()));
+                "서버 B(같은 비밀 키)에 GET /me  → " + toB.line(),
+                "서버 C(다른 비밀 키)에 GET /me  → " + toStranger.line()));
     }
 
     @Test
