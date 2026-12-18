@@ -39,8 +39,8 @@ class InventoryPracticeTest {
         tx.executeWithoutResult(s -> {
             InventoryItem item = items.findById(1L).orElseThrow();
             log.add("findById → 수량 " + item.getQuantity());
-            int changed = items.decreaseIfAvailable(1L);
-            log.add("decreaseIfAvailable → 바뀐 행 " + changed);
+            int changed = items.decrease(1L);
+            log.add("decrease → 바뀐 행 " + changed);
             log.add("앞서 읽은 item.getQuantity() → " + item.getQuantity());
             log.add("다시 findById → " + items.findById(1L).orElseThrow().getQuantity() + " (1차 캐시)");
             Integer db = jdbc.queryForObject("select quantity from inventory_item where id = 1", Integer.class);

@@ -52,7 +52,7 @@ public final class InventoryServices {
 
         @Transactional
         public void order(Long itemId) {
-            if (items.decreaseIfAvailable(itemId) == 0) {
+            if (items.decrease(itemId) == 0) {
                 throw new SoldOutException();
             }
         }

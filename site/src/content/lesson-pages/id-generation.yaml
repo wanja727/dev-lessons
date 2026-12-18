@@ -73,7 +73,7 @@ codes:
     tx.executeWithoutResult(s ->⤶
         em.persist(new OrderLog("B")));
   sequenceSql: |-
-    create sequence order_log_seq⤶
+    create sequence log_seq⤶
         start with 1 [[increment by 50]];
   predict: |-
     // IDENTITY 전략인 OrderLog

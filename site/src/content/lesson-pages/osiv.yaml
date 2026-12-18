@@ -49,7 +49,7 @@ links:
   interceptor: https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/orm/jpa/support/OpenEntityManagerInViewInterceptor.html
 codes:
   connRun: |-
-    @GetMapping("/connections")
+    @GetMapping("/players/{id}/connections")
     int connections(⤷
         @PathVariable Long id) {
       service.findPlayer(id);
@@ -64,7 +64,7 @@ codes:
       return "ok";
     }
   ctrlDto: |-
-    @GetMapping("/players/{id}/team-name")
+    @GetMapping("/players/{id}/team-name-dto")
     String teamName(@PathVariable Long id) {
       return service.findView(id)⤷
           .teamName();

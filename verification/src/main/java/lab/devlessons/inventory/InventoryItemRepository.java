@@ -18,5 +18,5 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
     /** 조건부 UPDATE: 재고가 있을 때만 줄이고, 바뀐 행 수를 돌려준다 */
     @Modifying
     @Query("update InventoryItem i set i.quantity = i.quantity - 1 where i.id = :id and i.quantity >= 1")
-    int decreaseIfAvailable(@Param("id") Long id);
+    int decrease(@Param("id") Long id);
 }

@@ -72,7 +72,8 @@ codes:
     explain select * from orders
      where status = 'PAID';
   noIndex: |-
-    explain select * from orders
+    explain analyze
+    select * from orders
      where member_id = 123;
   fn: |-
     create index idx_email

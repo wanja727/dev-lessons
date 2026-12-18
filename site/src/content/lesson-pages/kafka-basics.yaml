@@ -104,7 +104,7 @@ codes:
     var records = consumer.poll(...);
     [[consumer.commitSync()]];
     for (var r : records) {
-      sendMail(r.value());
+      earnPoint(r.value());
     }
   dedup: |-
     if (!processed.add(eventId)) {
