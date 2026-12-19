@@ -47,11 +47,11 @@ coreQuestions:
       - "IDENTITY는 INSERT마다 id를 돌려받아야 해서 {하나|한 건|1건|한 개|1개}씩 나가요"
   - key: q4
     text: "롤백하면 이미 받은 id 번호는 돌아오나요?"
-    answer: "돌아오지 않습니다. 시퀀스와 identity는 롤백해도 한 번 준 번호를 다시 주지 않아서, 그 번호는 구멍으로 남습니다. 그래서 id를 순번이나 건수로 쓰지 않습니다."
+    answer: "돌아오지 않습니다. 시퀀스와 identity는 롤백해도 한 번 준 번호를 다시 주지 않아서, id 중간에 빈 번호가 생깁니다. 그래서 id를 순번이나 건수로 쓰지 않습니다."
     points:
-      - "돌아오지 않아요 (시퀀스와 identity는 롤백해도 한 번 준 번호를 다시 주지 않아요. 그 번호는 구멍으로 남아요)"
+      - "돌아오지 않아요 (시퀀스와 identity는 롤백해도 한 번 준 번호를 다시 주지 않아요. 그래서 id 중간에 빈 번호가 생겨요)"
     blanks:
-      - "번호는 돌아오지 않고 {구멍|빈 번호|빈자리|gap|갭}으로 남아요 (시퀀스와 identity는 한 번 준 번호를 다시 주지 않아요)"
+      - "받은 번호는 롤백해도 돌아오지 않아서 id 중간에 {빈 번호|빈 자리|빈자리|빈칸|공백|구멍|gap|갭}가 생겨요 (시퀀스와 identity는 한 번 준 번호를 다시 주지 않아요)"
 questions:
   # ── 질문 1 ──
   - key: idgen-seq-persist
@@ -121,7 +121,7 @@ questions:
     explanation: |-
       **더 큰 번호예요.** 예약해 둔 11~50은 꺼진 앱의 메모리에만 있었고, 다시 뜬 앱은 시퀀스에서 새 묶음을 받아요.
 
-      - 그래서 id에 구멍이 생겨요
+      - 그래서 id에 빈 번호가 생겨요
     source: https://docs.hibernate.org/orm/6.6/userguide/html_single/#identifiers-generators
   # ── 질문 3 ──
   - key: idgen-identity-batch
@@ -173,7 +173,7 @@ questions:
     explanation: |-
       **7이 아니에요.** identity와 시퀀스는 롤백돼도 한 번 준 번호를 돌려받지 않아요.
 
-      - 7은 구멍으로 남아요
+      - 7은 빈 번호로 남아요
     source: https://www.postgresql.org/docs/16/functions-sequence.html
   - key: idgen-order-number
     concept: core
@@ -184,11 +184,11 @@ questions:
     body: 오늘 들어온 주문 수를 "오늘 마지막 주문의 id - 오늘 첫 주문의 id + 1"로 계산하는 통계 코드가 있어요. 무엇이 문제일까요?
     choices:
       - 문제없다. id는 1씩 늘어난다
-      - 롤백과 예약 번호 때문에 id에 구멍이 있어 실제보다 크게 나올 수 있다
+      - 롤백과 예약 번호 때문에 id에 빈 번호가 있어 실제보다 크게 나올 수 있다
       - id는 무작위라 계산할 수 없다
     answer: "2"
     explanation: |-
-      **id에는 구멍이 있어요.** 롤백, 버려진 예약 번호, 실패한 INSERT가 번호를 건너뛰게 해요.
+      **id에는 빈 번호가 있어요.** 롤백, 버려진 예약 번호, 실패한 INSERT가 번호를 건너뛰게 해요.
 
       - 건수는 count로 세요
     source: https://www.postgresql.org/docs/16/functions-sequence.html
@@ -205,12 +205,12 @@ questions:
 
       - SEQUENCE는 allocationSize만큼 예약해 시퀀스 호출을 줄인다
       - IDENTITY는 JDBC 배치가 되지 않는다
-      - 롤백과 재시작으로 id에 구멍이 생긴다
+      - 롤백과 재시작으로 id에 빈 번호가 생긴다
       - 시퀀스가 없는 DB는 IDENTITY와 batchUpdate를 쓴다
     checklist:
       - id를 얻는 때가 다르다고 말했다
       - IDENTITY는 persist 즉시 INSERT한다고 말했다
       - allocationSize를 말했다
       - IDENTITY는 배치가 안 된다고 말했다
-      - id에 구멍이 생긴다고 말했다
+      - id에 빈 번호가 생긴다고 말했다
     source: https://docs.hibernate.org/orm/6.6/userguide/html_single/#identifiers-generators

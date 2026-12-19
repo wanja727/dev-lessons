@@ -3,7 +3,7 @@ title: "서블릿과 톰캣"
 unit: 스프링
 order: 701
 stage: 기초
-summary: 톰캣 안에서 요청이 컨트롤러까지 지나는 길(커넥터, 컨테이너, 필터, DispatcherServlet), 요청을 스레드에 넘기는 Acceptor와 Poller, 스레드가 모두 바쁠 때 요청이 기다리는 대기 줄, 서블릿 객체 하나를 지키는 Wrapper. 네 가지 질문에 스스로 답할 수 있게 내장 톰캣을 띄워 호출 경로, 스레드 덤프, 응답 시간을 확인해요.
+summary: 톰캣 안에서 요청이 컨트롤러까지 지나는 길(커넥터, 컨테이너, 필터, DispatcherServlet), 요청을 스레드에 넘기는 Acceptor와 Poller, 스레드가 모두 바쁠 때 요청이 기다리는 대기열, 서블릿 객체 하나를 지키는 Wrapper. 네 가지 질문에 스스로 답할 수 있게 내장 톰캣을 띄워 호출 경로, 스레드 덤프, 응답 시간을 확인해요.
 minutes: 30
 page: servlet-tomcat
 verifiedBy:

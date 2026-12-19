@@ -390,7 +390,7 @@ terms:
   - key: optimistic-lock
     name: 낙관적 락
     aliases: [optimistic lock, 낙관적 잠금, '@Version', 버전 번호, ObjectOptimisticLockingFailureException]
-    summary: '행에 버전 번호를 두고, 쓸 때 "내가 읽은 버전 그대로일 때만" 고치면서 버전을 올려요. 그사이 누가 고쳤으면 바뀐 행이 0개라 충돌로 알아요. 읽을 때 잠그지 않아 기다림이 없지만 진 쪽은 다시 읽어서 다시 시도해야 해서, 충돌이 드물 때 맞아요. JPA에서는 `@Version` 필드 하나로 켜요.'
+    summary: '행에 버전 번호를 두고, 쓸 때 "내가 읽은 버전 그대로일 때만" 고치면서 버전을 올려요. 그사이 누가 고쳤으면 바뀐 행이 0개라서 충돌이 났다고 판단해요. 읽을 때 잠그지 않아 기다림이 없지만 충돌이 나면 다시 읽어서 다시 시도해야 해서, 충돌이 드물 때 맞아요. JPA에서는 `@Version` 필드 하나로 켜요.'
     lesson: locking
     at: q2
     also:

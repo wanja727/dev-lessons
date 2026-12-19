@@ -574,7 +574,7 @@ class ServletTomcatTest {
     }
 
     @Test
-    @DisplayName("스레드 2개에 1초 걸리는 요청 3개를 함께 보내면 셋째는 톰캣 스레드 풀의 대기 줄에서 기다렸다가 한 스레드가 풀린 뒤에 처리되고 에러 없이 응답한다")
+    @DisplayName("스레드 2개에 1초 걸리는 요청 3개를 함께 보내면 셋째는 톰캣 스레드 풀의 대기열에서 기다렸다가 한 스레드가 풀린 뒤에 처리되고 에러 없이 응답한다")
     void thirdRequestWaitsForThread() throws Exception {
         try (MiniWeb web = MiniWeb.startWith(new String[] {"server.tomcat.threads.max=2", "server.tomcat.threads.min-spare=2"},
                 OrderController.class, TomcatSettings.class)) {
@@ -591,7 +591,7 @@ class ServletTomcatTest {
                             return new long[] {(entered - start) / 1_000_000, (System.nanoTime() - start) / 1_000_000};
                         }));
             }
-            // 셋 다 톰캣에 닿은 순간의 풀: 일하는 스레드 둘, 대기 줄 하나
+            // 셋 다 톰캣에 닿은 순간의 풀: 일하는 스레드 둘, 대기열 하나
             boolean seen = waitUntil(() -> pool.getActiveCount() == 2 && pool.getQueue().size() == 1, 900);
             long seenAt = (System.nanoTime() - start) / 1_000_000;
             List<long[]> ms = new ArrayList<>();
@@ -605,7 +605,7 @@ class ServletTomcatTest {
             assertThat(ms.get(2)[0] - ms.get(0)[0]).isGreaterThanOrEqualTo(900L);
             assertThat(ms.get(1)[0] - ms.get(0)[0]).isLessThan(500L);
             StringBuilder sb = new StringBuilder("server.tomcat.threads.max=2\n요청 3개를 동시에 보냄\n");
-            sb.append(String.format("%.1f초에 본 톰캣의 스레드 풀\n  일하는 스레드 2개, 대기 줄 1개\n", seenAt / 1000.0));
+            sb.append(String.format("%.1f초에 본 톰캣의 스레드 풀\n  일하는 스레드 2개, 대기열 1개\n", seenAt / 1000.0));
             String[] names = {"첫째", "둘째", "셋째"};
             for (int i = 0; i < 3; i++) {
                 sb.append(String.format("%s: 컨트롤러 시작 %.1f초, 응답 %.1f초 (200)",
@@ -657,10 +657,10 @@ class ServletTomcatTest {
         assertThat(jdkQueued).isEqualTo(2);
         CiOutput.record(LESSON, "grow-first", "최소 1개, 최대 10개인 풀에\n동시에 일 3개를 맡김\n"
                 + "톰캣의 스레드 풀 (요청 3개)\n"
-                + "  대기 줄: " + tomcatQueue + "\n"
-                + "  스레드 " + tomcatThreads + "개, 일하는 스레드 " + tomcatActive + "개, 대기 줄 " + tomcatQueued + "개\n"
+                + "  대기열: " + tomcatQueue + "\n"
+                + "  스레드 " + tomcatThreads + "개, 일하는 스레드 " + tomcatActive + "개, 대기열 " + tomcatQueued + "개\n"
                 + "자바의 ThreadPoolExecutor (작업 3개)\n"
-                + "  스레드 " + jdkThreads + "개, 일하는 스레드 " + jdkActive + "개, 대기 줄 " + jdkQueued + "개");
+                + "  스레드 " + jdkThreads + "개, 일하는 스레드 " + jdkActive + "개, 대기열 " + jdkQueued + "개");
     }
 
     @Test
