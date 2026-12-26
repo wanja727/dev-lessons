@@ -16,10 +16,8 @@ assume: >-
   넣고 꺼내는 방법. `HashMap`이 안에서 어떻게 저장하는지는 몰라도 돼요. 예제는 이메일 하나를 가진 회원 클래스 `Member` 하나만 써요.
 example: 회원 가입. 이메일이 같은 `Member`는 같은 회원으로 본다. 이미 가입한 이메일인지 `HashSet`으로 확인하고, 회원의 등급을 `HashMap`에 담는다
 intro:
-  - '두 객체가 "같다"는 것을 자바가 어떻게 판단하는지, 그 판단을 정하는 두 메서드 `equals`와 `hashCode`를 다루는 레슨이에요. 실무에서는 이런 장면으로 만나요.'
-  - '회원 가입에서 이미 쓰는 이메일인지 `HashSet`으로 확인했는데, 같은 이메일로 두 번 가입이 돼요. `equals`는 분명히 이메일을 비교하게 고쳐 썼고, 리스트로 바꾸면 잘 찾아요. 컴파일 오류도 예외도 없어요.'
-  - '자바 개발자는 값 객체, 캐시의 키, 중복을 거르는 `Set`처럼 "값이 같으면 같은 것"으로 다뤄야 하는 객체를 날마다 만들어요. 그때 `equals`와 `hashCode`를 어떻게 재정의하느냐에 따라 컬렉션이 찾기도 하고 못 찾기도 해요. 면접에서는 "왜 둘을 함께 재정의하나요"를 물어요.'
-  - '이 레슨에서는 이메일 하나를 가진 `Member`로 `equals`와 `hashCode`를 하나씩 재정의해 가며, `ArrayList`와 `HashSet`과 `HashMap`이 무엇을 돌려주는지, `equals`가 몇 번 불리는지 자바 21에서 돌려 확인해요.'
+  - '회원 가입에서 이미 쓰는 이메일인지 컬렉션으로 확인하는데, 같은 이메일로 두 번 가입이 돼요. `equals`는 분명히 이메일을 비교하게 고쳐 썼고, 컴파일 오류도 예외도 없어요.'
+  - '값 객체, 캐시의 키, 중복을 거르는 `Set`처럼 "값이 같으면 같은 것"으로 다뤄야 하는 객체는 자바 코드 어디에나 있어요. 컬렉션이 이런 객체를 제대로 찾게 하려면 `equals`와 `hashCode`를 어떻게 함께 재정의하는지 알아야 해요.'
 covers:
   - topic: '`==`는 같은 객체인지 본다. `Object`의 `equals`도 같은 객체일 때만 true다'
     where: '질문 1'
@@ -396,7 +394,7 @@ questions:
         - 컴파일 오류
         answer: 2
         explain: equals를 재정의해도 ==는 같은 객체인지만 봐요. new를 두 번 했으니 두 객체예요.
-    - next: '`equals`를 재정의해서 리스트는 같은 회원을 찾았어요. 그런데 `HashSet`은 왜 찾지 못할까요?'
+    - next: '`equals`를 재정의해서 리스트는 같은 회원을 찾았어요. 그런데 `HashSet`은 원소를 하나씩 모두 비교하지 않아요. 그러면 무엇을 보고 찾을 곳을 정할까요?'
     recall: '`equals`를 재정의해서 무엇이 같으면 같은 객체로 볼지 정해요. 재정의하지 않은 `equals`는 `==`처럼 두 변수가 같은 객체를 가리킬 때만 true예요. `ArrayList`의 `contains`는 `equals`를 불러 찾으므로, 이메일을 비교하게 재정의하면 이메일이 같은 회원을 찾아요. `==`의 결과는 바뀌지 않아요.'
   - id: q2
     title: equals를 재정의했는데 HashSet은 왜 같은 회원을 찾지 못하나요?
@@ -569,7 +567,7 @@ questions:
         - '2'
         answer: 2
         explain: hashCode가 달라서 HashSet은 b를 a와 비교하지도 않고 새 객체로 넣어요. 같은 회원이 두 번 들어가요.
-    - next: '`hashCode`가 달라서 `equals`까지 가지 못했어요. 그러면 `hashCode`는 어떻게 재정의해야 할까요?'
+    - next: '`hashCode`가 달라서 `equals`까지 가지 못했어요. `equals`가 이메일만 비교한다면, `hashCode`는 무엇으로 만들어야 할까요?'
     recall: '`HashSet`은 찾는 객체의 `hashCode`로 찾을 곳을 먼저 좁히고, `hashCode`가 같은 객체에만 `equals`를 불러요. `hashCode`를 재정의하지 않으면 이메일이 같아도 객체마다 값이 달라서 `equals`까지 가지 못해요. 그래서 `contains`가 false이고, 같은 회원이 두 번 들어가고, `HashMap`의 `get`은 null을 돌려줘요.'
   - id: q3
     title: hashCode는 어떻게 재정의해야 하나요?
@@ -708,7 +706,7 @@ questions:
         - 예외가 난다
         answer: 2
         explain: equals로는 같지만 hashCode가 달라서 HashSet은 equals를 부르지도 않아요. 규약을 어겨도 예외는 나지 않고 결과만 틀려요.
-    - next: '`equals`로 같은 두 객체는 `hashCode`가 같아야 해요. 그러면 거꾸로, `hashCode`가 같은 두 객체는 `equals`도 같아야 할까요?'
+    - next: '`equals`로 같은 두 객체는 `hashCode`가 같아야 해요. 그런데 이메일은 셀 수 없이 많고 `hashCode`는 `int` 하나예요. 서로 다른 이메일이 같은 값을 받으면 `HashSet`은 둘을 같은 회원으로 볼까요?'
     recall: '`equals`가 같다고 하는 두 객체는 `hashCode`도 같은 값을 돌려주게 재정의해요. 이것이 `hashCode`의 규약이에요. `HashSet`과 `HashMap`은 `hashCode`가 다른 객체를 건너뛰므로, 규약을 어기면 같은 객체를 찾지 못해요. `equals`에서 비교한 필드로 `hashCode`를 만들면 지킬 수 있어요. 컴파일러는 규약을 검사하지 않아요.'
   - id: q4
     title: hashCode가 같은 두 객체는 equals도 같아야 하나요?
@@ -823,7 +821,7 @@ questions:
         - 어기지 않는다. 같은 객체는 같은 값을 받는다
         answer: 2
         explain: 규약은 equals로 같은 객체가 같은 hashCode를 받는 것만 요구해요. 다른 객체가 같은 값을 받는 것은 허용해요. 대신 equals 호출이 늘어 느려져요.
-    - next: 규약을 지키고 `hashCode`도 잘 만들었어요. 그러면 `HashMap`에서 언제나 찾을 수 있을까요?
+    - next: '규약을 지키고 `hashCode`도 잘 만들었어요. 그런데 `HashMap`에 키로 넣은 회원의 이메일을 나중에 바꾸면 어떻게 될까요?'
     recall: 아니요. 규약은 "같은 객체면 같은 `hashCode`" 한 방향이에요. `"Aa"`와 `"BB"`처럼 `equals`가 다른 두 객체가 같은 `hashCode`를 돌려줘도, `HashSet`이 `equals`로 마지막 확인을 하므로 결과는 맞아요. 대신 `hashCode`가 같은 객체가 많을수록 `equals`로 비교하는 횟수가 늘어 느려져요. `hashCode`가 항상 1이면 들어 있는 것 전부와 비교해요.
   - id: q5
     title: equals와 hashCode를 둘 다 맞게 재정의하면 HashMap에서 언제나 찾을 수 있나요?
