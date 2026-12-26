@@ -269,7 +269,6 @@ predict:
     - {value: d, label: '적립만 롤백되고 주문은 커밋'}
   answer: c
   storageKey: tprop-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '기본 설정에서 `add`는 `place`의 트랜잭션에 합류해요. 합류한 쪽은 롤백을 직접 하지 못해서, 예외가 `add`의 프록시를 지나 밖으로 나가는 순간 함께 쓰는 트랜잭션에 **롤백 전용**(rollback-only) 표시만 남겨요. 롤백만 할 수 있다는 표시예요. `place`가 예외를 잡아도 표시는 남아서, 커밋하려다 롤백하고 `UnexpectedRollbackException`을 던져요.'
 questions:
   - id: q1

@@ -197,7 +197,7 @@ codes:
     }
 predict:
   title: 정책을 바꾸면 결제 금액은?
-  text: '`Checkout`을 기본 배송비 정책(5만 원 이상 무료, 아니면 3000원)으로 만들고 주문 3만 원(상자 2개)을 결제해요. 그다음 `change(new FreeFee())`로 정책을 바꾸고 같은 주문을 다시 결제해요. 두 결제 금액은 얼마일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '`Checkout`을 기본 배송비 정책(5만 원 이상 무료, 아니면 3000원)으로 만들고 주문 3만 원(상자 2개)을 결제해요. 그다음 `change(new FreeFee())`로 정책을 바꾸고 같은 주문을 다시 결제해요. 두 결제 금액은 얼마일까요? 답은 질문 1에 나와요.'
   code: context
   label: 내 예측 (첫 결제, 둘째 결제)
   options:
@@ -209,7 +209,6 @@ predict:
       label: 30000과 30000
   answer: swap
   storageKey: strategy-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '`Checkout`은 배송비 계산을 들고 있는 정책 객체에게 맡겨요. 기본 정책은 3만 원 주문에 3000원을 더해 33000이에요. `change`로 `FreeFee`를 넣으면 같은 주문이 배송비 없이 30000이 돼요.'
 questions:
   - id: q1

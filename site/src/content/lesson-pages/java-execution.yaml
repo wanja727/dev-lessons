@@ -138,7 +138,7 @@ links:
   bootSystem: https://docs.spring.io/spring-boot/system-requirements.html
 predict:
   title: 윈도우에서 컴파일한 파일이 리눅스에서 돌까요?
-  text: '`OrderApp.java`를 윈도우에서 `javac`로 컴파일해 `OrderApp.class`를 얻었어요. 이 `.class` 파일을 자바 21이 깔린 리눅스 서버로 그대로 복사해서 `java OrderApp`을 실행하면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '`OrderApp.java`를 윈도우에서 `javac`로 컴파일해 `OrderApp.class`를 얻었어요. 이 `.class` 파일을 자바 21이 깔린 리눅스 서버로 그대로 복사해서 `java OrderApp`을 실행하면 어떻게 될까요? 답은 질문 1에 나와요.'
   code: orderApp
   label: 내 예측
   options:
@@ -150,7 +150,6 @@ predict:
       label: 리눅스용으로 바꾸는 도구를 거쳐야 돈다
   answer: runs
   storageKey: jex-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`.class`에 든 것은 윈도우의 기계어가 아니라, JVM이라는 프로그램이 읽어서 실행하는 명령이에요. 운영체제마다 따로 있는 것은 JVM이에요. 리눅스용 JVM이 같은 `.class`를 읽어 실행하니 다시 컴파일하지 않아요.'
 questions:
   - id: q1

@@ -255,7 +255,7 @@ codes:
         memberId, studyId);
 predict:
   title: 버튼을 두 번 누르면 인원은 몇 명?
-  text: '매핑 테이블 `study_member`에 기본 키도 UNIQUE도 없어요. kim이 자바 스터디 가입 버튼을 두 번 눌렀고, lee도 가입했어요. 자바 스터디의 인원을 세면 얼마가 나올까요? 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '매핑 테이블 `study_member`에 기본 키도 UNIQUE도 없어요. kim이 자바 스터디 가입 버튼을 두 번 눌렀고, lee도 가입했어요. 자바 스터디의 인원을 세면 얼마가 나올까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -267,7 +267,6 @@ predict:
       label: 둘째 insert가 실패해서 2명
   answer: three
   storageKey: mtm-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '기본 키도 UNIQUE도 없으면 같은 짝 (1, 1)이 두 행으로 들어가도 DB가 막지 않아요. `count(*)`는 행을 세니 kim의 두 행과 lee의 한 행을 더해 **3**이 나와요. 사람은 2명인데 3명으로 세어져요.'
 questions:
   - id: q1

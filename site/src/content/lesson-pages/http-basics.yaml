@@ -124,7 +124,7 @@ links:
   mvcMapping: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
 predict:
   title: Host 헤더를 빼면 어떻게 될까요?
-  text: '아래는 `Host` 헤더 없이 보낸 HTTP/1.1 요청이에요. 경로의 상품은 서버에 있어요. 스프링 부트(톰캣) 서버는 어떻게 답할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '아래는 `Host` 헤더 없이 보낸 HTTP/1.1 요청이에요. 경로의 상품은 서버에 있어요. 스프링 부트(톰캣) 서버는 어떻게 답할까요? 답은 질문 1에 나와요.'
   code: noHost
   label: 내 예측
   options:
@@ -136,7 +136,6 @@ predict:
       label: '404'
   answer: bad
   storageKey: hb-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'HTTP/1.1은 요청에 `Host`를 꼭 적도록 정했고, 없으면 서버가 400으로 답해야 해요. IP 주소 하나에 사이트가 여럿 떠 있을 수 있어서, 서버는 `Host`로 어느 사이트로 온 요청인지 알아야 해요. 그래서 경로를 보기도 전에 거절해요.'
 questions:
   - id: q1

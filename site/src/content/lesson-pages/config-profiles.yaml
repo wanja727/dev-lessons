@@ -251,7 +251,6 @@ predict:
     - {value: d, label: 'arg.example.com (실행 인자)'}
   answer: d
   storageKey: cp-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '스프링은 설정 값의 출처를 **실행 인자, 환경 변수, 프로파일 파일, 기본 파일 차례로** 물어서 처음 나온 값을 써요. 띄울 때 밖에서 넣는 값일수록 앞에 있어서, 네 곳에 다 있으면 `--payment.pg.url`로 넣은 실행 인자의 값을 읽어요.'
 questions:
   - id: q1

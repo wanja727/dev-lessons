@@ -138,7 +138,6 @@ predict:
       label: 두 구현을 if로 나눠 고친다
   answer: 'no'
   storageKey: hexagonal-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`PlaceOrderService`가 결제에 대해 아는 것은 `PaymentPort`뿐이고, 그 뒤의 구현이 가짜인지 HTTP인지는 몰라요. 그래서 구현을 `HttpPayment`로 바꿔 끼워도 **한 글자도 고치지 않아요.**'
 questions:
   - id: q1

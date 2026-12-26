@@ -195,7 +195,7 @@ links:
   resourceServer: https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html
 predict:
   title: 요청이 다른 서버로 가면 어떻게 될까요?
-  text: 쇼핑몰에 서버 A와 B가 있어요. 두 서버는 로그인한 사용자의 정보(세션)를 각자 자기 메모리에만 저장해요. kim이 서버 A에서 로그인했고, 다음 요청은 서버 B로 갔어요. B는 이 요청을 어떻게 처리할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.
+  text: 쇼핑몰에 서버 A와 B가 있어요. 두 서버는 로그인한 사용자의 정보(세션)를 각자 자기 메모리에만 저장해요. kim이 서버 A에서 로그인했고, 다음 요청은 서버 B로 갔어요. B는 이 요청을 어떻게 처리할까요? 답은 질문 2에 나와요.
   label: 내 예측
   options:
     - value: ask
@@ -206,7 +206,6 @@ predict:
       label: 쿠키를 보고 kim으로 처리
   answer: none
   storageKey: cst-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'B의 메모리에는 kim의 세션이 없어요. 쿠키에는 세션을 찾는 번호만 있어서 B는 누구의 요청인지 알 길이 없고, A에게 물어보지도 않아요.'
 questions:
   - id: q1

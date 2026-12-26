@@ -172,7 +172,7 @@ links:
   maxSafe: https://tc39.es/ecma262/#sec-number.max_safe_integer
 predict:
   title: 가장 큰 int에 1을 더하면?
-  text: '첫 줄은 `int`가 담을 수 있는 가장 큰 값 2147483647을 출력해요. 거기에 1을 더한 둘째 줄은 무엇을 출력할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '첫 줄은 `int`가 담을 수 있는 가장 큰 값 2147483647을 출력해요. 거기에 1을 더한 둘째 줄은 무엇을 출력할까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -186,7 +186,6 @@ predict:
       label: 예외가 난다
   answer: negative
   storageKey: num-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`int`는 32비트에 들어가는 만큼만 담고 넘친 부분은 버려요. 그래서 가장 큰 값에 1을 더하면 **가장 작은 값** -2147483648로 돌아가요. 자바는 이때 예외도 경고도 내지 않아요.'
 questions:
   - id: q1

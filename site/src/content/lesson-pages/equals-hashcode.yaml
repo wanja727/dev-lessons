@@ -297,7 +297,7 @@ predict:
   text: >-
     회원 클래스 `Member`는 이메일 하나를 가져요. 이메일이 같으면 같은 회원으로 보려고 `equals`라는 메서드를 고쳐 썼어요.
     이메일이 같은 회원 `a`와 `b`를 만들고, `a`만 `ArrayList`와 `HashSet`에 넣었어요. 그다음 두 곳에 `b`가 들어 있는지 물어요.
-    모르는 게 정상이니 감으로 골라 보세요.
+   
   code: predictFull
   label: 내 예측 (첫 줄, 둘째 줄)
   options:
@@ -311,7 +311,6 @@ predict:
       label: false, false
   answer: tf
   storageKey: eqh-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`ArrayList`는 `equals`만 불러서 이메일이 같은 `b`를 찾아요. `HashSet`은 `hashCode`가 같은 객체에만 `equals`를 부르는데, `hashCode`는 고쳐 쓰지 않아 `a`와 `b`의 값이 달라서 찾지 못해요.'
 questions:
   - id: q1

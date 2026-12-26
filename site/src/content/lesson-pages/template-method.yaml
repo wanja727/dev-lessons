@@ -206,7 +206,7 @@ codes:
     }
 predict:
   title: CSV로 두 건을 내보내면 몇 줄일까요?
-  text: '주문 내보내기의 순서(머리말, 주문마다 한 줄, 꼬리말)는 부모 `OrderExporter`가 정하고, CSV는 머리말과 한 줄의 모양만 채워요. CSV는 꼬리말을 채우지 않았어요. 주문 두 건(id 1은 1000원, id 2는 2000원)을 CSV로 내보내면 몇 줄일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '주문 내보내기의 순서(머리말, 주문마다 한 줄, 꼬리말)는 부모 `OrderExporter`가 정하고, CSV는 머리말과 한 줄의 모양만 채워요. CSV는 꼬리말을 채우지 않았어요. 주문 두 건(id 1은 1000원, id 2는 2000원)을 CSV로 내보내면 몇 줄일까요? 답은 질문 1에 나와요.'
   code: csv
   label: 내 예측 (줄 수)
   options:
@@ -218,7 +218,6 @@ predict:
       label: 4줄
   answer: l3
   storageKey: template-method-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '머리말 `id,total` 한 줄에 주문마다 한 줄씩 두 줄을 더해 **3줄**이에요. CSV가 채우지 않은 꼬리말은 부모가 정한 기본값인 빈 글이라 줄이 늘지 않아요.'
 questions:
   - id: q1

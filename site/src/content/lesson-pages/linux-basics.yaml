@@ -100,7 +100,7 @@ codes:
     $ env | grep SPRING
 predict:
   title: kill -9로 끄면 정리 코드가 돌까요?
-  text: '주문 서버는 끝날 때 종료 훅(`Runtime.addShutdownHook`)에서 파일에 "정리 완료"를 써요. 이 서버에 `kill -9`를 보냈어요. 파일에 "정리 완료"가 남을까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '주문 서버는 끝날 때 종료 훅(`Runtime.addShutdownHook`)에서 파일에 "정리 완료"를 써요. 이 서버에 `kill -9`를 보냈어요. 파일에 "정리 완료"가 남을까요? 답은 질문 2에 나와요.'
   code: hook
   label: 내 예측
   options:
@@ -108,7 +108,6 @@ predict:
     - {value: 'no', label: 남지 않는다}
   answer: 'no'
   storageKey: linux-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`kill -9`가 보내는 SIGKILL은 프로그램이 막거나 처리할 수 없고, 커널이 그 자리에서 죽여요. 그래서 **종료 훅이 돌지 못해** 파일이 남지 않아요. 그냥 `kill`이 보내는 SIGTERM이었다면 종료 훅이 돌아 "정리 완료"가 남아요.'
 questions:
   - id: q1

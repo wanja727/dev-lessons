@@ -212,7 +212,7 @@ codes:
     );
 predict:
   title: 같은 회원의 프로필을 한 번 더 넣으면?
-  text: '회원 하나에 프로필 하나를 두려고 `profile`에 `member_id` 외래 키를 만들었어요. 회원 1의 프로필이 이미 있는데 하나를 더 넣으면 어떻게 될까요? 감으로 골라 보세요. 답은 질문 4에 나와요.'
+  text: '회원 하나에 프로필 하나를 두려고 `profile`에 `member_id` 외래 키를 만들었어요. 회원 1의 프로필이 이미 있는데 하나를 더 넣으면 어떻게 될까요? 답은 질문 4에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -224,7 +224,6 @@ predict:
       label: 들어가서 회원 1의 프로필이 둘이 된다
   answer: ok
   storageKey: tr-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '외래 키는 가리키는 회원이 있는지만 봐요. 그 회원을 가리키는 행이 몇 개인지는 보지 않아서 둘째 프로필도 들어가요. 회원 하나에 프로필 하나로 막으려면 `member_id`에 **UNIQUE**를 더해야 해요.'
 questions:
   - id: q1

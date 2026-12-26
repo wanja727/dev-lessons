@@ -229,7 +229,7 @@ links:
   junitNested: https://junit.org/junit5/docs/current/user-guide/#writing-tests-nested
 predict:
   title: 두 this는 같은 것을 가리킬까요?
-  text: '`a`는 익명 클래스로, `b`는 람다로 만든 `Runnable`이에요. 둘 다 `this.name`을 출력해요. `new Order().run()`을 실행하면 두 줄에 무엇이 출력될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 4에 나와요.'
+  text: '`a`는 익명 클래스로, `b`는 람다로 만든 `Runnable`이에요. 둘 다 `this.name`을 출력해요. `new Order().run()`을 실행하면 두 줄에 무엇이 출력될까요? 답은 질문 4에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -243,7 +243,6 @@ predict:
       label: 주문, 익명
   answer: anon-order
   storageKey: nested-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '익명 클래스는 이름만 없는 진짜 클래스라서 `this`가 **익명 클래스의 객체**이고, `this.name`은 자기 필드인 "익명"이에요. 람다는 클래스가 아니라서 `this`가 바깥 `Order` 객체 그대로이고, `this.name`은 "주문"이에요.'
 questions:
   - id: q1

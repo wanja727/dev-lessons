@@ -51,7 +51,6 @@ const page = {
   predict: {
     key: predict.storageKey,
     answer: predict.answer,
-    wrong: predict.wrong,
     labels: Object.fromEntries(predict.options.map((o: { value: string; label: string }) => [o.value, o.label])),
   },
   quizzes,
@@ -100,6 +99,8 @@ const order = interview.model.map((m: { label: string }) => (m.label === '경험
     <p set:html={md(predict.text)} />
     {predict.code && <pre set:html={highlight(codes[predict.code].replace(/\n$/, ''))} />}
     <div class="panel">
+      {/* 모든 레슨에 공통인 안내라 레슨 자료에 적지 않고 여기 한 곳에 둔다 */}
+      <p class="muted">아직 배우기 전이라 틀려도 괜찮아요. 떠오르는 대로 골라 보세요.</p>
       <span class="label">{predict.label}</span>
       <div class="choice-row" id="predict-opts">
         {predict.options.map((o) => (
@@ -181,7 +182,7 @@ const order = interview.model.map((m: { label: string }) => (m.label === '경험
   L.predict({
     key: p.key, opts: 'predict-opts', result: 'predict-result', answer: p.answer,
     right: '예측이 맞았어요.',
-    wrong: function (v) { return p.wrong.replace('{value}', v).replace('{label}', p.labels[v]); }
+    wrong: function (v) { return '내 예측: ' + p.labels[v]; }
   });
   L.quizzes(page.quizzes);
   L.recalls('recall-list', page.recalls);

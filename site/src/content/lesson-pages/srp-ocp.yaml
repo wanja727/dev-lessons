@@ -299,7 +299,7 @@ predict:
     쇼핑몰의 주문 결제 코드예요. 회원 등급에 따라 할인하고, 결제 금액을 적은 영수증을 메일로 보내요.
     메일 서버에 접속해서 보내는 코드는 `MailSender` 안에 있어요. 이 코드에 요구 세 개가 왔어요.
     **VIP 할인율을 10%에서 15%로 바꾸기**, **영수증 문구를 "결제 금액"에서 "결제하신 금액"으로 바꾸기**, **메일 서버 주소 바꾸기**예요.
-    이 가운데 `OrderService`를 고쳐야 하는 것은 몇 개일까요? 모르는 게 정상이니 감으로 골라 보세요.
+    이 가운데 `OrderService`를 고쳐야 하는 것은 몇 개일까요?
   code: predictA
   label: 내 예측 (OrderService를 고쳐야 하는 요구의 수)
   options:
@@ -309,7 +309,6 @@ predict:
     - {value: n3, label: 3개}
   answer: n2
   storageKey: srp-ocp-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '할인율과 영수증 문구는 둘 다 `OrderService`의 `pay()` 안에 적혀 있어서, 어느 쪽이 바뀌어도 이 클래스를 고쳐야 해요. 메일 서버에 접속하는 코드는 `MailSender` 안에 있으니, 주소가 바뀌어도 `OrderService`는 그대로예요.'
 questions:
   - id: q1

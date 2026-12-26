@@ -143,7 +143,6 @@ predict:
       label: 재고 서버가 알아서 기다렸다가 되돌린다
   answer: stays
   storageKey: msa-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '주문 서버의 `@Transactional`은 **주문 서버가 연 DB 연결 하나**의 트랜잭션이에요. 재고 서버는 자기 트랜잭션으로 재고를 줄이고 이미 커밋한 뒤 응답했어요. 주문 서버가 롤백해도 다른 서버의 DB에는 닿지 않아요.'
 questions:
   - id: q1

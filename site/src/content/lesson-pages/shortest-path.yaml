@@ -139,7 +139,7 @@ links:
   pq: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html
 predict:
   title: 가장 빨리 가는 길은?
-  text: '아래 도로망에서 A에서 D까지 가장 빨리 가는 시간은 몇 분일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '아래 도로망에서 A에서 D까지 가장 빨리 가는 시간은 몇 분일까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -149,7 +149,6 @@ predict:
     - {value: '3', label: '3분'}
   answer: '4'
   storageKey: sp-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '선 3개를 거치는 A-C-B-D가 1 + 2 + 1 = 4분으로 가장 빨라요. 선 2개인 A-B-D는 5분, A-C-D는 6분이에요. 거치는 선이 적다고 가장 빠른 길은 아니에요.'
 questions:
   - id: q1

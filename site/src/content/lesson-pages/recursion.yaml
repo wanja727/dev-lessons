@@ -170,7 +170,7 @@ links:
   withRecursive: https://www.postgresql.org/docs/current/queries-with.html
 predict:
   title: 끝나는 조건이 있는데도?
-  text: '아래 코드의 `sum`은 끝나는 조건(`n == 0`)을 가진 재귀예요. 기본 설정의 JVM에서 `sum(100_000)`을 부르면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '아래 코드의 `sum`은 끝나는 조건(`n == 0`)을 가진 재귀예요. 기본 설정의 JVM에서 `sum(100_000)`을 부르면 어떻게 될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -179,7 +179,6 @@ predict:
     - {value: soe, label: StackOverflowError가 난다}
   answer: soe
   storageKey: rec-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '끝나는 조건이 있어도, `n == 0`에 닿기 전까지는 호출 10만 개가 저마다 아래의 답을 기다리며 스택에 쌓여 있어야 해요. 스레드의 스택은 크기가 정해져 있어서 그만큼 견디지 못해요. 기본 설정에서는 대개 수천에서 수만 겹에서 넘쳐요.'
 questions:
   - id: q1

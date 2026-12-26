@@ -201,7 +201,7 @@ codes:
     }
 predict:
   title: 테스트에서 메일이 안 나가게 할 수 있을까요?
-  text: '회원 가입 서비스가 안에서 `new SmtpMailSender()`로 메일 발송 객체를 직접 만들어요. 테스트하면서 메일이 실제로 나가지 않게 하고 싶어요. 가입 서비스 코드를 고치지 않고 테스트 코드만으로 할 수 있을까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '회원 가입 서비스가 안에서 `new SmtpMailSender()`로 메일 발송 객체를 직접 만들어요. 테스트하면서 메일이 실제로 나가지 않게 하고 싶어요. 가입 서비스 코드를 고치지 않고 테스트 코드만으로 할 수 있을까요? 답은 질문 1에 나와요.'
   code: direct
   label: 내 예측
   options:
@@ -211,7 +211,6 @@ predict:
       label: 할 수 없다
   answer: cannot
   storageKey: dip-di-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '가입 서비스가 필드에서 `new SmtpMailSender()`로 객체를 직접 만들어서, 테스트가 이 객체를 다른 것으로 바꿀 길이 없어요. 테스트가 `signup`을 부르면 진짜 발송 코드가 돌아요.'
 questions:
   - id: q1

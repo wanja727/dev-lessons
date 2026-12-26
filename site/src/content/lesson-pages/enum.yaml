@@ -216,7 +216,7 @@ links:
   converter: https://jakarta.ee/specifications/persistence/3.1/apidocs/jakarta.persistence/jakarta/persistence/AttributeConverter.html
 predict:
   title: 상수 하나를 끼워 넣으면?
-  text: '원래 enum은 `CREATED`, `PAID`, `SHIPPED`, `CANCELLED` 순서였어요. `ordinal()`은 상수가 선언된 순서를 0부터 센 번호이고, `values()`는 상수를 그 순서대로 담은 배열이에요. 그래서 `SHIPPED.ordinal()`은 2이고, 배송 중인 주문은 DB에 숫자 2로 저장되어 있어요. 이제 `PAID`와 `SHIPPED` 사이에 `PREPARING`을 끼워 넣고 다시 실행했어요. 저장된 2를 `OrderStatus.values()[2]`로 읽으면 무엇이 나올까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 4에 나와요.'
+  text: '원래 enum은 `CREATED`, `PAID`, `SHIPPED`, `CANCELLED` 순서였어요. `ordinal()`은 상수가 선언된 순서를 0부터 센 번호이고, `values()`는 상수를 그 순서대로 담은 배열이에요. 그래서 `SHIPPED.ordinal()`은 2이고, 배송 중인 주문은 DB에 숫자 2로 저장되어 있어요. 이제 `PAID`와 `SHIPPED` 사이에 `PREPARING`을 끼워 넣고 다시 실행했어요. 저장된 2를 `OrderStatus.values()[2]`로 읽으면 무엇이 나올까요? 답은 질문 4에 나와요.'
   code: inserted
   label: 내 예측
   options:
@@ -228,7 +228,6 @@ predict:
       label: 예외
   answer: preparing
   storageKey: enum-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`ordinal`은 선언된 순서라서, 상수를 중간에 끼워 넣으면 뒤의 상수가 하나씩 밀려요. `SHIPPED`는 3이 되고 2번 자리는 `PREPARING`이에요. 2는 여전히 유효한 번호라 예외도 나지 않아요.'
 questions:
   - id: q1

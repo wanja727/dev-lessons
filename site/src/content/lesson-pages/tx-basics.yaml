@@ -134,7 +134,7 @@ codes:
     }
 predict:
   title: 둘째 문장이 실패하면 잔액은 어떻게 될까요?
-  text: kim이 lee에게 100을 보내요. SQL은 두 문장이에요. lee에게 100을 더하고, kim에게서 100을 빼요. 아무 설정 없이 DB에 한 문장씩 차례로 보냈어요. 그런데 kim의 잔액은 50뿐이라 둘째 문장이 실패해요. 모르는 게 정상이니 감으로 골라 보세요.
+  text: kim이 lee에게 100을 보내요. SQL은 두 문장이에요. lee에게 100을 더하고, kim에게서 100을 빼요. 아무 설정 없이 DB에 한 문장씩 차례로 보냈어요. 그런데 kim의 잔액은 50뿐이라 둘째 문장이 실패해요.
   code: predict
   label: 둘째 문장이 실패한 뒤의 잔액
   options:
@@ -146,7 +146,6 @@ predict:
       label: kim -50, lee 100
   answer: half
   storageKey: txb-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '아무 설정 없이 보내면 DB는 **문장 하나가 끝날 때마다 바로 확정**해요. lee에게 100을 더한 첫 문장은 둘째 문장을 보내기 전에 이미 확정됐고, 실패한 둘째 문장만 반영되지 않아요. 그래서 kim은 50 그대로인데 lee는 100이 돼요.'
 questions:
   - id: q1

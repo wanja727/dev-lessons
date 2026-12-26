@@ -186,7 +186,7 @@ codes:
     }
 predict:
   title: 같은 환불 코드에 결제 수단 셋을 넣으면?
-  text: '`cancelItem`은 주문 상품 하나를 취소해 그 금액만 돌려줘요. 카드 결제, 포인트 결제, 상품권 결제를 차례로 넣어 돌려요. 상품권은 `partialRefund`에서 예외를 던지게 구현돼 있어요. 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '`cancelItem`은 주문 상품 하나를 취소해 그 금액만 돌려줘요. 카드 결제, 포인트 결제, 상품권 결제를 차례로 넣어 돌려요. 상품권은 `partialRefund`에서 예외를 던지게 구현돼 있어요. 어떻게 될까요? 답은 질문 1에 나와요.'
   code: fat
   label: 내 예측
   options:
@@ -198,7 +198,6 @@ predict:
       label: 상품권에서 실행 중 예외
   answer: runtime
   storageKey: lsp-isp-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '`GiftCardPayment`도 `Payment`를 구현했고 `partialRefund` 메서드가 있으니 컴파일은 돼요. 자바 컴파일러는 **메서드가 있는지만** 봐요. 그래서 실행 중 상품권 차례에 `UnsupportedOperationException`이 나요.'
 questions:
   - id: q1

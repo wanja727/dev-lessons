@@ -143,7 +143,6 @@ predict:
       label: guest와 guest
   answer: gg
   storageKey: scale-out-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`HttpSession`은 로그인한 서버 1의 메모리에만 있어요. 첫 `/me`는 서버 2로 가서 guest이고, 이때 서버 2가 새 세션을 만들어 쿠키의 세션 id를 덮어써요. 그래서 서버 1로 돌아간 두 번째 `/me`도 guest예요.'
 questions:
   - id: q1

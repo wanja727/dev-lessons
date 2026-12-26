@@ -161,7 +161,7 @@ links:
   collectors: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html
 predict:
   title: 회원이 100배 늘면?
-  text: '아래 코드는 회원 1천 명에서 이메일 하나를 찾는 데 1밀리초가 걸렸어요. 회원이 10만 명이 되면, 찾는 이메일이 목록에 없을 때 얼마쯤 걸릴까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '아래 코드는 회원 1천 명에서 이메일 하나를 찾는 데 1밀리초가 걸렸어요. 회원이 10만 명이 되면, 찾는 이메일이 목록에 없을 때 얼마쯤 걸릴까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -173,7 +173,6 @@ predict:
       label: 약 1만 밀리초
   answer: hundred
   storageKey: tc-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '찾는 이메일이 없으면 회원을 끝까지 다 비교해요. 1천 명이면 비교 1천 번, 10만 명이면 10만 번이에요. 비교 한 번에 걸리는 시간은 거의 같으니, 회원이 100배면 시간도 100배인 **약 100밀리초**예요.'
 questions:
   - id: q1

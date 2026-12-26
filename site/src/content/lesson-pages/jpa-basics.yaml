@@ -153,7 +153,7 @@ codes:
         org.hibernate.SQL: debug
 predict:
   title: 이 JPQL은 어떤 SQL이 될까요?
-  text: '리포지토리에 5000원 이상인 메뉴를 가격순으로 찾는 메서드를 JPQL로 적었어요. DB에는 `cafe_menu` 테이블이 있고, 메뉴 이름은 `menu_name` 컬럼에 있어요. 이 JPQL이 SQL로 바뀌면 FROM 뒤에는 무엇이 올까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 4에 나와요.'
+  text: '리포지토리에 5000원 이상인 메뉴를 가격순으로 찾는 메서드를 JPQL로 적었어요. DB에는 `cafe_menu` 테이블이 있고, 메뉴 이름은 `menu_name` 컬럼에 있어요. 이 JPQL이 SQL로 바뀌면 FROM 뒤에는 무엇이 올까요? 답은 질문 4에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -165,7 +165,6 @@ predict:
       label: 테이블 이름을 쓰지 않아서 실패한다
   answer: table
   storageKey: jpa-basics-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '이 쿼리는 SQL이 아니라 JPQL이라서, 테이블 대신 엔티티 이름 `CafeMenu`를 적어요. Hibernate가 엔티티의 매핑을 보고 `CafeMenu`를 테이블 이름 `cafe_menu`로, 필드를 컬럼으로 바꾼 SQL을 DB에 보내요.'
 questions:
   - id: q1

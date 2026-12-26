@@ -166,7 +166,7 @@ links:
   pgOrder: https://www.postgresql.org/docs/current/queries-order.html
 predict:
   title: 같은 금액의 주문은 어떤 순서로?
-  text: '아래 코드는 id 1~4의 주문을 금액 순으로 정렬해요. 1번과 3번은 5000원, 2번과 4번은 3000원이에요. 정렬한 뒤 id의 순서는 무엇일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '아래 코드는 id 1~4의 주문을 금액 순으로 정렬해요. 1번과 3번은 5000원, 2번과 4번은 3000원이에요. 정렬한 뒤 id의 순서는 무엇일까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -175,7 +175,6 @@ predict:
     - {value: random, label: 실행할 때마다 다르다}
   answer: '2413'
   storageKey: sort-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '금액이 작은 3000원 주문인 id 2와 4가 앞에, 5000원인 id 1과 3이 뒤에 와요. `List`의 `sort`는 **안정 정렬**이라, 금액이 같은 주문끼리는 정렬 전의 순서를 그대로 지켜요.'
 questions:
   - id: q1

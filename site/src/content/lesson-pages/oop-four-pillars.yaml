@@ -218,7 +218,7 @@ codes:
     }
 predict:
   title: 잔액이 1000점인 지갑에서 3000을 빼면?
-  text: '포인트 지갑의 잔액이 1000점이에요. 잔액 필드가 `public`이고, 주문 서비스가 `wallet.balance -= 3000`을 실행해요. 무슨 일이 일어날까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '포인트 지갑의 잔액이 1000점이에요. 잔액 필드가 `public`이고, 주문 서비스가 `wallet.balance -= 3000`을 실행해요. 무슨 일이 일어날까요? 답은 질문 1에 나와요.'
   code: publicWallet
   label: 내 예측
   options:
@@ -230,7 +230,6 @@ predict:
       label: 잔액이 -2000이 된다
   answer: negative
   storageKey: oop-four-pillars-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '필드가 `public`이면 "잔액보다 많이 쓸 수 없다"는 규칙을 아무도 확인하지 않아요. 컴파일러도 JVM도 막지 않으니 1000에서 3000을 뺀 **-2000**이 그대로 잔액이 돼요.'
 questions:
   - id: q1

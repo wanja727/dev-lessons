@@ -194,7 +194,7 @@ codes:
             .withExposedPorts(6379);
 predict:
   title: H2에서 돌리면 어떻게 될까요?
-  text: '운영 DB는 PostgreSQL이고, 재고를 넣을 때 같은 상품이 이미 있으면 수량을 더하는 `ON CONFLICT` 쿼리를 써요. 이 리포지토리를 테스트용 메모리 DB인 H2(기본 모드)에서 돌리면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '운영 DB는 PostgreSQL이고, 재고를 넣을 때 같은 상품이 이미 있으면 수량을 더하는 `ON CONFLICT` 쿼리를 써요. 이 리포지토리를 테스트용 메모리 DB인 H2(기본 모드)에서 돌리면 어떻게 될까요? 답은 질문 1에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -203,7 +203,6 @@ predict:
     - {value: error, label: 오류로 실패한다}
   answer: error
   storageKey: tc-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'H2는 `ON CONFLICT` 앞에서 **문법 오류**를 내며 쿼리를 실행하지도 못해요. PostgreSQL에서는 5 + 3으로 수량 8이 되지만, H2는 PostgreSQL 문법을 흉내 내는 호환 모드에서도 이 문법을 받지 않아요.'
 questions:
   - id: q1

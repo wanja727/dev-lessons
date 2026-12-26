@@ -149,7 +149,7 @@ codes:
     }
 predict:
   title: 결제 대행사를 바꾸면 서비스 몇 개를 고칠까요?
-  text: '주문 서비스, 환불 서비스, 정산 배치가 모두 우리 인터페이스 `PaymentGateway`만 쓰고, 토스 SDK는 `TossAdapter` 안에서만 써요. 결제 대행사를 나이스로 바꾸면 세 서비스 가운데 몇 개를 고쳐야 할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '주문 서비스, 환불 서비스, 정산 배치가 모두 우리 인터페이스 `PaymentGateway`만 쓰고, 토스 SDK는 `TossAdapter` 안에서만 써요. 결제 대행사를 나이스로 바꾸면 세 서비스 가운데 몇 개를 고쳐야 할까요? 답은 질문 2에 나와요.'
   code: ours
   label: 내 예측 (고칠 서비스 수)
   options:
@@ -161,7 +161,6 @@ predict:
       label: 3개
   answer: s0
   storageKey: adapter-facade-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '세 서비스는 `PaymentGateway`만 알고 토스 SDK를 모르니 고칠 것이 없어요. 나이스용 어댑터를 새로 만들고, 어댑터를 골라 끼우는 곳만 바꿔요.'
 questions:
   - id: q1

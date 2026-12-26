@@ -147,7 +147,7 @@ links:
   bootProblem: https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.error-handling
 predict:
   title: 같은 요청을 두 번 보내면?
-  text: '상품 API에 아래처럼 같은 POST를 두 번 보내고, 따로 같은 PUT을 두 번 보냈어요. 각각 끝났을 때 서버에 있는 상품은 몇 개일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '상품 API에 아래처럼 같은 POST를 두 번 보내고, 따로 같은 PUT을 두 번 보냈어요. 각각 끝났을 때 서버에 있는 상품은 몇 개일까요? 답은 질문 2에 나와요.'
   code: postTwice
   label: 내 예측
   options:
@@ -159,7 +159,6 @@ predict:
       label: POST 2개, PUT 2개
   answer: two-one
   storageKey: ra-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'POST는 "새로 하나 만들어라"라서 보낼 때마다 새 상품이 생겨 2개가 돼요. PUT은 "7번을 이 내용으로 둬라"라서 두 번째 요청은 같은 내용으로 덮어쓸 뿐이라 1개예요.'
 questions:
   - id: q1

@@ -131,7 +131,7 @@ links:
   springLogin: https://docs.spring.io/spring-security/reference/servlet/oauth2/login/core.html
 predict:
   title: 같은 코드를 두 번 쓰면?
-  text: '쇼핑몰 서버가 카카오에서 받은 인가 코드로 액세스 토큰을 받았어요. 그런데 네트워크가 잠깐 끊겨 같은 코드로 토큰 요청을 한 번 더 보냈어요. 인가 서버는 어떻게 답할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '쇼핑몰 서버가 카카오에서 받은 인가 코드로 액세스 토큰을 받았어요. 그런데 네트워크가 잠깐 끊겨 같은 코드로 토큰 요청을 한 번 더 보냈어요. 인가 서버는 어떻게 답할까요? 답은 질문 3에 나와요.'
   code: tokenRequest
   label: 내 예측
   options:
@@ -143,7 +143,6 @@ predict:
       label: 거절한다(invalid_grant)
   answer: reject
   storageKey: oauth-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '인가 코드는 **한 번만** 쓸 수 있어서, 이미 쓴 코드로 온 토큰 요청은 `invalid_grant`로 거절해요. 코드가 두 번 쓰였다면 누군가 훔쳐 먼저 썼다는 신호일 수 있어서, RFC 6749는 그 코드로 준 토큰도 취소하는 것이 좋다고 적어요.'
 questions:
   - id: q1

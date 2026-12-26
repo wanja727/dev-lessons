@@ -163,7 +163,7 @@ codes:
     }
 predict:
   title: SQL은 몇 번, 제목은 바뀔까요?
-  text: '같은 id의 책을 두 번 조회하고, 두 번째로 받은 객체의 제목을 바꿔요. `save()`는 부르지 않아요. 이 메서드가 끝날 때까지 나간 SELECT와 UPDATE는 몇 번일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2와 4에 나와요.'
+  text: '같은 id의 책을 두 번 조회하고, 두 번째로 받은 객체의 제목을 바꿔요. `save()`는 부르지 않아요. 이 메서드가 끝날 때까지 나간 SELECT와 UPDATE는 몇 번일까요? 답은 질문 2와 4에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -173,7 +173,6 @@ predict:
     - {value: s1u1, label: SELECT 1번과 UPDATE 1번}
   answer: s1u1
   storageKey: pc-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'JPA는 한 트랜잭션 안에서 읽은 엔티티를 담아 둬요. 그래서 같은 id의 두 번째 조회는 SQL 없이 **같은 객체**를 돌려줘 SELECT는 1번이에요. 커밋할 때 처음 값과 지금 값을 비교해 제목이 달라졌으니, `save()` 없이도 UPDATE가 1번 나가요.'
 questions:
   - id: q1

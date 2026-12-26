@@ -164,7 +164,7 @@ codes:
     //   password=qwer1234]
 predict:
   title: 버려지는 로그도 일을 할까요?
-  text: '로그 수준이 INFO인 서버에서 `log.debug("장바구니 " + cart)`가 1만 번 불려요. DEBUG는 INFO보다 낮아서 이 로그는 한 줄도 찍히지 않아요. 그동안 `cart.toString()`은 몇 번 불릴까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '로그 수준이 INFO인 서버에서 `log.debug("장바구니 " + cart)`가 1만 번 불려요. DEBUG는 INFO보다 낮아서 이 로그는 한 줄도 찍히지 않아요. 그동안 `cart.toString()`은 몇 번 불릴까요? 답은 질문 1에 나와요.'
   code: concat
   label: 내 예측
   options:
@@ -172,7 +172,6 @@ predict:
     - {value: '10000', label: 1만 번}
   answer: '10000'
   storageKey: logmon-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '자바는 메서드를 부르기 전에 인자를 먼저 계산해요. `"장바구니 " + cart`는 로그가 버려질지 알기 전에 문자열을 만들어서, 한 줄도 찍히지 않아도 `cart.toString()`이 **1만 번** 불려요. `{}` 자리표시자로 넘기면 수준이 꺼져 있을 때 한 번도 부르지 않아요.'
 questions:
   - id: q1

@@ -193,7 +193,7 @@ links:
   aopProxy: https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
 predict:
   title: 어느 send가 실행될까요?
-  text: '인자는 `String`이고, 변수 `n`의 타입은 `Notifier`, 실제 객체는 `SmsNotifier`예요. 마지막 줄은 무엇을 출력할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '인자는 `String`이고, 변수 `n`의 타입은 `Notifier`, 실제 객체는 `SmsNotifier`예요. 마지막 줄은 무엇을 출력할까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -207,7 +207,6 @@ predict:
       label: 컴파일 오류
   answer: smsObject
   storageKey: poly-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '어느 `send`를 부를지는 컴파일할 때 변수의 타입으로 정해요. `n`의 타입 `Notifier`에는 `send(Object)`뿐이라, 인자가 `String`이어도 `send(Object)`로 정해져요. 실행할 때는 실제 객체 `SmsNotifier`가 오버라이딩한 `send(Object)`가 돌아요.'
 questions:
   - id: q1

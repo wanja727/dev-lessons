@@ -168,7 +168,7 @@ links:
   lombokToString: https://projectlombok.org/features/ToString
 predict:
   title: 끝나지 않는 재귀는 어떻게 될까요?
-  text: '`dive`는 끝나는 조건 없이 자기 자신을 불러요. `dive()`를 실행하면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '`dive`는 끝나는 조건 없이 자기 자신을 불러요. `dive()`를 실행하면 어떻게 될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -180,7 +180,6 @@ predict:
       label: StackOverflowError가 난다
   answer: soe
   storageKey: jvm-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '메서드를 부를 때마다 스택에 프레임이 하나씩 쌓이는데, `dive`는 어느 호출도 끝나지 않아 계속 쌓이기만 해요. 스택의 크기에는 **한도**가 있어서, 그것을 넘는 순간 JVM이 `StackOverflowError`를 던져요.'
 questions:
   - id: q1

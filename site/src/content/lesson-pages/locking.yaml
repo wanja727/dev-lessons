@@ -133,7 +133,6 @@ predict:
     - {value: fail, label: '한쪽이 오류로 실패해서 90'}
   answer: '90'
   storageKey: lock-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '두 주문이 같은 100을 읽고, 각자 계산한 90으로 덮어써요. 10개가 두 번 팔렸는데 재고는 10만 줄어 90이 남아요. 락이 없으니 오류 없이 둘 다 성공하고, **먼저 쓴 수정이 사라져요.**'
 questions:
   - id: q1

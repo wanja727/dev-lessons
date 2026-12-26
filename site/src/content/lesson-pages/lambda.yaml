@@ -161,7 +161,7 @@ links:
   txTemplate: https://docs.spring.io/spring-framework/reference/data-access/transaction/programmatic.html
 predict:
   title: 합계를 내는 람다는 어떻게 될까요?
-  text: '`orders`에는 10000원짜리 주문 둘이 들어 있어요. 람다로 금액을 더해 합계를 내려고 해요. 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '`orders`에는 10000원짜리 주문 둘이 들어 있어요. 람다로 금액을 더해 합계를 내려고 해요. 어떻게 될까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -173,7 +173,6 @@ predict:
       label: 컴파일 오류
   answer: compile
   storageKey: lam-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '람다가 쓰는 바깥의 지역 변수는 `final`이거나, 값을 한 번만 대입하고 다시 바꾸지 않은 변수여야 해요. `total += ...`은 바깥 변수 `total`을 바꾸니 **컴파일되지 않아요.**'
 questions:
   - id: q1

@@ -154,7 +154,7 @@ links:
   autowired: https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
 predict:
   title: 여섯 문장은 어떤 순서로 나올까요?
-  text: '번호가 붙은 문장을 여섯 군데에서 출력해요. `print`는 문장을 출력하고, `init`은 문장을 출력한 뒤 아무 값이나 돌려주는 작은 도우미예요. 필드 초기화식이 언제 도는지 보려고 썼어요. `new VipCoupon()`을 두 번 실행하면 출력되는 번호의 순서는 무엇일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '번호가 붙은 문장을 여섯 군데에서 출력해요. `print`는 문장을 출력하고, `init`은 문장을 출력한 뒤 아무 값이나 돌려주는 작은 도우미예요. 필드 초기화식이 언제 도는지 보려고 썼어요. `new VipCoupon()`을 두 번 실행하면 출력되는 번호의 순서는 무엇일까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -168,7 +168,6 @@ predict:
       label: '1 4 2 3 5 6 / 1 4 2 3 5 6'
   answer: b
   storageKey: sti-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`static` 블록은 클래스마다 한 번이라 첫 `new`에서만 1과 4가 나와요. 필드와 생성자는 객체마다 한 번이라 2, 3, 5, 6은 `new`마다 나와요. 어느 쪽이든 부모인 `Coupon`이 먼저예요.'
 questions:
   - id: q1

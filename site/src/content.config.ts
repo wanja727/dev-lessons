@@ -39,7 +39,7 @@ const widgetPlan = z.object({
 }).refine((w) => w.kind !== 'custom' || !!w.why, { message: 'kind: custom이면 why에 공통 위젯으로 안 되는 이유를 적는다' });
 // 테스트로 확인할 주장. how는 확인하는 방법, test는 이미 있는 테스트의 이름
 const claims = z.array(z.object({ claim: text, how: text, test: text.optional() }));
-// 도입부. 실무에서 이 주제를 만나는 장면, 스프링 개발자에게 무슨 의미인지, 이 레슨에서 확인할 것 (표준 1장 "도입부")
+// 도입부. 실무에서 이 주제를 만나는 장면과 왜 알아야 하는지, 두 문단 (표준 1장 "도입부"). 2026-12-27 전에 쓴 레슨은 네 문단이다
 const intro = z.array(text).min(1).max(4);
 // 이 주제에서 알아야 할 것과, 그것을 어디서 다루는지. 빠진 내용이 없는지 설계서에서 본다 (표준 1장 "알아야 할 것")
 const covers = z.array(z.object({ topic: text, where: text }));
@@ -104,7 +104,6 @@ const fullPage = z.object({
     options: z.array(z.object({ value: text, label: text })).min(2),
     answer: text,
     storageKey: text,
-    wrong: text,
     // 보기를 고른 자리에서 바로 보여 주는 해설. 학습 앱 Retrievo가 쓴다 (docs/lesson-data-format.md "예측의 해설")
     explain: text,
   }),

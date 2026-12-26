@@ -136,7 +136,7 @@ links:
   slf4j: https://www.slf4j.org/faq.html#logging_performance
 predict:
   title: 세 문자열은 서로 같을까요?
-  text: '같은 글자 `"PAID"`를 세 가지로 만들어 비교해요. 세 줄에 무엇이 출력될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '같은 글자 `"PAID"`를 세 가지로 만들어 비교해요. 세 줄에 무엇이 출력될까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -150,7 +150,6 @@ predict:
       label: false, false, false
   answer: tft
   storageKey: str-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '따옴표로 직접 쓴 같은 문자열은 JVM이 객체 하나만 두어서 `a == b`는 true예요. `new`는 언제나 새 객체를 만드니 `a == c`는 false예요. `equals`는 글자가 같으면 true예요.'
 questions:
   - id: q1

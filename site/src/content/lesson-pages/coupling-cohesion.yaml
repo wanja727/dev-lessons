@@ -185,7 +185,7 @@ codes:
     int fee = [[order.shippingFee()]];
 predict:
   title: 배송비를 올리면 몇 파일을 고칠까요?
-  text: '배송비 3000원을 3500원으로 올려요. 같은 배송비 계산이 주문 화면, 결제, 영수증 세 곳에 흩어진 코드와 `Order` 한 곳에 모은 코드에서 각각 몇 개의 파일을 고쳐야 할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '배송비 3000원을 3500원으로 올려요. 같은 배송비 계산이 주문 화면, 결제, 영수증 세 곳에 흩어진 코드와 `Order` 한 곳에 모은 코드에서 각각 몇 개의 파일을 고쳐야 할까요? 답은 질문 3에 나와요.'
   code: scattered
   label: 내 예측 (흩어진 코드와 모은 코드)
   options:
@@ -197,7 +197,6 @@ predict:
       label: 3개와 3개
   answer: three-one
   storageKey: coupling-cohesion-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '흩어진 코드에는 같은 `3000`이 주문 화면, 결제, 영수증 세 파일에 있어서 세 곳을 모두 고쳐야 해요. `Order` 한 곳에 모은 코드는 그 파일 하나만 고치면 돼요.'
 questions:
   - id: q1

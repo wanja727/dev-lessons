@@ -153,7 +153,7 @@ codes:
     *.env
 predict:
   title: 합친 뒤 커밋은 몇 개일까요?
-  text: '`main`에 커밋이 1개 있을 때 `feature/coupon`을 따서 커밋 2개를 했어요. 그사이 동료가 `main`에 커밋 1개를 올렸어요. `main`에서 `git merge feature/coupon`을 하면 `main`의 기록에 커밋이 몇 개 보일까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '`main`에 커밋이 1개 있을 때 `feature/coupon`을 따서 커밋 2개를 했어요. 그사이 동료가 `main`에 커밋 1개를 올렸어요. `main`에서 `git merge feature/coupon`을 하면 `main`의 기록에 커밋이 몇 개 보일까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -162,7 +162,6 @@ predict:
     - {value: '5', label: 5개}
   answer: '5'
   storageKey: git-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '동료의 커밋 때문에 두 줄기가 갈라져서, Git이 둘을 합친 **병합 커밋**을 하나 새로 만들어요. 처음 1개, 동료 1개, 쿠폰 2개에 병합 커밋 1개가 더해져 5개예요.'
 questions:
   - id: q1

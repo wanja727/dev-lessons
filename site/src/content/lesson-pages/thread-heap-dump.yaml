@@ -109,7 +109,7 @@ codes:
     $ docker exec order-api jcmd 1 Thread.print
 predict:
   title: 서로를 기다리는 스레드는 어떤 상태일까요?
-  text: '두 스레드가 서로가 잡은 락을 기다리며 멈췄어요. 이때 스레드 덤프를 뜨면 두 스레드의 상태는 무엇으로 나올까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '두 스레드가 서로가 잡은 락을 기다리며 멈췄어요. 이때 스레드 덤프를 뜨면 두 스레드의 상태는 무엇으로 나올까요? 답은 질문 2에 나와요.'
   code: deadlock
   label: 내 예측
   options:
@@ -119,7 +119,6 @@ predict:
     - {value: TERMINATED, label: TERMINATED}
   answer: BLOCKED
   storageKey: dump-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`synchronized` 락을 얻으려고 기다리는 스레드의 상태가 **BLOCKED**예요. `order-1`은 `a`를 잡고 `b`를, `order-2`는 `b`를 잡고 `a`를 기다리니 둘 다 BLOCKED로 나와요. 덤프 끝에는 JVM이 찾은 데드락도 적혀요.'
 questions:
   - id: q1

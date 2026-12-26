@@ -184,7 +184,7 @@ codes:
     Optional<Member> findWithTeam(Long id);
 predict:
   title: 테스트는 운영과 같게 돌까요?
-  text: '회원과 팀은 미리 저장해 두었고, 팀은 지연 로딩이에요. `service.find`는 트랜잭션이 끝난 뒤 회원을 돌려줘요. 운영에서 컨트롤러가 이렇게 팀 이름을 읽으면 `LazyInitializationException`이 나요. 이 테스트는 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '회원과 팀은 미리 저장해 두었고, 팀은 지연 로딩이에요. `service.find`는 트랜잭션이 끝난 뒤 회원을 돌려줘요. 운영에서 컨트롤러가 이렇게 팀 이름을 읽으면 `LazyInitializationException`이 나요. 이 테스트는 어떻게 될까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -192,7 +192,6 @@ predict:
     - {value: fail, label: 'LazyInitializationException으로 실패한다'}
   answer: pass
   storageKey: st-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '테스트의 `@Transactional`이 트랜잭션을 먼저 열어서, `service.find`는 새로 열지 않고 거기에 합류해요. `find`가 끝나도 트랜잭션이 테스트가 끝날 때까지 열려 있어 지연 로딩이 성공해요. 운영에서는 실패하는 코드가 테스트에서는 통과해요.'
 questions:
   - id: q1

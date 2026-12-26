@@ -193,7 +193,7 @@ links:
   jpaEntity: https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html#a18
 predict:
   title: setter가 없는데 주문이 바뀔까요?
-  text: '`Order`는 클래스도 필드도 `final`이고 setter가 없어요. 주문을 만든 뒤에 바깥의 `cart`에 "마우스"를 추가했어요. 마지막 줄은 무엇을 출력할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '`Order`는 클래스도 필드도 `final`이고 setter가 없어요. 주문을 만든 뒤에 바깥의 `cart`에 "마우스"를 추가했어요. 마지막 줄은 무엇을 출력할까요? 답은 질문 2에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -205,7 +205,6 @@ predict:
       label: 예외가 난다
   answer: two
   storageKey: imm-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '생성자의 `this.items = items`는 리스트를 복사하지 않고 참조만 복사해요. 필드와 바깥의 `cart`가 **같은 리스트**를 가리키니, `cart.add("마우스")`가 주문 안의 리스트도 바꿔요. `final`은 변수에 다시 대입하는 것만 막아요.'
 questions:
   - id: q1

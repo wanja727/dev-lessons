@@ -162,7 +162,7 @@ links:
   thymeleaf: https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html
 predict:
   title: 따옴표 하나로 로그인이 될까요?
-  text: '로그인 쿼리를 아래처럼 문자열로 이어 붙여 만들었어요. 회원 표에는 `admin@shop.com`이 있고, 공격자는 그 비밀번호를 몰라요. 공격자가 이메일 칸에 `admin@shop.com'' --`, 비밀번호 칸에 아무 글자나 넣으면 쿼리는 몇 행을 돌려줄까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '로그인 쿼리를 아래처럼 문자열로 이어 붙여 만들었어요. 회원 표에는 `admin@shop.com`이 있고, 공격자는 그 비밀번호를 몰라요. 공격자가 이메일 칸에 `admin@shop.com'' --`, 비밀번호 칸에 아무 글자나 넣으면 쿼리는 몇 행을 돌려줄까요? 답은 질문 3에 나와요.'
   code: login
   label: 내 예측
   options:
@@ -174,7 +174,6 @@ predict:
       label: SQL 문법 오류
   answer: admin
   storageKey: sec-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '입력에 든 따옴표가 이메일 문자열을 닫고, 그 뒤의 `--`가 나머지를 **주석**으로 만들어요. 비밀번호 조건이 통째로 사라져서, 비밀번호를 몰라도 admin 한 행이 나와요. 입력이 값이 아니라 SQL의 일부가 된 거예요.'
 questions:
   - id: q1

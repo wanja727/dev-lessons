@@ -216,7 +216,7 @@ links:
   bootParameters: https://docs.spring.io/spring-boot/gradle-plugin/reacting.html
 predict:
   title: 붙인 어노테이션이 보일까요?
-  text: '어노테이션 `@LoginRequired`를 만들어 메서드에 붙이고, 그 메서드에 어노테이션이 붙어 있는지 실행 중에 물어봐요. 무엇이 출력될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '어노테이션 `@LoginRequired`를 만들어 메서드에 붙이고, 그 메서드에 어노테이션이 붙어 있는지 실행 중에 물어봐요. 무엇이 출력될까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -228,7 +228,6 @@ predict:
       label: 컴파일 오류
   answer: 'false'
   storageKey: reflection-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '어노테이션을 선언할 때 `@Retention`을 적지 않으면 기본값이 `CLASS`예요. 클래스 파일에는 남지만 JVM이 실행 중에는 알려 주지 않아서, 오류도 경고도 없이 false가 나와요. 실행 중에 읽으려면 `RUNTIME`으로 선언해요.'
 questions:
   - id: q1

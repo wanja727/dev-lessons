@@ -143,7 +143,7 @@ links:
   requestParam: https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
 predict:
   title: 127과 128은 다르게 비교될까요?
-  text: '회원 번호 두 쌍을 `Long`으로 담아 `==`로 비교해요. 두 줄에 무엇이 출력될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 3에 나와요.'
+  text: '회원 번호 두 쌍을 `Long`으로 담아 `==`로 비교해요. 두 줄에 무엇이 출력될까요? 답은 질문 3에 나와요.'
   code: predict
   label: 내 예측
   options:
@@ -157,7 +157,6 @@ predict:
       label: 컴파일 오류
   answer: tf
   storageKey: wrap-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`Long`은 참조형이라 `==`가 **같은 객체인지**를 봐요. `Long a = 127L`은 `Long.valueOf(127L)` 호출인데, -128부터 127까지는 미리 만들어 둔 객체를 줘서 `a`와 `b`가 같은 객체예요. 128은 부를 때마다 새 객체를 만들어서 값이 같아도 false예요. 왜 그런지는 질문 2와 질문 3에서 차례로 풀어요.'
 questions:
   - id: q1

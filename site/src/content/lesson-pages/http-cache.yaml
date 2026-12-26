@@ -128,7 +128,7 @@ links:
   bootStatic: https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.static-content
 predict:
   title: 바뀌지 않았으면 무엇을 받을까요?
-  text: '상품 `/products/7`을 한 번 받아 `ETag: "v3"`를 기억해 둔 클라이언트가, 다시 요청하며 `If-None-Match: "v3"`를 보냈어요. 상품은 그동안 바뀌지 않았어요. 스프링 서버는 어떻게 답할까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '상품 `/products/7`을 한 번 받아 `ETag: "v3"`를 기억해 둔 클라이언트가, 다시 요청하며 `If-None-Match: "v3"`를 보냈어요. 상품은 그동안 바뀌지 않았어요. 스프링 서버는 어떻게 답할까요? 답은 질문 2에 나와요.'
   code: etagRun
   label: 내 예측
   options:
@@ -140,7 +140,6 @@ predict:
       label: '404'
   answer: notmodified
   storageKey: cache-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '`If-None-Match`에 실은 `"v3"`가 서버의 지금 `ETag`와 같으면 바뀌지 않았다는 뜻이에요. 서버는 본문을 다시 보내지 않고 **304**로 답하고, 클라이언트는 가지고 있던 응답을 그대로 써요.'
 questions:
   - id: q1

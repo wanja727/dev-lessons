@@ -80,7 +80,6 @@ predict:
       label: 둘 다 수십 MB
   answer: apart
   storageKey: virtual-memory-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'VmSize는 **예약한 주소 공간** 전체라, 힙 512MB에 스레드 스택, 코드 캐시, 라이브러리의 예약까지 들어 있어요. VmRSS는 지금 실제로 물리 메모리를 차지한 양이에요. 운영체제는 메모리를 처음 읽거나 쓸 때에야 물리 메모리를 붙이니, 힙을 거의 쓰지 않으면 512MB보다 훨씬 작아요. 메모리를 어떤 단위로 나눠 붙이는지는 질문 2에서 봐요.'
 questions:
   - id: q1

@@ -170,7 +170,7 @@ codes:
     }
 predict:
   title: 두 스레드가 동시에 처음 꺼내면 몇 개가 만들어질까요?
-  text: '`getInstance()`는 `instance`가 null이면 새로 만들어요. 생성자는 설정 파일을 읽느라 0.1초가 걸려요. 서버를 띄운 직후 두 스레드가 동시에 `getInstance()`를 처음 불러요. `AppConfig` 객체는 몇 개 만들어질까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 2에 나와요.'
+  text: '`getInstance()`는 `instance`가 null이면 새로 만들어요. 생성자는 설정 파일을 읽느라 0.1초가 걸려요. 서버를 띄운 직후 두 스레드가 동시에 `getInstance()`를 처음 불러요. `AppConfig` 객체는 몇 개 만들어질까요? 답은 질문 2에 나와요.'
   code: lazy
   label: 내 예측
   options:
@@ -182,7 +182,6 @@ predict:
       label: 항상 2개
   answer: maybe
   storageKey: singleton-predict
-  wrong: '"{label}"로 예측했어요. 틀린 예측이 더 오래 남으니 괜찮아요.'
   explain: '`instance == null` 확인과 대입 사이에 틈이 있어요. 한 스레드가 0.1초 걸리는 생성자를 실행하는 동안 다른 스레드도 같은 확인을 통과하면 객체를 하나 더 만들어요. 생성자가 느릴수록 그러기 쉬워요.'
 questions:
   - id: q1

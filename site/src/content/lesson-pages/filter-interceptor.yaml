@@ -340,7 +340,6 @@ predict:
     - {value: d, label: '필터 앞, preHandle, 필터 뒤 모두'}
   answer: b
   storageKey: fi-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '필터는 경로가 있든 없든 모든 요청에 걸려서 "필터 앞"과 "필터 뒤"가 남아요. 인터셉터는 건 경로(`/orders/**`)에 드는 요청에만 불리는데, `/no-such-path`는 그 경로에 들지 않아요. 건 경로 안의 없는 주소라면 결과가 달라요.'
 questions:
   - id: q1

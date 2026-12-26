@@ -135,7 +135,6 @@ predict:
     - {value: all, label: 조건 없이 모든 상품을 가져온다}
   answer: broken
   storageKey: dq-predict
-  wrong: 예측은 "{label}"였어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '이름이 없어서 `where`가 붙지 않았는데 가격 조건은 `and`로 이어져요. 쿼리가 `select p from Product p and p.price >= :min`이 되어, 실행하면 Hibernate가 구문 오류를 던져요.'
 questions:
   - id: q1

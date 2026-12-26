@@ -279,7 +279,6 @@ predict:
     - {value: d, label: '오지 않는다. 스레드가 없어 에러가 난다'}
   answer: b
   storageKey: st-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: '스레드가 2개라 첫째와 둘째가 먼저 1초 동안 처리돼요. 셋째는 에러 없이 톰캣 스레드 풀의 대기열에서 기다리다가, 앞의 하나가 끝나 스레드를 돌려주는 약 1초 뒤에 들어가 1초를 더 써요.'
 questions:
   - id: q1

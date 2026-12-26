@@ -137,7 +137,7 @@ links:
   bootProxy: https://docs.spring.io/spring-boot/how-to/webserver.html#howto.webserver.use-behind-a-proxy-server
 predict:
   title: 비밀번호가 보일까요?
-  text: '클라이언트와 서버 사이에 오가는 바이트를 모두 기록하는 중계기를 두고, 아래 로그인 요청을 한 번은 HTTP로, 한 번은 HTTPS로 보냈어요. 기록된 바이트에서 `s3cret!`을 찾으면 어떻게 될까요? 모르는 게 정상이니 감으로 골라 보세요. 답은 질문 1에 나와요.'
+  text: '클라이언트와 서버 사이에 오가는 바이트를 모두 기록하는 중계기를 두고, 아래 로그인 요청을 한 번은 HTTP로, 한 번은 HTTPS로 보냈어요. 기록된 바이트에서 `s3cret!`을 찾으면 어떻게 될까요? 답은 질문 1에 나와요.'
   code: login
   label: 내 예측
   options:
@@ -149,7 +149,6 @@ predict:
       label: 둘 다 못 찾는다
   answer: http
   storageKey: tls-predict
-  wrong: 예측은 "{label}"이었어요. 틀린 예측이 더 오래 남으니 괜찮아요.
   explain: 'HTTP는 요청을 글 그대로 보내서 중계기의 기록에 `s3cret!`이 그대로 남아요. HTTPS는 같은 요청을 암호화해서 보내니, 중계기에는 읽을 수 없는 바이트만 지나가요.'
 questions:
   - id: q1
