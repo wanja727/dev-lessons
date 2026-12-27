@@ -151,13 +151,20 @@ class LinuxBasicsTest {
                 %s""".formatted(ss.replaceAll("\\s+", " "), curl, bind.strip()));
     }
 
-    /** 서버 하나를 따로 띄우고 신호를 보낸 뒤 종료 코드와 종료 훅 파일을 본다 */
+    /**
+     * 서버 하나를 따로 띄우고 신호를 보낸 뒤 종료 코드와 종료 훅 파일을 본다.
+     * 서버는 포트를 연 다음에 종료 훅을 등록한다. 포트만 보고 신호를 보내면 훅이 아직 없어
+     * 파일이 남지 않을 때가 있어서, 훅을 등록한 뒤에야 오는 /health의 응답까지 기다린다
+     */
     static String signal(String sig, String hookFile) throws Exception {
         return sh("""
                 cd /app && rm -f %1$s
                 java Server.java %1$s > /dev/null 2>&1 &
                 pid=$!
-                for i in $(seq 1 60); do [ -n "$(ss -ltnp | grep "pid=$pid")" ] && break; sleep 0.5; done
+                for i in $(seq 1 60); do
+                  [ -n "$(ss -ltnp | grep "pid=$pid")" ] && curl -s localhost:8080/health >/dev/null && break
+                  sleep 0.5
+                done
                 kill %2$s $pid
                 wait $pid
                 echo "종료 코드 $?"
